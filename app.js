@@ -10,8 +10,7 @@ const groups=[
 ["Linked List",["Delete the Head Node of a Linked List","Find the Length of a Linked List","Insert a Node at the Beginning of a Linked List","Linked List Cycle Detection","Reverse Linked List"]],
 ["Maths / Number Problems",["Double Reverse Number"]]
 ];
-const questions=groups.flatMap(([topic,names])=>names.map((title,i)=>({id:questionsCount++,topic,title,difficulty: /Rotate Array|Find All Numbers|Valid Parentheses|Daily Temperatures|Next Greater|Container With|Two Sum|Find First and Last|Linked List Cycle|Reverse Linked List/.test(title)?"Medium":"Easy"})));
-function questionsCount(){return 0}
+const questions=groups.flatMap(([topic,names])=>names.map((title,i)=>({topic,title,difficulty: /Rotate Array|Find All Numbers|Valid Parentheses|Daily Temperatures|Next Greater|Container With|Two Sum|Find First and Last|Linked List Cycle|Reverse Linked List/.test(title)?"Medium":"Easy"})));
 let seq=0;questions.forEach(q=>q.id=++seq);
 const $=s=>document.querySelector(s);let current=null,editor=null,client=null,session=null,solved=new Set(JSON.parse(localStorage.getItem("apx-solved")||"[]")),submissions=JSON.parse(localStorage.getItem("apx-submissions")||"[]"),activeTab="description";
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
