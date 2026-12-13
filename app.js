@@ -99,13 +99,19 @@ function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"
 function editorModelKey(id,language){return String(id)+":"+language}
 function editorLanguageId(language){return language==="python"?"python":language==="c"?"c":"java"}
 const BASE_CASE_START="<BASE_CASE_START>",BASE_CASE_END="<BASE_CASE_END>";
+const BASE_CASE_QUESTION_IDS=new Set([9,10,11,12,13,29,30,31,32,33]);
 let baseCaseTemplates={},baseCaseTemplatesError=null;
 const baseCaseTemplatesReady=fetch("/data/base-case-templates.json",{cache:"no-cache"})
  .then(r=>{if(!r.ok)throw new Error("Base Case templates request failed ("+r.status+").");return r.json()})
  .then(data=>{const ids=["9","10","11","12","13","29","30","31","32","33"];if(!data.questions||!ids.every(id=>["java","python","c"].every(lang=>typeof data.questions[id]?.[lang]==="string"&&data.questions[id][lang].includes(BASE_CASE_START)&&data.questions[id][lang].includes(BASE_CASE_END))))throw new Error("Base Case templates are incomplete.");baseCaseTemplates=data.questions;return baseCaseTemplates})
  .catch(error=>{baseCaseTemplatesError=error;console.error("Base Case templates failed:",error);return {}});
 function baseCaseTemplateFor(id,language){return baseCaseTemplates[String(id)]?.[language]||null}
-function getStarterCode(id,language){return baseCaseTemplateFor(id,language)||templates[language]}
+function getStarterCode(id,language){
+ const template=baseCaseTemplateFor(id,language);
+ if(template)return template;
+ if(BASE_CASE_QUESTION_IDS.has(Number(id)))return language==="python"?"# Base Case template unavailable. Refresh the page.":"// Base Case template unavailable. Refresh the page.";
+ return templates[language];
+}
 function hasBaseCaseMarkers(code){return typeof code==="string"&&code.includes(BASE_CASE_START)&&code.includes(BASE_CASE_END)&&code.indexOf(BASE_CASE_START)<code.indexOf(BASE_CASE_END)}
 function baseCaseEditableOffsets(code,language){
  const prefix=language==="python"?"# ":"// ",startToken=prefix+BASE_CASE_START,endToken=prefix+BASE_CASE_END;
@@ -115,10 +121,10 @@ function baseCaseEditableOffsets(code,language){
  return lineEnd<0?null:{start:lineEnd+1,end:endIndex};
 }
 let acceptedEditorValue="",restoringLockedEdit=false,baseCaseDecorations=[];
-function isBaseCaseEditor(){return Boolean(current&&baseCaseTemplateFor(current.id,editorLanguage))}
+function isBaseCaseEditor(){return Boolean(current&&BASE_CASE_QUESTION_IDS.has(current.id))}
 function updateBaseCaseEditorUI(){
  const hint=$("#editorModeHint"),enabled=isBaseCaseEditor();
- if(hint){hint.textContent=enabled?"BASE CASE ONLY · REST OF CODE LOCKED":"Write your solution";hint.classList.toggle("base-case-mode",enabled)}
+ if(hint){hint.textContent=enabled?(baseCaseTemplateFor(current.id,editorLanguage)?"BASE CASE ONLY · REST OF CODE LOCKED":"BASE CASE TEMPLATE UNAVAILABLE · REFRESH"):"Write your solution";hint.classList.toggle("base-case-mode",enabled)}
  if(!editor||!editor.getModel())return;
  const model=editor.getModel(),decorations=[];
  if(enabled){
@@ -321,6 +327,12 @@ function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Mai
 
 async function runCode(submit=false){
  if(!current)return;
+ if(isBaseCaseEditor()&&!baseCaseTemplateFor(current.id,editorLanguage)){
+  $("#output").textContent="The Base Case template could not load. Refresh the page and retry.";
+  $("#runStatus").textContent="TEMPLATE ERROR";
+  $("#editorStatus").textContent="Base Case template unavailable";
+  return;
+ }
  if(!editor){$("#output").textContent="The code editor has not loaded. Refresh the page and try again.";return}
  if(judgeRequestActive)return;
  if(submit&&!session){modal("authModal",true);$("#authMessage").textContent="Sign in with Google before submitting.";return}
