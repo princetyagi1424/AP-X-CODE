@@ -24,6 +24,38 @@ function corsHeaders(req: Request) {
 function reply(req: Request, body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders(req) });
 }
+
+const MAX_REQUEST_BYTES = 160 * 1024;
+async function readJsonBody(req: Request): Promise<unknown> {
+  const declaredLength = Number(req.headers.get("content-length") || 0);
+  if (declaredLength > MAX_REQUEST_BYTES) throw new RangeError("Request body is too large.");
+
+  const reader = req.body?.getReader();
+  if (!reader) throw new SyntaxError("Missing request body.");
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    totalBytes += value.byteLength;
+    if (totalBytes > MAX_REQUEST_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      throw new RangeError("Request body is too large.");
+    }
+    chunks.push(value);
+  }
+
+  const bodyBytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(bodyBytes));
+}
+
 function allowedOrigin(origin: string | null) {
   if (!origin) return true;
   return /^https:\/\/ap-x-code(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin) || /^http:\/\/localhost(?::\d+)?$/i.test(origin);
@@ -221,7 +253,15 @@ Deno.serve(async (req: Request) => {
   }
   if (req.method !== "POST") return reply(req, { error: "Method not allowed." }, 405);
   let body: any;
-  try { body = await req.json(); } catch { return reply(req, { error: "Invalid JSON request." }, 400); }
+  try {
+    body = await readJsonBody(req);
+  } catch (error) {
+    const tooLarge = error instanceof RangeError;
+    return reply(req, { error: tooLarge ? "Request body is too large." : "Invalid JSON request." }, tooLarge ? 413 : 400);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return reply(req, { error: "Invalid JSON request." }, 400);
+  }
   const action = String(body.action || "");
   if (action === "leaderboard") {
     let currentUserId: string | null = null;
