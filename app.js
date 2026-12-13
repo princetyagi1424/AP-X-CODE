@@ -79,14 +79,14 @@ async function runCode(submit=false){
   if(!response.ok)throw new Error(data.error||"Judge unavailable");
   if(!submit){
    renderTestRows(data,"run");
-   $("#output").textContent=(data.results||[]).map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+"\\nExpected: "+(r.expected??"")+"\\nYour output: "+(r.actual||"(no output)")+(r.compile_output?"\\nCompiler: "+r.compile_output:"")+(r.error?"\\n"+r.error:"")).join("\\n\\n");
+   $("#output").textContent=(data.results||[]).map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+"\nExpected: "+(r.expected??"")+"\nYour output: "+(r.actual||"(no output)")+(r.compile_output?"\nCompiler: "+r.compile_output:"")+(r.error?"\n"+r.error:"")).join("\n\n");
    $("#runStatus").textContent=data.passed+"/3 SAMPLES PASSED";
    $("#editorStatus").textContent=data.passed===3?"All visible samples passed":"One or more samples failed";
   }else{
    renderTestRows(data,"submit");
    const visible=(data.results||[]).filter(r=>!r.hidden);
-   const details=visible.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+" · expected "+(r.expected??"")+" · got "+(r.actual||"(no output)")).join("\\n");
-   $("#output").textContent=(data.accepted?"ACCEPTED":"NOT ACCEPTED")+" — "+data.passed+"/10 tests passed\\nVisible: "+data.visiblePassed+"/3 passed\\nHidden: "+data.hiddenPassed+"/7 passed"+(details?"\\n\\n"+details:"");
+   const details=visible.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+" · expected "+(r.expected??"")+" · got "+(r.actual||"(no output)")).join("\n");
+   $("#output").textContent=(data.accepted?"ACCEPTED":"NOT ACCEPTED")+" — "+data.passed+"/10 tests passed\nVisible: "+data.visiblePassed+"/3 passed\nHidden: "+data.hiddenPassed+"/7 passed"+(details?"\n\n"+details:"");
    $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/10 PASSED";
    $("#editorStatus").textContent=data.accepted?"All 10 test cases passed":"Some test cases failed";
    if(data.accepted){solved.add(current.id);updateStats();renderProblems();}
