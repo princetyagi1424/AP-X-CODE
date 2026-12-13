@@ -41,6 +41,11 @@ if (!app.includes("MIN_EDITOR_FONT_SIZE=12") || !app.includes("MAX_EDITOR_FONT_S
 if (app.includes("setModelLanguage(editor.getModel()") || app.includes("const questionId=current.id,language=editorLanguage,code=editor.getValue()")) throw new Error("The editor still reuses one mutable model across languages or drafts.");
 if (!app.includes("async function loadSubmissions") || !app.includes('action:"history"') || !app.includes('view==="submissions"')) throw new Error("Submission history client integration is missing.");
 if (!html.includes('data-view="submissions"') || !html.includes('id="submissionsView"') || !html.includes('id="submissionRows"')) throw new Error("My Submissions navigation or view is missing.");
+if (!html.includes('id="homeRankMedal"') || !html.includes('id="homeRankScore"') || !html.includes('id="homeRankHint"')) throw new Error("Homepage leaderboard rank card is missing.");
+if (!html.includes('<span>SCORE</span>') || html.includes('<span>SOLVED</span>')) throw new Error("Leaderboard must display score without solved-question counts.");
+if (!app.includes('select("user_id,display_name,solved_count")') || !app.includes('user.user_id===leaderboardUserId') || !app.includes("leaderboardUserRank")) throw new Error("Authenticated leaderboard identity/highlight logic is missing.");
+if (!app.includes("function rankBadgeMarkup(rank)") || !app.includes("rank-gold") || !app.includes("rank-silver") || !app.includes("rank-bronze") || !app.includes('leader-row-current')) throw new Error("Leaderboard podium medals/current-user styling is missing.");
+
 const schema = fs.readFileSync(path.join(root, "supabase", "schema.sql"), "utf8");
 if (!schema.includes("create table if not exists public.submission_history") || !schema.includes("source_code text not null") || !schema.includes("revoke all on table public.submission_history from anon, authenticated")) throw new Error("Private submission history schema or permissions are missing.");
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A server-only Supabase secret appears in frontend JavaScript.");
