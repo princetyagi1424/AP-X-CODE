@@ -5,6 +5,7 @@ const root = path.join(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+const edge = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
 const problems = bank.problems;
@@ -92,6 +93,13 @@ if (!app.includes("const baseCaseOnly=isBaseCaseEditor()") || !app.includes("bas
 if (!app.includes('autoClosingBrackets:"never"') || !app.includes('autoClosingQuotes:"never"') || !app.includes('autoSurround:"never"') || !app.includes('autoIndent:"none"') || !app.includes('trimAutoWhitespace:false')) throw new Error("Monaco must not inject paired characters or trim whitespace in a way that moves the cursor unexpectedly.");
 if (!app.includes("function restoreRejectedEditorEdit(model,changedValue)") || !app.includes("model.applyEdits(") || !app.includes("queueMicrotask(") || app.includes("model.setValue(acceptedEditorValue)")) throw new Error("Rejected Base Case edits must be restored without resetting the entire editor model or losing cursor selection.");
 if (!app.includes("restoredSelections") || !app.includes("editor.setSelections(restoredSelections)")) throw new Error("Base Case edit recovery must restore the cursor and selection at the corresponding document offsets.");
+
+if (!html.includes('id="topicFilter"') || !html.includes('id="statusFilter"') || !html.includes('id="librarySummary"') || !app.includes('spec?.statement') || !app.includes('$("#topicFilter").onchange=renderProblems') || !app.includes('$("#statusFilter").onchange=renderProblems')) throw new Error("Question search must cover statements and provide working topic/progress filters.");
+if (!html.includes('id="testcaseTab"') || !html.includes('id="testResultTab"') || !html.includes('id="customInput"') || !html.includes('id="runCustomBtn"') || !html.includes('id="sampleInputSelect"')) throw new Error("Custom testcase input and result tabs are missing.");
+if (!app.includes("function setOutputTab(tab)") || !app.includes("function restoreCustomInputDraft()") || !app.includes('$("#runCustomBtn").onclick=()=>runCode(false,$("#customInput").value)') || !app.includes("const sameQuestion=current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey")) throw new Error("Custom testcase flow or async judge navigation protection is missing.");
+if (!edge.includes("const hasCustomInput = Object.prototype.hasOwnProperty.call(body, \"customInput\")") || !edge.includes("body.customInput.length > 10000") || !edge.includes('mode: "custom-run"') || !edge.includes("const selectedTests: Pair[]")) throw new Error("Server-side custom input validation and isolated execution response are missing.");
+if (!edge.includes("const selectedTests: Pair[]") || !edge.includes("action === \"submit\" ? tests :") && !edge.includes("action === \"run\" ? tests.slice(0, 3) : tests")) throw new Error("Custom run must keep official sample and hidden submission test paths separate.");
+if (!html.includes('id="clearCustomInput"') || !app.includes('window.confirm("Reset your code to the starter template? Your current edits will be lost.")')) throw new Error("Destructive code reset must be confirmed and custom input must be clearable.");
 
 if (!html.includes('id="workspaceGrid"') || !html.includes('id="problemEditorSplitter"') || !html.includes('id="testResultsSplitter"')) throw new Error("Resizable problem, editor, and test-result splitter controls are missing.");
 if (!app.includes("function initializeWorkspaceResizers()") || !app.includes("WORKSPACE_LAYOUT_KEY") || !app.includes("initializeWorkspaceResizers();") || !app.includes("workspaceLayout.testResultsHeight")) throw new Error("Workspace splitters must initialize and persist user pane sizes.");
