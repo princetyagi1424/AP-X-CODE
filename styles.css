@@ -253,6 +253,13 @@ h1 em{font-style:normal;color:var(--primary)}
  .problem-row{grid-template-columns:22px minmax(0,1fr) 46px 44px}
  .problem-row b{font-size:11px}
  .workspace-mode .sample-io{grid-template-columns:1fr}
+ .workspace-mode .editor-toolbar{gap:4px;padding:0 6px}
+ .workspace-mode .editor-toolbar select{min-width:72px;max-width:76px}
+ .workspace-mode .font-size-control{gap:1px;padding:2px}
+ .workspace-mode .font-size-control button{width:24px;height:26px;font-size:11px}
+ .workspace-mode .font-size-control output{min-width:30px;font-size:9px}
+ .workspace-mode #resetCode{padding:6px}
+ .workspace-mode #resetCode small{display:none}
 }
 
 .auth-message{min-height:18px;margin:2px 0 8px;color:var(--danger);font-size:12px;line-height:1.5}
