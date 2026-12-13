@@ -28,13 +28,10 @@ function renderProblems(){
   const items=questions.filter(q=>q.topic===topic&&q.title.toLowerCase().includes(query)&&(difficulty==="all"||q.difficulty===difficulty));
   if(!items.length)return "";
   const completed=items.filter(q=>solved.has(q.id)).length;
-  const rows=items.map(q=>`<div class="problem-row" data-id="${q.id`" role="button" tabindex="0" aria-label="Open ${escapeHtml(q.title)`">
-   <span class="problem-index">${String(q.id).padStart(2,"0")`</span><b>${escapeHtml(q.title)`</b>
-   <span class="difficulty ${q.difficulty.toLowerCase()`">${q.difficulty`</span>
-   <span class="solved-tag">${solved.has(q.id)?"✓ Solved":"Solve →"`</span></div>`).join("");
-  return `<div class="topic-card"><div class="topic-head"><span class="topic-name">${escapeHtml(topic.toUpperCase())`</span><span class="topic-meta">${completed`/${items.length` completed</span></div><div class="topic-problems">${rows`</div></div>`;
+  const rows=items.map(q=>'<div class="problem-row" data-id="'+q.id+'" role="button" tabindex="0" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(q.id).padStart(2,"0")+'</span><b>'+escapeHtml(q.title)+'</b><span class="difficulty '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span><span class="solved-tag">'+(solved.has(q.id)?"✓ Solved":"Solve →")+'</span></div>').join("");
+  return '<div class="topic-card"><div class="topic-head"><span class="topic-name">'+escapeHtml(topic.toUpperCase())+'</span><span class="topic-meta">'+completed+'/'+items.length+' completed</span></div><div class="topic-problems">'+rows+'</div></div>';
  }).filter(Boolean);
- list.innerHTML=sections.length?sections.join(""):`<div class="empty-state"><b>No matching questions</b><p>Try a different search or difficulty filter.</p><button type="button" id="clearProblemFilters">Clear filters</button></div>`;
+ list.innerHTML=sections.length?sections.join(""):'<div class="empty-state"><b>No matching questions</b><p>Try a different search or difficulty filter.</p><button type="button" id="clearProblemFilters">Clear filters</button></div>';
  const clear=$("#clearProblemFilters");
  if(clear)clear.onclick=()=>{searchEl.value="";difficultyEl.value="all";renderProblems();searchEl.focus()};
  list.querySelectorAll(".problem-row").forEach(el=>{
