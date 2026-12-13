@@ -9,17 +9,13 @@ A LeetCode-inspired DSA practice platform with a standard-input / standard-outpu
 - Optional Supabase Google OAuth and shared leaderboard schema.
 - Local progress tracking for guest sessions.
 
-## Deploy
-Deploy this repository to Vercel. Add `PISTON_URL` as an environment variable pointing to a private Piston instance reachable by Vercel Functions. Optionally set `PISTON_API_KEY` if your runner is protected. Do not point this app at an untrusted public execution endpoint.
+## Code execution
+The Vercel API route forwards source code to the public Judge0 CE endpoint. Judge0 documents its public endpoint as suitable for small projects and testing, not guaranteed production use. It is rate-limited and may be unavailable. For durable production execution, deploy a private Judge0 instance or configure a managed provider.
 
-## Google login + shared leaderboard
-1. Create a free Supabase project.
-2. Run `supabase/schema.sql` in the SQL Editor.
-3. Enable Google under Authentication → Providers and configure the OAuth redirect URLs in Supabase and Google Cloud.
-4. In AP X CODE → Platform settings, enter the Supabase project URL and publishable (or legacy anon) key. Never use a service-role key in the browser.
+## Google login and leaderboard setup
+A dedicated Supabase project and Google OAuth client credentials are required. No unrelated Supabase project is reused. Run `supabase/schema.sql` in the dedicated project, enable Google under Authentication → Providers, configure Google OAuth origins and callback URLs, then enter the project URL and publishable key in Platform settings. Never put a service-role key in browser code.
 
-## Execution limitations
-The public Piston API became restricted on February 15, 2026. A private self-hosted runner is therefore required for reliable Java/Python/C execution. The current MVP has a compile/run proxy and visible console output; the verified 10-case judge, private per-question test bank, accepted-solution scoring and anti-cheat enforcement still need to be implemented before treating submissions as accepted. No hidden test data is shipped to the browser.
+The schema restricts browser-created submissions to `sample-run`; accepted leaderboard results must be written only by a trusted server-side judge. The current app does not award solved status from a compile/run.
 
-## Free-tier note
-Vercel and Supabase offer free tiers with quotas and limits; neither service guarantees unlimited usage. A self-hosted runner also needs a host. This repository does not intentionally enable paid services.
+## Question bank status
+The uploaded PDF supplies 34 question titles and topic grouping only. It does not contain full problem statements, input/output contracts, constraints, examples, or test vectors. Those details must be authored and verified before a real 10-case hidden judge can be enabled.
