@@ -54,8 +54,9 @@ create policy "Users can read own submissions" on public.submissions
 create policy "Users can create own sample runs" on public.submissions
   for insert to authenticated with check ((select auth.uid()) = user_id and status = 'sample-run');
 revoke all on table public.profiles from anon, authenticated;
-grant select on public.submissions to authenticated;
-grant insert on public.submissions to authenticated;
+revoke all on table public.submissions from public, anon, authenticated;
+grant select, insert on table public.submissions to authenticated;
+grant all on table public.submissions to service_role;
 
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -80,10 +81,11 @@ create table if not exists public.leaderboard_stats (
 );
 alter table public.leaderboard_stats enable row level security;
 drop policy if exists "Leaderboard stats are public" on public.leaderboard_stats;
-create policy "Leaderboard stats are public" on public.leaderboard_stats
-  for select to anon, authenticated using (true);
-revoke all on table public.leaderboard_stats from anon, authenticated;
-grant select on table public.leaderboard_stats to anon, authenticated;
+drop policy if exists "Direct leaderboard stats access blocked" on public.leaderboard_stats;
+create policy "Direct leaderboard stats access blocked" on public.leaderboard_stats
+  for all to anon, authenticated using (false) with check (false);
+revoke all on table public.leaderboard_stats from public, anon, authenticated;
+grant all on table public.leaderboard_stats to service_role;
 
 create or replace function public.refresh_leaderboard_user(p_user_id uuid)
 returns void language plpgsql security definer set search_path = public
