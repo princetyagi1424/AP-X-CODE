@@ -79,7 +79,7 @@ function applyWorkspaceLayout(grid){
 }
 function initializeWorkspaceResizers(){
  const grid=$("#workspaceGrid"),problemHandle=$("#problemEditorSplitter"),resultsHandle=$("#testResultsSplitter");
- const editorPanel=problemHandle?.nextElementSibling?.nextElementSibling;
+ const editorPanel=problemHandle?.nextElementSibling;
  if(!grid||!problemHandle||!resultsHandle||!editorPanel)return;
  const mobileQuery=window.matchMedia("(max-width:680px)");
  applyWorkspaceLayout(grid);
@@ -134,10 +134,10 @@ function initializeWorkspaceResizers(){
    document.removeEventListener("pointermove",move);
    document.removeEventListener("pointerup",finish);
    document.removeEventListener("pointercancel",finish);
-   document.body.classList.remove("workspace-resizing");
+   document.body.classList.remove("workspace-resizing","workspace-resizing-row","workspace-resizing-col");
    saveWorkspaceLayout();
   };
-  document.body.classList.add("workspace-resizing");
+  document.body.classList.add("workspace-resizing",mobile?"workspace-resizing-row":"workspace-resizing-col");
   document.addEventListener("pointermove",move);
   document.addEventListener("pointerup",finish,{once:true});
   document.addEventListener("pointercancel",finish,{once:true});
@@ -169,7 +169,7 @@ function initializeWorkspaceResizers(){
    document.body.classList.remove("workspace-resizing");
    saveWorkspaceLayout();
   };
-  document.body.classList.add("workspace-resizing");
+  document.body.classList.add("workspace-resizing","workspace-resizing-row");
   document.addEventListener("pointermove",move);
   document.addEventListener("pointerup",finish,{once:true});
   document.addEventListener("pointercancel",finish,{once:true});
