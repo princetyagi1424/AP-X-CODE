@@ -424,3 +424,5 @@ h1 em{font-style:normal;color:var(--primary)}
 
 .base-case-editable-line{background:rgba(34,197,94,.14);border-left:3px solid #16a34a}
 .base-case-editable-gutter{border-left:3px solid #16a34a}
+
+.base-case-placeholder{color:#94a3b8!important;opacity:.78;font-style:italic;pointer-events:none;user-select:none}
