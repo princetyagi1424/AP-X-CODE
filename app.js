@@ -124,7 +124,7 @@ function initializeWorkspaceResizers(){
   event.preventDefault();
   const mobile=mobileQuery.matches;
   const start=mobile?event.clientY:event.clientX;
-  const initial=mobile?grid.clientHeight*workspaceLayout.problemMobileHeight:grid.clientWidth*workspaceLayout.problemWidth/100;
+  const initial=mobile?(problemHandle.previousElementSibling?.getBoundingClientRect().height||grid.clientHeight*workspaceLayout.problemMobileHeight):grid.clientWidth*workspaceLayout.problemWidth/100;
   const move=moveEvent=>{
    const delta=(mobile?moveEvent.clientY:moveEvent.clientX)-start;
    if(mobile)setProblemHeightRatio((initial+delta)/Math.max(1,grid.clientHeight));
@@ -166,7 +166,7 @@ function initializeWorkspaceResizers(){
    document.removeEventListener("pointermove",move);
    document.removeEventListener("pointerup",finish);
    document.removeEventListener("pointercancel",finish);
-   document.body.classList.remove("workspace-resizing");
+   document.body.classList.remove("workspace-resizing","workspace-resizing-row","workspace-resizing-col");
    saveWorkspaceLayout();
   };
   document.body.classList.add("workspace-resizing","workspace-resizing-row");
