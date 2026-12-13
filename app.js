@@ -947,7 +947,7 @@ function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Mai
 
 
 const VERDICT_SOUND_URLS=Object.freeze({
- failed:"https://www.myinstants.com/media/sounds/asdasd_xyorzJ8.mp3",
+ failed:"https://www.myinstants.com/media/sounds/aayein-meme.mp3",
  success:"https://www.myinstants.com/media/sounds/anime-wow-sound-effect.mp3"
 });
 const verdictAudioPlayers=new Map();

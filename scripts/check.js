@@ -149,11 +149,11 @@ if (!app.includes("function formatBraceCode(") || !app.includes("function format
 
 
 if (!app.includes("function warmVerdictAudio()") || !app.includes("function playVerdictSound(kind)") || !app.includes("function triggerSpideyCelebration()")) throw new Error("Verdict sound or 10/10 celebration integration is missing.");
-if (!app.includes("asdasd_xyorzJ8.mp3") || !app.includes("anime-wow-sound-effect.mp3") || !app.includes("Number(data.passed)===3") || !app.includes("Number(data.passed)===10")) throw new Error("Run/Submit verdict sounds are not mapped to the correct complete testcase counts.");
+if (!app.includes("aayein-meme.mp3") || !app.includes("anime-wow-sound-effect.mp3") || !app.includes("Number(data.passed)===3") || !app.includes("Number(data.passed)===10")) throw new Error("Run/Submit verdict sounds are not mapped to the correct complete testcase counts.");
 if (!app.includes("if(!customRun)warmVerdictAudio()") || !app.includes("if(!customRun&&Array.isArray(data.results))")) throw new Error("Custom-input execution must not trigger testcase verdict sounds.");
 if (!css.includes(".apx-spidey-overlay{") || !css.includes("@keyframes apxSpideyWebDrop") || !css.includes("@keyframes apxSpideyRise")) throw new Error("Rope-first upward Spider-Man animation styles are missing.");
-if (!app.includes("/assets/spider-hang.webp?v=verdict-effects-20261214-04") || !html.includes("app.js?v=verdict-effects-20261214-04")) throw new Error("Spider-Man asset or app cache version is missing.");
-if (!html.includes("styles.css?v=verdict-effects-20261214-04")) throw new Error("Stylesheet cache version was not refreshed.");
+if (!app.includes("/assets/spider-hang.webp?v=verdict-effects-20261214-05") || !html.includes("app.js?v=verdict-effects-20261214-05")) throw new Error("Spider-Man asset or app cache version is missing.");
+if (!html.includes("styles.css?v=verdict-effects-20261214-05")) throw new Error("Stylesheet cache version was not refreshed.");
 
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, and no service-role key in frontend.");
 
