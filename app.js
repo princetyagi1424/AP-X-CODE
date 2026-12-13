@@ -13,12 +13,20 @@ const groups=[
 const questions=groups.flatMap(([topic,names])=>names.map((title,i)=>({topic,title,difficulty: /Rotate Array|Find All Numbers|Valid Parentheses|Daily Temperatures|Next Greater|Container With|Two Sum|Find First and Last|Linked List Cycle|Reverse Linked List/.test(title)?"Medium":"Easy"})));
 let seq=0;questions.forEach(q=>q.id=++seq);
 const $=s=>document.querySelector(s);
-function readStoredSolved(){
- try{const value=JSON.parse(localStorage.getItem("apx-solved")||"[]");return new Set(Array.isArray(value)?value.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[])}catch{return new Set()}
+function readStoredSolved(userId){
+ if(!userId)return new Set();
+ try{
+  const value=JSON.parse(localStorage.getItem("apx-solved-"+userId)||"[]");
+  return new Set(Array.isArray(value)?value.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[]);
+ }catch{return new Set()}
 }
-function persistSolved(){try{localStorage.setItem("apx-solved",JSON.stringify([...solved]))}catch(error){console.warn("Local progress storage unavailable:",error)}}
+function persistSolved(){
+ if(!session?.uid)return;
+ try{localStorage.setItem("apx-solved-"+session.uid,JSON.stringify([...solved]))}
+ catch(error){console.warn("Local progress storage unavailable:",error)}
+}
 let current=null,editor=null,client=null,session=null,firebaseAuth=null;
-let solved=readStoredSolved(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false;
+let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 function renderProblems(){
  const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
@@ -168,7 +176,7 @@ async function updateUser(user,revision){
  avatar.innerHTML=user?.photoURL?'<img src="'+escapeHtml(user.photoURL)+'" alt="">':escapeHtml(name.slice(0,1).toUpperCase()||"G");
  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
- solved=new Set();updateStats();renderProblems();
+ solved=readStoredSolved(user?.uid);updateStats();renderProblems();
  if(!user)return;
  try{
   const token=await user.getIdToken();
