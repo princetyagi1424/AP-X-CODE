@@ -126,7 +126,9 @@ let acceptedEditorValue="",restoringLockedEdit=false,baseCaseDecorations=[];
 function isBaseCaseEditor(){return Boolean(current&&BASE_CASE_QUESTION_IDS.has(current.id))}
 function updateBaseCaseEditorUI(){
  const hint=$("#editorModeHint"),enabled=isBaseCaseEditor();
- if(hint){hint.textContent=enabled?(baseCaseTemplateFor(current.id,editorLanguage)?"BASE CASE ONLY · REST OF CODE LOCKED":"BASE CASE TEMPLATE UNAVAILABLE · REFRESH"):"Write your solution";hint.classList.toggle("base-case-mode",enabled)}
+ if(hint){const ready=Boolean(enabled&&baseCaseTemplateFor(current.id,editorLanguage));hint.textContent=enabled?(ready?"BASE CASE ONLY":"TEMPLATE NOT LOADED · REFRESH"):"Write your solution";hint.classList.toggle("base-case-mode",ready);hint.classList.toggle("base-case-error",enabled&&!ready)}
+ const help=$("#baseCaseHelp");
+ if(help){const ready=Boolean(enabled&&baseCaseTemplateFor(current.id,editorLanguage));help.classList.toggle("hidden",!enabled);help.classList.toggle("base-case-error",enabled&&!ready);help.textContent=!enabled?"":ready?"Edit the green-highlighted Base Case only. All remaining code is locked.":"The Base Case template could not load. Refresh the page before coding."}
  if(!editor||!editor.getModel())return;
  const model=editor.getModel(),decorations=[];
  if(enabled){
