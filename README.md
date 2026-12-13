@@ -1,21 +1,32 @@
 # AP X CODE
 
-A LeetCode-inspired DSA practice platform with a standard-input / standard-output coding model (not LeetCode return-function signatures).
+A lightweight DSA practice platform for Java, Python 3 and C with stdin/stdout execution.
 
 ## Included
-- All 34 questions from the uploaded DSA End Term sheet, grouped into its 10 topics.
-- Java, Python 3 and C editor templates with Monaco Editor.
-- Code execution API proxy designed for a self-hosted Piston runner.
-- Optional Supabase Google OAuth and shared leaderboard schema.
-- Local progress tracking for guest sessions.
+- 34 questions from the supplied DSA End Term topic-wise title sheet, grouped into 10 topics.
+- Platform-authored standalone problem statements, I/O contracts, examples and two judge cases per problem. The supplied PDF contained titles only; these expanded specifications are not represented as official university statements.
+- Monaco editor, stdin/stdout runner, and authenticated submission flow.
+- Supabase Auth, per-user accepted progress, and a public aggregate leaderboard.
+- Trusted Supabase Edge Function judge. Test inputs/expected outputs are held server-side; accepted records are written using the Edge Function's service-role environment, never from the browser.
+- RLS prevents users from inserting accepted submissions directly.
 
-## Code execution
-The Vercel API route forwards source code to the public Judge0 CE endpoint. Judge0 documents its public endpoint as suitable for small projects and testing, not guaranteed production use. It is rate-limited and may be unavailable. For durable production execution, deploy a private Judge0 instance or configure a managed provider.
+## Local development
+```bash
+npm run dev
+```
 
-## Google login and leaderboard setup
-A dedicated Supabase project and Google OAuth client credentials are required. No unrelated Supabase project is reused. Run `supabase/schema.sql` in the dedicated project, enable Google under Authentication → Providers, configure Google OAuth origins and callback URLs, then enter the project URL and publishable key in Platform settings. Never put a service-role key in browser code.
+## Backend
+Project URL: `https://nzxmpzswpffceptefyjz.supabase.co`
 
-The schema restricts browser-created submissions to `sample-run`; accepted leaderboard results must be written only by a trusted server-side judge. The current app does not award solved status from a compile/run.
+The `judge` Edge Function is deployed with JWT verification enabled. It uses Supabase's injected `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` environment variables and calls the public Judge0 CE endpoint for Java 62, Python 71 and C 50.
 
-## Question bank status
-The uploaded PDF supplies 34 question titles and topic grouping only. It does not contain full problem statements, input/output contracts, constraints, examples, or test vectors. Those details must be authored and verified before a real 10-case hidden judge can be enabled.
+Run `supabase/schema.sql` on a fresh project. The production project already has the schema and the secure `leaderboard_rows()` aggregate RPC applied.
+
+## Authentication
+Email magic-link sign-in uses Supabase Auth. Google sign-in requires a Google OAuth Client ID and Client Secret created in a Google Cloud project and configured in Supabase Authentication → Providers → Google, plus the Supabase callback URL in Google Cloud. Those owner-specific credentials cannot be fabricated or provisioned without account access.
+
+## Important free-tier limitations
+- The app does not provision paid infrastructure or require a payment card in its current configuration.
+- Judge0 CE's public hosted endpoint is third-party infrastructure, has no uptime or unlimited-use guarantee, and may rate-limit or become unavailable.
+- Supabase and Vercel free tiers have quotas and may pause or restrict projects after their free allowances. Zero cost cannot mean unlimited execution or guaranteed uptime.
+- Two server-side test cases are currently configured per problem. Expand and validate the test bank before treating this as a production competitive-programming judge.
