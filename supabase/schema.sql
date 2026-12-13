@@ -22,6 +22,26 @@ drop index if exists public.submissions_user_question_idx;
 create unique index if not exists submissions_user_question_unique
   on public.submissions(user_id, question_id);
 
+-- Private per-attempt history. Only the trusted Judge Edge Function (service_role)
+-- can read or write these source-code records; never expose them through the browser Data API.
+create table if not exists public.submission_history (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  question_id integer not null check (question_id between 1 and 34),
+  language text not null check (language in ('java','python','c')),
+  source_code text not null check (char_length(source_code) between 1 and 20000),
+  verdict text not null check (verdict in ('Accepted','Wrong Answer','Compilation Error','Runtime Error','Time Limit Exceeded')),
+  passed_tests integer not null check (passed_tests between 0 and 10),
+  total_tests integer not null default 10 check (total_tests = 10),
+  created_at timestamptz not null default now()
+);
+create index if not exists submission_history_user_created_idx
+  on public.submission_history(user_id, created_at desc, id desc);
+alter table public.submission_history enable row level security;
+revoke all on table public.submission_history from anon, authenticated;
+grant all on table public.submission_history to service_role;
+grant usage, select on sequence public.submission_history_id_seq to service_role;
+
 alter table public.profiles enable row level security;
 alter table public.submissions enable row level security;
 drop policy if exists "Profiles are publicly readable" on public.profiles;
