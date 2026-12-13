@@ -35,6 +35,7 @@ async function configureSupabase(){
 }
 async function updateUser(){
  const user=session;
+ if(!user){solved=new Set();localStorage.removeItem("apx-solved");updateStats();renderProblems();}
  const name=user?.displayName||user?.email||"Guest mode";
  $("#userMini").querySelector("b").textContent=name;
  $("#userMini").querySelector("small").textContent=user?"Signed in with Google · progress synced":"Sign in to sync progress";
