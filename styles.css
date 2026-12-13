@@ -288,3 +288,33 @@ h1 em{font-style:normal;color:var(--primary)}
 .profile-upload-btn:hover,.profile-reset-btn:hover{border-color:#93c5fd;color:var(--primary)}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 @media(max-width:680px){.profile-image-editor{align-items:flex-start}.profile-preview-wrap{width:76px;height:76px}}
+
+.problem-title-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.study-actions{display:flex;align-items:center;gap:7px}
+.study-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--text-soft);border-radius:7px;padding:7px 12px;font-size:12px;font-weight:700;transition:background .15s,border-color .15s,color .15s}
+.study-btn:hover,.study-btn.active{background:var(--primary-soft);border-color:#bfdbfe;color:var(--primary)}
+.study-btn:focus-visible,.study-tool-btn:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.study-panel{margin:12px 0 18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fbfdff;color:var(--text-soft);font-size:13px;line-height:1.6;overflow:hidden}
+.study-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.study-panel-head>div:first-child{display:grid;gap:2px}
+.study-panel-head b{color:var(--text);font-size:13px}
+.study-kicker{font-size:9px;letter-spacing:1px;font-weight:800;color:var(--primary)}
+.study-hint{margin:0;color:var(--text);font-size:13px;line-height:1.7}
+.study-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.study-meta span{display:grid;gap:2px;min-width:110px;padding:8px 10px;border-radius:7px;background:#f1f5f9;font-size:11px;color:var(--text-soft)}
+.study-meta b{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.study-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.study-tool-btn{border:1px solid var(--line-strong);border-radius:6px;padding:6px 9px;background:#fff;color:var(--text-soft);font-size:10px;font-weight:700}
+.study-tool-btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.study-code{max-height:360px;overflow:auto;margin:12px 0 0;padding:13px;border-radius:8px;background:#0f172a;color:#e2e8f0;font:11px/1.6 "JetBrains Mono",monospace;tab-size:4;white-space:pre;overflow-wrap:normal}
+.study-code code{font:inherit}
+.study-footnote{margin:9px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.study-error{color:var(--danger);font-size:12px}
+@media(max-width:640px){
+ .problem-title-top{align-items:flex-start;flex-direction:column}
+ .study-actions{width:100%}
+ .study-btn{flex:1}
+ .study-panel-head{align-items:flex-start;flex-direction:column}
+ .study-tools{justify-content:flex-start}
+ .study-code{max-height:300px;font-size:10px}
+}
