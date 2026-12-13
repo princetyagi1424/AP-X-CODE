@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "languageOrder": [
+    "java",
+    "python",
+    "c"
+  ],
+  "solutions": [
+    {
+      "id": 1,
+      "hint": "Non-zero elements ko ek pointer se left side pack karo. Baaki positions ko zero se fill kar do.",
+      "approach": "Stable two-pointer compaction",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n\n        int write = 0;\n        for (int x : a) {\n            if (x != 0) a[write++] = x;\n        }\n        while (write < n) a[write++] = 0;\n\n        for (int i = 0; i < n; i++) {\n            if (i > 0) System.out.print(\" \");\n            System.out.print(a[i]);\n        }\n        System.out.println();\n    }\n}",
+        "python": "n = int(input())\na = list(map(int, input().split()))\nwrite = 0\nfor x in a:\n    if x != 0:\n        a[write] = x\n        write += 1\nwhile write < n:\n    a[write] = 0\n    write += 1\nprint(*a)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n * sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int write = 0;\n    for (int i = 0; i < n; i++) if (a[i] != 0) a[write++] = a[i];\n    while (write < n) a[write++] = 0;\n    for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", a[i]);\n    printf(\"\\n\");\n    free(a);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 2,
+      "hint": "Ek hi pass mein largest aur second-largest distinct value maintain karo. Duplicate maximum ko second largest mat maan-na.",
+      "approach": "Two distinct maxima",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long first = Long.MIN_VALUE, second = Long.MIN_VALUE;\n        for (int i = 0; i < n; i++) {\n            long x = sc.nextLong();\n            if (x > first) {\n                second = first;\n                first = x;\n            } else if (x < first && x > second) {\n                second = x;\n            }\n        }\n        System.out.println(second == Long.MIN_VALUE ? -1 : second);\n    }\n}",
+        "python": "n = int(input())\na = list(map(int, input().split()))\nfirst = second = None\nfor x in a:\n    if first is None or x > first:\n        if x != first:\n            second = first\n        first = x\n    elif x < first and (second is None or x > second):\n        second = x\nprint(second if second is not None else -1)",
+        "c": "#include <stdio.h>\n#include <limits.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    long long first = LLONG_MIN, second = LLONG_MIN, x;\n    for (int i = 0; i < n; i++) {\n        scanf(\"%lld\", &x);\n        if (x > first) { second = first; first = x; }\n        else if (x < first && x > second) second = x;\n    }\n    printf(\"%lld\\n\", second == LLONG_MIN ? -1LL : second);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 3,
+      "hint": "Har value ki frequency count karo. Sirf frequency exactly 2 wale values print karo; sorted order ke liye sort ya ordered map use karo.",
+      "approach": "Frequency counting + sorting",
+      "complexity": "Time O(n log n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Arrays.sort(a);\n        StringBuilder out = new StringBuilder();\n        for (int i = 0; i < n;) {\n            int j = i + 1;\n            while (j < n && a[j] == a[i]) j++;\n            if (j - i == 2) {\n                if (out.length() > 0) out.append(' ');\n                out.append(a[i]);\n            }\n            i = j;\n        }\n        System.out.println(out.length() == 0 ? \"-1\" : out);\n    }\n}",
+        "python": "from collections import Counter\nn = int(input())\na = list(map(int, input().split()))\nans = sorted(x for x, count in Counter(a).items() if count == 2)\nprint(*(ans if ans else [-1]))",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint cmp(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n * sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    qsort(a, (size_t)n, sizeof(int), cmp);\n    int printed = 0;\n    for (int i = 0; i < n;) {\n        int j = i + 1;\n        while (j < n && a[j] == a[i]) j++;\n        if (j - i == 2) printf(\"%s%d\", printed++ ? \" \" : \"\", a[i]);\n        i = j;\n    }\n    if (!printed) printf(\"-1\");\n    printf(\"\\n\");\n    free(a);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 4,
+      "hint": "k ko n se modulo karo. Array ke last k elements pehle aayenge; baaki elements unke baad.",
+      "approach": "Right rotation using split/reversal",
+      "complexity": "Time O(n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long k = sc.nextLong();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        if (n > 0) {\n            int shift = (int)(((k % n) + n) % n);\n            int[] result = new int[n];\n            for (int i = 0; i < n; i++) result[(i + shift) % n] = a[i];\n            a = result;\n        }\n        for (int i = 0; i < n; i++) System.out.print((i > 0 ? \" \" : \"\") + a[i]);\n        System.out.println();\n    }\n}",
+        "python": "n, k = map(int, input().split())\na = list(map(int, input().split()))\nif n:\n    k %= n\n    a = a[-k:] + a[:-k] if k else a\nprint(*a)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    long long k;\n    if (scanf(\"%d %lld\", &n, &k) != 2) return 0;\n    int *a = malloc((size_t)n * sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    if (n > 0) {\n        int shift = (int)((k % n + n) % n);\n        for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", a[(i - shift + n) % n]);\n    }\n    printf(\"\\n\");\n    free(a);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 5,
+      "hint": "Pehle poori string ki character frequency count karo. Phir original order mein pehla character jiska count 1 ho, wahi answer hai.",
+      "approach": "Frequency array + second scan",
+      "complexity": "Time O(n), Space O(1) for ASCII",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int[] freq = new int[65536];\n        for (int i = 0; i < s.length(); i++) freq[s.charAt(i)]++;\n        for (int i = 0; i < s.length(); i++) {\n            if (freq[s.charAt(i)] == 1) {\n                System.out.println(s.charAt(i));\n                return;\n            }\n        }\n        System.out.println(\"-1\");\n    }\n}",
+        "python": "from collections import Counter\ns = input().strip()\nfreq = Counter(s)\nfor ch in s:\n    if freq[ch] == 1:\n        print(ch)\n        break\nelse:\n    print(-1)",
+        "c": "#include <stdio.h>\nint main(void) {\n    char s[1000005];\n    int freq[256] = {0};\n    if (scanf(\"%1000000s\", s) != 1) return 0;\n    for (int i = 0; s[i]; i++) freq[(unsigned char)s[i]]++;\n    for (int i = 0; s[i]; i++) {\n        if (freq[(unsigned char)s[i]] == 1) { printf(\"%c\\n\", s[i]); return 0; }\n    }\n    printf(\"-1\\n\");\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 6,
+      "hint": "Sirf alphabet characters consider karo. a, e, i, o, u vowels hain; baaki English letters consonants hain. Spaces/digits ignore karo.",
+      "approach": "Single string scan",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine();\n        int vowels = 0, consonants = 0;\n        for (char ch : s.toCharArray()) {\n            if (Character.isLetter(ch)) {\n                char c = Character.toLowerCase(ch);\n                if (\"aeiou\".indexOf(c) >= 0) vowels++;\n                else consonants++;\n            }\n        }\n        System.out.println(vowels + \" \" + consonants);\n    }\n}",
+        "python": "s = input()\nvowels = consonants = 0\nfor ch in s:\n    if ch.isascii() and ch.isalpha():\n        if ch.lower() in \"aeiou\":\n            vowels += 1\n        else:\n            consonants += 1\nprint(vowels, consonants)",
+        "c": "#include <stdio.h>\n#include <ctype.h>\nint main(void) {\n    char s[1000005];\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    int vowels = 0, consonants = 0;\n    for (int i = 0; s[i]; i++) {\n        unsigned char ch = (unsigned char)s[i];\n        if (isalpha(ch)) {\n            ch = (unsigned char)tolower(ch);\n            if (ch=='a'||ch=='e'||ch=='i'||ch=='o'||ch=='u') vowels++;\n            else consonants++;\n        }\n    }\n    printf(\"%d %d\\n\", vowels, consonants);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 7,
+      "hint": "Dono ends se pointers chalao. Non-alphanumeric characters skip karo aur compare karne se pehle lowercase use karo.",
+      "approach": "Two pointers",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine();\n        int l = 0, r = s.length() - 1;\n        boolean ok = true;\n        while (l < r) {\n            while (l < r && !Character.isLetterOrDigit(s.charAt(l))) l++;\n            while (l < r && !Character.isLetterOrDigit(s.charAt(r))) r--;\n            if (Character.toLowerCase(s.charAt(l)) != Character.toLowerCase(s.charAt(r))) {\n                ok = false;\n                break;\n            }\n            l++; r--;\n        }\n        System.out.println(ok ? \"true\" : \"false\");\n    }\n}",
+        "python": "import re\ns = re.sub(r\"[^A-Za-z0-9]\", \"\", input().lower())\nprint(\"true\" if s == s[::-1] else \"false\")",
+        "c": "#include <stdio.h>\n#include <ctype.h>\n#include <string.h>\nint main(void) {\n    char s[1000005];\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    int l = 0, r = (int)strlen(s) - 1, ok = 1;\n    while (l < r) {\n        while (l < r && !isalnum((unsigned char)s[l])) l++;\n        while (l < r && !isalnum((unsigned char)s[r])) r--;\n        if (tolower((unsigned char)s[l]) != tolower((unsigned char)s[r])) { ok = 0; break; }\n        l++; r--;\n    }\n    printf(\"%s\\n\", ok ? \"true\" : \"false\");\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 8,
+      "hint": "Har index par next 3-character window check karo. Window valid tabhi hai jab teeno characters pairwise different hon.",
+      "approach": "Fixed-size sliding window",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int count = 0;\n        for (int i = 0; i + 2 < s.length(); i++) {\n            char a = s.charAt(i), b = s.charAt(i + 1), c = s.charAt(i + 2);\n            if (a != b && a != c && b != c) count++;\n        }\n        System.out.println(count);\n    }\n}",
+        "python": "s = input().strip()\ncount = 0\nfor i in range(len(s) - 2):\n    if len(set(s[i:i + 3])) == 3:\n        count += 1\nprint(count)",
+        "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[1000005];\n    if (scanf(\"%1000000s\", s) != 1) return 0;\n    int n = (int)strlen(s), count = 0;\n    for (int i = 0; i + 2 < n; i++)\n        if (s[i] != s[i+1] && s[i] != s[i+2] && s[i+1] != s[i+2]) count++;\n    printf(\"%d\\n\", count);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 9,
+      "hint": "Digits ka sum recursively calculate karo. Jab number single digit ho jaye, wahi return karo. 0 ka answer 0 hai.",
+      "approach": "Recursive digit sum",
+      "complexity": "Time O(log n), Space O(log n) recursion",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static long addDigits(long n) {\n        if (n < 10) return n;\n        long sum = 0;\n        while (n > 0) { sum += n % 10; n /= 10; }\n        return addDigits(sum);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(addDigits(sc.nextLong()));\n    }\n}",
+        "python": "def add_digits(n):\n    if n < 10:\n        return n\n    return add_digits(sum(int(d) for d in str(n)))\nprint(add_digits(int(input())))",
+        "c": "#include <stdio.h>\nlong long addDigits(long long n) {\n    if (n < 10) return n;\n    long long sum = 0;\n    while (n > 0) { sum += n % 10; n /= 10; }\n    return addDigits(sum);\n}\nint main(void) {\n    long long n;\n    if (scanf(\"%lld\", &n) != 1) return 0;\n    printf(\"%lld\\n\", addDigits(n));\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 10,
+      "hint": "Base case n=0 ya n=1 ke liye 1 return karo. Warna n * factorial(n-1) calculate karo.",
+      "approach": "Recursive factorial",
+      "complexity": "Time O(n), Space O(n) recursion; n <= 20",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static long factorial(int n) {\n        if (n <= 1) return 1L;\n        return n * factorial(n - 1);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(factorial(sc.nextInt()));\n    }\n}",
+        "python": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\nprint(factorial(int(input())))",
+        "c": "#include <stdio.h>\nunsigned long long factorial(int n) {\n    if (n <= 1) return 1ULL;\n    return (unsigned long long)n * factorial(n - 1);\n}\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    printf(\"%llu\\n\", factorial(n));\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 11,
+      "hint": "Agar n 1 hai to true. Agar n positive nahi hai ya 3 se divisible nahi hai to false; warna n/3 par recursion chalao.",
+      "approach": "Recursive division by 3",
+      "complexity": "Time O(log3 n), Space O(log n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static boolean isPowerOfThree(long n) {\n        if (n == 1) return true;\n        if (n <= 0 || n % 3 != 0) return false;\n        return isPowerOfThree(n / 3);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(isPowerOfThree(sc.nextLong()) ? \"true\" : \"false\");\n    }\n}",
+        "python": "def is_power_of_three(n):\n    if n == 1:\n        return True\n    if n <= 0 or n % 3 != 0:\n        return False\n    return is_power_of_three(n // 3)\nprint(str(is_power_of_three(int(input()))).lower())",
+        "c": "#include <stdio.h>\nint isPowerOfThree(long long n) {\n    if (n == 1) return 1;\n    if (n <= 0 || n % 3 != 0) return 0;\n    return isPowerOfThree(n / 3);\n}\nint main(void) {\n    long long n;\n    if (scanf(\"%lld\", &n) != 1) return 0;\n    printf(\"%s\\n\", isPowerOfThree(n) ? \"true\" : \"false\");\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 12,
+      "hint": "Har adjacent pair check karo: agar a[i] > a[i+1] mila to sorted nahi hai. Recursive check mein index aage badhao.",
+      "approach": "Recursive adjacent comparison",
+      "complexity": "Time O(n), Space O(n) recursion",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static boolean sorted(int[] a, int i) {\n        if (i >= a.length - 1) return true;\n        if (a[i] > a[i + 1]) return false;\n        return sorted(a, i + 1);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        System.out.println(sorted(a, 0) ? \"true\" : \"false\");\n    }\n}",
+        "python": "def is_sorted(a, i=0):\n    if i >= len(a) - 1:\n        return True\n    if a[i] > a[i + 1]:\n        return False\n    return is_sorted(a, i + 1)\nn = int(input())\na = list(map(int, input().split())) if n else []\nprint(str(is_sorted(a)).lower())",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint isSorted(const int *a, int n, int i) {\n    if (i >= n - 1) return 1;\n    if (a[i] > a[i + 1]) return 0;\n    return isSorted(a, n, i + 1);\n}\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n * sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%s\\n\", isSorted(a, n, 0) ? \"true\" : \"false\");\n    free(a);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 13,
+      "hint": "Left pointer ko next vowel tak aur right pointer ko previous vowel tak move karo. Dono vowels swap karke pointers andar lao.",
+      "approach": "Two pointers over vowel positions",
+      "complexity": "Time O(n), Space O(n) for mutable string",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static boolean vowel(char c) { return \"aeiouAEIOU\".indexOf(c) >= 0; }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        char[] a = sc.nextLine().toCharArray();\n        int l = 0, r = a.length - 1;\n        while (l < r) {\n            while (l < r && !vowel(a[l])) l++;\n            while (l < r && !vowel(a[r])) r--;\n            char temp = a[l]; a[l] = a[r]; a[r] = temp;\n            l++; r--;\n        }\n        System.out.println(new String(a));\n    }\n}",
+        "python": "s = list(input())\nvowels = set(\"aeiouAEIOU\")\nleft, right = 0, len(s) - 1\nwhile left < right:\n    while left < right and s[left] not in vowels:\n        left += 1\n    while left < right and s[right] not in vowels:\n        right -= 1\n    s[left], s[right] = s[right], s[left]\n    left += 1\n    right -= 1\nprint(\"\".join(s))",
+        "c": "#include <stdio.h>\n#include <string.h>\nint vowel(char c) {\n    return c=='a'||c=='e'||c=='i'||c=='o'||c=='u'||\n           c=='A'||c=='E'||c=='I'||c=='O'||c=='U';\n}\nint main(void) {\n    char s[1000005];\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    size_t len = strcspn(s, \"\\r\\n\");\n    s[len] = '\\0';\n    int l = 0, r = (int)len - 1;\n    while (l < r) {\n        while (l < r && !vowel(s[l])) l++;\n        while (l < r && !vowel(s[r])) r--;\n        char temp = s[l]; s[l] = s[r]; s[r] = temp;\n        l++; r--;\n    }\n    puts(s);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 14,
+      "hint": "Har string ko stack se process karo. '#' aaye to stack ka last character remove karo, agar present ho.",
+      "approach": "Stack-based backspace simulation",
+      "complexity": "Time O(n + m), Space O(n + m)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static String build(String s) {\n        StringBuilder st = new StringBuilder();\n        for (char c : s.toCharArray()) {\n            if (c == '#') {\n                if (st.length() > 0) st.deleteCharAt(st.length() - 1);\n            } else st.append(c);\n        }\n        return st.toString();\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String a = sc.nextLine();\n        String b = sc.nextLine();\n        System.out.println(build(a).equals(build(b)) ? \"true\" : \"false\");\n    }\n}",
+        "python": "def build(s):\n    stack = []\n    for ch in s:\n        if ch == \"#\":\n            if stack:\n                stack.pop()\n        else:\n            stack.append(ch)\n    return \"\".join(stack)\na = input()\nb = input()\nprint(str(build(a) == build(b)).lower())",
+        "c": "#include <stdio.h>\n#include <string.h>\nvoid build(const char *s, char *out) {\n    int top = 0;\n    for (int i = 0; s[i]; i++) {\n        if (s[i] == '\\n' || s[i] == '\\r') continue;\n        if (s[i] == '#') { if (top > 0) top--; }\n        else out[top++] = s[i];\n    }\n    out[top] = '\\0';\n}\nint main(void) {\n    char a[1000005], b[1000005], x[1000005], y[1000005];\n    if (!fgets(a, sizeof(a), stdin)) return 0;\n    if (!fgets(b, sizeof(b), stdin)) b[0] = '\\0';\n    build(a, x); build(b, y);\n    printf(\"%s\\n\", strcmp(x, y) == 0 ? \"true\" : \"false\");\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 15,
+      "hint": "Opening bracket stack mein push karo. Closing bracket ke liye top opening bracket exact matching hona chahiye.",
+      "approach": "Stack with matching bracket map",
+      "complexity": "Time O(n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        Deque<Character> st = new ArrayDeque<>();\n        boolean ok = true;\n        for (char c : s.toCharArray()) {\n            if (c == '(' || c == '[' || c == '{') st.push(c);\n            else {\n                if (st.isEmpty()) { ok = false; break; }\n                char open = st.pop();\n                if ((c == ')' && open != '(') || (c == ']' && open != '[') || (c == '}' && open != '{')) {\n                    ok = false; break;\n                }\n            }\n        }\n        System.out.println(ok && st.isEmpty() ? \"true\" : \"false\");\n    }\n}",
+        "python": "s = input().strip()\nstack = []\nmatch = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\nvalid = True\nfor ch in s:\n    if ch in \"([{\":\n        stack.append(ch)\n    elif not stack or stack.pop() != match.get(ch):\n        valid = False\n        break\nprint(\"true\" if valid and not stack else \"false\")",
+        "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[1000005], st[1000005];\n    if (scanf(\"%1000000s\", s) != 1) return 0;\n    int top = 0, ok = 1;\n    for (int i = 0; s[i]; i++) {\n        char c = s[i];\n        if (c=='('||c=='['||c=='{') st[top++] = c;\n        else {\n            if (top == 0) { ok = 0; break; }\n            char o = st[--top];\n            if (!((c==')'&&o=='(')||(c==']'&&o=='[')||(c=='}'&&o=='{'))) { ok = 0; break; }\n        }\n    }\n    printf(\"%s\\n\", ok && top == 0 ? \"true\" : \"false\");\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 16,
+      "hint": "Stack use karo: current character top ke equal ho to pop, warna push. End mein stack hi final string hai.",
+      "approach": "Character stack",
+      "complexity": "Time O(n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        StringBuilder st = new StringBuilder();\n        for (char c : s.toCharArray()) {\n            int len = st.length();\n            if (len > 0 && st.charAt(len - 1) == c) st.deleteCharAt(len - 1);\n            else st.append(c);\n        }\n        System.out.println(st.length() == 0 ? \"Empty\" : st.toString());\n    }\n}",
+        "python": "s = input().strip()\nstack = []\nfor ch in s:\n    if stack and stack[-1] == ch:\n        stack.pop()\n    else:\n        stack.append(ch)\nprint(\"\".join(stack) if stack else \"Empty\")",
+        "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[1000005], st[1000005];\n    if (scanf(\"%1000000s\", s) != 1) return 0;\n    int top = 0;\n    for (int i = 0; s[i]; i++) {\n        if (top > 0 && st[top - 1] == s[i]) top--;\n        else st[top++] = s[i];\n    }\n    if (top == 0) puts(\"Empty\");\n    else { st[top] = '\\0'; puts(st); }\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 17,
+      "hint": "Score stack maintain karo. C = pop, D = top*2 push, + = top two ka sum push, integer = push.",
+      "approach": "Stack simulation of operations",
+      "complexity": "Time O(n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        Deque<Long> st = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) {\n            String op = sc.next();\n            if (op.equals(\"C\")) st.pop();\n            else if (op.equals(\"D\")) st.push(st.peek() * 2);\n            else if (op.equals(\"+\")) {\n                long first = st.pop();\n                long second = st.peek();\n                st.push(first);\n                st.push(first + second);\n            } else st.push(Long.parseLong(op));\n        }\n        long sum = 0;\n        for (long x : st) sum += x;\n        System.out.println(sum);\n    }\n}",
+        "python": "n = int(input())\nstack = []\nfor op in input().split():\n    if op == \"C\":\n        stack.pop()\n    elif op == \"D\":\n        stack.append(2 * stack[-1])\n    elif op == \"+\":\n        stack.append(stack[-1] + stack[-2])\n    else:\n        stack.append(int(op))\nprint(sum(stack))",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    long long *st = malloc((size_t)(n + 2) * sizeof(long long));\n    if (!st) return 1;\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        char op[64]; scanf(\"%63s\", op);\n        if (strcmp(op, \"C\") == 0) top--;\n        else if (strcmp(op, \"D\") == 0) st[top] = 2 * st[top - 1], top++;\n        else if (strcmp(op, \"+\") == 0) st[top] = st[top - 1] + st[top - 2], top++;\n        else st[top++] = atoll(op);\n    }\n    long long sum = 0;\n    for (int i = 0; i < top; i++) sum += st[i];\n    printf(\"%lld\\n\", sum);\n    free(st);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 18,
+      "hint": "Opening parenthesis par depth increase karo aur maximum update karo. Closing parenthesis par depth decrease karo.",
+      "approach": "Single-pass depth counter",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine();\n        int depth = 0, maxDepth = 0;\n        for (char c : s.toCharArray()) {\n            if (c == '(') maxDepth = Math.max(maxDepth, ++depth);\n            else if (c == ')') depth--;\n        }\n        System.out.println(maxDepth);\n    }\n}",
+        "python": "s = input()\ndepth = maximum = 0\nfor ch in s:\n    if ch == \"(\":\n        depth += 1\n        maximum = max(maximum, depth)\n    elif ch == \")\":\n        depth -= 1\nprint(maximum)",
+        "c": "#include <stdio.h>\nint main(void) {\n    char s[1000005];\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    int depth = 0, maximum = 0;\n    for (int i = 0; s[i]; i++) {\n        if (s[i] == '(') { depth++; if (depth > maximum) maximum = depth; }\n        else if (s[i] == ')') depth--;\n    }\n    printf(\"%d\\n\", maximum);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 19,
+      "hint": "Indices ka decreasing-temperature stack rakho. Jab current temperature stack ke top se warmer ho, us index ka waiting time currentIndex - oldIndex hai.",
+      "approach": "Monotonic decreasing stack of indices",
+      "complexity": "Time O(n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] t = new int[n], ans = new int[n], st = new int[n];\n        for (int i = 0; i < n; i++) t[i] = sc.nextInt();\n        int top = 0;\n        for (int i = 0; i < n; i++) {\n            while (top > 0 && t[i] > t[st[top - 1]]) {\n                int idx = st[--top];\n                ans[idx] = i - idx;\n            }\n            st[top++] = i;\n        }\n        for (int i = 0; i < n; i++) System.out.print((i > 0 ? \" \" : \"\") + ans[i]);\n        System.out.println();\n    }\n}",
+        "python": "n = int(input())\ntemps = list(map(int, input().split()))\nans = [0] * n\nstack = []\nfor i, temp in enumerate(temps):\n    while stack and temp > temps[stack[-1]]:\n        j = stack.pop()\n        ans[j] = i - j\n    stack.append(i)\nprint(*ans)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *t = malloc((size_t)n*sizeof(int)), *ans = calloc((size_t)n,sizeof(int)), *st = malloc((size_t)n*sizeof(int));\n    if ((!t || !ans || !st) && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &t[i]);\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        while (top > 0 && t[i] > t[st[top-1]]) { int idx = st[--top]; ans[idx] = i - idx; }\n        st[top++] = i;\n    }\n    for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", ans[i]);\n    printf(\"\\n\");\n    free(t); free(ans); free(st);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 20,
+      "hint": "Right-to-left scan karo. Stack mein sirf woh values rakho jo current element se strictly greater hain; chhote/equal values pop karo.",
+      "approach": "Monotonic decreasing stack",
+      "complexity": "Time O(n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n], ans = new int[n], st = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int top = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            while (top > 0 && st[top - 1] <= a[i]) top--;\n            ans[i] = top == 0 ? -1 : st[top - 1];\n            st[top++] = a[i];\n        }\n        for (int i = 0; i < n; i++) System.out.print((i > 0 ? \" \" : \"\") + ans[i]);\n        System.out.println();\n    }\n}",
+        "python": "n = int(input())\na = list(map(int, input().split()))\nans = [-1] * n\nstack = []\nfor i in range(n - 1, -1, -1):\n    while stack and stack[-1] <= a[i]:\n        stack.pop()\n    if stack:\n        ans[i] = stack[-1]\n    stack.append(a[i])\nprint(*ans)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n*sizeof(int)), *ans = malloc((size_t)n*sizeof(int)), *st = malloc((size_t)n*sizeof(int));\n    if ((!a || !ans || !st) && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int top = 0;\n    for (int i = n - 1; i >= 0; i--) {\n        while (top > 0 && st[top-1] <= a[i]) top--;\n        ans[i] = top ? st[top-1] : -1;\n        st[top++] = a[i];\n    }\n    for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", ans[i]);\n    printf(\"\\n\");\n    free(a); free(ans); free(st);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 21,
+      "hint": "Right-to-left scan mein current element se greater ya equal stack values hatao. Top par nearest strictly smaller candidate bachega.",
+      "approach": "Monotonic increasing stack",
+      "complexity": "Time O(n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n], ans = new int[n], st = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int top = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            while (top > 0 && st[top - 1] >= a[i]) top--;\n            ans[i] = top == 0 ? -1 : st[top - 1];\n            st[top++] = a[i];\n        }\n        for (int i = 0; i < n; i++) System.out.print((i > 0 ? \" \" : \"\") + ans[i]);\n        System.out.println();\n    }\n}",
+        "python": "n = int(input())\na = list(map(int, input().split()))\nans = [-1] * n\nstack = []\nfor i in range(n - 1, -1, -1):\n    while stack and stack[-1] >= a[i]:\n        stack.pop()\n    if stack:\n        ans[i] = stack[-1]\n    stack.append(a[i])\nprint(*ans)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n*sizeof(int)), *ans = malloc((size_t)n*sizeof(int)), *st = malloc((size_t)n*sizeof(int));\n    if ((!a || !ans || !st) && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int top = 0;\n    for (int i = n - 1; i >= 0; i--) {\n        while (top > 0 && st[top-1] >= a[i]) top--;\n        ans[i] = top ? st[top-1] : -1;\n        st[top++] = a[i];\n    }\n    for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", ans[i]);\n    printf(\"\\n\");\n    free(a); free(ans); free(st);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 22,
+      "hint": "Pehle k elements ka sum nikalo. Har step par ek purana element subtract aur ek naya add karke maximum update karo.",
+      "approach": "Fixed-size sliding window",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), k = sc.nextInt();\n        long sum = 0;\n        long[] a = new long[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextLong();\n        for (int i = 0; i < k; i++) sum += a[i];\n        long best = sum;\n        for (int i = k; i < n; i++) {\n            sum += a[i] - a[i - k];\n            best = Math.max(best, sum);\n        }\n        System.out.println(best);\n    }\n}",
+        "python": "n, k = map(int, input().split())\na = list(map(int, input().split()))\nwindow_sum = sum(a[:k])\nbest = window_sum\nfor i in range(k, n):\n    window_sum += a[i] - a[i - k]\n    best = max(best, window_sum)\nprint(best)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    long long *a = malloc((size_t)n*sizeof(long long));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%lld\", &a[i]);\n    long long sum = 0;\n    for (int i = 0; i < k; i++) sum += a[i];\n    long long best = sum;\n    for (int i = k; i < n; i++) { sum += a[i] - a[i-k]; if (sum > best) best = sum; }\n    printf(\"%lld\\n\", best);\n    free(a);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 23,
+      "hint": "Window ke andar frequency map maintain karo. Entering value add aur leaving value remove karo; distinct count map ke keys ka count hai.",
+      "approach": "Sliding window + frequency map",
+      "complexity": "Time O(n) average, Space O(k)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), k = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Map<Integer, Integer> freq = new HashMap<>();\n        for (int i = 0; i < k; i++) freq.put(a[i], freq.getOrDefault(a[i], 0) + 1);\n        StringBuilder out = new StringBuilder().append(freq.size());\n        for (int i = k; i < n; i++) {\n            int old = a[i-k], count = freq.get(old);\n            if (count == 1) freq.remove(old); else freq.put(old, count - 1);\n            freq.put(a[i], freq.getOrDefault(a[i], 0) + 1);\n            out.append(' ').append(freq.size());\n        }\n        System.out.println(out);\n    }\n}",
+        "python": "from collections import defaultdict\nn, k = map(int, input().split())\na = list(map(int, input().split()))\nfreq = defaultdict(int)\nfor x in a[:k]:\n    freq[x] += 1\nans = [len(freq)]\nfor i in range(k, n):\n    old = a[i-k]\n    freq[old] -= 1\n    if freq[old] == 0:\n        del freq[old]\n    freq[a[i]] += 1\n    ans.append(len(freq))\nprint(*ans)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint cmp(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint lowerBound(const int *a, int n, int x) {\n    int l = 0, r = n;\n    while (l < r) { int m = l + (r-l)/2; if (a[m] < x) l = m+1; else r = m; }\n    return l;\n}\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int *a = malloc((size_t)n*sizeof(int)), *sorted = malloc((size_t)n*sizeof(int));\n    if ((!a || !sorted) && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]), sorted[i] = a[i];\n    qsort(sorted, (size_t)n, sizeof(int), cmp);\n    int m = 0;\n    for (int i = 0; i < n; i++) if (m == 0 || sorted[i] != sorted[m-1]) sorted[m++] = sorted[i];\n    int *freq = calloc((size_t)m, sizeof(int));\n    if (!freq && m) return 1;\n    int distinct = 0;\n    for (int i = 0; i < k; i++) { int id = lowerBound(sorted,m,a[i]); if (freq[id]++ == 0) distinct++; }\n    printf(\"%d\", distinct);\n    for (int i = k; i < n; i++) {\n        int oldId = lowerBound(sorted,m,a[i-k]);\n        if (--freq[oldId] == 0) distinct--;\n        int newId = lowerBound(sorted,m,a[i]);\n        if (freq[newId]++ == 0) distinct++;\n        printf(\" %d\", distinct);\n    }\n    printf(\"\\n\");\n    free(a); free(sorted); free(freq);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 24,
+      "hint": "Dono ends par pointers rakho. Har step par shorter wall ko move karo, kyunki wahi area ko limit karti hai.",
+      "approach": "Two pointers",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long[] h = new long[n];\n        for (int i = 0; i < n; i++) h[i] = sc.nextLong();\n        int l = 0, r = n - 1;\n        long best = 0;\n        while (l < r) {\n            best = Math.max(best, Math.min(h[l], h[r]) * (r - l));\n            if (h[l] < h[r]) l++;\n            else r--;\n        }\n        System.out.println(best);\n    }\n}",
+        "python": "n = int(input())\nh = list(map(int, input().split()))\nleft, right = 0, n - 1\nbest = 0\nwhile left < right:\n    best = max(best, min(h[left], h[right]) * (right - left))\n    if h[left] < h[right]:\n        left += 1\n    else:\n        right -= 1\nprint(best)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    long long *h = malloc((size_t)n*sizeof(long long));\n    if (!h && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%lld\", &h[i]);\n    int l = 0, r = n - 1;\n    long long best = 0;\n    while (l < r) {\n        long long height = h[l] < h[r] ? h[l] : h[r];\n        long long area = height * (r - l);\n        if (area > best) best = area;\n        if (h[l] < h[r]) l++; else r--;\n    }\n    printf(\"%lld\\n\", best);\n    free(h);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 25,
+      "hint": "Har i ke liye uske baad ke j values order mein check karo. Pehla matching pair return karo, kyunki statement lexicographically first scan-pair maangta hai.",
+      "approach": "Nested pair scan (matches specified first pair)",
+      "complexity": "Time O(n²), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long target = sc.nextLong();\n        long[] a = new long[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextLong();\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                if (a[i] + a[j] == target) {\n                    System.out.println(i + \" \" + j);\n                    return;\n                }\n            }\n        }\n        System.out.println(\"-1 -1\");\n    }\n}",
+        "python": "n, target = map(int, input().split())\na = list(map(int, input().split()))\nfor i in range(n):\n    for j in range(i + 1, n):\n        if a[i] + a[j] == target:\n            print(i, j)\n            raise SystemExit\nprint(-1, -1)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    long long target;\n    if (scanf(\"%d %lld\", &n, &target) != 2) return 0;\n    long long *a = malloc((size_t)n*sizeof(long long));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%lld\", &a[i]);\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if (a[i] + a[j] == target) { printf(\"%d %d\\n\", i, j); free(a); return 0; }\n        }\n    }\n    printf(\"-1 -1\\n\");\n    free(a);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 26,
+      "hint": "Lower-bound binary search use karo. First index jahan a[index] >= target ho, wahi search/insert position hai.",
+      "approach": "Lower bound binary search",
+      "complexity": "Time O(log n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), target = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = l + (r - l) / 2;\n            if (a[mid] < target) l = mid + 1;\n            else r = mid;\n        }\n        System.out.println(l);\n    }\n}",
+        "python": "n, target = map(int, input().split())\na = list(map(int, input().split()))\nleft, right = 0, n\nwhile left < right:\n    mid = (left + right) // 2\n    if a[mid] < target:\n        left = mid + 1\n    else:\n        right = mid\nprint(left)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n, target;\n    if (scanf(\"%d %d\", &n, &target) != 2) return 0;\n    int *a = malloc((size_t)n*sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int l = 0, r = n;\n    while (l < r) {\n        int mid = l + (r-l)/2;\n        if (a[mid] < target) l = mid+1;\n        else r = mid;\n    }\n    printf(\"%d\\n\", l);\n    free(a);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 27,
+      "hint": "Do binary searches: lower bound target ka first index deta hai; upper bound ke just pehle wala index last occurrence hota hai.",
+      "approach": "Lower bound + upper bound",
+      "complexity": "Time O(log n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), target = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = l + (r-l)/2;\n            if (a[mid] < target) l = mid+1; else r = mid;\n        }\n        int first = l;\n        if (first == n || a[first] != target) {\n            System.out.println(\"-1 -1\");\n            return;\n        }\n        l = 0; r = n;\n        while (l < r) {\n            int mid = l + (r-l)/2;\n            if (a[mid] <= target) l = mid+1; else r = mid;\n        }\n        System.out.println(first + \" \" + (l - 1));\n    }\n}",
+        "python": "n, target = map(int, input().split())\na = list(map(int, input().split()))\nleft, right = 0, n\nwhile left < right:\n    mid = (left + right) // 2\n    if a[mid] < target:\n        left = mid + 1\n    else:\n        right = mid\nfirst = left\nif first == n or a[first] != target:\n    print(-1, -1)\nelse:\n    left, right = 0, n\n    while left < right:\n        mid = (left + right) // 2\n        if a[mid] <= target:\n            left = mid + 1\n        else:\n            right = mid\n    print(first, left - 1)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n, target;\n    if (scanf(\"%d %d\", &n, &target) != 2) return 0;\n    int *a = malloc((size_t)n*sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int l = 0, r = n;\n    while (l < r) { int mid = l+(r-l)/2; if (a[mid] < target) l=mid+1; else r=mid; }\n    int first = l;\n    if (first == n || a[first] != target) { puts(\"-1 -1\"); free(a); return 0; }\n    l = 0; r = n;\n    while (l < r) { int mid = l+(r-l)/2; if (a[mid] <= target) l=mid+1; else r=mid; }\n    printf(\"%d %d\\n\", first, l-1);\n    free(a);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 28,
+      "hint": "Index i tak missing positive numbers = a[i] - (i+1). Binary search karo first index jahan missing count >= k ho; answer j+k hai.",
+      "approach": "Binary search on missing-count function",
+      "complexity": "Time O(log n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), k = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = l + (r-l)/2;\n            int missing = a[mid] - (mid + 1);\n            if (missing < k) l = mid + 1;\n            else r = mid;\n        }\n        System.out.println(l + k);\n    }\n}",
+        "python": "n, k = map(int, input().split())\na = list(map(int, input().split()))\nleft, right = 0, n\nwhile left < right:\n    mid = (left + right) // 2\n    missing = a[mid] - (mid + 1)\n    if missing < k:\n        left = mid + 1\n    else:\n        right = mid\nprint(left + k)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int *a = malloc((size_t)n*sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int l = 0, r = n;\n    while (l < r) {\n        int mid = l + (r-l)/2;\n        int missing = a[mid] - (mid + 1);\n        if (missing < k) l = mid+1;\n        else r = mid;\n    }\n    printf(\"%d\\n\", l+k);\n    free(a);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 29,
+      "hint": "Linked list ka head pointer next node par set karo. Agar original list empty ya single-node thi, result Empty hoga.",
+      "approach": "Head pointer deletion",
+      "complexity": "Time O(n) to build/print, Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static class Node { int val; Node next; Node(int v) { val = v; } }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        Node head = null, tail = null;\n        for (int i = 0; i < n; i++) {\n            Node node = new Node(sc.nextInt());\n            if (head == null) head = tail = node;\n            else { tail.next = node; tail = node; }\n        }\n        if (head != null) head = head.next;\n        if (head == null) { System.out.println(\"Empty\"); return; }\n        StringBuilder out = new StringBuilder();\n        while (head != null) {\n            if (out.length() > 0) out.append(' ');\n            out.append(head.val);\n            head = head.next;\n        }\n        System.out.println(out);\n    }\n}",
+        "python": "class Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\nn = int(input())\nvalues = list(map(int, input().split())) if n else []\nhead = None\ntail = None\nfor value in values:\n    node = Node(value)\n    if head is None:\n        head = tail = node\n    else:\n        tail.next = node\n        tail = node\nif head is not None:\n    head = head.next\nif head is None:\n    print(\"Empty\")\nelse:\n    ans = []\n    while head:\n        ans.append(str(head.value))\n        head = head.next\n    print(\" \".join(ans))",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Node { int value; struct Node *next; } Node;\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    Node *head = NULL, *tail = NULL;\n    for (int i = 0; i < n; i++) {\n        Node *node = malloc(sizeof(Node));\n        if (!node) return 1;\n        scanf(\"%d\", &node->value); node->next = NULL;\n        if (!head) head = tail = node;\n        else { tail->next = node; tail = node; }\n    }\n    if (head) { Node *old = head; head = head->next; free(old); }\n    if (!head) puts(\"Empty\");\n    else {\n        int first = 1;\n        while (head) {\n            Node *next = head->next;\n            printf(\"%s%d\", first ? \"\" : \" \", head->value);\n            first = 0; free(head); head = next;\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 30,
+      "hint": "List ko traverse karke har node par count increment karo. Empty list ka length 0 hota hai.",
+      "approach": "Linked-list traversal",
+      "complexity": "Time O(n), Space O(n) for list creation",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static class Node { int val; Node next; Node(int v) { val = v; } }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        Node head = null, tail = null;\n        for (int i = 0; i < n; i++) {\n            Node node = new Node(sc.nextInt());\n            if (head == null) head = tail = node;\n            else { tail.next = node; tail = node; }\n        }\n        int length = 0;\n        for (Node cur = head; cur != null; cur = cur.next) length++;\n        System.out.println(length);\n    }\n}",
+        "python": "class Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\nn = int(input())\nvalues = list(map(int, input().split())) if n else []\nhead = tail = None\nfor value in values:\n    node = Node(value)\n    if head is None:\n        head = tail = node\n    else:\n        tail.next = node\n        tail = node\nlength = 0\ncurrent = head\nwhile current:\n    length += 1\n    current = current.next\nprint(length)",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Node { int value; struct Node *next; } Node;\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    Node *head = NULL, *tail = NULL;\n    for (int i = 0; i < n; i++) {\n        Node *node = malloc(sizeof(Node));\n        if (!node) return 1;\n        scanf(\"%d\", &node->value); node->next = NULL;\n        if (!head) head = tail = node;\n        else { tail->next = node; tail = node; }\n    }\n    int count = 0;\n    for (Node *cur = head; cur; cur = cur->next) count++;\n    printf(\"%d\\n\", count);\n    while (head) { Node *next = head->next; free(head); head = next; }\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 31,
+      "hint": "Naya node banao, uska next current head rakho, phir head ko naye node par update karo.",
+      "approach": "Head insertion",
+      "complexity": "Time O(n) for list creation/output, O(1) insertion; Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static class Node { int val; Node next; Node(int v) { val = v; } }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), x = sc.nextInt();\n        Node head = null, tail = null;\n        for (int i = 0; i < n; i++) {\n            Node node = new Node(sc.nextInt());\n            if (head == null) head = tail = node;\n            else { tail.next = node; tail = node; }\n        }\n        Node inserted = new Node(x);\n        inserted.next = head;\n        head = inserted;\n        StringBuilder out = new StringBuilder();\n        while (head != null) {\n            if (out.length() > 0) out.append(' ');\n            out.append(head.val);\n            head = head.next;\n        }\n        System.out.println(out);\n    }\n}",
+        "python": "class Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\nn, x = map(int, input().split())\nvalues = list(map(int, input().split())) if n else []\nhead = None\ntail = None\nfor value in values:\n    node = Node(value)\n    if head is None:\n        head = tail = node\n    else:\n        tail.next = node\n        tail = node\nnew_head = Node(x)\nnew_head.next = head\nhead = new_head\nans = []\nwhile head:\n    ans.append(str(head.value))\n    head = head.next\nprint(\" \".join(ans))",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Node { int value; struct Node *next; } Node;\nint main(void) {\n    int n, x;\n    if (scanf(\"%d %d\", &n, &x) != 2) return 0;\n    Node *head = NULL, *tail = NULL;\n    for (int i = 0; i < n; i++) {\n        Node *node = malloc(sizeof(Node));\n        if (!node) return 1;\n        scanf(\"%d\", &node->value); node->next = NULL;\n        if (!head) head = tail = node;\n        else { tail->next = node; tail = node; }\n    }\n    Node *node = malloc(sizeof(Node));\n    if (!node) return 1;\n    node->value = x; node->next = head; head = node;\n    int first = 1;\n    while (head) {\n        Node *next = head->next;\n        printf(\"%s%d\", first ? \"\" : \" \", head->value);\n        first = 0; free(head); head = next;\n    }\n    printf(\"\\n\");\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 32,
+      "hint": "Tail ko pos index wale node se connect karke cycle create karo. Floyd slow-fast pointers agar kabhi mil jaayein to cycle present hai.",
+      "approach": "Floyd's tortoise-and-hare",
+      "complexity": "Time O(n), Space O(n) for list nodes",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static class Node { int val; Node next; Node(int v) { val = v; } }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), pos = sc.nextInt();\n        Node[] nodes = new Node[n];\n        for (int i = 0; i < n; i++) nodes[i] = new Node(sc.nextInt());\n        for (int i = 0; i + 1 < n; i++) nodes[i].next = nodes[i + 1];\n        if (n > 0 && pos >= 0 && pos < n) nodes[n - 1].next = nodes[pos];\n        Node head = n == 0 ? null : nodes[0];\n        Node slow = head, fast = head;\n        boolean cycle = false;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n            if (slow == fast) { cycle = true; break; }\n        }\n        System.out.println(cycle ? \"true\" : \"false\");\n    }\n}",
+        "python": "class Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\nn, pos = map(int, input().split())\nvalues = list(map(int, input().split())) if n else []\nnodes = [Node(x) for x in values]\nfor i in range(n - 1):\n    nodes[i].next = nodes[i + 1]\nif n and 0 <= pos < n:\n    nodes[-1].next = nodes[pos]\nslow = fast = nodes[0] if n else None\ncycle = False\nwhile fast and fast.next:\n    slow = slow.next\n    fast = fast.next.next\n    if slow is fast:\n        cycle = True\n        break\nprint(str(cycle).lower())",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Node { int value; struct Node *next; } Node;\nint main(void) {\n    int n, pos;\n    if (scanf(\"%d %d\", &n, &pos) != 2) return 0;\n    Node **nodes = malloc((size_t)n*sizeof(Node *));\n    if (!nodes && n) return 1;\n    for (int i = 0; i < n; i++) {\n        nodes[i] = malloc(sizeof(Node));\n        if (!nodes[i]) return 1;\n        scanf(\"%d\", &nodes[i]->value);\n        nodes[i]->next = i + 1 < n ? NULL : NULL;\n        if (i > 0) nodes[i-1]->next = nodes[i];\n    }\n    if (n > 0 && pos >= 0 && pos < n) nodes[n-1]->next = nodes[pos];\n    Node *slow = n ? nodes[0] : NULL, *fast = slow;\n    int cycle = 0;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) { cycle = 1; break; }\n    }\n    printf(\"%s\\n\", cycle ? \"true\" : \"false\");\n    if (n == 0 || pos < 0 || pos >= n) {\n        for (int i = 0; i < n; i++) free(nodes[i]);\n    }\n    free(nodes);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 33,
+      "hint": "Previous pointer maintain karo. Har node ka next reverse current previous par point karega; end par previous new head hai.",
+      "approach": "Iterative pointer reversal",
+      "complexity": "Time O(n), Space O(n) for list creation",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    static class Node { int val; Node next; Node(int v) { val = v; } }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        Node head = null, tail = null;\n        for (int i = 0; i < n; i++) {\n            Node node = new Node(sc.nextInt());\n            if (head == null) head = tail = node;\n            else { tail.next = node; tail = node; }\n        }\n        Node prev = null, cur = head;\n        while (cur != null) {\n            Node next = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = next;\n        }\n        if (prev == null) { System.out.println(\"Empty\"); return; }\n        StringBuilder out = new StringBuilder();\n        while (prev != null) {\n            if (out.length() > 0) out.append(' ');\n            out.append(prev.val);\n            prev = prev.next;\n        }\n        System.out.println(out);\n    }\n}",
+        "python": "class Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\nn = int(input())\nvalues = list(map(int, input().split())) if n else []\nhead = tail = None\nfor value in values:\n    node = Node(value)\n    if head is None:\n        head = tail = node\n    else:\n        tail.next = node\n        tail = node\nprevious = None\ncurrent = head\nwhile current:\n    nxt = current.next\n    current.next = previous\n    previous = current\n    current = nxt\nif previous is None:\n    print(\"Empty\")\nelse:\n    ans = []\n    while previous:\n        ans.append(str(previous.value))\n        previous = previous.next\n    print(\" \".join(ans))",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Node { int value; struct Node *next; } Node;\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    Node *head = NULL, *tail = NULL;\n    for (int i = 0; i < n; i++) {\n        Node *node = malloc(sizeof(Node));\n        if (!node) return 1;\n        scanf(\"%d\", &node->value); node->next = NULL;\n        if (!head) head = tail = node;\n        else { tail->next = node; tail = node; }\n    }\n    Node *prev = NULL, *cur = head;\n    while (cur) {\n        Node *next = cur->next;\n        cur->next = prev;\n        prev = cur;\n        cur = next;\n    }\n    if (!prev) puts(\"Empty\");\n    else {\n        int first = 1;\n        while (prev) {\n            Node *next = prev->next;\n            printf(\"%s%d\", first ? \"\" : \" \", prev->value);\n            first = 0; free(prev); prev = next;\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 34,
+      "hint": "Reverse karne par original number ke trailing zeroes leading zeroes ban kar drop ho jaate hain. Isliye 0 true hai; non-zero number ka last digit 0 ho to false, warna true.",
+      "approach": "Digit-reversal property",
+      "complexity": "Time O(d), Space O(d) for string implementation",
+      "solutions": {
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String n = sc.next();\n        boolean reversible = n.equals(\"0\") || n.charAt(n.length() - 1) != '0';\n        System.out.println(reversible ? \"true\" : \"false\");\n    }\n}",
+        "python": "n = input().strip()\nprint(\"true\" if n == \"0\" or n[-1] != \"0\" else \"false\")",
+        "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char n[1000005];\n    if (scanf(\"%1000000s\", n) != 1) return 0;\n    size_t len = strlen(n);\n    int reversible = strcmp(n, \"0\") == 0 || n[len - 1] != '0';\n    printf(\"%s\\n\", reversible ? \"true\" : \"false\");\n    return 0;\n}"
+      }
+    }
+  ]
+}
