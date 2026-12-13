@@ -319,3 +319,34 @@ h1 em{font-style:normal;color:var(--primary)}
  .study-code{max-height:300px;font-size:10px}
 }
 .study-language-select{border:1px solid var(--line-strong);border-radius:6px;background:#fff;color:var(--text);padding:6px 8px;font-size:10px;font-weight:700;max-width:110px}
+
+.submission-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px;color:var(--muted);font-size:12px}
+.submission-refresh{border:1px solid var(--line-strong);border-radius:8px;background:#fff;color:var(--text-soft);padding:9px 13px;font-size:12px;font-weight:700}
+.submission-refresh:hover{border-color:#93c5fd;color:var(--primary);background:var(--primary-soft)}
+.submission-refresh:disabled{opacity:.55;cursor:wait}
+.submission-list{display:grid;gap:12px}
+.submission-card{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.submission-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.submission-question{display:flex;align-items:center;gap:12px;min-width:0}
+.submission-number{display:grid;place-items:center;min-width:38px;height:38px;border-radius:9px;background:var(--primary-soft);color:var(--primary);font:700 11px "DM Mono",monospace}
+.submission-question b{display:block;font-size:14px;color:var(--text);overflow-wrap:anywhere}
+.submission-question small{display:block;margin-top:5px;color:var(--muted);font-size:11px}
+.submission-verdict{padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.submission-verdict.accepted{background:var(--success-soft);color:var(--success)}
+.submission-verdict.not-accepted{background:var(--danger-soft);color:var(--danger)}
+.submission-meta{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0;color:var(--text-soft);font-size:11px}
+.submission-meta span{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface-soft)}
+.submission-code{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.submission-code summary{cursor:pointer;color:var(--primary);font-size:12px;font-weight:700}
+.submission-code pre{max-height:480px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:8px;padding:14px;margin:10px 0 0;font:11px/1.65 "JetBrains Mono",monospace;white-space:pre;tab-size:4}
+.submission-code code{font:inherit}
+.submission-more{display:flex;justify-content:center;margin:18px 0}
+.submission-retention-note{color:var(--muted);font-size:11px;line-height:1.6;margin-top:18px}
+@media(max-width:640px){
+ .submission-toolbar{align-items:flex-start}
+ .submission-card{padding:13px}
+ .submission-card-top{align-items:flex-start}
+ .submission-number{min-width:34px;height:34px}
+ .submission-code pre{font-size:10px}
+ .submission-meta{gap:6px}
+}
