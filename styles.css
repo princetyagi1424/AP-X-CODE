@@ -390,3 +390,15 @@ h1 em{font-style:normal;color:var(--primary)}
  .submission-code pre{font-size:10px}
  .submission-meta{gap:6px}
 }
+
+/* Final leaderboard layout overrides: three columns on every viewport. */
+.leader-row,.leader-head{grid-template-columns:100px minmax(0,1fr) 170px}
+@media(max-width:680px){
+ .leader-row,.leader-head{grid-template-columns:68px minmax(0,1fr) 96px;gap:8px;padding:12px 10px}
+ .leader-coder{gap:6px}
+ .leader-coder b{font-size:12px}
+ .leader-score{font-size:12px}
+ .rank-badge{min-width:42px;height:29px;padding:0 6px;gap:3px;font-size:11px}
+ .rank-cup{width:13px;height:13px}
+ .leader-current-section{padding-left:10px}
+}
