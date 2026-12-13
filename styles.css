@@ -1155,9 +1155,11 @@ html[data-theme="dark"] .modal{background:rgba(1,5,12,.72)}
 html[data-theme="dark"] .modal-card{background:var(--surface);border-color:var(--line);color:var(--text)}
 html[data-theme="dark"] .modal-card p,
 html[data-theme="dark"] .profile-image-actions small{color:var(--muted)}
-html[data-theme="dark"] input,
-html[data-theme="dark"] select,
-html[data-theme="dark"] textarea{color-scheme:dark}
+html[data-theme="dark"] .search-control input,
+html[data-theme="dark"] .filters select,
+html[data-theme="dark"] .profile-form input,
+html[data-theme="dark"] .profile-form select,
+html[data-theme="dark"] .study-panel select{color-scheme:dark}
 .theme-toggle{
  display:grid;place-items:center;width:34px;height:34px;flex:none;
  border:1px solid var(--line);border-radius:9px;background:var(--surface);
