@@ -88,7 +88,7 @@
       "inputFormat": "One string",
       "outputFormat": "The count as an integer.",
       "exampleInput": "aababcabc",
-      "exampleOutput": "4",
+      "exampleOutput": "6",
       "difficulty": "Easy"
     },
     {
