@@ -66,6 +66,82 @@ async function resolveSupabaseUser(admin: any, claims: any) {
   if (profileError) return { userId: null, error: "Could not link your Firebase account to your profile." };
   return { userId: authUser.id, error: null };
 }
+async function getLeaderboardRankSummary(admin: any, userId: string, fallbackName: string, fallbackSolved: number) {
+  const { data: existing, error: existingError } = await admin.from("leaderboard_stats")
+    .select("user_id,display_name,solved_count")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (existingError) return { data: null, error: "Could not load your leaderboard position." };
+  let entry = existing;
+  if (!entry) {
+    const { data: created, error: createError } = await admin.from("leaderboard_stats")
+      .upsert({ user_id: userId, display_name: fallbackName, solved_count: fallbackSolved }, { onConflict: "user_id" })
+      .select("user_id,display_name,solved_count")
+      .single();
+    if (createError || !created) return { data: null, error: "Could not prepare your leaderboard position." };
+    entry = created;
+  }
+  const solvedCount = Math.max(0, Number(entry.solved_count) || 0);
+  const displayName = String(entry.display_name || fallbackName || "Coder");
+  const [
+    { count: higherScoreCount, error: higherScoreError },
+    { count: earlierNameCount, error: earlierNameError },
+    { count: earlierIdCount, error: earlierIdError }
+  ] = await Promise.all([
+    admin.from("leaderboard_stats").select("user_id", { count: "exact", head: true }).gt("solved_count", solvedCount),
+    admin.from("leaderboard_stats").select("user_id", { count: "exact", head: true }).eq("solved_count", solvedCount).lt("display_name", displayName),
+    admin.from("leaderboard_stats").select("user_id", { count: "exact", head: true }).eq("solved_count", solvedCount).eq("display_name", displayName).lt("user_id", userId)
+  ]);
+  if (higherScoreError || earlierNameError || earlierIdError) return { data: null, error: "Could not calculate your leaderboard rank." };
+  return {
+    data: {
+      rank: 1 + (higherScoreCount || 0) + (earlierNameCount || 0) + (earlierIdCount || 0),
+      score: solvedCount * 100,
+      displayName,
+      solvedCount
+    },
+    error: null
+  };
+}
+async function buildLeaderboardPayload(admin: any, currentUserId: string | null) {
+  const { data, error } = await admin.from("leaderboard_stats")
+    .select("user_id,display_name,solved_count")
+    .order("solved_count", { ascending: false })
+    .order("display_name", { ascending: true })
+    .order("user_id", { ascending: true })
+    .limit(100);
+  if (error) return { data: null, error: "Could not load the leaderboard." };
+  const rows = (data || []).map((row: any, index: number) => ({
+    rank: index + 1,
+    displayName: String(row.display_name || "Coder"),
+    score: Math.max(0, Number(row.solved_count) || 0) * 100,
+    isCurrent: Boolean(currentUserId && row.user_id === currentUserId)
+  }));
+  if (!currentUserId) return { data: { rows, currentUser: null, ownPosition: null }, error: null };
+  const { data: profile, error: profileError } = await admin.from("profiles")
+    .select("display_name")
+    .eq("id", currentUserId)
+    .maybeSingle();
+  if (profileError) return { data: null, error: "Could not load your leaderboard identity." };
+  const fallbackName = String(profile?.display_name || "Coder");
+  const { data: currentUser, error: rankError } = await getLeaderboardRankSummary(admin, currentUserId, fallbackName, 0);
+  if (rankError || !currentUser) return { data: null, error: rankError || "Could not calculate your rank." };
+  const visible = rows.some(row => row.isCurrent);
+  const ownPosition = visible ? null : {
+    rank: currentUser.rank,
+    displayName: currentUser.displayName,
+    score: currentUser.score,
+    isCurrent: true
+  };
+  return {
+    data: {
+      rows,
+      currentUser: { rank: currentUser.rank, score: currentUser.score, solvedCount: currentUser.solvedCount },
+      ownPosition
+    },
+    error: null
+  };
+}
 async function executeOne(language: string, code: string, input: string, expected: string) {
   const response = await fetch("https://ce.judge0.com/submissions?base64_encoded=false&wait=true", {
     method: "POST",
@@ -132,61 +208,48 @@ Deno.serve(async (req: Request) => {
     if (error) return reply(req, { error: "Could not load saved progress." }, 500);
     const { data: profile, error: profileError } = await admin.from("profiles").select("display_name,avatar_url").eq("id", account.userId).maybeSingle();
     if (profileError) return reply(req, { error: "Could not load your profile." }, 500);
-
     const displayName = String(profile?.display_name || claims.name || email.split("@")[0] || "Coder");
-    const acceptedQuestionIds = [...new Set((data || []).map((row: any) => Number(row.question_id)).filter((id: number) => Number.isInteger(id)))];
-    let leaderboardRank: number | null = null;
-    let leaderboardScore = 0;
-    let leaderboardSolved = acceptedQuestionIds.length;
-    const { data: leaderboardEntry, error: leaderboardError } = await admin
-      .from("leaderboard_stats")
-      .select("user_id,display_name,solved_count")
-      .eq("user_id", account.userId)
-      .maybeSingle();
-    if (leaderboardError) return reply(req, { error: "Could not load your leaderboard position." }, 500);
-
-    let rankEntry = leaderboardEntry;
-    if (!rankEntry) {
-      const { data: createdEntry, error: createEntryError } = await admin
-        .from("leaderboard_stats")
-        .upsert({ user_id: account.userId, display_name: displayName, solved_count: leaderboardSolved }, { onConflict: "user_id" })
-        .select("user_id,display_name,solved_count")
-        .single();
-      if (createEntryError || !createdEntry) return reply(req, { error: "Could not prepare your leaderboard position." }, 500);
-      rankEntry = createdEntry;
-    }
-
-    leaderboardSolved = Math.max(0, Number(rankEntry.solved_count) || 0);
-    leaderboardScore = leaderboardSolved * 100;
-    const rankName = String(rankEntry.display_name || displayName);
-    const [
-      { count: higherScoreCount, error: higherScoreError },
-      { count: earlierNameCount, error: earlierNameError },
-      { count: earlierIdCount, error: earlierIdError }
-    ] = await Promise.all([
-      admin.from("leaderboard_stats").select("user_id", { count: "exact", head: true }).gt("solved_count", leaderboardSolved),
-      admin.from("leaderboard_stats").select("user_id", { count: "exact", head: true }).eq("solved_count", leaderboardSolved).lt("display_name", rankName),
-      admin.from("leaderboard_stats").select("user_id", { count: "exact", head: true }).eq("solved_count", leaderboardSolved).eq("display_name", rankName).lt("user_id", account.userId)
-    ]);
-    if (higherScoreError || earlierNameError || earlierIdError) return reply(req, { error: "Could not calculate your leaderboard rank." }, 500);
-    leaderboardRank = 1 + (higherScoreCount || 0) + (earlierNameCount || 0) + (earlierIdCount || 0);
-
+    const solvedIds = [...new Set((data || []).map((row: any) => Number(row.question_id)).filter((id: number) => Number.isInteger(id)))];
+    const { data: leaderboard, error: leaderboardError } = await getLeaderboardRankSummary(admin, account.userId, displayName, solvedIds.length);
+    if (leaderboardError || !leaderboard) return reply(req, { error: leaderboardError || "Could not load your rank." }, 500);
     return reply(req, {
-      solved: acceptedQuestionIds,
+      solved: solvedIds,
       displayName,
       avatarUrl: profile?.avatar_url || null,
-      leaderboard: {
-        userId: account.userId,
-        rank: leaderboardRank,
-        score: leaderboardScore,
-        solvedCount: leaderboardSolved
-      }
+      leaderboard
     });
   }
-if (req.method !== "POST") return reply(req, { error: "Method not allowed." }, 405);
+  if (req.method !== "POST") return reply(req, { error: "Method not allowed." }, 405);
   let body: any;
   try { body = await req.json(); } catch { return reply(req, { error: "Invalid JSON request." }, 400); }
   const action = String(body.action || "");
+  if (action === "leaderboard") {
+    let currentUserId: string | null = null;
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (token && token !== (req.headers.get("apikey") || "")) {
+      let claims: any;
+      try {
+        claims = (await jwtVerify(token, firebaseKeys, { issuer: "https://securetoken.google.com/ap-x-code", audience: "ap-x-code" })).payload;
+      } catch {
+        return reply(req, { error: "Firebase session is invalid. Sign in again." }, 401);
+      }
+      const email = String(claims.email || "").toLowerCase();
+      if (!claims.sub || !email || claims.email_verified !== true || claims.firebase?.sign_in_provider !== "google.com") {
+        return reply(req, { error: "A verified Google sign-in is required." }, 403);
+      }
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const account = await resolveSupabaseUser(admin, claims);
+      if (account.error) return reply(req, { error: account.error }, 500);
+      currentUserId = account.userId;
+      const { data: payload, error: payloadError } = await buildLeaderboardPayload(admin, currentUserId);
+      if (payloadError || !payload) return reply(req, { error: payloadError || "Could not load the leaderboard." }, 500);
+      return reply(req, payload);
+    }
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: payload, error: payloadError } = await buildLeaderboardPayload(admin, null);
+    if (payloadError || !payload) return reply(req, { error: payloadError || "Could not load the leaderboard." }, 500);
+    return reply(req, payload);
+  }
   if (action === "history") {
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in to view your submissions." }, 401);
