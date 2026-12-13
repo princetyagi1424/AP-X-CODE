@@ -615,6 +615,7 @@ function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Mai
 
 async function runCode(submit=false,customInput=null){
  if(!current)return;
+ if(editorQuestionLoading){$("#editorStatus").textContent="Question is still loading. Try again in a moment.";return;}
  const requestQuestionId=current.id;
  const requestLanguage=editorLanguage;
  const requestEditorKey=activeEditorModelKey;
