@@ -20,7 +20,7 @@ Project URL: `https://nzxmpzswpffceptefyjz.supabase.co`
 
 The `judge` Edge Function is deployed with JWT verification enabled. It uses Supabase's injected `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` environment variables and calls the public Judge0 CE endpoint for Java 62, Python 71 and C 50.
 
-Run `supabase/schema.sql` on a fresh project. The production project already has the schema and the secure `leaderboard_rows()` aggregate RPC applied.
+Run `supabase/schema.sql` on a fresh project. The production project already has the schema and the RLS-protected aggregate-only `leaderboard_stats` table, maintained by database triggers applied.
 
 ## Authentication
 Email magic-link sign-in uses Supabase Auth. Google sign-in requires a Google OAuth Client ID and Client Secret created in a Google Cloud project and configured in Supabase Authentication → Providers → Google, plus the Supabase callback URL in Google Cloud. Those owner-specific credentials cannot be fabricated or provisioned without account access.
