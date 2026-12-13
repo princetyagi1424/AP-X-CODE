@@ -432,7 +432,14 @@ Deno.serve(async (req: Request) => {
     if (account.error) return reply(req, { error: account.error }, 500);
     supabaseUserId = account.userId;
   }
-  const selectedTests = action === "run" ? tests.slice(0, 3) : tests;
+  const hasCustomInput = Object.prototype.hasOwnProperty.call(body, "customInput");
+  const isCustomRun = action === "run" && hasCustomInput;
+  if (hasCustomInput && (action !== "run" || typeof body.customInput !== "string" || body.customInput.length > 10000)) {
+    return reply(req, { error: "Custom input must be text no longer than 10,000 characters." }, 400);
+  }
+  const selectedTests: Pair[] = isCustomRun
+    ? [[body.customInput as string, ""]]
+    : action === "run" ? tests.slice(0, 3) : tests;
   let results: any[];
   try {
     results = await executeBatch(language, code, selectedTests);
@@ -441,6 +448,18 @@ Deno.serve(async (req: Request) => {
   }
   if (results.some(result => result.unavailable)) return reply(req, { error: "Execution service did not finish all requested cases. No verdict was recorded; please retry." }, 503);
   const passed = results.filter(result => result.passed).length;
+  if (action === "run" && isCustomRun) {
+    const result = results[0];
+    return reply(req, {
+      mode: "custom-run",
+      result: {
+        status: result.status,
+        actual: result.actual,
+        compile_output: result.compileOutput,
+        stderr: result.stderr
+      }
+    });
+  }
   if (action === "run") {
     return reply(req, {
       mode: "run", passed, total: 3,
