@@ -102,10 +102,13 @@ function renderProgress(){$("#progressTopics").innerHTML=groups.map(([name])=>{l
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
 async function runCode(submit=false){
- if(!current||!editor)return;
- const btn=submit?$("#submitBtn"):$("#runBtn");
- if(submit&&!session){modal("authModal",true);return}
- btn.disabled=true;
+ if(!current)return;
+ if(!editor){$("#output").textContent="The code editor has not loaded. Refresh the page and try again.";return}
+ if(judgeRequestActive)return;
+ if(submit&&!session){modal("authModal",true);$("#authMessage").textContent="Sign in with Google before submitting.";return}
+ judgeRequestActive=true;
+ const runBtn=$("#runBtn"),submitBtn=$("#submitBtn");
+ runBtn.disabled=true;submitBtn.disabled=true;
  $("#runStatus").textContent=submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
  $("#editorStatus").textContent=submit?"Running visible and hidden tests…":"Running visible samples…";
  $("#output").textContent=submit?"Submitting solution…":"Checking sample test cases…";
@@ -113,37 +116,39 @@ async function runCode(submit=false){
   const lang=languageInfo();
   const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
    method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,
-    "apikey":SUPABASE_KEY
-   },
-   body:JSON.stringify({action:submit?"submit":"run",questionId:current.id,language:lang.language,code:editor.getValue()})
+   headers:{"Content-Type":"application/json","Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,"apikey":SUPABASE_KEY},
+   body:JSON.stringify({action:submit?"submit":"run",questionId:current.id,language:lang.language,code:editor.getValue()}),
+   signal:AbortSignal.timeout(submit?90000:30000)
   });
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Judge unavailable");
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Judge service returned an unexpected response.");
+  if(!Array.isArray(data.results)||data.results.length!==(submit?10:3))throw new Error("Judge returned an incomplete test result. No verdict was recorded.");
   if(!submit){
    renderTestRows(data,"run");
-   $("#output").textContent=(data.results||[]).map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+"\nExpected: "+(r.expected??"")+"\nYour output: "+(r.actual||"(no output)")+(r.compile_output?"\nCompiler: "+r.compile_output:"")+(r.error?"\n"+r.error:"")).join("\n\n");
+   $("#output").textContent=data.results.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+"\nExpected: "+(r.expected??"")+"\nYour output: "+(r.actual||"(no output)")+(r.compile_output?"\nCompiler: "+r.compile_output:"")+(r.stderr?"\nRuntime: "+r.stderr:"")).join("\n\n");
    $("#runStatus").textContent=data.passed+"/3 SAMPLES PASSED";
    $("#editorStatus").textContent=data.passed===3?"All visible samples passed":"One or more samples failed";
   }else{
    renderTestRows(data,"submit");
-   const visible=(data.results||[]).filter(r=>!r.hidden);
-   const details=visible.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+" · expected "+(r.expected??"")+" · got "+(r.actual||"(no output)")).join("\n");
+   const visible=data.results.filter(r=>!r.hidden);
+   const details=visible.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+" · expected "+(r.expected??"")+" · got "+(r.actual||"(no output)")+(r.compile_output?" · "+r.compile_output:"")+(r.stderr?" · "+r.stderr:"")).join("\n");
    $("#output").textContent=(data.accepted?"ACCEPTED":"NOT ACCEPTED")+" — "+data.passed+"/10 tests passed\nVisible: "+data.visiblePassed+"/3 passed\nHidden: "+data.hiddenPassed+"/7 passed"+(details?"\n\n"+details:"");
    $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/10 PASSED";
    $("#editorStatus").textContent=data.accepted?"All 10 test cases passed":"Some test cases failed";
    if(data.accepted){solved.add(current.id);updateStats();renderProblems();}
   }
- }catch(e){
-  $("#output").textContent=e.message;
-  $("#runStatus").textContent="ERROR";
-  $("#editorStatus").textContent="Judge unavailable";
- }finally{btn.disabled=false}
+ }catch(error){
+  const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":(error?.message||"Judge service is unavailable.");
+  $("#output").textContent=message;$("#runStatus").textContent="ERROR";$("#editorStatus").textContent="Judge unavailable";
+ }finally{
+  judgeRequestActive=false;runBtn.disabled=!editor;submitBtn.disabled=!editor;
+ }
 }
-
-let problemBank=[];const problemBankReady=fetch("/data/problems.json").then(r=>r.json()).then(d=>{problemBank=d.problems||[]}).catch(()=>[]);
+let problemBank=[];
+const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
+ .then(response=>{if(!response.ok)throw new Error("Problem bank request failed ("+response.status+").");return response.json()})
+ .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==34||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==3))throw new Error("Problem bank is incomplete or invalid.");problemBank=data.problems;return problemBank})
+ .catch(error=>{problemBankError=error;console.error("Problem bank failed to load:",error);return []});
 const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
 const FIREBASE_CONFIG={apiKey:"AIzaSyDIOwpWHr5CLICxaYmEbql_Cj8BeY5U4KE",authDomain:"ap-x-code.firebaseapp.com",projectId:"ap-x-code",storageBucket:"ap-x-code.firebasestorage.app",messagingSenderId:"235116501709",appId:"1:235116501709:web:06a5e0f077acd8ffc0e784"};
 async function configureSupabase(){
