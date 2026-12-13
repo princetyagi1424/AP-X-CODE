@@ -8,3 +8,7 @@
 .test-row.hidden-tests{border:1px dashed #324258;background:#101a29}
 .output-panel{height:190px;flex:none}
 #output{max-height:145px;overflow:auto;font-size:11px}
+
+.reference-source{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;color:#91a1b7;font-size:12px}
+.reference-source a{color:var(--cyan);text-decoration:none;font-weight:700}
+.reference-source a:hover{text-decoration:underline}
