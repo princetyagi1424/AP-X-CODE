@@ -56,5 +56,9 @@ if (!css.includes(".leader-row-current{") || !css.includes("@media(max-width:680
 
 const schema = fs.readFileSync(path.join(root, "supabase", "schema.sql"), "utf8");
 if (!schema.includes("create table if not exists public.submission_history") || !schema.includes("source_code text not null") || !schema.includes("revoke all on table public.submission_history from anon, authenticated")) throw new Error("Private submission history schema or permissions are missing.");
+if (!schema.includes('revoke all on table public.leaderboard_stats from public, anon, authenticated') || !schema.includes('Direct leaderboard stats access blocked') || !schema.includes('using (false) with check (false)')) throw new Error("Raw leaderboard statistics must remain private to the trusted Edge Function.");
+if (!schema.includes('revoke all on table public.submissions from public, anon, authenticated') || !schema.includes('grant select, insert on table public.submissions to authenticated')) throw new Error("Submission table permissions are not least-privilege.");
+if (/\.from\(["'](?:profiles|submissions|submission_history|leaderboard_stats)["']\)/.test(app)) throw new Error("Private database tables must only be accessed through the trusted Edge Function.");
+if (!judgeSource.includes("const MAX_REQUEST_BYTES = 160 * 1024;") || !judgeSource.includes("async function readJsonBody(") || !judgeSource.includes("await readJsonBody(req)") || !judgeSource.includes("Request body is too large.")) throw new Error("Judge request body size limit is missing.");
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A server-only Supabase secret appears in frontend JavaScript.");
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private submissions, secure sanitized leaderboard, and no service-role key in frontend.");
