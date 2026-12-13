@@ -402,3 +402,8 @@ h1 em{font-style:normal;color:var(--primary)}
  .rank-cup{width:13px;height:13px}
  .leader-current-section{padding-left:10px}
 }
+
+/* Base Case-only practice mode */
+.editor-heading small.base-case-mode{color:#b45309;font-weight:700;letter-spacing:.025em}
+.locked-code-line{background:rgba(148,163,184,.075)}
+.locked-code-gutter{border-left:2px solid #cbd5e1}
