@@ -34,25 +34,42 @@ async function openQuestion(id){
  await problemBankReady;
  current=questions.find(q=>q.id===id);
  const spec=problemBank.find(q=>q.id===id);
- $("#problemsView").classList.add("hidden");
- $("#workspaceView").classList.remove("hidden");
  $("#problemTopic").textContent=current.topic.toUpperCase();
  $("#problemDifficulty").textContent=current.difficulty;
  $("#problemDifficulty").className="difficulty "+current.difficulty.toLowerCase();
  $("#problemNumber").textContent=String(id).padStart(2,"0");
  $("#problemName").textContent=current.title;
- $("#description").innerHTML=spec?'<p>'+escapeHtml(spec.statement)+'</p><p><b>Input:</b> '+escapeHtml(spec.inputFormat)+'</p><p><b>Output:</b> '+escapeHtml(spec.outputFormat)+'</p><p><b>Note:</b> These standalone I/O conventions are authored for AP X CODE because the supplied university PDF lists titles only.</p>'+(spec.referenceUrl?'<p class="reference-source">Related problem: <a href="'+escapeHtml(spec.referenceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(spec.referenceTitle||"Open reference")+' ↗</a></p>':''):'<p>Problem specification unavailable.</p>';
- const samples=spec?.samples||[{input:spec?.exampleInput||"",output:spec?.exampleOutput||""}];
- $("#examples").innerHTML=samples.map((sample,i)=>'<div class="example"><b>Example '+(i+1)+' Input</b><pre>'+escapeHtml(sample.input)+'</pre><b>Expected Output</b><pre>'+escapeHtml(sample.output)+'</pre></div>').join("");
+ const sampleList=(spec?.samples||[{input:spec?.exampleInput||"",output:spec?.exampleOutput||""}]);
+ const samplesHtml=sampleList.map((sample,i)=>`<article class="sample-card">
+   <div class="sample-card-head"><b>Example ${i+1}</b><span>Visible sample</span></div>
+   <div class="sample-io">
+    <div><label>Input</label><pre>${escapeHtml(sample.input)}</pre></div>
+    <div><label>Output</label><pre>${escapeHtml(sample.output)}</pre></div>
+   </div>
+  </article>`).join("");
+ const statementHtml=spec?`<section class="statement-block">
+  <h3>Problem statement</h3><p>${escapeHtml(spec.statement)}</p>
+  <div class="statement-formats">
+   <div class="format-card"><b>Input format</b><span>${escapeHtml(spec.inputFormat)}</span></div>
+   <div class="format-card"><b>Output format</b><span>${escapeHtml(spec.outputFormat)}</span></div>
+  </div>
+ </section>
+ <section class="samples-section">
+  <div class="samples-heading"><h3>Examples</h3><span>All 3 visible test cases</span></div>
+  <div class="sample-list">${samplesHtml}</div>
+ </section>
+ ${spec.referenceUrl?'<p class="reference-source">Related problem: <a href="'+escapeHtml(spec.referenceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(spec.referenceTitle||"Open reference")+' ↗</a></p>':""}
+ <p class="problem-note">Run checks these 3 examples. Submit checks all 10 test cases, including 7 hidden cases.</p>`:'<p>Problem specification unavailable.</p>';
+ $("#description").innerHTML=statementHtml;
  renderTestRows();
  $("#output").textContent="Run your code to evaluate all 3 visible sample cases.";
  $("#runStatus").textContent="IDLE";
  $("#editorStatus").textContent="Ready";
  if(editor)editor.setValue(templates[$("#languageSelect").value]);
  showView("workspace");
+ if(editor)setTimeout(()=>editor.layout(),80);
 }
-
-function showView(view){["problems","workspace","leaderboard","progress"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#pageTitle").textContent=view.toUpperCase();if(view==="leaderboard")loadLeaderboard();if(view==="progress")renderProgress()}
+function showView(view){document.body.classList.toggle("workspace-mode",view==="workspace");["problems","workspace","leaderboard","progress"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#pageTitle").textContent=view.toUpperCase();if(view==="leaderboard")loadLeaderboard();if(view==="progress")renderProgress();if(editor&&view==="workspace")setTimeout(()=>editor.layout(),80)}
 function renderProgress(){$("#progressTopics").innerHTML=groups.map(([name])=>{let all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length;return `<div class="topic-card"><div class="topic-head"><span class="topic-name">${name}</span><span class="topic-meta">${done} / ${all.length} solved</span></div><div class="progress" style="margin:0 15px 14px"><span style="width:${done/all.length*100}%"></span></div></div>`}).join("")}
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
@@ -133,5 +150,5 @@ async function updateUser(){
 async function loadLeaderboard(){if(!client){$("#leaderRows").innerHTML='<div class="empty-state">Leaderboard is loading.</div>';return}const {data,error}=await client.from("leaderboard_stats").select("display_name,solved_count").order("solved_count",{ascending:false}).limit(100);if(error){$("#leaderRows").innerHTML='<div class="empty-state">Leaderboard temporarily unavailable.</div>';return}$("#leaderRows").innerHTML=data.length?data.map((u,i)=>`<div class="leader-row"><b>#${i+1}</b><span>${escapeHtml(u.display_name||"Coder")}</span><span>${u.solved_count}</span><b>${(u.solved_count*100)}</b></div>`).join(""):'<div class="empty-state">No solved questions yet. Be the first.</div>'}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function modal(id,show){$("#"+id).classList.toggle("hidden",!show)}
-$("#searchInput").oninput=renderProblems;$("#difficultyFilter").onchange=renderProblems;$("#backBtn").onclick=()=>showView("problems");document.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>showView(b.dataset.view));$("#settingsBtn").onclick=()=>modal("settingsModal",true);document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{modal("settingsModal",false);modal("authModal",false)});$("#loginBtn").onclick=async()=>{if(session){await firebaseAuth.signOut();return}modal("authModal",true)};$("#loginSmall").onclick=()=>modal("authModal",true);$("#googleAuth").onclick=async()=>{try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await firebaseAuth.signInWithPopup(provider);modal("authModal",false)}catch(error){alert(error.code==="auth/popup-closed-by-user"?"Google sign-in was cancelled.":error.message)}};$("#languageSelect").onchange=()=>{if(editor)editor.setValue(templates[$("#languageSelect").value])};$("#resetCode").onclick=()=>editor&&editor.setValue(templates[$("#languageSelect").value]);$("#runBtn").onclick=()=>runCode(false);$("#submitBtn").onclick=()=>runCode(true);document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));$("#description").classList.toggle("hidden",b.dataset.tab!=="description");$("#examples").classList.toggle("hidden",b.dataset.tab!=="examples")});document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")runCode(false)});
-renderProblems();configureSupabase();require.config({paths:{vs:"https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs"}});require(["vs/editor/editor.main"],()=>{editor=monaco.editor.create($("#editor"),{value:templates.java,language:"java",theme:"vs-dark",automaticLayout:true,fontSize:15,fontFamily:"DM Mono",minimap:{enabled:false},scrollBeyondLastLine:false,roundedSelection:false,tabSize:4,wordWrap:"on",padding:{top:16}});$("#languageSelect").onchange=()=>{const l=$("#languageSelect").value;editor.setValue(templates[l]);monaco.editor.setModelLanguage(editor.getModel(),l==="python"?"python":l==="c"?"c":"java")}});
+$("#searchInput").oninput=renderProblems;$("#difficultyFilter").onchange=renderProblems;$("#backBtn").onclick=()=>showView("problems");document.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>showView(b.dataset.view));document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{modal("settingsModal",false);modal("authModal",false)});$("#loginBtn").onclick=async()=>{if(session){await firebaseAuth.signOut();return}modal("authModal",true)};$("#loginSmall").onclick=()=>modal("authModal",true);$("#googleAuth").onclick=async()=>{try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await firebaseAuth.signInWithPopup(provider);modal("authModal",false)}catch(error){alert(error.code==="auth/popup-closed-by-user"?"Google sign-in was cancelled.":error.message)}};$("#languageSelect").onchange=()=>{if(editor)editor.setValue(templates[$("#languageSelect").value])};$("#resetCode").onclick=()=>editor&&editor.setValue(templates[$("#languageSelect").value]);$("#runBtn").onclick=()=>runCode(false);$("#submitBtn").onclick=()=>runCode(true);document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")runCode(false)});
+renderProblems();configureSupabase();require.config({paths:{vs:"https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs"}});require(["vs/editor/editor.main"],()=>{editor=monaco.editor.create($("#editor"),{value:templates.java,language:"java",theme:"vs",automaticLayout:true,fontSize:16,lineHeight:25,fontFamily:"JetBrains Mono",minimap:{enabled:false},scrollBeyondLastLine:false,roundedSelection:false,tabSize:4,wordWrap:"on",padding:{top:18,bottom:18},glyphMargin:false,renderLineHighlight:"line",cursorBlinking:"smooth",smoothScrolling:true,stickyScroll:{enabled:false},overviewRulerLanes:0,scrollbar:{verticalScrollbarSize:10,horizontalScrollbarSize:10}});$("#languageSelect").onchange=()=>{const l=$("#languageSelect").value;editor.setValue(templates[l]);monaco.editor.setModelLanguage(editor.getModel(),l==="python"?"python":l==="c"?"c":"java")}});
