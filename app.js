@@ -194,7 +194,7 @@ async function loadLeaderboard(){
   const {data,error}=await client.from("leaderboard_stats").select("display_name,solved_count").order("solved_count",{ascending:false}).order("display_name",{ascending:true}).limit(100);
   if(error)throw error;
   const rows=Array.isArray(data)?data:[];
-  container.innerHTML=rows.length?rows.map((user,index)=>`<div class="leader-row"><b>#${index+1`</b><span>${escapeHtml(user.display_name||"Coder")`</span><span>${Number(user.solved_count)||0`</span><b>${(Number(user.solved_count)||0)*100`</b></div>`).join(""):'<div class="empty-state">No solved questions yet. Be the first.</div>';
+  container.innerHTML=rows.length?rows.map((user,index)=>'<div class="leader-row"><b>#'+(index+1)+'</b><span>'+escapeHtml(user.display_name||"Coder")+'</span><span>'+(Number(user.solved_count)||0)+'</span><b>'+((Number(user.solved_count)||0)*100)+'</b></div>').join(""):'<div class="empty-state">No solved questions yet. Be the first.</div>';
  }catch(error){
   console.error("Leaderboard load failed:",error);
   container.innerHTML='<div class="empty-state">Leaderboard temporarily unavailable. Retry from this page.</div>';
