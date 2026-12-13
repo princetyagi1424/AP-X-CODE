@@ -189,7 +189,7 @@
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        Deque<Long> st = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) {\n            String op = sc.next();\n            if (op.equals(\"C\")) st.pop();\n            else if (op.equals(\"D\")) st.push(st.peek() * 2);\n            else if (op.equals(\"+\")) {\n                long first = st.pop();\n                long second = st.peek();\n                st.push(first);\n                st.push(first + second);\n            } else st.push(Long.parseLong(op));\n        }\n        long sum = 0;\n        for (long x : st) sum += x;\n        System.out.println(sum);\n    }\n}",
-        "python": "n = int(input())\nstack = []\nfor op in input().split():\n    if op == \"C\":\n        stack.pop()\n    elif op == \"D\":\n        stack.append(2 * stack[-1])\n    elif op == \"+\":\n        stack.append(stack[-1] + stack[-2])\n    else:\n        stack.append(int(op))\nprint(sum(stack))",
+        "python": "import sys\ndata = sys.stdin.read().split()\nn = int(data[0])\nstack = []\nfor op in data[1:1 + n]:\n    if op == \"C\":\n        stack.pop()\n    elif op == \"D\":\n        stack.append(2 * stack[-1])\n    elif op == \"+\":\n        stack.append(stack[-1] + stack[-2])\n    else:\n        stack.append(int(op))\nprint(sum(stack))",
         "c": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    long long *st = malloc((size_t)(n + 2) * sizeof(long long));\n    if (!st) return 1;\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        char op[64]; scanf(\"%63s\", op);\n        if (strcmp(op, \"C\") == 0) top--;\n        else if (strcmp(op, \"D\") == 0) st[top] = 2 * st[top - 1], top++;\n        else if (strcmp(op, \"+\") == 0) st[top] = st[top - 1] + st[top - 2], top++;\n        else st[top++] = atoll(op);\n    }\n    long long sum = 0;\n    for (int i = 0; i < top; i++) sum += st[i];\n    printf(\"%lld\\n\", sum);\n    free(st);\n    return 0;\n}"
       }
     },
@@ -375,9 +375,9 @@
       "approach": "Digit-reversal property",
       "complexity": "Time O(d), Space O(d) for string implementation",
       "solutions": {
-        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String n = sc.next();\n        boolean reversible = n.equals(\"0\") || n.charAt(n.length() - 1) != '0';\n        System.out.println(reversible ? \"true\" : \"false\");\n    }\n}",
-        "python": "n = input().strip()\nprint(\"true\" if n == \"0\" or n[-1] != \"0\" else \"false\")",
-        "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char n[1000005];\n    if (scanf(\"%1000000s\", n) != 1) return 0;\n    size_t len = strlen(n);\n    int reversible = strcmp(n, \"0\") == 0 || n[len - 1] != '0';\n    printf(\"%s\\n\", reversible ? \"true\" : \"false\");\n    return 0;\n}"
+        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String n = sc.next();\n        int first = 0;\n        while (first < n.length() - 1 && n.charAt(first) == '0') first++;\n        n = n.substring(first);\n        boolean reversible = n.equals(\"0\") || n.charAt(n.length() - 1) != '0';\n        System.out.println(reversible ? \"true\" : \"false\");\n    }\n}",
+        "python": "n = input().strip().lstrip(\"0\") or \"0\"\nprint(\"true\" if n == \"0\" or n[-1] != \"0\" else \"false\")",
+        "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char n[1000005];\n    if (scanf(\"%1000000s\", n) != 1) return 0;\n    char *value = n;\n    while (value[0] == '0' && value[1] != '\\0') value++;\n    size_t len = strlen(value);\n    int reversible = strcmp(value, \"0\") == 0 || value[len - 1] != '0';\n    printf(\"%s\\n\", reversible ? \"true\" : \"false\");\n    return 0;\n}"
       }
     }
   ]
