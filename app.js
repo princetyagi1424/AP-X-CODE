@@ -131,6 +131,7 @@ function updateBaseCaseEditorUI(){
   const range=baseCaseEditableOffsets(model.getValue(),editorLanguage);
   if(range){
    const startLine=model.getPositionAt(range.start).lineNumber,endLine=model.getPositionAt(range.end).lineNumber-1,last=model.getLineCount();
+   if(startLine<=endLine)decorations.push({range:new window.monaco.Range(startLine,1,endLine,model.getLineMaxColumn(endLine)),options:{isWholeLine:true,className:"base-case-editable-line",linesDecorationsClassName:"base-case-editable-gutter"}});
    if(startLine>1)decorations.push({range:new window.monaco.Range(1,1,startLine-1,model.getLineMaxColumn(startLine-1)),options:{isWholeLine:true,className:"locked-code-line",linesDecorationsClassName:"locked-code-gutter"}});
    if(endLine<last)decorations.push({range:new window.monaco.Range(endLine+1,1,last,model.getLineMaxColumn(last)),options:{isWholeLine:true,className:"locked-code-line",linesDecorationsClassName:"locked-code-gutter"}});
   }
