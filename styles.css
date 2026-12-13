@@ -448,9 +448,9 @@ h1 em{font-style:normal;color:var(--primary)}
 .pane-splitter span{display:block;border-radius:99px;background:repeating-linear-gradient(to bottom,#94a3b8 0 2px,transparent 2px 5px);width:4px;height:42px}
 .pane-splitter-horizontal span{width:44px;height:4px;background:repeating-linear-gradient(to right,#94a3b8 0 2px,transparent 2px 5px)}
 .pane-splitter:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
-.workspace-resizing,.workspace-resizing *{cursor:col-resize!important;user-select:none!important}
-.workspace-resizing:has(#testResultsSplitter:active),
-.workspace-resizing:has(#testResultsSplitter:focus){cursor:row-resize!important}
+.workspace-resizing,.workspace-resizing *{user-select:none!important}
+.workspace-resizing-col,.workspace-resizing-col *{cursor:col-resize!important}
+.workspace-resizing-row,.workspace-resizing-row *{cursor:row-resize!important}
 .workspace-mode .output-panel{
  display:flex;flex-direction:column;min-height:0;height:var(--test-results-height,184px);
  flex:0 0 var(--test-results-height,184px);max-height:62%;overflow:hidden;
@@ -517,7 +517,6 @@ html,body{font-size:16px}
  .workspace-mode #output{font-size:13px;line-height:1.65}
  .workspace-mode .editor-toolbar select{font-size:12px}
  .workspace-mode .run-btn,.workspace-mode .submit-btn{font-size:13px}
- .workspace-resizing,.workspace-resizing *{cursor:row-resize!important}
 }
 @media(max-width:390px){
  .workspace-mode .workspace-grid{grid-template-rows:minmax(190px,var(--problem-pane-mobile-height,40%)) 10px minmax(330px,1fr)}
