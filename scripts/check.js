@@ -75,7 +75,7 @@ for (const id of baseCaseIds) {
     const endToken = prefix + "<BASE_CASE_END>";
     const start = source.indexOf(startToken);
     const end = source.indexOf(endToken);
-    const lineEnd = source.indexOf("\\n", start);
+    const lineEnd = source.indexOf("\n", start);
     const region = start >= 0 && end > start && lineEnd >= 0 ? source.slice(lineEnd + 1, end).trim() : "";
     const expected = language === "python" ? "# TODO: write your Base Case here" : "// TODO: write your Base Case here";
     if (region !== expected) throw new Error("Base Case starter must show a clear editable TODO region: " + id + " / " + language);
