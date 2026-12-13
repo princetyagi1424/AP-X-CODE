@@ -3,6 +3,7 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
 const problems = bank.problems;
@@ -32,7 +33,7 @@ if (problems[16].samples[0].output !== "30") throw new Error("Q17 Baseball Game 
 if (!app.includes('action:"profile"') || !app.includes("avatarDataUrl")) throw new Error("Profile editor integration is missing.");
 if (!app.includes("solutionBankReady") || !app.includes('setStudyPanel("hint")') || !app.includes('setStudyPanel("solution")')) throw new Error("Hint/solution UI wiring is missing.");
 if (!app.includes("async function loadSubmissions") || !app.includes('action:"history"') || !app.includes('view==="submissions"')) throw new Error("Submission history client integration is missing.");
-if (!h.result.content.includes('data-view="submissions"') || !h.result.content.includes('id="submissionsView"') || !h.result.content.includes('id="submissionRows"')) throw new Error("My Submissions navigation or view is missing.");
+if (!html.includes('data-view="submissions"') || !html.includes('id="submissionsView"') || !html.includes('id="submissionRows"')) throw new Error("My Submissions navigation or view is missing.");
 const schema = fs.readFileSync(path.join(root, "supabase", "schema.sql"), "utf8");
 if (!schema.includes("create table if not exists public.submission_history") || !schema.includes("source_code text not null") || !schema.includes("revoke all on table public.submission_history from anon, authenticated")) throw new Error("Private submission history schema or permissions are missing.");
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A server-only Supabase secret appears in frontend JavaScript.");
