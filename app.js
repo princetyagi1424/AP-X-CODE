@@ -286,120 +286,44 @@ function loadSelectedSampleInput(){
 function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"+id+"-"+language:null}
 function editorModelKey(id,language){return String(id)+":"+language}
 function editorLanguageId(language){return language==="python"?"python":language==="c"?"c":"java"}
-const BASE_CASE_START="<BASE_CASE_START>",BASE_CASE_END="<BASE_CASE_END>";
-const BASE_CASE_QUESTION_IDS=new Set([9,10,11,12,13,29,30,31,32,33]);
-let baseCaseTemplates={},baseCaseTemplatesError=null;
-const baseCaseTemplatesReady=fetch("/data/base-case-templates.json",{cache:"no-cache"})
- .then(r=>{if(!r.ok)throw new Error("Base Case templates request failed ("+r.status+").");return r.json()})
- .then(data=>{const ids=["9","10","11","12","13","29","30","31","32","33"];if(!data.questions||!ids.every(id=>["java","python","c"].every(lang=>typeof data.questions[id]?.[lang]==="string"&&data.questions[id][lang].includes(BASE_CASE_START)&&data.questions[id][lang].includes(BASE_CASE_END))))throw new Error("Base Case templates are incomplete.");baseCaseTemplates=data.questions;return baseCaseTemplates})
- .catch(error=>{baseCaseTemplatesError=error;console.error("Base Case templates failed:",error);return {}});
-function baseCaseTemplateFor(id,language){return baseCaseTemplates[String(id)]?.[language]||null}
+let questionStarterTemplates={};
+const questionStarterTemplatesReady=fetch("/data/question-starters.json",{cache:"no-cache"})
+ .then(r=>{if(!r.ok)throw new Error("Question starter templates request failed ("+r.status+").");return r.json()})
+ .then(data=>{
+  const ids=["9","10","11","12","13","29","30","31","32","33"];
+  if(!data.questions||!ids.every(id=>["java","python","c"].every(lang=>typeof data.questions[id]?.[lang]==="string")))throw new Error("Question starter templates are incomplete.");
+  questionStarterTemplates=data.questions;
+  return questionStarterTemplates;
+ })
+ .catch(error=>{console.error("Question starter templates failed:",error);return {}});
+function cleanLegacyStarterCode(value){
+ if(typeof value!=="string")return value;
+ const markers=["<"+["BASE","CASE","START"].join("_")+">","<"+["BASE","CASE","END"].join("_")+">"];
+ return value.split(/\r?\n/).filter(line=>{
+  const trimmed=line.trim();
+  return !markers.some(marker=>trimmed==="// "+marker||trimmed==="# "+marker)
+   && !/^(?:\/\/|#)\s*TODO: write your Base Case here$/.test(trimmed);
+ }).join("\n");
+}
 function getStarterCode(id,language){
- const template=baseCaseTemplateFor(id,language);
- if(template)return template;
- if(BASE_CASE_QUESTION_IDS.has(Number(id)))return language==="python"?"# Base Case template unavailable. Refresh the page.":"// Base Case template unavailable. Refresh the page.";
- return templates[language];
+ const starter=questionStarterTemplates[String(id)]?.[language];
+ return typeof starter==="string"&&starter.trim()?starter:templates[language];
 }
-function hasBaseCaseMarkers(code){return typeof code==="string"&&code.includes(BASE_CASE_START)&&code.includes(BASE_CASE_END)&&code.indexOf(BASE_CASE_START)<code.indexOf(BASE_CASE_END)}
-function baseCaseEditableOffsets(code,language){
- const prefix=language==="python"?"# ":"// ",startToken=prefix+BASE_CASE_START,endToken=prefix+BASE_CASE_END;
- const startIndex=code.indexOf(startToken),endIndex=code.indexOf(endToken);
- if(startIndex<0||endIndex<0||endIndex<=startIndex||code.indexOf(startToken,startIndex+startToken.length)>=0||code.indexOf(endToken,endIndex+endToken.length)>=0)return null;
- const startLineStart=code.lastIndexOf("\n",startIndex-1)+1,startLineEnd=code.indexOf("\n",startIndex);
- const endLineStart=code.lastIndexOf("\n",endIndex-1)+1,endLineEnd=code.indexOf("\n",endIndex);
- if(startLineEnd<0||code.slice(startLineStart,startLineEnd).trim()!==startToken||code.slice(endLineStart,endLineEnd<0?code.length:endLineEnd).trim()!==endToken)return null;
- return {start:startLineEnd+1,end:endLineStart};
-}
-let acceptedEditorValue="",restoringLockedEdit=false,baseCaseDecorations=[];
-function isBaseCaseEditor(){return Boolean(current&&BASE_CASE_QUESTION_IDS.has(current.id))}
 function updateJudgeActionAvailability(){
  const hasQuestion=Boolean(current&&problemBank.some(problem=>problem.id===current.id));
- const baseCaseReady=Boolean(!isBaseCaseEditor()||baseCaseTemplateFor(current.id,editorLanguage));
- const available=Boolean(editor&&!editorQuestionLoading&&hasQuestion&&baseCaseReady&&!judgeRequestActive);
- for(const id of ["runBtn","submitBtn","runCustomBtn"]){const button=$("#"+id);if(button)button.disabled=!available}
+ const available=Boolean(editor&&!editorQuestionLoading&&hasQuestion&&!judgeRequestActive);
+ for(const id of ["runBtn","submitBtn","runCustomBtn"]){
+  const button=$("#"+id);
+  if(button)button.disabled=!available;
+ }
  return available;
 }
-function updateBaseCaseEditorUI(){
- const hint=$("#editorModeHint"),enabled=isBaseCaseEditor();
- if(hint){const ready=Boolean(enabled&&baseCaseTemplateFor(current.id,editorLanguage));hint.textContent=enabled?(ready?"BASE CASE ONLY":"TEMPLATE NOT LOADED · REFRESH"):"Write your solution";hint.classList.toggle("base-case-mode",ready);hint.classList.toggle("base-case-error",enabled&&!ready)}
- const help=$("#baseCaseHelp");
- if(help){const ready=Boolean(enabled&&baseCaseTemplateFor(current.id,editorLanguage));help.classList.toggle("hidden",!enabled);help.classList.toggle("base-case-error",enabled&&!ready);help.textContent=!enabled?"":ready?"Edit the green-highlighted Base Case only. All remaining code is locked.":"The Base Case template could not load. Refresh the page before coding."}
- if(!editor||!editor.getModel())return;
- const model=editor.getModel(),decorations=[];
- if(enabled){
-  const range=baseCaseEditableOffsets(model.getValue(),editorLanguage);
-  if(range){
-   const startLine=model.getPositionAt(range.start).lineNumber,endLine=model.getPositionAt(range.end).lineNumber-1,last=model.getLineCount();
-   if(startLine<=endLine){decorations.push({range:new window.monaco.Range(startLine,1,endLine,model.getLineMaxColumn(endLine)),options:{isWholeLine:true,className:"base-case-editable-line",linesDecorationsClassName:"base-case-editable-gutter"}});if(model.getLineContent(startLine).trim()===""){const column=model.getLineMaxColumn(startLine);decorations.push({range:new window.monaco.Range(startLine,column,startLine,column),options:{after:{content:"Write code here",inlineClassName:"base-case-placeholder"}}})}}
-   if(startLine>1)decorations.push({range:new window.monaco.Range(1,1,startLine-1,model.getLineMaxColumn(startLine-1)),options:{isWholeLine:true,className:"locked-code-line",linesDecorationsClassName:"locked-code-gutter"}});
-   if(endLine<last)decorations.push({range:new window.monaco.Range(endLine+1,1,last,model.getLineMaxColumn(last)),options:{isWholeLine:true,className:"locked-code-line",linesDecorationsClassName:"locked-code-gutter"}});
-  }
- }
- baseCaseDecorations=editor.deltaDecorations(baseCaseDecorations,decorations);
-}
-function restoreRejectedEditorEdit(model,changedValue){
- const previousValue=acceptedEditorValue;
- const selections=(editor?.getSelections?.()||[]).map(selection=>({
-  anchor:model.getOffsetAt({lineNumber:selection.selectionStartLineNumber,column:selection.selectionStartColumn}),
-  active:model.getOffsetAt({lineNumber:selection.positionLineNumber,column:selection.positionColumn})
- }));
- let prefix=0;
- const sharedLength=Math.min(previousValue.length,changedValue.length);
- while(prefix<sharedLength&&previousValue.charCodeAt(prefix)===changedValue.charCodeAt(prefix))prefix++;
- let suffix=0;
- while(suffix<previousValue.length-prefix&&suffix<changedValue.length-prefix&&previousValue.charCodeAt(previousValue.length-1-suffix)===changedValue.charCodeAt(changedValue.length-1-suffix))suffix++;
- const changedEnd=changedValue.length-suffix;
- const restoredText=previousValue.slice(prefix,previousValue.length-suffix);
- const mapOffset=offset=>{
-  if(offset<=prefix)return offset;
-  if(offset>=changedEnd)return Math.max(prefix,Math.min(previousValue.length,offset+(restoredText.length-(changedEnd-prefix))));
-  return prefix+Math.min(offset-prefix,restoredText.length);
- };
- restoringLockedEdit=true;
- try{
-  const start=model.getPositionAt(prefix),end=model.getPositionAt(changedEnd);
-  const rollbackEdit={range:new window.monaco.Range(start.lineNumber,start.column,end.lineNumber,end.column),text:restoredText,forceMoveMarkers:true};
-  const applied=editor?.executeEdits("ap-x-code-base-case-guard",[rollbackEdit]);
-  if(!applied){
-   console.error("Monaco could not apply the Base Case rollback through its undo stack; using the recovery fallback.");
-   model.applyEdits([rollbackEdit]);
-  }
- }finally{
-  restoringLockedEdit=false;
- }
- acceptedEditorValue=previousValue;
- updateBaseCaseEditorUI();
- const restoredSelections=selections.map(selection=>{
-  const anchor=model.getPositionAt(mapOffset(selection.anchor));
-  const active=model.getPositionAt(mapOffset(selection.active));
-  return new window.monaco.Selection(anchor.lineNumber,anchor.column,active.lineNumber,active.column);
- });
- if(restoredSelections.length){
-  queueMicrotask(()=>{
-   if(editor?.getModel()===model)editor.setSelections(restoredSelections);
-  });
- }
-}
-function handleEditorContentChange(event){
- const model=editor?.getModel();if(!model)return;
- const next=model.getValue();
- if(suspendDraftSave)return;
- if(restoringLockedEdit)return;
- if(isBaseCaseEditor()){
-  const allowed=baseCaseEditableOffsets(acceptedEditorValue,editorLanguage);
-  const inside=Boolean(allowed&&event.changes.length&&event.changes.every(change=>change.rangeOffset>=allowed.start&&change.rangeOffset+change.rangeLength<=allowed.end));
-  if(!inside||!hasBaseCaseMarkers(next)||!baseCaseEditableOffsets(next,editorLanguage)){
-   restoreRejectedEditorEdit(model,next);
-   $("#editorStatus").textContent="Locked code cannot be edited. Write only inside the Base Case section.";
-   return;
-  }
- }
- acceptedEditorValue=next;
- updateBaseCaseEditorUI();
+function handleEditorContentChange(){
+ if(!editor?.getModel()||suspendDraftSave)return;
  saveCurrentDraft();
 }
 
-const editorModels=new Map();
+const editorModels=new Map();const editorModels=new Map();
 const editorViewStates=new Map();
 let activeEditorModelKey=null;
 let draftSaveTimer=null;
@@ -408,12 +332,14 @@ let openQuestionRevision=0;
 function readDraft(id,language){
  const starter=getStarterCode(id,language);
  try{
-  const value=localStorage.getItem(draftKey(id,language));
-  if(baseCaseTemplateFor(id,language))return hasBaseCaseMarkers(value)?value:starter;
-  return value===null?starter:value;
+  const saved=localStorage.getItem(draftKey(id,language));
+  if(saved===null)return starter;
+  const cleaned=cleanLegacyStarterCode(saved);
+  if(cleaned!==saved){try{localStorage.setItem(draftKey(id,language),cleaned)}catch(error){console.warn("Could not migrate the saved editor draft:",error)}}
+  return cleaned;
  }catch(error){console.warn("Draft storage unavailable:",error);return starter}
 }
-function getQuestionEditorModel(id,language){
+function getQuestionEditorModel(id,language){function getQuestionEditorModel(id,language){
  const key=editorModelKey(id,language);
  let model=editorModels.get(key);
  if(model&&!model.isDisposed())return model;
@@ -460,16 +386,14 @@ function setEditorValue(value){
  if(!model||model.getValue()===value)return;
  suspendDraftSave=true;
  try{
-  if(isBaseCaseEditor()&&!hasBaseCaseMarkers(value)){ $("#editorStatus").textContent="This question allows edits only inside the Base Case section."; return; }
   model.setValue(value);
-  acceptedEditorValue=model.getValue();
   editor.setPosition({lineNumber:1,column:1});
   editor.setScrollTop(0);
   editor.setScrollLeft(0);
  }finally{suspendDraftSave=false}
  flushCurrentDraft();
 }
-function restoreCurrentDraft(){
+function restoreCurrentDraft(){function restoreCurrentDraft(){
  if(!current||!editor)return;
  const nextKey=editorModelKey(current.id,editorLanguage);
  if(activeEditorModelKey===nextKey&&editor.getModel())return;
@@ -478,8 +402,7 @@ function restoreCurrentDraft(){
  const nextModel=getQuestionEditorModel(current.id,editorLanguage);
  editor.setModel(nextModel);
  activeEditorModelKey=nextKey;
- acceptedEditorValue=nextModel.getValue();
- updateBaseCaseEditorUI();
+
  const viewState=editorViewStates.get(nextKey);
  if(viewState)editor.restoreViewState(viewState);
 }
@@ -495,8 +418,7 @@ function renderStudyPanel(){
   const code=item.solutions?.[language];
   if(typeof code!=="string"||!code.trim()){panel.innerHTML='<div class="study-error">The selected language solution is unavailable.</div>';panel.classList.remove("hidden");return}
   const languageLabel={java:"Java",python:"Python 3",c:"C (GCC)"}[language]||language;
-  const baseCaseOnly=isBaseCaseEditor();
-  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><select id="studyLanguageSelect" class="study-language-select" aria-label="Solution language"><option value="java"'+(language==="java"?" selected":"")+'>Java</option><option value="python"'+(language==="python"?" selected":"")+'>Python 3</option><option value="c"'+(language==="c"?" selected":"")+'>C (GCC)</option></select><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button>'+(baseCaseOnly?'':'<button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button>')+'</div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">'+(baseCaseOnly?'The editor is locked to the Base Case section for this question.':'Complete standalone program, including input reading and output. Loading it replaces the current editor contents.')+'</p>';
+  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><select id="studyLanguageSelect" class="study-language-select" aria-label="Solution language"><option value="java"'+(language==="java"?" selected":"")+'>Java</option><option value="python"'+(language==="python"?" selected":"")+'>Python 3</option><option value="c"'+(language==="c"?" selected":"")+'>C (GCC)</option></select><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button>'+'<button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button>'+'</div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">'+'Complete standalone program, including input reading and output. Loading it replaces the current editor contents.</p>';
   const languageControl=$("#studyLanguageSelect");
   if(languageControl)languageControl.onchange=()=>{
    $("#languageSelect").value=languageControl.value;
@@ -563,7 +485,7 @@ async function openQuestion(id){
  $("#runBtn").disabled=true;$("#submitBtn").disabled=true;$("#runCustomBtn").disabled=true;
  setOutputTab("testcase");
  showView("workspace");
- await Promise.all([problemBankReady,solutionBankReady,baseCaseTemplatesReady]);
+ await Promise.all([problemBankReady,solutionBankReady,questionStarterTemplatesReady]);
  if(revision!==openQuestionRevision||current?.id!==id)return;
  const spec=problemBank.find(q=>q.id===id);
  if(problemBankError||!spec){
@@ -584,7 +506,7 @@ async function openQuestion(id){
  $("#runStatus").textContent="IDLE";
  $("#editorStatus").textContent="Ready";
  if(editor)restoreCurrentDraft();
- if(isBaseCaseEditor())$("#editorStatus").textContent=baseCaseTemplateFor(current.id,editorLanguage)?"Only Base Case is editable":"Base Case template unavailable";
+
  if(editor)editor.updateOptions({readOnly:false});
  editorQuestionLoading=false;
  $("#languageSelect").disabled=false;
@@ -622,13 +544,6 @@ async function runCode(submit=false,customInput=null){
  if(problemBankError||!problemBank.some(problem=>problem.id===requestQuestionId)){
   $("#output").textContent="Question details are unavailable. Reload the page and retry.";
   $("#runStatus").textContent="QUESTION ERROR";
-  setOutputTab("result");
-  return;
- }
- if(isBaseCaseEditor()&&!baseCaseTemplateFor(requestQuestionId,requestLanguage)){
-  $("#output").textContent="The Base Case template could not load. Refresh the page and retry.";
-  $("#runStatus").textContent="TEMPLATE ERROR";
-  $("#editorStatus").textContent="Base Case template unavailable";
   setOutputTab("result");
   return;
  }
@@ -1134,7 +1049,7 @@ function initializeEditor(){
    });
    editor.addCommand(window.monaco.KeyMod.CtrlCmd|window.monaco.KeyCode.Enter,()=>runCode(false));
    activeEditorModelKey=editorModelKey(0,editorLanguage);
-   acceptedEditorValue=initialModel.getValue();
+
    editor.onDidChangeModelContent(handleEditorContentChange);
    editor.onDidFocusEditorText(()=>{document.body.classList.add("code-editor-focused")});
    editor.onDidBlurEditorText(()=>{document.body.classList.remove("code-editor-focused");flushCurrentDraft()});
@@ -1206,7 +1121,7 @@ $("#decreaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize-1);
 $("#increaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize+1);
 updateEditorFontSizeControls();
 initializeWorkspaceResizers();
-$("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft();updateBaseCaseEditorUI()}};
+$("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft()}};
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 document.addEventListener("keydown",event=>{

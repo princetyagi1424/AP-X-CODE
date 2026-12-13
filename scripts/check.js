@@ -65,36 +65,32 @@ if (!judgeSource.includes("const MAX_REQUEST_BYTES = 160 * 1024;") || !judgeSour
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A server-only Supabase secret appears in frontend JavaScript.");
 
 
-const baseCaseTemplates = JSON.parse(fs.readFileSync(path.join(root, "data", "base-case-templates.json"), "utf8"));
-const baseCaseIds = ["9","10","11","12","13","29","30","31","32","33"];
-
-for (const id of baseCaseIds) {
-  for (const language of ["java", "python", "c"]) {
-    const source = baseCaseTemplates.questions[id][language];
-    const prefix = language === "python" ? "# " : "// ";
-    const startToken = prefix + "<BASE_CASE_START>";
-    const endToken = prefix + "<BASE_CASE_END>";
-    const start = source.indexOf(startToken);
-    const end = source.indexOf(endToken);
-    const lineEnd = source.indexOf("\n", start);
-    const region = start >= 0 && end > start && lineEnd >= 0 ? source.slice(lineEnd + 1, end).trim() : "";
-    const expected = Number(id) >= 9 && Number(id) <= 13 ? "" : (language === "python" ? "# TODO: write your Base Case here" : "// TODO: write your Base Case here");
-    if (region !== expected) throw new Error("Base Case starter must show the expected editable region: " + id + " / " + language);
+const questionStarters = JSON.parse(fs.readFileSync(path.join(root, "data", "question-starters.json"), "utf8"));
+const starterIds = ["9","10","11","12","13","29","30","31","32","33"];
+for (const id of starterIds) {
+  for (const language of ["java","python","c"]) {
+    const source = questionStarters.questions?.[id]?.[language];
+    if (typeof source !== "string" || /BASE_CASE_(?:START|END)|TODO: write your Base Case here/.test(source)) {
+      throw new Error("Recursion and Linked List starters must be normal editable code: " + id + " / " + language);
+    }
   }
 }
-if (!app.includes('content:"Write code here"') || !app.includes('model.getLineContent(startLine).trim()===""') || !css.includes(".base-case-placeholder{") || !css.includes("color:#94a3b8!important")) throw new Error("Recursion Base Case placeholder must be light, blank by default, and disappear after typing.");
-if (!html.includes('id="baseCaseHelp"') || !app.includes('$("#baseCaseHelp")') || !app.includes('"BASE CASE ONLY"') || !css.includes(".base-case-help{")) throw new Error("Visible Base Case-only instructions are missing.");
-if (!baseCaseIds.every(id => ["java","python","c"].every(language => typeof baseCaseTemplates.questions?.[id]?.[language] === "string" && baseCaseTemplates.questions[id][language].includes("<BASE_CASE_START>") && baseCaseTemplates.questions[id][language].includes("<BASE_CASE_END>")))) throw new Error("Base Case-only templates must exist for all recursion/linked-list questions and all three languages.");
-if (!app.includes("function handleEditorContentChange(event)") || !app.includes("change.rangeOffset>=allowed.start") || !app.includes("change.rangeOffset+change.rangeLength<=allowed.end") || !app.includes("Locked code cannot be edited") || !app.includes("function baseCaseEditableOffsets")) throw new Error("Locked editor range enforcement is missing.");
-if (!app.includes("baseCaseTemplatesReady") || !app.includes("getStarterCode(current?.id,editorLanguage)") || !html.includes('id="editorModeHint"')) throw new Error("Base Case-only editor mode UI or template loading is missing.");
-if (!app.includes("const BASE_CASE_QUESTION_IDS=new Set([9,10,11,12,13,29,30,31,32,33])") || !app.includes("TEMPLATE NOT LOADED · REFRESH") || !app.includes("The Base Case template could not load")) throw new Error("Base Case-only editor must fail closed when its templates are unavailable.");
-if (!app.includes("const baseCaseOnly=isBaseCaseEditor()") || !app.includes("baseCaseOnly?'':'<button type=\"button\" id=\"useStudySolution\"")) throw new Error("Full solution cannot be loaded into a Base Case-only editor.");
+if (!app.includes("const questionStarterTemplatesReady=fetch") || !app.includes("function getStarterCode(id,language)") || !app.includes("cleanLegacyStarterCode") || !app.includes("function handleEditorContentChange()")) {
+  throw new Error("Normal question starter loading, legacy draft migration, or editable editor change handling is missing.");
+}
+if (app.includes("baseCaseEditableOffsets") || app.includes("Locked code cannot be edited") || app.includes("isBaseCaseEditor") || app.includes("restoreRejectedEditorEdit") || app.includes("baseCaseTemplatesReady") || html.includes('id="baseCaseHelp"') || css.includes(".base-case-help{") || css.includes(".locked-code-line{")) {
+  throw new Error("The Base Case-only editor restriction must be fully removed.");
+}
+if (!app.includes('id="useStudySolution"') || !app.includes("Complete standalone program, including input reading and output.")) {
+  throw new Error("Complete solution loading must be available in the normal editor.");
+}
 
 if (!app.includes('autoClosingBrackets:"languageDefined"') || !app.includes('autoClosingQuotes:"languageDefined"') || !app.includes('autoSurround:"languageDefined"') || !app.includes('autoIndent:"advanced"') || !app.includes('trimAutoWhitespace:false')) throw new Error("Monaco must keep standard bracket pairing and normal language-aware Enter indentation without changing whitespace recovery.");
-if (!app.includes("function restoreRejectedEditorEdit(model,changedValue)") || !app.includes('editor?.executeEdits("ap-x-code-base-case-guard"') || !app.includes("model.applyEdits([rollbackEdit])") || !app.includes("queueMicrotask(") || app.includes("model.setValue(acceptedEditorValue)")) throw new Error("Rejected Base Case edits must use Monaco undo-aware edits and preserve the cursor.");
-if (!app.includes("restoredSelections") || !app.includes("editor.setSelections(restoredSelections)")) throw new Error("Base Case edit recovery must restore the cursor and selection at the corresponding document offsets.");
+if (app.includes("restoreRejectedEditorEdit") || app.includes("restoredSelections") || app.includes("ap-x-code-base-case-guard")) {
+  throw new Error("Legacy locked-editor rollback code must not remain.");
+}
 
-if (!app.includes("function updateJudgeActionAvailability()") || !app.includes("editorQuestionLoading") || !app.includes('editor.updateOptions({readOnly:true})') || !app.includes('editor.updateOptions({readOnly:false})') || !app.includes('if(current&&!editorQuestionLoading)restoreCurrentDraft()') || !app.includes('$("#customInput").disabled=true') || !app.includes('$("#languageSelect").disabled=true') || !app.includes('if(editorQuestionLoading){$("#editorStatus").textContent="Question is still loading. Try again in a moment.";return;}')) throw new Error("Question transitions must lock the stale editor and block judge runs until all question templates are ready.");
+if (!app.includes("function updateJudgeActionAvailability()")if (!app.includes("function updateJudgeActionAvailability()") || !app.includes("editorQuestionLoading") || !app.includes('editor.updateOptions({readOnly:true})') || !app.includes('editor.updateOptions({readOnly:false})') || !app.includes('if(current&&!editorQuestionLoading)restoreCurrentDraft()') || !app.includes('$("#customInput").disabled=true') || !app.includes('$("#languageSelect").disabled=true') || !app.includes('if(editorQuestionLoading){$("#editorStatus").textContent="Question is still loading. Try again in a moment.";return;}')) throw new Error("Question transitions must lock the stale editor and block judge runs until all question templates are ready.");
 if (!app.includes('editor.addCommand(window.monaco.KeyMod.CtrlCmd|window.monaco.KeyCode.Enter,()=>runCode(false))') || app.includes('event.key==="Enter"&&!editorHasFocus')) throw new Error("Ctrl/Cmd+Enter must be registered as an editor-scoped run command.");
 if (!app.includes("updateJudgeActionAvailability();") || !app.includes('for(const id of ["runBtn","submitBtn","runCustomBtn"])') || !app.includes("button.disabled=!available")) throw new Error("Run, submit, and custom-run actions must share one readiness state.");
 if (!html.includes('id="topicFilter"') || !html.includes('id="statusFilter"') || !html.includes('id="librarySummary"') || !app.includes('spec?.statement') || !app.includes('$("#topicFilter").onchange=renderProblems') || !app.includes('$("#statusFilter").onchange=renderProblems')) throw new Error("Question search must cover statements and provide working topic/progress filters.");
