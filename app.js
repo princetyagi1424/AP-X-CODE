@@ -17,11 +17,87 @@ const templates={java:"import java.util.*;\n\npublic class Main {\n    public st
 const topicSlug=s=>s.toLowerCase().replaceAll(/[^a-z0-9]+/g,"-");
 function renderProblems(){const query=$("#searchInput").value.toLowerCase(),difficulty=$("#difficultyFilter").value;$("#topicList").innerHTML=groups.map(([topic,names])=>{const items=questions.filter(q=>q.topic===topic&&q.title.toLowerCase().includes(query)&&(difficulty==="all"||q.difficulty===difficulty));if(!items.length)return"";return `<div class="topic-card"><div class="topic-head"><span class="topic-name">${topic.toUpperCase()}</span><span class="topic-meta">${items.filter(q=>solved.has(q.id)).length}/${items.length} COMPLETED　⌄</span></div><div class="topic-problems">${items.map(q=>`<div class="problem-row" data-id="${q.id}"><span class="problem-index">${String(q.id).padStart(2,"0")}</span><b>${q.title}</b><span class="difficulty ${q.difficulty.toLowerCase()}">${q.difficulty}</span><span class="solved-tag">${solved.has(q.id)?"✓ Solved":"Solve →"}</span></div>`).join("")}</div></div>`}).join("");document.querySelectorAll(".problem-row").forEach(el=>el.onclick=()=>openQuestion(+el.dataset.id));updateStats()}
 function updateStats(){$("#solvedCount").textContent=solved.size;$("#statSolved").innerHTML=solved.size+' <i>/ 34</i>';$("#progressBar").style.width=(solved.size/34*100)+"%";localStorage.setItem("apx-solved",JSON.stringify([...solved]))}
-async function openQuestion(id){await problemBankReady;current=questions.find(q=>q.id===id);const spec=problemBank.find(q=>q.id===id);$("#problemsView").classList.add("hidden");$("#workspaceView").classList.remove("hidden");$("#problemTopic").textContent=current.topic.toUpperCase();$("#problemDifficulty").textContent=current.difficulty;$("#problemDifficulty").className="difficulty "+current.difficulty.toLowerCase();$("#problemNumber").textContent=String(id).padStart(2,"0");$("#problemName").textContent=current.title;$("#description").innerHTML=spec?'<p>'+escapeHtml(spec.statement)+'</p><p><b>Input:</b> '+escapeHtml(spec.inputFormat)+'</p><p><b>Output:</b> '+escapeHtml(spec.outputFormat)+'</p><p><b>Note:</b> These standalone I/O conventions are authored for AP X CODE because the supplied university PDF lists titles only.</p>':'<p>Problem specification unavailable.</p>';$("#examples").innerHTML=spec?'<div class="example"><b>Sample Input</b><pre>'+escapeHtml(spec.exampleInput)+'</pre><b>Expected Output</b><pre>'+escapeHtml(spec.exampleOutput)+'</pre></div>':'No sample available.';$("#testRows").innerHTML='<div class="test-row"><span>Case 1</span><span>Public sample</span></div><div class="test-row"><span>Case 2</span><span class="locked">▣ Private test</span></div>';$("#stdinInput").value=spec?.exampleInput||"";$("#output").textContent="Run your program to see output here.";$("#runStatus").textContent="IDLE";if(editor)editor.setValue(templates[$("#languageSelect").value]);showView("workspace");}
+
+function renderTestRows(result=null,mode="idle"){
+ const received=result?.results||[];
+ const visible=[0,1,2].map(i=>received.find(r=>r.case===i+1&&!r.hidden));
+ const rows=visible.map((r,i)=>`<div class="test-row"><span>Sample ${i+1}</span><b class="case-status ${!r?"pending":r.passed?"passed":"failed"}">${!r?"Not run":r.passed?"✓ Passed":"✕ Failed"}</b></div>`).join("");
+ let hiddenText="7 hidden tests · locked";
+ let hiddenClass="pending";
+ if(mode==="submit"&&result){
+  hiddenText=`${result.hiddenPassed}/7 hidden tests passed`;
+  hiddenClass=result.hiddenPassed===7?"passed":"failed";
+ }
+ $("#testRows").innerHTML=rows+`<div class="test-row hidden-tests"><span>Hidden tests (7)</span><b class="case-status ${hiddenClass}">${hiddenText}</b></div>`;
+}
+async function openQuestion(id){
+ await problemBankReady;
+ current=questions.find(q=>q.id===id);
+ const spec=problemBank.find(q=>q.id===id);
+ $("#problemsView").classList.add("hidden");
+ $("#workspaceView").classList.remove("hidden");
+ $("#problemTopic").textContent=current.topic.toUpperCase();
+ $("#problemDifficulty").textContent=current.difficulty;
+ $("#problemDifficulty").className="difficulty "+current.difficulty.toLowerCase();
+ $("#problemNumber").textContent=String(id).padStart(2,"0");
+ $("#problemName").textContent=current.title;
+ $("#description").innerHTML=spec?'<p>'+escapeHtml(spec.statement)+'</p><p><b>Input:</b> '+escapeHtml(spec.inputFormat)+'</p><p><b>Output:</b> '+escapeHtml(spec.outputFormat)+'</p><p><b>Note:</b> These standalone I/O conventions are authored for AP X CODE because the supplied university PDF lists titles only.</p>':'<p>Problem specification unavailable.</p>';
+ const samples=spec?.samples||[{input:spec?.exampleInput||"",output:spec?.exampleOutput||""}];
+ $("#examples").innerHTML=samples.map((sample,i)=>'<div class="example"><b>Example '+(i+1)+' Input</b><pre>'+escapeHtml(sample.input)+'</pre><b>Expected Output</b><pre>'+escapeHtml(sample.output)+'</pre></div>').join("");
+ renderTestRows();
+ $("#output").textContent="Run your code to evaluate all 3 visible sample cases.";
+ $("#runStatus").textContent="IDLE";
+ $("#editorStatus").textContent="Ready";
+ if(editor)editor.setValue(templates[$("#languageSelect").value]);
+ showView("workspace");
+}
+
 function showView(view){["problems","workspace","leaderboard","progress"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#pageTitle").textContent=view.toUpperCase();if(view==="leaderboard")loadLeaderboard();if(view==="progress")renderProgress()}
 function renderProgress(){$("#progressTopics").innerHTML=groups.map(([name])=>{let all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length;return `<div class="topic-card"><div class="topic-head"><span class="topic-name">${name}</span><span class="topic-meta">${done} / ${all.length} solved</span></div><div class="progress" style="margin:0 15px 14px"><span style="width:${done/all.length*100}%"></span></div></div>`}).join("")}
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
-async function runCode(submit=false){if(!current||!editor)return;const btn=submit?$("#submitBtn"):$("#runBtn");btn.disabled=true;$("#runStatus").textContent=submit?"JUDGING":"RUNNING";$("#editorStatus").textContent=submit?"Running private tests…":"Sending to runner…";$("#output").textContent=submit?"Judging your solution…":"Compiling and executing…";try{const lang=languageInfo();if(submit){if(!session){modal("authModal",true);throw new Error("Sign in with Google before submitting.")}const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+await session.getIdToken(),"apikey":SUPABASE_KEY},body:JSON.stringify({questionId:current.id,language:lang.language,code:editor.getValue()})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Judge unavailable");$("#output").textContent=(data.accepted?"ACCEPTED":"NOT ACCEPTED")+" — "+data.passed+"/"+data.total+" tests passed\\n"+data.results.map(r=>"Case "+r.case+": "+(r.passed?"PASSED":r.error||r.status||"FAILED")+(r.compile_output?"\\n"+r.compile_output:"")+(r.stderr?"\\n"+r.stderr:"")).join("\\n");$("#runStatus").textContent=data.accepted?"ACCEPTED":"WRONG ANSWER";$("#editorStatus").textContent=data.accepted?"All private tests passed":"Review failed cases";if(data.accepted){solved.add(current.id);updateStats();renderProblems();}return}const response=await fetch("/api/execute",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({language:lang.language,filename:lang.file,code:editor.getValue(),stdin:$("#stdinInput").value})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Execution service unavailable");const result=data.run||{};$("#output").textContent=[result.compile_output,result.stdout,result.stderr].filter(Boolean).join("\\n")||"(no output)";$("#runStatus").textContent=result.status||"FINISHED";$("#editorStatus").textContent=result.code===0?"Execution complete":"Execution failed";}catch(e){$("#output").textContent=e.message;$("#runStatus").textContent="UNAVAILABLE";$("#editorStatus").textContent="Runner unavailable"}finally{btn.disabled=false}}
+
+async function runCode(submit=false){
+ if(!current||!editor)return;
+ const btn=submit?$("#submitBtn"):$("#runBtn");
+ if(submit&&!session){modal("authModal",true);return}
+ btn.disabled=true;
+ $("#runStatus").textContent=submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
+ $("#editorStatus").textContent=submit?"Running visible and hidden tests…":"Running visible samples…";
+ $("#output").textContent=submit?"Submitting solution…":"Checking sample test cases…";
+ try{
+  const lang=languageInfo();
+  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,
+    "apikey":SUPABASE_KEY
+   },
+   body:JSON.stringify({action:submit?"submit":"run",questionId:current.id,language:lang.language,code:editor.getValue()})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Judge unavailable");
+  if(!submit){
+   renderTestRows(data,"run");
+   $("#output").textContent=(data.results||[]).map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+"\\nExpected: "+(r.expected??"")+"\\nYour output: "+(r.actual||"(no output)")+(r.compile_output?"\\nCompiler: "+r.compile_output:"")+(r.error?"\\n"+r.error:"")).join("\\n\\n");
+   $("#runStatus").textContent=data.passed+"/3 SAMPLES PASSED";
+   $("#editorStatus").textContent=data.passed===3?"All visible samples passed":"One or more samples failed";
+  }else{
+   renderTestRows(data,"submit");
+   const visible=(data.results||[]).filter(r=>!r.hidden);
+   const details=visible.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+" · expected "+(r.expected??"")+" · got "+(r.actual||"(no output)")).join("\\n");
+   $("#output").textContent=(data.accepted?"ACCEPTED":"NOT ACCEPTED")+" — "+data.passed+"/10 tests passed\\nVisible: "+data.visiblePassed+"/3 passed\\nHidden: "+data.hiddenPassed+"/7 passed"+(details?"\\n\\n"+details:"");
+   $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/10 PASSED";
+   $("#editorStatus").textContent=data.accepted?"All 10 test cases passed":"Some test cases failed";
+   if(data.accepted){solved.add(current.id);updateStats();renderProblems();}
+  }
+ }catch(e){
+  $("#output").textContent=e.message;
+  $("#runStatus").textContent="ERROR";
+  $("#editorStatus").textContent="Judge unavailable";
+ }finally{btn.disabled=false}
+}
+
 let problemBank=[];const problemBankReady=fetch("/data/problems.json").then(r=>r.json()).then(d=>{problemBank=d.problems||[]}).catch(()=>[]);
 const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
 const FIREBASE_CONFIG={apiKey:"AIzaSyDIOwpWHr5CLICxaYmEbql_Cj8BeY5U4KE",authDomain:"ap-x-code.firebaseapp.com",projectId:"ap-x-code",storageBucket:"ap-x-code.firebasestorage.app",messagingSenderId:"235116501709",appId:"1:235116501709:web:06a5e0f077acd8ffc0e784"};
