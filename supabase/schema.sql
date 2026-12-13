@@ -42,3 +42,20 @@ grant select on public.leaderboard to anon, authenticated;
 grant select, update on public.profiles to authenticated;
 grant select, insert on public.submissions to authenticated;
 -- Accepted verdicts must be written only by a trusted server-side judge. Never expose service-role credentials in the browser.
+
+-- Public leaderboard aggregate. SECURITY DEFINER exposes only aggregate counts, never other users' submissions.
+create or replace function public.leaderboard_rows()
+returns table(display_name text, solved_count integer, points integer)
+language sql security definer set search_path = public stable
+as $$
+  select coalesce(p.display_name, 'Coder')::text,
+         count(distinct s.question_id)::integer,
+         (count(distinct s.question_id) * 100)::integer
+  from public.profiles p
+  left join public.submissions s on s.user_id = p.id and s.status = 'accepted'
+  group by p.id, p.display_name
+  order by count(distinct s.question_id) desc, p.display_name asc
+  limit 100;
+$$;
+revoke all on function public.leaderboard_rows() from public;
+grant execute on function public.leaderboard_rows() to anon, authenticated;
