@@ -323,7 +323,7 @@ function handleEditorContentChange(){
  saveCurrentDraft();
 }
 
-const editorModels=new Map();const editorModels=new Map();
+const editorModels=new Map();
 const editorViewStates=new Map();
 let activeEditorModelKey=null;
 let draftSaveTimer=null;
