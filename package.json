@@ -4,6 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "npx vercel dev",
-    "check": "node --check app.js && node scripts/check.js"
+    "check": "node --check app.js && node scripts/check.js && node scripts/verify-solutions.js"
   }
 }
