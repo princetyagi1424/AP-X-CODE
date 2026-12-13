@@ -318,3 +318,4 @@ h1 em{font-style:normal;color:var(--primary)}
  .study-tools{justify-content:flex-start}
  .study-code{max-height:300px;font-size:10px}
 }
+.study-language-select{border:1px solid var(--line-strong);border-radius:6px;background:#fff;color:var(--text);padding:6px 8px;font-size:10px;font-weight:700;max-width:110px}
