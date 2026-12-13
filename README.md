@@ -8,16 +8,18 @@ A self-contained DSA practice platform for Java, Python 3 and C.
 - The supplied DSA end-term PDF provided question titles only. The standalone statements, I/O formats, hints, sample data and worked solutions are platform-authored study material, not official university wording.
 - No external problem-platform link is required to read the hint or solution. Use the in-page Copy code or Load in editor actions.
 
-## Judge
+## Judge and submissions
 - 10 server-side test cases per question: 3 visible and 7 hidden. Hidden input and expected output are not sent to the browser.
 - Run checks the visible examples. Submit checks the complete server-side test set.
-- The judge checks actual program output against the expected output, and only a full pass records accepted progress.
+- Every completed Submit attempt is saved to a private per-user submission history, including source code, language, verdict, passed-test count and timestamp. Users can review older code from the My Submissions view after signing in.
+- The history endpoint verifies Firebase Google ID tokens and filters every query by the linked user's internal account ID. Source code history is not publicly readable through the Data API.
+- Only a full 10/10 pass records accepted progress in the existing submissions table. Repeated attempts remain in history without inflating leaderboard points.
 - Java 62, Python 71 and C 50 execute through the public Judge0 CE service.
 
 ## Account and progress
 - Firebase Google Authentication, editable display name and profile photo, per-user accepted progress, and an aggregate public leaderboard.
-- Supabase Edge Function verifies Firebase ID tokens and performs trusted profile/progress changes. The service-role key is never exposed in frontend JavaScript.
-- RLS is enabled. Profile records are private to the trusted Edge Function; the public leaderboard contains only display name and solved count.
+- Supabase Edge Function verifies Firebase ID tokens and performs trusted profile/progress/history operations. The service-role key is never exposed in frontend JavaScript.
+- RLS is enabled. Profile records and source-code history are private to the trusted Edge Function; the public leaderboard contains only display name and solved count.
 
 ## Local development
 ```bash
