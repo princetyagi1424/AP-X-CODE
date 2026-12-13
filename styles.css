@@ -262,3 +262,18 @@ h1 em{font-style:normal;color:var(--primary)}
 .skip-link:focus{transform:translateY(0)}
 :focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
 .problem-row:focus-visible{outline-offset:-3px;background:var(--primary-soft)}
+
+.profile-btn{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:9px 13px;color:var(--text-soft);font-size:12px;font-weight:700}
+.profile-btn:hover{background:var(--surface-soft);border-color:#93c5fd;color:var(--primary)}
+.profile-card{width:min(430px,100%)}
+.profile-card>p{margin:8px 0 0}
+.profile-form{display:grid;gap:15px;margin-top:20px}
+.profile-field{display:grid;gap:7px}
+.profile-field label{font-size:12px;font-weight:700;color:var(--text-soft)}
+.profile-field input{width:100%;min-width:0;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:11px 12px;color:var(--text);font-size:14px;outline:none}
+.profile-field input:focus{border-color:#93c5fd;box-shadow:0 0 0 3px #dbeafe}
+.profile-field input[readonly]{background:var(--surface-soft);color:var(--muted)}
+.profile-field small{font-size:11px;color:var(--muted)}
+.profile-message{min-height:20px;margin:12px 0!important;color:var(--primary)!important;font-size:12px!important}
+.profile-card .google-btn{margin:0}
+@media(max-width:680px){.profile-btn{padding:8px 9px;font-size:10px}.profile-card{padding:24px 20px}}
