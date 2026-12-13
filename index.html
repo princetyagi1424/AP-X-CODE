@@ -35,8 +35,10 @@
     <button type="button" class="problem-tab" id="problemSubmissionsLink">↶ <span>Submissions</span></button>
    </div>
    <div class="problem-panel-content">
-    <div class="problem-title"><h2 id="problemName">Move Zeroes</h2></div>
-    <div id="description" class="problem-copy"></div>
+    <div id="descriptionPanel" class="problem-description-view">
+     <div class="problem-title"><h2 id="problemName">Move Zeroes</h2></div>
+     <div id="description" class="problem-copy"></div>
+    </div>
     <section id="studyPanel" class="study-panel hidden" aria-live="polite"></section>
    </div>
   </article>
@@ -77,8 +79,9 @@
       <div class="custom-testcase-actions"><span>Test with your own input. Custom runs do not affect your score.</span><button type="button" id="runCustomBtn" class="run-custom-btn">Run Custom</button></div>
      </section>
      <section id="testResultPanel" class="test-results-view hidden" role="tabpanel" aria-labelledby="testResultTab">
+      <div id="resultSummary" class="result-summary" role="status" aria-live="polite"><span class="result-summary-icon">↗</span><div><b>Ready to run</b><span>Run your code to see each sample's result here.</span></div></div>
       <div id="testRows" aria-live="polite"></div>
-      <pre id="output" role="status" aria-live="polite">Run your program to see output here.</pre>
+      <pre id="output" class="result-console hidden" role="status" aria-live="polite"></pre>
      </section>
     </div>
    </div>

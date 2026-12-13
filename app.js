@@ -56,16 +56,16 @@ function setEditorFontSize(nextSize){
  updateEditorFontSizeControls();
 }
 
-const WORKSPACE_LAYOUT_KEY="apx-workspace-layout-v2";
+const WORKSPACE_LAYOUT_KEY="apx-workspace-layout-v3";
 function readWorkspaceLayout(){
  try{
   const saved=JSON.parse(localStorage.getItem(WORKSPACE_LAYOUT_KEY)||"{}");
   return {
    problemWidth:Number.isFinite(Number(saved.problemWidth))?Math.min(62,Math.max(28,Number(saved.problemWidth))):38,
    problemMobileHeight:Number.isFinite(Number(saved.problemMobileHeight))?Math.min(.62,Math.max(.28,Number(saved.problemMobileHeight))):.42,
-   testResultsHeight:Number.isFinite(Number(saved.testResultsHeight))?Math.min(520,Math.max(110,Number(saved.testResultsHeight))):null
+   testResultsHeight:typeof saved.testResultsHeight==="number"&&Number.isFinite(saved.testResultsHeight)?Math.min(520,Math.max(180,saved.testResultsHeight)):300
   };
- }catch(error){console.warn("Workspace layout preference unavailable:",error);return {problemWidth:38,problemMobileHeight:.42,testResultsHeight:null}}
+ }catch(error){console.warn("Workspace layout preference unavailable:",error);return {problemWidth:38,problemMobileHeight:.42,testResultsHeight:300}}
 }
 const workspaceLayout=readWorkspaceLayout();
 function saveWorkspaceLayout(){
@@ -235,17 +235,47 @@ function updateStats(){
  $("#progressBar").style.width=(Math.min(solved.size,34)/34*100)+"%";
  persistSolved();
 }
+function setResultSummary(title,detail,state="neutral"){
+ const summary=$("#resultSummary");
+ if(!summary)return;
+ const icon=state==="accepted"?"✓":state==="failed"?"!":state==="running"?"◌":"↗";
+ summary.className="result-summary "+state;
+ summary.innerHTML='<span class="result-summary-icon">'+icon+'</span><div><b>'+escapeHtml(title)+'</b><span>'+escapeHtml(detail)+'</span></div>';
+}
+function setResultConsole(value=""){
+ const output=$("#output");
+ if(!output)return;
+ const content=String(value??"");
+ output.textContent=content;
+ output.classList.toggle("hidden",!content.trim());
+}
 function renderTestRows(result=null,mode="idle"){
- const received=result?.results||[];
- const visible=[0,1,2].map(i=>received.find(r=>r.case===i+1&&!r.hidden));
- const rows=visible.map((r,i)=>`<div class="test-row"><span>Sample ${i+1}</span><b class="case-status ${!r?"pending":r.passed?"passed":"failed"}">${!r?"Not run":r.passed?"✓ Passed":"✕ Failed"}</b></div>`).join("");
- let hiddenText="7 hidden tests · locked";
- let hiddenClass="pending";
- if(mode==="submit"&&result){
-  hiddenText=`${result.hiddenPassed}/7 hidden tests passed`;
-  hiddenClass=result.hiddenPassed===7?"passed":"failed";
+ const container=$("#testRows");
+ if(!container)return;
+ if(!result){
+  setResultSummary("Ready to run","Run your code to see each sample's expected and actual output.","neutral");
+  container.innerHTML='<div class="result-empty">Your testcase results will appear here after you run the code.</div>';
+  setResultConsole("");
+  return;
  }
- $("#testRows").innerHTML=rows+`<div class="test-row hidden-tests"><span>Hidden tests (7)</span><b class="case-status ${hiddenClass}">${hiddenText}</b></div>`;
+ const received=Array.isArray(result.results)?result.results:[];
+ const visible=received.filter(item=>!item.hidden).sort((a,b)=>Number(a.case)-Number(b.case));
+ const rows=visible.map((item,index)=>{
+  const caseNo=Number(item.case)||index+1,passed=Boolean(item.passed),status=passed?"passed":"failed";
+  const expected=String(item.expected??"(not provided)"),actual=String(item.actual??"(no output)");
+  const diagnostics=[item.compile_output,item.stderr].filter(Boolean).join("\n");
+  return '<article class="test-result-card '+status+'"><div class="test-result-card-head"><div class="test-case-label"><span class="test-case-number">'+caseNo+'</span><b>Case '+caseNo+'</b></div><span class="test-result-badge '+status+'">'+(passed?"✓ Passed":"✕ Failed")+'</span></div><div class="test-result-pair"><div class="test-result-value"><label>Expected output</label><pre>'+escapeHtml(expected)+'</pre></div><div class="test-result-value"><label>Your output</label><pre>'+escapeHtml(actual)+'</pre></div></div>'+(diagnostics?'<pre class="test-result-diagnostic">'+escapeHtml(diagnostics)+'</pre>':"")+'</article>';
+ }).join("");
+ const hiddenRow=mode==="submit"
+  ?'<div class="hidden-test-summary"><span>Hidden test cases</span><b class="'+((Number(result.hiddenPassed)||0)===7?"passed":"failed")+'">'+(Number(result.hiddenPassed)||0)+'/7 passed · details hidden</b></div>'
+  :'<div class="hidden-test-summary"><span>Hidden test cases</span><b>Checked on Submit</b></div>';
+ container.innerHTML=(rows||'<div class="result-empty">No visible testcase result was returned.</div>')+hiddenRow;
+ const passed=Number(result.passed)||0;
+ if(mode==="submit"){
+  setResultSummary(result.accepted?"Accepted":"Not accepted",passed+"/10 test cases passed · "+(Number(result.hiddenPassed)||0)+"/7 hidden cases passed",result.accepted?"accepted":"failed");
+ }else{
+  setResultSummary(passed+"/3 sample cases passed",passed===3?"All visible examples passed.":"Review the case output below and update your code.",passed===3?"accepted":"failed");
+ }
 }
 function setOutputTab(tab){
  const testcase=tab==="testcase";
@@ -437,8 +467,11 @@ function restoreCurrentDraft(){
  if(viewState)editor.restoreViewState(viewState);
 }
 function renderStudyPanel(){
- const panel=$("#studyPanel");
- if(!panel||!current||!activeStudyPanel){if(panel)panel.classList.add("hidden");return}
+ const panel=$("#studyPanel"),descriptionView=$("#descriptionPanel");
+ const showStudy=activeStudyPanel==="hint"||activeStudyPanel==="solution";
+ descriptionView?.classList.toggle("hidden",showStudy);
+ panel?.classList.toggle("hidden",!showStudy);
+ if(!panel||!current||!showStudy){if(panel&&!showStudy)panel.innerHTML="";return}
  const item=solutionBank.find(x=>x.id===current.id);
  if(!item){panel.innerHTML='<div class="study-error">Hint and solution material is unavailable. Reload the page to retry.</div>';panel.classList.remove("hidden");return}
  if(activeStudyPanel==="hint"){
@@ -448,7 +481,7 @@ function renderStudyPanel(){
   const code=item.solutions?.[language];
   if(typeof code!=="string"||!code.trim()){panel.innerHTML='<div class="study-error">The selected language solution is unavailable.</div>';panel.classList.remove("hidden");return}
   const languageLabel={java:"Java",python:"Python 3",c:"C (GCC)"}[language]||language;
-  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><select id="studyLanguageSelect" class="study-language-select" aria-label="Solution language"><option value="java"'+(language==="java"?" selected":"")+'>Java</option><option value="python"'+(language==="python"?" selected":"")+'>Python 3</option><option value="c"'+(language==="c"?" selected":"")+'>C (GCC)</option></select><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button>'+'<button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button>'+'</div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">'+'Complete standalone program, including input reading and output. Loading it replaces the current editor contents.</p>';
+  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><select id="studyLanguageSelect" class="study-language-select" aria-label="Solution language"><option value="java"'+(language==="java"?" selected":"")+'>Java</option><option value="python"'+(language==="python"?" selected":"")+'>Python 3</option><option value="c"'+(language==="c"?" selected":"")+'>C (GCC)</option></select><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button><button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button></div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">Complete standalone program, including input reading and output. Loading it replaces the current editor contents.</p>';
   const languageControl=$("#studyLanguageSelect");
   if(languageControl)languageControl.onchange=()=>{
    $("#languageSelect").value=languageControl.value;
@@ -463,7 +496,8 @@ function renderStudyPanel(){
   if(useButton)useButton.onclick=()=>{
    if(!editor){useButton.textContent="Editor not ready";return}
    setEditorValue(code);saveCurrentDraft();
-   $("#output").textContent="Reference solution loaded into the editor. Run the visible samples before submitting.";
+   setResultSummary("Solution loaded","Run the visible samples to check the solution.","neutral");
+   setResultConsole("");
    $("#runStatus").textContent="READY";
    useButton.textContent="Loaded";
   };
@@ -471,7 +505,7 @@ function renderStudyPanel(){
  panel.classList.remove("hidden");
 }
 function setStudyPanel(kind){
- activeStudyPanel=activeStudyPanel===kind?null:kind;
+ activeStudyPanel=kind==="hint"||kind==="solution"?kind:null;
  const hint=$("#hintToggle"),solution=$("#solutionToggle"),descriptionTab=$("#descriptionTab");
  hint?.setAttribute("aria-pressed",String(activeStudyPanel==="hint"));
  solution?.setAttribute("aria-pressed",String(activeStudyPanel==="solution"));
@@ -483,6 +517,7 @@ function setStudyPanel(kind){
  solution?.classList.toggle("active",activeStudyPanel==="solution");
  renderStudyPanel();
 }
+
 async function openQuestion(id){
  const revision=++openQuestionRevision;
  const nextQuestion=questions.find(q=>q.id===id);
@@ -508,6 +543,7 @@ async function openQuestion(id){
  $("#descriptionTab")?.setAttribute("aria-selected","true");
  $("#hintToggle")?.setAttribute("aria-selected","false");
  $("#solutionToggle")?.setAttribute("aria-selected","false");
+ $("#descriptionPanel")?.classList.remove("hidden");
  $("#studyPanel")?.classList.add("hidden");
  $("#studyPanel").innerHTML="";
  $("#problemTopic").textContent=current.topic.toUpperCase();
@@ -517,7 +553,8 @@ async function openQuestion(id){
  $("#problemName").textContent=current.title;
  $("#description").innerHTML='<div class="problem-loading" role="status">Loading question details…</div>';
  $("#testRows").innerHTML='<div class="empty-state">Loading judge tests…</div>';
- $("#output").textContent="Question is loading. Run results will appear here.";
+ setResultSummary("Loading question","Preparing the test workspace.","running");
+ setResultConsole("");
  $("#runStatus").textContent="LOADING";
  $("#editorStatus").textContent="Loading question…";
  $("#runBtn").disabled=true;$("#submitBtn").disabled=true;$("#runCustomBtn").disabled=true;
@@ -540,7 +577,7 @@ async function openQuestion(id){
  $("#description").innerHTML='<section class="statement-block"><h3>Problem statement</h3><p>'+escapeHtml(spec.statement)+'</p><div class="statement-formats"><div class="format-card"><b>Input format</b><span>'+escapeHtml(spec.inputFormat)+'</span></div><div class="format-card"><b>Output format</b><span>'+escapeHtml(spec.outputFormat)+'</span></div></div></section><section class="samples-section"><div class="samples-heading"><h3>Examples</h3><span>All 3 visible test cases</span></div><div class="sample-list">'+samplesHtml+'</div></section><p class="problem-note">These standalone input/output conventions are authored for AP X CODE. Run checks the 3 visible examples; Run Custom tests your own input; Submit checks all 10 cases.</p>';
  renderTestRows();
  restoreCustomInputDraft();
- $("#output").textContent="Run your program to evaluate all 3 visible sample cases.";
+ renderTestRows();
  $("#runStatus").textContent="IDLE";
  $("#editorStatus").textContent="Ready";
  if(editor)restoreCurrentDraft();
@@ -580,18 +617,20 @@ async function runCode(submit=false,customInput=null){
  const requestLanguage=editorLanguage;
  const requestEditorKey=activeEditorModelKey;
  if(problemBankError||!problemBank.some(problem=>problem.id===requestQuestionId)){
-  $("#output").textContent="Question details are unavailable. Reload the page and retry.";
+  setResultSummary("Question unavailable","Reload the page and retry.","failed");
+  setResultConsole("Question details are unavailable.");
   $("#runStatus").textContent="QUESTION ERROR";
   setOutputTab("result");
   return;
  }
- if(!editor){$("#output").textContent="The code editor has not loaded. Refresh the page and try again.";setOutputTab("result");return}
+ if(!editor){setResultSummary("Editor unavailable","Refresh the page and try again.","failed");setResultConsole("The code editor has not loaded.");setOutputTab("result");return}
  if(judgeRequestActive){$("#editorStatus").textContent="A previous run is still finishing. Try again in a moment.";return}
  if(submit&&!session){modal("authModal",true);$("#authMessage").textContent="Sign in with Google before submitting.";return}
  const customRun=!submit&&customInput!==null;
  const requestCode=editor.getValue();
  if(typeof customInput==="string"&&customInput.length>10000){
-  $("#output").textContent="Custom input is too long. Keep it under 10,000 characters.";
+  setResultSummary("Input too large","Keep custom input under 10,000 characters.","failed");
+  setResultConsole("Custom input is too long. Keep it under 10,000 characters.");
   $("#runStatus").textContent="INPUT TOO LARGE";
   setOutputTab("result");
   return;
@@ -601,7 +640,8 @@ async function runCode(submit=false,customInput=null){
  runBtn.disabled=true;submitBtn.disabled=true;if(customBtn)customBtn.disabled=true;
  $("#runStatus").textContent=customRun?"RUNNING CUSTOM INPUT":submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
  $("#editorStatus").textContent=customRun?"Running your custom input…":submit?"Running visible and hidden tests…":"Running visible samples…";
- $("#output").textContent=customRun?"Executing custom input…":submit?"Submitting solution…":"Checking sample test cases…";
+ setResultSummary(customRun?"Running custom input":submit?"Submitting solution":"Running sample cases","Your code is being executed.","running");
+ setResultConsole("");
  setOutputTab("result");
  try{
   const lang=languageInfo();
@@ -632,29 +672,32 @@ async function runCode(submit=false,customInput=null){
   const sourceNote=sourceChanged?"NOTE: These results are for the code snapshot sent when you clicked Run. Your editor has changed since then.\n\n":"";
   if(customRun){
    const result=data.result;
-   const blocks=["CUSTOM INPUT · EXECUTION FINISHED","Status: "+String(result.status||"Finished"),"Output:\n"+(result.actual||"(no standard output)")];
-   if(result.compile_output)blocks.push("Compiler:\n"+result.compile_output);
-   if(result.stderr)blocks.push("Runtime error:\n"+result.stderr);
-   $("#output").textContent=sourceNote+blocks.join("\n\n");
+   const blocks=["CUSTOM INPUT · EXECUTION FINISHED","Status: "+String(result.status||"Finished"),"Output:\\n"+(result.actual||"(no standard output)")];
+   if(result.compile_output)blocks.push("Compiler:\\n"+result.compile_output);
+   if(result.stderr)blocks.push("Runtime error:\\n"+result.stderr);
+   $("#testRows").innerHTML="";
+   setResultSummary("Custom input finished",String(result.status||"Execution completed"),"neutral");
+   setResultConsole(sourceNote+blocks.join("\\n\\n"));
    $("#runStatus").textContent=String(result.status||"EXECUTED").toUpperCase();
    $("#editorStatus").textContent="Custom input execution finished";
   }else if(!submit){
    renderTestRows(data,"run");
-   $("#output").textContent=sourceNote+data.results.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+"\nExpected: "+(r.expected??"")+"\nYour output: "+(r.actual||"(no output)")+(r.compile_output?"\nCompiler: "+r.compile_output:"")+(r.stderr?"\nRuntime: "+r.stderr:"")).join("\n\n");
+   const diagnostics=data.results.flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\\n\\n");
+   setResultConsole(sourceNote+diagnostics);
    $("#runStatus").textContent=data.passed+"/3 SAMPLES PASSED";
    $("#editorStatus").textContent=data.passed===3?"All visible samples passed":"One or more samples failed";
   }else{
    renderTestRows(data,"submit");
-   const visible=data.results.filter(r=>!r.hidden);
-   const details=visible.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+" · expected "+(r.expected??"")+" · got "+(r.actual||"(no output)")+(r.compile_output?" · "+r.compile_output:"")+(r.stderr?" · "+r.stderr:"")).join("\n");
-   $("#output").textContent=sourceNote+(data.accepted?"ACCEPTED":"NOT ACCEPTED")+" — "+data.passed+"/10 tests passed\nVisible: "+data.visiblePassed+"/3 passed\nHidden: "+data.hiddenPassed+"/7 passed"+(details?"\n\n"+details:"");
+   const diagnostics=data.results.filter(item=>!item.hidden).flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\\n\\n");
+   setResultConsole(sourceNote+diagnostics);
    $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/10 PASSED";
    $("#editorStatus").textContent=data.accepted?"All 10 test cases passed":"Some test cases failed";
   }
  }catch(error){
   const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"Could not reach the code runner. Check your internet connection and retry.":(error?.message||"Judge service is unavailable.");
   if(current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey){
-   $("#output").textContent=message;
+   setResultSummary("Execution error","The judge could not complete this run.","failed");
+   setResultConsole(message);
    $("#runStatus").textContent="ERROR";
    $("#editorStatus").textContent="Judge unavailable";
    setOutputTab("result");
@@ -1111,6 +1154,7 @@ $("#customInput").oninput=saveCustomInputDraft;
 document.querySelectorAll("[data-sample-case]").forEach(button=>button.onclick=()=>selectSampleTab(button.dataset.sampleCase));
 $("#clearCustomInput").onclick=()=>{$("#customInput").value="";saveCustomInputDraft();activateSampleTab("custom");$("#customInput").focus()};
 $("#problemSubmissionsLink").onclick=()=>showView("submissions");
+$("#descriptionTab").onclick=()=>setStudyPanel(null);
 $("#runCustomBtn").onclick=()=>runCode(false,$("#customInput").value);
 $("#backBtn").onclick=()=>showView("problems");
 document.querySelectorAll(".nav-item").forEach(button=>button.onclick=()=>showView(button.dataset.view));

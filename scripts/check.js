@@ -111,6 +111,12 @@ if (!html.includes('id="runBtn" class="run-btn"') || !html.includes('id="submitB
 if (!app.includes("function activateSampleTab(key)") || !app.includes('$("#testResultPanel")?.classList.toggle("hidden",testcase)') || !app.includes('document.querySelectorAll("[data-sample-case]")')) throw new Error("Sample case tabs or testcase/result panel switching are missing.");
 if (!css.includes("var(--problem-pane-width,38%)") || !css.includes(".problem-tabs{") || !css.includes(".case-tabs{") || !css.includes("body.workspace-mode .output-panel{")) throw new Error("Open LeetCode-inspired workspace styling is missing.");
 
+
+if (!html.includes('id="descriptionPanel"') || !app.includes('descriptionView?.classList.toggle("hidden",showStudy)') || !app.includes('panel?.classList.toggle("hidden",!showStudy)')) throw new Error("Description, Hint and Solution must replace each other in the same content pane.");
+if (!app.includes('$("#descriptionTab").onclick=()=>setStudyPanel(null)') || !app.includes('activeStudyPanel=kind==="hint"||kind==="solution"?kind:null')) throw new Error("Problem tabs must have a stable active view and restore Description on selection.");
+if (!html.includes('id="resultSummary"') || !app.includes("function setResultSummary(") || !app.includes("function setResultConsole(") || !app.includes('class="test-result-card ')) throw new Error("Expanded testcase result cards and verdict summary are missing.");
+if (!css.includes(".test-result-card{") || !css.includes(".test-result-pair{") || !css.includes("body.workspace-mode #output.result-console") || !app.includes('WORKSPACE_LAYOUT_KEY="apx-workspace-layout-v3"')) throw new Error("Readable results panel and increased default height are missing.");
+
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, and no service-role key in frontend.");
 
 if (!css.includes(".test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px") || !css.includes("font-size:13px;line-height:1.45") || !css.includes(".test-row .case-status{font-size:12px") || !css.includes("font:13px/1.7") || !css.includes(".workspace-mode .test-row{font-size:12px")) throw new Error("Judge test result and output typography must remain readable on desktop and mobile.");

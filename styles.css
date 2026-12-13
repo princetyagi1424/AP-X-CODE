@@ -732,3 +732,71 @@ body.workspace-mode #output.hidden{display:none!important}
  body.workspace-mode .workspace-brand{display:none}
  body.workspace-mode .workspace-meta .pill{display:none}
 }
+
+/* Problem content tabs replace one another inside the same scroll area */
+body.workspace-mode .problem-description-view{min-height:100%}
+body.workspace-mode .problem-panel-content>.study-panel{min-height:100%;margin:0;padding:26px 28px;border:0;border-radius:0;background:#fff;color:#374151;font-size:15px;line-height:1.75;overflow:visible}
+body.workspace-mode .study-panel .study-panel-head{align-items:center;margin:0 0 15px;padding:0 0 13px;border-bottom:1px solid #e5e7eb}
+body.workspace-mode .study-panel .study-panel-head b{font-size:20px;line-height:1.3;color:#171717}
+body.workspace-mode .study-panel .study-kicker{font-size:10px;letter-spacing:.9px}
+body.workspace-mode .study-panel .study-hint{max-width:900px;font-size:16px;line-height:1.8;color:#374151}
+body.workspace-mode .study-panel .study-meta{gap:12px;margin-top:20px}
+body.workspace-mode .study-panel .study-meta span{min-width:140px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa;font-size:13px;line-height:1.55}
+body.workspace-mode .study-panel .study-meta b{font-size:10px}
+body.workspace-mode .study-panel .study-code{max-height:none;margin:16px 0 0;padding:17px;border-radius:9px;background:#f7f8fa;color:#263244;font:13px/1.7 "JetBrains Mono",monospace;tab-size:4;white-space:pre;overflow:auto}
+body.workspace-mode .study-panel .study-footnote{font-size:12px;line-height:1.6}
+
+/* Test Result: wider per-case cards, readable output and more vertical room */
+body.workspace-mode .output-panel{min-height:220px;height:var(--test-results-height,300px);flex-basis:var(--test-results-height,300px);max-height:66%}
+body.workspace-mode .test-results-view{gap:13px;padding:14px 17px 18px}
+body.workspace-mode .result-summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:11px 14px;border:1px solid #e5e7eb;border-radius:9px;background:#fafafa}
+body.workspace-mode .result-summary-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:#eef2f7;color:#64748b;font-size:17px;font-weight:800}
+body.workspace-mode .result-summary>div{display:grid;gap:4px;min-width:0}
+body.workspace-mode .result-summary b{font-size:14px;font-weight:750;color:#202938}
+body.workspace-mode .result-summary span:not(.result-summary-icon){font-size:12px;line-height:1.45;color:#64748b}
+body.workspace-mode .result-summary.accepted{border-color:#bbf7d0;background:#f0fdf4}
+body.workspace-mode .result-summary.accepted .result-summary-icon{background:#dcfce7;color:#15803d}
+body.workspace-mode .result-summary.accepted b{color:#166534}
+body.workspace-mode .result-summary.failed{border-color:#fecaca;background:#fff7f7}
+body.workspace-mode .result-summary.failed .result-summary-icon{background:#fee2e2;color:#b91c1c}
+body.workspace-mode .result-summary.failed b{color:#991b1b}
+body.workspace-mode .result-summary.running{border-color:#bfdbfe;background:#eff6ff}
+body.workspace-mode .result-summary.running .result-summary-icon{background:#dbeafe;color:#1d4ed8}
+body.workspace-mode #testRows{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+body.workspace-mode .test-result-card{min-width:0;padding:13px 15px;border:1px solid #e5e7eb;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.025)}
+body.workspace-mode .test-result-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+body.workspace-mode .test-case-label{display:flex;align-items:center;gap:9px;color:#273244;font-size:13px}
+body.workspace-mode .test-case-number{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#f1f5f9;color:#475569;font:700 11px "DM Mono",monospace}
+body.workspace-mode .test-result-badge{padding:5px 9px;border-radius:20px;font-size:11px;font-weight:750;white-space:nowrap}
+body.workspace-mode .test-result-badge.passed{background:#ecfdf3;color:#15803d}
+body.workspace-mode .test-result-badge.failed{background:#fef2f2;color:#b91c1c}
+body.workspace-mode .test-result-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.workspace-mode .test-result-value{min-width:0}
+body.workspace-mode .test-result-value label{display:block;margin:0 0 6px;color:#6b7280;font-size:11px;font-weight:700;letter-spacing:.25px}
+body.workspace-mode .test-result-value pre{min-height:41px;max-height:120px;overflow:auto;margin:0;padding:10px 12px;border:1px solid #eef0f3;border-radius:7px;background:#f8fafc;color:#263244;font:13px/1.6 "JetBrains Mono","DM Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+body.workspace-mode .test-result-diagnostic{margin:10px 0 0;padding:10px 12px;border-radius:7px;background:#fff7ed;color:#9a3412;font:12px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+body.workspace-mode .hidden-test-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px dashed #d1d5db;border-radius:8px;background:#fafafa;color:#64748b;font-size:12px}
+body.workspace-mode .hidden-test-summary b{font-size:11px;color:#64748b}
+body.workspace-mode .hidden-test-summary b.passed{color:#15803d}
+body.workspace-mode .hidden-test-summary b.failed{color:#b91c1c}
+body.workspace-mode .result-empty{padding:20px;border:1px dashed #d1d5db;border-radius:9px;color:#6b7280;background:#fafafa;font-size:13px;line-height:1.6}
+body.workspace-mode #output.result-console{flex:none;min-height:44px;max-height:145px;overflow:auto;margin:0;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px;background:#f8fafc;color:#334155;font:12px/1.7 "JetBrains Mono","DM Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+body.workspace-mode #output.result-console.hidden{display:none!important}
+@media(max-width:680px){
+ body.workspace-mode .problem-panel-content>.study-panel{padding:17px 16px}
+ body.workspace-mode .study-panel .study-panel-head b{font-size:18px}
+ body.workspace-mode .study-panel .study-hint{font-size:14px}
+ body.workspace-mode .study-panel .study-meta span{min-width:0;flex:1}
+ body.workspace-mode .study-panel .study-code{font-size:11px;padding:12px}
+ body.workspace-mode .output-panel{min-height:175px;height:var(--test-results-height,220px);flex-basis:var(--test-results-height,220px);max-height:60%}
+ body.workspace-mode .test-results-view{padding:9px;gap:9px}
+ body.workspace-mode .result-summary{min-height:49px;padding:9px}
+ body.workspace-mode .result-summary-icon{width:27px;height:27px;font-size:14px}
+ body.workspace-mode .result-summary b{font-size:12px}
+ body.workspace-mode .result-summary span:not(.result-summary-icon){font-size:10px}
+ body.workspace-mode .test-result-card{padding:10px}
+ body.workspace-mode .test-result-pair{grid-template-columns:1fr;gap:8px}
+ body.workspace-mode .test-result-value pre{font-size:11px;padding:8px}
+ body.workspace-mode .hidden-test-summary{align-items:flex-start;flex-direction:column;gap:4px}
+ body.workspace-mode #output.result-console{font-size:10px;padding:9px}
+}
