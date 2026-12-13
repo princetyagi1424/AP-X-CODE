@@ -66,6 +66,22 @@ if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A serv
 
 const baseCaseTemplates = JSON.parse(fs.readFileSync(path.join(root, "data", "base-case-templates.json"), "utf8"));
 const baseCaseIds = ["9","10","11","12","13","29","30","31","32","33"];
+
+for (const id of baseCaseIds) {
+  for (const language of ["java", "python", "c"]) {
+    const source = baseCaseTemplates.questions[id][language];
+    const prefix = language === "python" ? "# " : "// ";
+    const startToken = prefix + "<BASE_CASE_START>";
+    const endToken = prefix + "<BASE_CASE_END>";
+    const start = source.indexOf(startToken);
+    const end = source.indexOf(endToken);
+    const lineEnd = source.indexOf("\\n", start);
+    const region = start >= 0 && end > start && lineEnd >= 0 ? source.slice(lineEnd + 1, end).trim() : "";
+    const expected = language === "python" ? "# TODO: write your Base Case here" : "// TODO: write your Base Case here";
+    if (region !== expected) throw new Error("Base Case starter must show a clear editable TODO region: " + id + " / " + language);
+  }
+}
+if (!html.includes('id="baseCaseHelp"') || !app.includes('$("#baseCaseHelp")') || !app.includes('"BASE CASE ONLY"') || !css.includes(".base-case-help{")) throw new Error("Visible Base Case-only instructions are missing.");
 if (!baseCaseIds.every(id => ["java","python","c"].every(language => typeof baseCaseTemplates.questions?.[id]?.[language] === "string" && baseCaseTemplates.questions[id][language].includes("<BASE_CASE_START>") && baseCaseTemplates.questions[id][language].includes("<BASE_CASE_END>")))) throw new Error("Base Case-only templates must exist for all recursion/linked-list questions and all three languages.");
 if (!app.includes("function handleEditorContentChange(event)") || !app.includes("change.rangeOffset>=allowed.start") || !app.includes("change.rangeOffset+change.rangeLength<=allowed.end") || !app.includes("Locked code cannot be edited") || !app.includes("function baseCaseEditableOffsets")) throw new Error("Locked editor range enforcement is missing.");
 if (!app.includes("baseCaseTemplatesReady") || !app.includes("getStarterCode(current?.id,editorLanguage)") || !html.includes('id="editorModeHint"')) throw new Error("Base Case-only editor mode UI or template loading is missing.");
