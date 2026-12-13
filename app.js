@@ -89,8 +89,10 @@ function initializeWorkspaceResizers(){
   problemHandle.classList.toggle("pane-splitter-horizontal",mobile);
   problemHandle.classList.toggle("pane-splitter-vertical",!mobile);
   problemHandle.setAttribute("aria-orientation",mobile?"horizontal":"vertical");
-  problemHandle.setAttribute("aria-valuemin",mobile?"28":"28");
-  problemHandle.setAttribute("aria-valuemax",mobile?"62":"62");
+  const minRatio=mobile?Math.max(.28,210/Math.max(1,grid.clientHeight)):.28;
+  const maxRatio=mobile?Math.max(minRatio,Math.min(.62,(grid.clientHeight-310)/Math.max(1,grid.clientHeight))):.62;
+  problemHandle.setAttribute("aria-valuemin",String(Math.round(minRatio*100)));
+  problemHandle.setAttribute("aria-valuemax",String(Math.round(maxRatio*100)));
   problemHandle.setAttribute("aria-valuenow",String(Math.round((mobile?workspaceLayout.problemMobileHeight:workspaceLayout.problemWidth/100)*100)));
  }
  function setProblemWidth(value){
@@ -103,7 +105,10 @@ function initializeWorkspaceResizers(){
   editor?.layout();
  }
  function setProblemHeightRatio(value){
-  workspaceLayout.problemMobileHeight=clamp(value,.28,.62);
+  const height=Math.max(1,grid.clientHeight);
+  const minRatio=Math.max(.28,210/height);
+  const maxRatio=Math.max(minRatio,Math.min(.62,(height-310)/height));
+  workspaceLayout.problemMobileHeight=clamp(value,minRatio,maxRatio);
   grid.style.setProperty("--problem-pane-mobile-height",(workspaceLayout.problemMobileHeight*100)+"%");
   problemHandle.setAttribute("aria-valuenow",String(Math.round(workspaceLayout.problemMobileHeight*100)));
   editor?.layout();
