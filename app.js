@@ -95,25 +95,35 @@ function getQuestionEditorModel(id,language){
  editorModels.set(key,model);
  return model;
 }
+function activeEditorContext(){
+ if(!activeEditorModelKey)return null;
+ const separator=activeEditorModelKey.lastIndexOf(":");
+ if(separator<1)return null;
+ const id=Number(activeEditorModelKey.slice(0,separator));
+ const language=activeEditorModelKey.slice(separator+1);
+ if(!Number.isInteger(id)||!["java","python","c"].includes(language))return null;
+ return {id,language};
+}
 function flushCurrentDraft(){
  if(draftSaveTimer){clearTimeout(draftSaveTimer);draftSaveTimer=null}
- if(!editor||!current)return;
+ if(!editor)return;
+ const context=activeEditorContext();
  const model=editor.getModel();
- if(!model)return;
- const key=activeEditorModelKey||editorModelKey(current.id,editorLanguage);
- try{localStorage.setItem(draftKey(current.id,editorLanguage),model.getValue())}
+ if(!context||!model)return;
+ try{localStorage.setItem(draftKey(context.id,context.language),model.getValue())}
  catch(error){console.warn("Draft storage unavailable:",error)}
 }
 function saveCurrentDraft(){
- if(!editor||!current)return;
- const questionId=current.id,language=editorLanguage;
+ if(!editor)return;
+ const context=activeEditorContext();
  const model=editor.getModel();
- if(!model)return;
+ if(!context||!model)return;
+ const {id,language}=context;
  const code=model.getValue();
  if(draftSaveTimer)clearTimeout(draftSaveTimer);
  draftSaveTimer=setTimeout(()=>{
   draftSaveTimer=null;
-  try{localStorage.setItem(draftKey(questionId,language),code)}
+  try{localStorage.setItem(draftKey(id,language),code)}
   catch(error){console.warn("Draft storage unavailable:",error)}
  },400);
 }
