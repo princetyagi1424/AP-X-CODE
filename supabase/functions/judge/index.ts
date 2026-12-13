@@ -1,0 +1,382 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
+
+type Pair = [string, string];
+const testBank = JSON.parse("{\"1\":[[\"5\\n0 1 0 3 12\",\"1 3 12 0 0\"],[\"6\\n0 0 1 0 2 0\",\"1 2 0 0 0 0\"],[\"4\\n1 0 2 0\",\"1 2 0 0\"],[\"1\\n0\",\"0\"],[\"1\\n7\",\"7\"],[\"6\\n0 -1 0 -2 3 0\",\"-1 -2 3 0 0 0\"],[\"5\\n9 8 7 6 5\",\"9 8 7 6 5\"],[\"3\\n0 0 0\",\"0 0 0\"],[\"4\\n4 3 2 1\",\"4 3 2 1\"],[\"7\\n0 5 0 0 -1 2 0\",\"5 -1 2 0 0 0 0\"]],\"2\":[[\"6\\n12 35 1 10 34 1\",\"34\"],[\"5\\n5 5 4 4 3\",\"4\"],[\"2\\n1 2\",\"1\"],[\"4\\n9 9 9 9\",\"-1\"],[\"1\\n7\",\"-1\"],[\"5\\n-5 -2 -9 -1 -3\",\"-2\"],[\"6\\n3 3 2 2 1 1\",\"2\"],[\"4\\n-10 -20 -30 -40\",\"-20\"],[\"5\\n1 2 3 4 5\",\"4\"],[\"6\\n100 99 100 98 97 96\",\"99\"]],\"3\":[[\"8\\n4 3 2 7 8 2 3 1\",\"2 3\"],[\"6\\n1 1 2 2 3 3\",\"1 2 3\"],[\"5\\n1 2 3 4 5\",\"-1\"],[\"4\\n7 7 7 7\",\"-1\"],[\"6\\n1 2 1 3 2 4\",\"1 2\"],[\"7\\n5 4 5 4 5 4 6\",\"-1\"],[\"3\\n-1 -1 0\",\"-1\"],[\"8\\n1 1 2 2 2 3 3 4\",\"1 3\"],[\"1\\n9\",\"-1\"],[\"6\\n0 0 0 1 1 2\",\"1\"]],\"4\":[[\"7 3\\n1 2 3 4 5 6 7\",\"5 6 7 1 2 3 4\"],[\"5 7\\n1 2 3 4 5\",\"4 5 1 2 3\"],[\"4 0\\n1 2 3 4\",\"1 2 3 4\"],[\"3 1\\n1 2 3\",\"3 1 2\"],[\"1 100\\n9\",\"9\"],[\"6 2\\n-1 -2 -3 -4 -5 -6\",\"-5 -6 -1 -2 -3 -4\"],[\"5 5\\n10 20 30 40 50\",\"10 20 30 40 50\"],[\"2 3\\n8 9\",\"9 8\"],[\"4 8\\n1 2 3 4\",\"1 2 3 4\"],[\"7 4\\n1 2 3 4 5 6 7\",\"4 5 6 7 1 2 3\"]],\"5\":[[\"leetcode\",\"l\"],[\"loveleetcode\",\"v\"],[\"aabb\",\"-1\"],[\"a\",\"a\"],[\"abacabad\",\"c\"],[\"swiss\",\"w\"],[\"character\",\"h\"],[\"zxyzz\",\"x\"],[\"aabbccdde\",\"e\"],[\"programming\",\"p\"]],\"6\":[[\"Hello World\",\"3 7\"],[\"AEIOUxyz\",\"5 3\"],[\"rhythm\",\"0 6\"],[\"OpenAI 2026!\",\"4 2\"],[\"A\",\"1 0\"],[\"XYZ\",\"0 3\"],[\"BCDFG\",\"0 5\"],[\"Queueing\",\"5 3\"],[\"123 abc! xyz\",\"1 5\"],[\"The quick brown fox\",\"5 11\"]],\"7\":[[\"A man, a plan, a canal: Panama\",\"true\"],[\"race a car\",\"false\"],[\"Madam\",\"true\"],[\"No 'x' in Nixon\",\"true\"],[\"0P\",\"false\"],[\"!!!\",\"true\"],[\"Was it a car or a cat I saw?\",\"true\"],[\"abcba!\",\"true\"],[\".,\",\"true\"],[\"hello\",\"false\"]],\"8\":[[\"xyzzaz\",\"1\"],[\"aababcabc\",\"4\"],[\"abcabc\",\"4\"],[\"aaa\",\"0\"],[\"abca\",\"2\"],[\"abcdef\",\"4\"],[\"aabbcc\",\"0\"],[\"pqpqs\",\"1\"],[\"xyzzaz\",\"1\"],[\"abcde\",\"3\"]],\"9\":[[\"38\",\"2\"],[\"0\",\"0\"],[\"9\",\"9\"],[\"12345\",\"6\"],[\"999\",\"9\"],[\"1000\",\"1\"],[\"1\",\"1\"],[\"10\",\"1\"],[\"99999\",\"9\"],[\"101\",\"2\"]],\"10\":[[\"5\",\"120\"],[\"0\",\"1\"],[\"1\",\"1\"],[\"10\",\"3628800\"],[\"20\",\"2432902008176640000\"],[\"3\",\"6\"],[\"7\",\"5040\"],[\"12\",\"479001600\"],[\"15\",\"1307674368000\"],[\"2\",\"2\"]],\"11\":[[\"81\",\"true\"],[\"45\",\"false\"],[\"1\",\"true\"],[\"0\",\"false\"],[\"3\",\"true\"],[\"27\",\"true\"],[\"-3\",\"false\"],[\"243\",\"true\"],[\"10\",\"false\"],[\"729\",\"true\"]],\"12\":[[\"5\\n1 2 2 4 5\",\"true\"],[\"4\\n1 3 2 4\",\"false\"],[\"1\\n5\",\"true\"],[\"0\\n\",\"true\"],[\"5\\n5 4 3 2 1\",\"false\"],[\"6\\n-3 -2 -2 0 4 9\",\"true\"],[\"3\\n1 1 1\",\"true\"],[\"4\\n-1 0 1 2\",\"true\"],[\"2\\n2 1\",\"false\"],[\"7\\n1 2 3 4 5 6 7\",\"true\"]],\"13\":[[\"hello\",\"holle\"],[\"leetcode\",\"leotcede\"],[\"aA\",\"Aa\"],[\"programming\",\"prigrammong\"],[\"AEIOU\",\"UOIEA\"],[\"rhythm\",\"rhythm\"],[\"education\",\"odicatuen\"],[\"beautiful\",\"buiutafel\"],[\"xyz\",\"xyz\"],[\"Hello World\",\"Hollo Werld\"]],\"14\":[[\"ab#c\\nad#c\",\"true\"],[\"ab##\\nc#d#\",\"true\"],[\"a#c\\nb\",\"false\"],[\"a##c\\n# a#c\",\"false\"],[\"xywrrmp\\nxywrrmu#p\",\"true\"],[\"abc###\\n###\",\"true\"],[\"abc\\nabc\",\"true\"],[\"a#b\\nb\",\"true\"],[\"##a\\na\",\"true\"],[\"a##\\nxyz\",\"false\"]],\"15\":[[\"()[]{}\",\"true\"],[\"(]\",\"false\"],[\"([])\",\"true\"],[\"(((\",\"false\"],[\"[]\",\"true\"],[\"{}[]()\",\"true\"],[\"{[}]\",\"false\"],[\"((()))\",\"true\"],[\"[({})]\",\"true\"],[\"[(])\",\"false\"]],\"16\":[[\"abbaca\",\"ca\"],[\"azxxzy\",\"ay\"],[\"s\",\"s\"],[\"abcd\",\"abcd\"],[\"aabccba\",\"a\"],[\"mississippi\",\"m\"],[\"aabbcc\",\"Empty\"],[\"abccba\",\"Empty\"],[\"aaabccddd\",\"abd\"],[\"abcddcba\",\"Empty\"]],\"17\":[[\"5\\n5 2 C D +\",\"30\"],[\"4\\n5 -2 4 C\",\"3\"],[\"1\\n10\",\"10\"],[\"3\\n1 2 +\",\"6\"],[\"4\\n1 D D C\",\"3\"],[\"5\\n-1 -2 + C D\",\"-7\"],[\"6\\n5 2 + D C +\",\"23\"],[\"2\\n100 C\",\"0\"],[\"4\\n10 -5 + D\",\"20\"],[\"3\\n1 2 C\",\"1\"]],\"18\":[[\"(1+(2*3)+((8)/4))+1\",\"3\"],[\"(1)+((2))+(((3)))\",\"3\"],[\"1+(2*3)/(2-1)\",\"1\"],[\"(())\",\"2\"],[\"()\",\"1\"],[\"(()(()))\",\"3\"],[\"1+(2*(3+4))\",\"2\"],[\"((((1))))\",\"4\"],[\"(()())\",\"2\"],[\"(1+(2))\",\"2\"]],\"19\":[[\"8\\n73 74 75 71 69 72 76 73\",\"1 1 4 2 1 1 0 0\"],[\"4\\n30 40 50 60\",\"1 1 1 0\"],[\"3\\n30 60 90\",\"1 1 0\"],[\"5\\n5 4 3 2 1\",\"0 0 0 0 0\"],[\"5\\n1 2 3 4 5\",\"1 1 1 1 0\"],[\"6\\n70 70 71 69 72 72\",\"2 1 2 1 0 0\"],[\"1\\n42\",\"0\"],[\"4\\n100 90 80 70\",\"0 0 0 0\"],[\"7\\n30 60 90 60 70 100 80\",\"1 1 3 1 1 0 0\"],[\"3\\n1 3 2\",\"1 0 0\"]],\"20\":[[\"4\\n4 5 2 25\",\"5 25 25 -1\"],[\"5\\n13 7 6 12 10\",\"-1 12 12 -1 -1\"],[\"1\\n5\",\"-1\"],[\"4\\n9 8 7 6\",\"-1 -1 -1 -1\"],[\"5\\n1 2 3 4 5\",\"2 3 4 5 -1\"],[\"5\\n2 2 3 1 4\",\"3 3 4 4 -1\"],[\"1\\n42\",\"-1\"],[\"6\\n-1 -2 0 3 2 5\",\"0 0 3 5 5 -1\"],[\"4\\n10 1 10 2\",\"-1 10 -1 -1\"],[\"6\\n6 5 4 3 2 1\",\"-1 -1 -1 -1 -1 -1\"]],\"21\":[[\"4\\n4 8 5 2\",\"2 5 2 -1\"],[\"4\\n1 3 2 4\",\"-1 2 -1 -1\"],[\"1\\n5\",\"-1\"],[\"4\\n9 8 7 6\",\"8 7 6 -1\"],[\"5\\n1 2 3 4 5\",\"-1 -1 -1 -1 -1\"],[\"5\\n2 2 3 1 4\",\"1 1 1 -1 -1\"],[\"1\\n42\",\"-1\"],[\"6\\n-1 -2 0 3 2 5\",\"-2 -1 -1 2 -1 -1\"],[\"4\\n10 1 10 2\",\"1 -1 2 -1\"],[\"6\\n6 5 4 3 2 1\",\"5 4 3 2 1 -1\"]],\"22\":[[\"6 3\\n2 1 5 1 3 2\",\"9\"],[\"5 2\\n-1 -2 -3 -4 -5\",\"-3\"],[\"3 1\\n5 -1 4\",\"5\"],[\"4 4\\n1 2 3 4\",\"10\"],[\"1 1\\n-7\",\"-7\"],[\"5 3\\n-2 -1 -5 -3 -4\",\"-8\"],[\"6 2\\n10 20 30 40 50 60\",\"110\"],[\"4 2\\n-10 5 -3 4\",\"2\"],[\"7 3\\n1 1 1 1 1 1 1\",\"3\"],[\"5 5\\n-1 -1 -1 -1 -1\",\"-5\"]],\"23\":[[\"7 4\\n1 2 1 3 4 2 3\",\"3 4 4 3\"],[\"5 3\\n1 1 1 1 1\",\"1 1 1\"],[\"3 1\\n5 5 2\",\"1 1 1\"],[\"4 4\\n1 2 3 4\",\"4\"],[\"1 1\\n9\",\"1\"],[\"6 2\\n1 2 1 3 4 2\",\"2 2 2 2 2\"],[\"5 2\\n-1 -1 0 0 1\",\"1 2 1 2\"],[\"6 3\\n1 2 3 4 5 6\",\"3 3 3 3\"],[\"4 2\\n2 2 2 2\",\"1 1 1\"],[\"7 5\\n1 2 1 2 3 3 4\",\"3 3 4\"]],\"24\":[[\"9\\n1 8 6 2 5 4 8 3 7\",\"49\"],[\"2\\n1 1\",\"1\"],[\"4\\n1 1 1 1\",\"3\"],[\"3\\n1 2 1\",\"2\"],[\"5\\n1 2 3 4 5\",\"6\"],[\"6\\n4 3 2 1 4 5\",\"20\"],[\"5\\n0 0 0 0 0\",\"0\"],[\"6\\n2 3 4 5 18 17\",\"17\"],[\"4\\n9 8 7 6\",\"18\"],[\"7\\n5 5 5 5 5 5 5\",\"30\"]],\"25\":[[\"4 9\\n2 7 11 15\",\"0 1\"],[\"3 6\\n3 2 4\",\"1 2\"],[\"2 6\\n3 3\",\"0 1\"],[\"4 10\\n1 2 3 4\",\"-1 -1\"],[\"2 5\\n1 3\",\"-1 -1\"],[\"5 0\\n-2 -1 1 2 3\",\"0 3\"],[\"5 8\\n4 4 4 4 4\",\"0 1\"],[\"6 12\\n6 6 6 6 6 6\",\"0 1\"],[\"4 -1\\n-3 -2 0 2\",\"0 3\"],[\"5 100\\n10 20 30 40 50\",\"-1 -1\"]],\"26\":[[\"4 5\\n1 3 5 6\",\"2\"],[\"4 2\\n1 3 5 6\",\"1\"],[\"4 7\\n1 3 5 6\",\"4\"],[\"1 4\\n5\",\"0\"],[\"5 0\\n-5 -2 0 3 9\",\"2\"],[\"5 10\\n1 2 3 4 5\",\"5\"],[\"6 7\\n1 3 5 7 9 11\",\"3\"],[\"1 3\\n1\",\"1\"],[\"5 -5\\n-9 -7 -5 -3 -1\",\"2\"],[\"4 8\\n2 4 6 8\",\"3\"]],\"27\":[[\"6 8\\n5 7 7 8 8 10\",\"3 4\"],[\"6 6\\n5 7 7 8 8 10\",\"-1 -1\"],[\"0 0\\n\",\"-1 -1\"],[\"1 7\\n5\",\"-1 -1\"],[\"5 2\\n1 2 2 2 3\",\"1 3\"],[\"6 0\\n0 0 0 1 2 3\",\"0 2\"],[\"1 4\\n3\",\"-1 -1\"],[\"5 -1\\n-3 -1 -1 2 5\",\"1 2\"],[\"7 4\\n1 2 4 4 4 4 8\",\"2 5\"],[\"4 9\\n1 3 5 7\",\"-1 -1\"]],\"28\":[[\"5 5\\n2 3 4 7 11\",\"9\"],[\"4 2\\n1 2 3 4\",\"6\"],[\"1 1\\n2\",\"1\"],[\"1 5\\n2\",\"6\"],[\"1 3\\n1\",\"4\"],[\"5 2\\n1 2 3 4 5\",\"7\"],[\"5 5\\n1 3 5 7 9\",\"10\"],[\"4 4\\n2 5 7 10\",\"6\"],[\"3 10\\n1 2 3\",\"13\"],[\"6 6\\n1 2 3 4 5 6\",\"12\"]],\"29\":[[\"4\\n1 2 3 4\",\"2 3 4\"],[\"1\\n9\",\"Empty\"],[\"2\\n1 2\",\"2\"],[\"0\\n\",\"Empty\"],[\"5\\n10 20 30 40 50\",\"20 30 40 50\"],[\"3\\n-1 0 1\",\"0 1\"],[\"4\\n7 7 7 7\",\"7 7 7\"],[\"1\\n-5\",\"Empty\"],[\"6\\n1 2 3 4 5 6\",\"2 3 4 5 6\"],[\"2\\n99 100\",\"100\"]],\"30\":[[\"5\\n10 20 30 40 50\",\"5\"],[\"0\",\"0\"],[\"1\\n7\",\"1\"],[\"2\\n1 2\",\"2\"],[\"4\\n-1 -2 -3 -4\",\"4\"],[\"6\\n1 1 1 1 1 1\",\"6\"],[\"3\\n5 6 7\",\"3\"],[\"8\\n0 1 2 3 4 5 6 7\",\"8\"],[\"10\\n1 2 3 4 5 6 7 8 9 10\",\"10\"],[\"2\\n100 200\",\"2\"]],\"31\":[[\"3 9\\n1 2 3\",\"9 1 2 3\"],[\"0 7\",\"7\"],[\"1 5\\n9\",\"5 9\"],[\"3 -1\\n1 2 3\",\"-1 1 2 3\"],[\"4 0\\n0 0 0 0\",\"0 0 0 0 0\"],[\"2 100\\n-5 5\",\"100 -5 5\"],[\"5 5\\n1 2 3 4 5\",\"5 1 2 3 4 5\"],[\"1 -10\\n0\",\"-10 0\"],[\"0 -1\",\"-1\"],[\"3 99\\n10 20 30\",\"99 10 20 30\"]],\"32\":[[\"4 1\\n3 2 0 -4\",\"true\"],[\"3 -1\\n1 2 3\",\"false\"],[\"1 0\\n5\",\"true\"],[\"1 -1\\n5\",\"false\"],[\"5 2\\n1 2 3 4 5\",\"true\"],[\"4 3\\n1 2 3 4\",\"true\"],[\"0 -1\\n\",\"false\"],[\"6 0\\n9 8 7 6 5 4\",\"true\"],[\"3 2\\n1 2 3\",\"true\"],[\"4 -1\\n1 2 3 4\",\"false\"]],\"33\":[[\"5\\n1 2 3 4 5\",\"5 4 3 2 1\"],[\"0\\n\",\"Empty\"],[\"1\\n7\",\"7\"],[\"2\\n1 2\",\"2 1\"],[\"4\\n-1 -2 -3 -4\",\"-4 -3 -2 -1\"],[\"6\\n1 1 1 1 1 1\",\"1 1 1 1 1 1\"],[\"3\\n5 6 7\",\"7 6 5\"],[\"8\\n0 1 2 3 4 5 6 7\",\"7 6 5 4 3 2 1 0\"],[\"10\\n1 2 3 4 5 6 7 8 9 10\",\"10 9 8 7 6 5 4 3 2 1\"],[\"2\\n100 200\",\"200 100\"]],\"34\":[[\"526\",\"true\"],[\"1800\",\"false\"],[\"0\",\"true\"],[\"1\",\"true\"],[\"10\",\"false\"],[\"100\",\"false\"],[\"123\",\"true\"],[\"1200\",\"false\"],[\"999\",\"true\"],[\"908\",\"true\"]]}") as Record<string, Pair[]>;
+const langIds: Record<string, number> = { java: 62, python: 71, c: 50 };
+const normalize = (value: string) => value.trim().split(/\s+/).filter(Boolean).join(" ");
+const firebaseKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
+const recent = new Map<string, { start: number; count: number }>();
+
+function corsHeaders(req: Request) {
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store",
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
+  });
+  const origin = req.headers.get("origin");
+  if (origin) headers.set("Access-Control-Allow-Origin", origin);
+  return headers;
+}
+function reply(req: Request, body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders(req) });
+}
+function allowedOrigin(origin: string | null) {
+  if (!origin) return true;
+  return /^https:\/\/ap-x-code(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin) || /^http:\/\/localhost(?::\d+)?$/i.test(origin);
+}
+async function resolveSupabaseUser(admin: any, claims: any) {
+  const firebaseUid = String(claims.sub || "");
+  const email = String(claims.email || "").toLowerCase();
+  const displayName = String(claims.name || email.split("@")[0]);
+  const avatarUrl = String(claims.picture || "");
+  const { data: linked, error: linkedError } = await admin.from("profiles").select("id").eq("firebase_uid", firebaseUid).maybeSingle();
+  if (linkedError) return { userId: null, error: "Could not look up your account profile." };
+  if (linked?.id) return { userId: linked.id, error: null };
+  let authUser: any = null;
+  for (let page = 1; page <= 20 && !authUser; page++) {
+    const { data: userPage, error: userListError } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (userListError) return { userId: null, error: "Could not locate your existing account." };
+    const users = userPage?.users || [];
+    authUser = users.find((user: any) => String(user.email || "").toLowerCase() === email) || null;
+    if (users.length < 1000) break;
+  }
+  if (!authUser) {
+    const created = await admin.auth.admin.createUser({ email, email_confirm: true, user_metadata: { full_name: displayName, avatar_url: avatarUrl } });
+    if (created.error || !created.data.user) {
+      // A concurrent first login may have created this email after the lookup.
+      let recovered: any = null;
+      for (let page = 1; page <= 20 && !recovered; page++) {
+        const { data: userPage, error: listError } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+        if (listError) break;
+        const users = userPage?.users || [];
+        recovered = users.find((user: any) => String(user.email || "").toLowerCase() === email) || null;
+        if (users.length < 1000) break;
+      }
+      if (!recovered) return { userId: null, error: "Could not create the account profile." };
+      authUser = recovered;
+    } else {
+      authUser = created.data.user;
+    }
+  }
+  const { error: profileError } = await admin.from("profiles").upsert({ id: authUser.id, display_name: displayName, avatar_url: avatarUrl, firebase_uid: firebaseUid }, { onConflict: "id" });
+  if (profileError) return { userId: null, error: "Could not link your Firebase account to your profile." };
+  return { userId: authUser.id, error: null };
+}
+async function executeOne(language: string, code: string, input: string, expected: string) {
+  const response = await fetch("https://ce.judge0.com/submissions?base64_encoded=false&wait=true", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      language_id: langIds[language], source_code: code, stdin: input,
+      cpu_time_limit: 2, cpu_extra_time: 1, wall_time_limit: 4,
+      memory_limit: 128000, stack_limit: 64000, max_file_size: 1024
+    }),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) return { unavailable: true, passed: false, status: "Runner unavailable", actual: "", expected, compileOutput: "", stderr: "", error: response.status === 429 ? "Execution provider rate limit reached. Retry shortly." : "Execution provider is temporarily unavailable." };
+  let result = await response.json();
+  if (result.token && (result.status?.id === 1 || result.status?.id === 2)) {
+    for (let attempt = 0; attempt < 12 && (result.status?.id === 1 || result.status?.id === 2); attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const poll = await fetch("https://ce.judge0.com/submissions/" + encodeURIComponent(result.token) + "?base64_encoded=false", { signal: AbortSignal.timeout(5000) });
+      if (poll.ok) result = await poll.json();
+    }
+  }
+  if (!result.status || result.status.id === 1 || result.status.id === 2) {
+    return { unavailable: true, passed: false, status: "Execution pending", actual: result.stdout || "", expected, compileOutput: result.compile_output || "", stderr: result.stderr || "", error: "The execution provider did not finish in time." };
+  }
+  const actual = result.stdout || "";
+  const passed = result.status.id === 3 && normalize(actual) === normalize(expected);
+  return {
+    unavailable: false, passed,
+    status: result.status.description || "Finished",
+    actual, expected,
+    compileOutput: result.compile_output || "",
+    stderr: result.stderr || "",
+    error: null
+  };
+}
+async function executeBatch(language: string, code: string, tests: Pair[]) {
+  const results: any[] = [];
+  for (let index = 0; index < tests.length; index += 3) {
+    const batch = tests.slice(index, index + 3);
+    const completed = await Promise.all(batch.map(([input, expected]) => executeOne(language, code, input, expected)));
+    results.push(...completed);
+  }
+  return results;
+}
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  if (!allowedOrigin(origin)) return reply(req, { error: "Origin not allowed." }, 403);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req) });
+  if (req.method === "GET") {
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in required." }, 401);
+    let claims: any;
+    try {
+      claims = (await jwtVerify(token, firebaseKeys, { issuer: "https://securetoken.google.com/ap-x-code", audience: "ap-x-code" })).payload;
+    } catch {
+      return reply(req, { error: "Firebase session is invalid." }, 401);
+    }
+    const uid = String(claims.sub || "");
+    const email = String(claims.email || "").toLowerCase();
+    if (!uid || !email || claims.email_verified !== true || claims.firebase?.sign_in_provider !== "google.com") return reply(req, { error: "Verified Google sign-in required." }, 403);
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const account = await resolveSupabaseUser(admin, claims);
+    if (account.error) return reply(req, { error: account.error }, 500);
+    const { data, error } = await admin.from("submissions").select("question_id").eq("user_id", account.userId).eq("status", "accepted");
+    if (error) return reply(req, { error: "Could not load saved progress." }, 500);
+    const { data: profile, error: profileError } = await admin.from("profiles").select("display_name,avatar_url").eq("id", account.userId).maybeSingle();
+    if (profileError) return reply(req, { error: "Could not load your profile." }, 500);
+
+    const displayName = String(profile?.display_name || claims.name || email.split("@")[0] || "Coder");
+    const acceptedQuestionIds = [...new Set((data || []).map((row: any) => Number(row.question_id)).filter((id: number) => Number.isInteger(id)))];
+    let leaderboardRank: number | null = null;
+    let leaderboardScore = 0;
+    let leaderboardSolved = acceptedQuestionIds.length;
+    const { data: leaderboardEntry, error: leaderboardError } = await admin
+      .from("leaderboard_stats")
+      .select("user_id,display_name,solved_count")
+      .eq("user_id", account.userId)
+      .maybeSingle();
+    if (leaderboardError) return reply(req, { error: "Could not load your leaderboard position." }, 500);
+
+    let rankEntry = leaderboardEntry;
+    if (!rankEntry) {
+      const { data: createdEntry, error: createEntryError } = await admin
+        .from("leaderboard_stats")
+        .upsert({ user_id: account.userId, display_name: displayName, solved_count: leaderboardSolved }, { onConflict: "user_id" })
+        .select("user_id,display_name,solved_count")
+        .single();
+      if (createEntryError || !createdEntry) return reply(req, { error: "Could not prepare your leaderboard position." }, 500);
+      rankEntry = createdEntry;
+    }
+
+    leaderboardSolved = Math.max(0, Number(rankEntry.solved_count) || 0);
+    leaderboardScore = leaderboardSolved * 100;
+    const rankName = String(rankEntry.display_name || displayName);
+    const [
+      { count: higherScoreCount, error: higherScoreError },
+      { count: earlierNameCount, error: earlierNameError },
+      { count: earlierIdCount, error: earlierIdError }
+    ] = await Promise.all([
+      admin.from("leaderboard_stats").select("user_id", { count: "exact", head: true }).gt("solved_count", leaderboardSolved),
+      admin.from("leaderboard_stats").select("user_id", { count: "exact", head: true }).eq("solved_count", leaderboardSolved).lt("display_name", rankName),
+      admin.from("leaderboard_stats").select("user_id", { count: "exact", head: true }).eq("solved_count", leaderboardSolved).eq("display_name", rankName).lt("user_id", account.userId)
+    ]);
+    if (higherScoreError || earlierNameError || earlierIdError) return reply(req, { error: "Could not calculate your leaderboard rank." }, 500);
+    leaderboardRank = 1 + (higherScoreCount || 0) + (earlierNameCount || 0) + (earlierIdCount || 0);
+
+    return reply(req, {
+      solved: acceptedQuestionIds,
+      displayName,
+      avatarUrl: profile?.avatar_url || null,
+      leaderboard: {
+        userId: account.userId,
+        rank: leaderboardRank,
+        score: leaderboardScore,
+        solvedCount: leaderboardSolved
+      }
+    });
+  }
+if (req.method !== "POST") return reply(req, { error: "Method not allowed." }, 405);
+  let body: any;
+  try { body = await req.json(); } catch { return reply(req, { error: "Invalid JSON request." }, 400); }
+  const action = String(body.action || "");
+  if (action === "history") {
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in to view your submissions." }, 401);
+    let claims: any;
+    try {
+      claims = (await jwtVerify(token, firebaseKeys, { issuer: "https://securetoken.google.com/ap-x-code", audience: "ap-x-code" })).payload;
+    } catch {
+      return reply(req, { error: "Firebase session is invalid. Sign in again." }, 401);
+    }
+    const email = String(claims.email || "").toLowerCase();
+    if (!claims.sub || !email || claims.email_verified !== true || claims.firebase?.sign_in_provider !== "google.com") {
+      return reply(req, { error: "A verified Google sign-in is required." }, 403);
+    }
+    const offset = Number(body.offset ?? 0);
+    const limit = Number(body.limit ?? 25);
+    if (!Number.isInteger(offset) || offset < 0 || offset > 10000 || !Number.isInteger(limit) || limit < 1 || limit > 25) {
+      return reply(req, { error: "Invalid submission history page." }, 400);
+    }
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const account = await resolveSupabaseUser(admin, claims);
+    if (account.error) return reply(req, { error: account.error }, 500);
+    const { data, error } = await admin.from("submission_history")
+      .select("id,question_id,language,source_code,verdict,passed_tests,total_tests,created_at")
+      .eq("user_id", account.userId)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + limit - 1);
+    if (error) return reply(req, { error: "Could not load your submission history." }, 500);
+    const rows = data || [];
+    return reply(req, {
+      submissions: rows,
+      offset,
+      limit,
+      hasMore: rows.length === limit
+    });
+  }
+  if (action === "profile") {
+    const displayName = typeof body.displayName === "string" ? body.displayName.trim() : "";
+    const profileIp = req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
+    const profileKey = profileIp + ":profile";
+    const profileNow = Date.now();
+    if (recent.size > 5000) {
+      for (const [oldKey, oldSlot] of recent) {
+        if (profileNow - oldSlot.start > 120000) recent.delete(oldKey);
+      }
+    }
+    const profileSlot = recent.get(profileKey) || { start: profileNow, count: 0 };
+    if (profileNow - profileSlot.start > 60000) {
+      profileSlot.start = profileNow;
+      profileSlot.count = 0;
+    }
+    profileSlot.count++;
+    recent.set(profileKey, profileSlot);
+    if (profileSlot.count > 5) return reply(req, { error: "Profile update limit reached. Try again in one minute." }, 429);
+    if (displayName.length < 2 || displayName.length > 40 || /[\u0000-\u001f\u007f]/.test(displayName)) {
+      return reply(req, { error: "Name must be 2–40 characters and contain no control characters." }, 400);
+    }
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in before editing your profile." }, 401);
+    let claims: any;
+    try {
+      claims = (await jwtVerify(token, firebaseKeys, { issuer: "https://securetoken.google.com/ap-x-code", audience: "ap-x-code" })).payload;
+    } catch {
+      return reply(req, { error: "Firebase session is invalid. Sign in again." }, 401);
+    }
+    const email = String(claims.email || "").toLowerCase();
+    if (!claims.sub || !email || claims.email_verified !== true || claims.firebase?.sign_in_provider !== "google.com") {
+      return reply(req, { error: "A verified Google sign-in is required." }, 403);
+    }
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const account = await resolveSupabaseUser(admin, claims);
+    if (account.error) return reply(req, { error: account.error }, 500);
+    const avatarDataUrl = body.avatarDataUrl;
+    const removeAvatar = body.removeAvatar === true;
+    if (avatarDataUrl !== undefined && removeAvatar) return reply(req, { error: "Choose a photo or reset to the Google photo, not both." }, 400);
+    let avatarUpdate: string | null | undefined;
+    if (avatarDataUrl !== undefined) {
+      const validDataUrl = typeof avatarDataUrl === "string" &&
+        avatarDataUrl.length <= 125000 &&
+        new RegExp("^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$").test(avatarDataUrl);
+      if (!validDataUrl) return reply(req, { error: "The profile image is invalid or too large." }, 400);
+      let imageBytes: string;
+      try { imageBytes = atob(avatarDataUrl.slice(avatarDataUrl.indexOf(",") + 1)); }
+      catch { return reply(req, { error: "The profile image could not be decoded." }, 400); }
+      if (imageBytes.length < 4 || imageBytes.length > 90 * 1024 ||
+          imageBytes.charCodeAt(0) !== 0xff || imageBytes.charCodeAt(1) !== 0xd8 || imageBytes.charCodeAt(2) !== 0xff) {
+        return reply(req, { error: "The profile image must be a valid JPG under 90 KB after compression." }, 400);
+      }
+      avatarUpdate = avatarDataUrl;
+    } else if (removeAvatar) {
+      avatarUpdate = null;
+    }
+    const profileUpdate: Record<string, unknown> = { display_name: displayName };
+    if (avatarUpdate !== undefined) profileUpdate.avatar_url = avatarUpdate;
+    const { data: profile, error: profileError } = await admin.from("profiles")
+      .update(profileUpdate)
+      .eq("id", account.userId)
+      .select("display_name,avatar_url")
+      .maybeSingle();
+    if (profileError) return reply(req, { error: "Could not save your profile changes." }, 500);
+    if (!profile) return reply(req, { error: "Your profile could not be found. Sign in again." }, 404);
+    return reply(req, { displayName: profile.display_name, avatarUrl: profile.avatar_url || null });
+  }
+  if (action !== "run" && action !== "submit") return reply(req, { error: "Invalid judge action." }, 400);
+  const q = Number(body.questionId);
+  const language = String(body.language || "");
+  const code = body.code;
+  const tests = testBank[String(q)];
+  if (!tests || tests.length !== 10 || !langIds[language] || typeof code !== "string" || !code.trim() || code.length > 20000) {
+    return reply(req, { error: "Invalid question, language, or source code." }, 400);
+  }
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
+  const key = ip + ":" + action;
+  const now = Date.now();
+  if (recent.size > 5000) {
+    for (const [oldKey, oldSlot] of recent) {
+      if (now - oldSlot.start > 120000) recent.delete(oldKey);
+    }
+  }
+  const slot = recent.get(key) || { start: now, count: 0 };
+  if (now - slot.start > 60000) { slot.start = now; slot.count = 0; }
+  slot.count++;
+  recent.set(key, slot);
+  const limit = action === "run" ? 8 : 3;
+  if (slot.count > limit) return reply(req, { error: action === "run" ? "Run limit reached. Try again in one minute." : "Three submissions per minute. Try again shortly." }, 429);
+  let supabaseUserId: string | null = null;
+  if (action === "submit") {
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in before submitting." }, 401);
+    let claims: any;
+    try {
+      claims = (await jwtVerify(token, firebaseKeys, { issuer: "https://securetoken.google.com/ap-x-code", audience: "ap-x-code" })).payload;
+    } catch {
+      return reply(req, { error: "Firebase session is invalid. Sign in again." }, 401);
+    }
+    const email = String(claims.email || "").toLowerCase();
+    if (!claims.sub || !email || claims.email_verified !== true || claims.firebase?.sign_in_provider !== "google.com") return reply(req, { error: "A verified Google sign-in is required." }, 403);
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const account = await resolveSupabaseUser(admin, claims);
+    if (account.error) return reply(req, { error: account.error }, 500);
+    supabaseUserId = account.userId;
+  }
+  const selectedTests = action === "run" ? tests.slice(0, 3) : tests;
+  let results: any[];
+  try {
+    results = await executeBatch(language, code, selectedTests);
+  } catch {
+    return reply(req, { error: "Execution service connection failed. Please retry." }, 502);
+  }
+  if (results.some(result => result.unavailable)) return reply(req, { error: "Execution service did not finish all requested cases. No verdict was recorded; please retry." }, 503);
+  const passed = results.filter(result => result.passed).length;
+  if (action === "run") {
+    return reply(req, {
+      mode: "run", passed, total: 3,
+      results: results.map((result, index) => ({
+        case: index + 1, passed: result.passed, status: result.status,
+        expected: result.expected, actual: result.actual,
+        compile_output: result.compileOutput, stderr: result.stderr
+      }))
+    });
+  }
+  const visiblePassed = results.slice(0, 3).filter(result => result.passed).length;
+  const hiddenPassed = results.slice(3).filter(result => result.passed).length;
+  const accepted = results.length === 10 && passed === 10;
+  const statusText = results.map(result => String(result.status || "")).join(" | ");
+  const verdict = accepted ? "Accepted"
+    : /Compilation Error/i.test(statusText) ? "Compilation Error"
+    : /Time Limit Exceeded/i.test(statusText) ? "Time Limit Exceeded"
+    : /Runtime Error/i.test(statusText) ? "Runtime Error"
+    : "Wrong Answer";
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { error: historyError } = await admin.from("submission_history").insert({
+    user_id: supabaseUserId,
+    question_id: q,
+    language,
+    source_code: code,
+    verdict,
+    passed_tests: passed,
+    total_tests: 10
+  });
+  if (historyError) return reply(req, { error: "The judge finished, but your submission could not be saved. Please retry." }, 500);
+  if (accepted) {
+    const { error } = await admin.from("submissions").upsert({ user_id: supabaseUserId, question_id: q, language, status: "accepted" }, { onConflict: "user_id,question_id" });
+    if (error) return reply(req, { error: "Your accepted submission was saved, but progress could not be updated. Refresh progress later." }, 500);
+  }
+  return reply(req, {
+    mode: "submit", accepted, passed, total: 10,
+    visiblePassed, hiddenPassed, hiddenTotal: 7,
+    results: results.map((result, index) => index < 3
+      ? { case: index + 1, hidden: false, passed: result.passed, status: result.status, expected: result.expected, actual: result.actual, compile_output: result.compileOutput, stderr: result.stderr }
+      : { case: index + 1, hidden: true, passed: result.passed, status: result.status })
+  });
+});
