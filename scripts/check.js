@@ -89,3 +89,5 @@ if (!app.includes("const BASE_CASE_QUESTION_IDS=new Set([9,10,11,12,13,29,30,31,
 if (!app.includes("const baseCaseOnly=isBaseCaseEditor()") || !app.includes("baseCaseOnly?'':'<button type=\"button\" id=\"useStudySolution\"")) throw new Error("Full solution cannot be loaded into a Base Case-only editor.");
 
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, and no service-role key in frontend.");
+
+if (!css.includes(".test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px") || !css.includes("font-size:13px;line-height:1.45") || !css.includes(".test-row .case-status{font-size:12px") || !css.includes("font:13px/1.7") || !css.includes(".workspace-mode .test-row{font-size:12px")) throw new Error("Judge test result and output typography must remain readable on desktop and mobile.");
