@@ -508,13 +508,20 @@ function initializeEditor(){
     scrollBeyondLastLine:false,
     roundedSelection:false,
     tabSize:4,
-    wordWrap:"on",
+    wordWrap:"off",
     padding:{top:18,bottom:18},
     glyphMargin:false,
     renderLineHighlight:"line",
     cursorBlinking:"solid",
     cursorSmoothCaretAnimation:"off",
     smoothScrolling:false,
+    cursorStyle:"line",
+    cursorWidth:2,
+    mouseWheelZoom:false,
+    multiCursorModifier:"alt",
+    selectionClipboard:false,
+    readOnly:false,
+    domReadOnly:false,
     stickyScroll:{enabled:false},
     overviewRulerLanes:0,
     scrollbar:{verticalScrollbarSize:10,horizontalScrollbarSize:10},
@@ -526,13 +533,15 @@ function initializeEditor(){
     autoClosingBrackets:"never",
     autoClosingQuotes:"never",
     autoSurround:"never",
-    autoIndent:"advanced",
+    autoIndent:"none",
     formatOnType:false,
     formatOnPaste:false,
     links:false,
     dragAndDrop:false
    });
    editor.onDidChangeModelContent(()=>{if(!suspendDraftSave)saveCurrentDraft()});
+   editor.onDidFocusEditorText(()=>{document.body.classList.add("code-editor-focused")});
+   editor.onDidBlurEditorText(()=>{document.body.classList.remove("code-editor-focused")});
    if(current)restoreCurrentDraft();
    $("#runBtn").disabled=false;$("#submitBtn").disabled=false;
    setTimeout(()=>editor?.layout(),80);
