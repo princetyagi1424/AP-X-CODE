@@ -966,31 +966,35 @@ function warmVerdictAudio(){
  ["failed","success"].forEach(kind=>{
   const audio=getVerdictAudio(kind);
   if(!audio)return;
-  const wasMuted=audio.muted;
+  audio.pause();
+  audio.loop=true;
   audio.muted=true;
+  audio.volume=1;
+  try{audio.currentTime=0}catch{}
   const playPromise=audio.play();
-  if(playPromise&&typeof playPromise.then==="function"){
-   playPromise.then(()=>{
-    audio.pause();
-    try{audio.currentTime=0}catch{}
-    audio.muted=wasMuted;
-   }).catch(()=>{audio.muted=wasMuted});
-  }else{
-   audio.pause();
-   try{audio.currentTime=0}catch{}
-   audio.muted=wasMuted;
+  if(playPromise&&typeof playPromise.catch==="function"){
+   playPromise.catch(error=>console.warn("Silent audio warm-up was blocked:",error));
   }
  });
 }
 function playVerdictSound(kind){
+ for(const [playerKind,player] of verdictAudioPlayers){
+  if(playerKind===kind)continue;
+  player.pause();
+  player.loop=false;
+  player.muted=true;
+  try{player.currentTime=0}catch{}
+ }
  const audio=getVerdictAudio(kind);
  if(!audio)return;
- audio.pause();
- try{audio.currentTime=0}catch{}
+ audio.loop=false;
  audio.muted=false;
  audio.volume=.84;
- const playback=audio.play();
- if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("Verdict sound could not autoplay:",error));
+ try{audio.currentTime=0}catch{}
+ if(audio.paused){
+  const playback=audio.play();
+  if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("Verdict sound could not autoplay:",error));
+ }
 }
 function triggerSpideyCelebration(){
  const previous=$("#apxSpideyCelebration");
