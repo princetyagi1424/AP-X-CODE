@@ -63,7 +63,9 @@
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "referenceTitle": "Second Largest",
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/second-largest3735/1"
     },
     {
       "id": 3,
@@ -377,7 +379,9 @@
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "referenceTitle": "Check if an Array is Sorted",
+      "referenceUrl": "https://www.geeksforgeeks.org/dsa/program-check-array-sorted-not-iterative-recursive/"
     },
     {
       "id": 13,
@@ -631,7 +635,9 @@
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "referenceTitle": "Next Greater Element",
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/next-larger-element-1587115620/1"
     },
     {
       "id": 21,
@@ -661,7 +667,9 @@
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "referenceTitle": "Next Smaller Element",
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/immediate-smaller-element1142/1"
     },
     {
       "id": 22,
@@ -691,7 +699,9 @@
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "referenceTitle": "Max Sum Subarray of Size K",
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/max-sum-subarray-of-size-k5313/1"
     },
     {
       "id": 23,
@@ -721,7 +731,9 @@
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "referenceTitle": "Count Distinct Elements in Every Window",
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/count-distinct-elements-in-every-window/1"
     },
     {
       "id": 24,
@@ -911,7 +923,9 @@
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "referenceTitle": "Delete the First Node of a Linked List",
+      "referenceUrl": "https://www.geeksforgeeks.org/dsa/remove-first-node-of-the-linked-list/"
     },
     {
       "id": 30,
@@ -1001,7 +1015,9 @@
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "referenceTitle": "Linked List Cycle",
+      "referenceUrl": "https://leetcode.com/problems/linked-list-cycle/"
     },
     {
       "id": 33,
@@ -1031,7 +1047,9 @@
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "referenceTitle": "Reverse Linked List",
+      "referenceUrl": "https://leetcode.com/problems/reverse-linked-list/"
     },
     {
       "id": 34,
