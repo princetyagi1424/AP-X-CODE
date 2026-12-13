@@ -962,7 +962,7 @@ function initializeEditor(){
     autoClosingDelete:"never",
     autoClosingOvertype:"never",
     autoSurround:"never",
-    autoIndent:"advanced",
+    autoIndent:"none",
     insertSpaces:true,
     detectIndentation:false,
     trimAutoWhitespace:false,
