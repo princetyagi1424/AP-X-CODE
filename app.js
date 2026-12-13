@@ -71,11 +71,56 @@ function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"
 function setEditorValue(value){if(!editor)return;suspendDraftSave=true;try{editor.setValue(value)}finally{suspendDraftSave=false}}
 function saveCurrentDraft(){if(!current||!editor)return;try{localStorage.setItem(draftKey(current.id,editorLanguage),editor.getValue())}catch(error){console.warn("Draft storage unavailable:",error)}}
 function restoreCurrentDraft(){if(!current||!editor)return;let draft=null;try{draft=localStorage.getItem(draftKey(current.id,editorLanguage))}catch{}setEditorValue(draft??templates[editorLanguage])}
+function renderStudyPanel(){
+ const panel=$("#studyPanel");
+ if(!panel||!current||!activeStudyPanel){if(panel)panel.classList.add("hidden");return}
+ const item=solutionBank.find(x=>x.id===current.id);
+ if(!item){panel.innerHTML='<div class="study-error">Hint and solution material is unavailable. Reload the page to retry.</div>';panel.classList.remove("hidden");return}
+ if(activeStudyPanel==="hint"){
+  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">HINT</span><b>Think about the approach</b></div></div><p class="study-hint">'+escapeHtml(item.hint)+'</p><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div>';
+ }else{
+  const language=$("#languageSelect").value;
+  const code=item.solutions?.[language];
+  if(typeof code!=="string"||!code.trim()){panel.innerHTML='<div class="study-error">The selected language solution is unavailable.</div>';panel.classList.remove("hidden");return}
+  const languageLabel={java:"Java",python:"Python 3",c:"C (GCC)"}[language]||language;
+  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button><button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button></div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">Choose Java, Python or C from the editor language selector to view its complete solution. Loading the solution replaces the current editor contents.</p>';
+  const copyButton=$("#copyStudySolution");
+  if(copyButton)copyButton.onclick=async()=>{
+   try{await navigator.clipboard.writeText(code);copyButton.textContent="Copied";}
+   catch{copyButton.textContent="Copy unavailable";}
+  };
+  const useButton=$("#useStudySolution");
+  if(useButton)useButton.onclick=()=>{
+   if(!editor){useButton.textContent="Editor not ready";return}
+   setEditorValue(code);saveCurrentDraft();
+   $("#output").textContent="Reference solution loaded into the editor. Run the visible samples before submitting.";
+   $("#runStatus").textContent="READY";
+   useButton.textContent="Loaded";
+  };
+ }
+ panel.classList.remove("hidden");
+}
+function setStudyPanel(kind){
+ activeStudyPanel=activeStudyPanel===kind?null:kind;
+ const hint=$("#hintToggle"),solution=$("#solutionToggle");
+ hint?.setAttribute("aria-pressed",String(activeStudyPanel==="hint"));
+ solution?.setAttribute("aria-pressed",String(activeStudyPanel==="solution"));
+ hint?.classList.toggle("active",activeStudyPanel==="hint");
+ solution?.classList.toggle("active",activeStudyPanel==="solution");
+ renderStudyPanel();
+}
 async function openQuestion(id){
  if(current&&editor)saveCurrentDraft();
- await problemBankReady;
+ await Promise.all([problemBankReady,solutionBankReady]);
  current=questions.find(q=>q.id===id);
  if(!current)return;
+ activeStudyPanel=null;
+ $("#hintToggle")?.setAttribute("aria-pressed","false");
+ $("#solutionToggle")?.setAttribute("aria-pressed","false");
+ $("#hintToggle")?.classList.remove("active");
+ $("#solutionToggle")?.classList.remove("active");
+ $("#studyPanel")?.classList.add("hidden");
+ $("#studyPanel").innerHTML="";
  const spec=problemBank.find(q=>q.id===id);
  $("#problemTopic").textContent=current.topic.toUpperCase();
  $("#problemDifficulty").textContent=current.difficulty;
@@ -88,7 +133,7 @@ async function openQuestion(id){
  }else{
   const sampleList=Array.isArray(spec.samples)?spec.samples:[];
   const samplesHtml=sampleList.map((sample,i)=>'<article class="sample-card"><div class="sample-card-head"><b>Example '+(i+1)+'</b><span>Visible sample</span></div><div class="sample-io"><div><label>Input</label><pre>'+escapeHtml(sample.input)+'</pre></div><div><label>Output</label><pre>'+escapeHtml(sample.output)+'</pre></div></div></article>').join("");
-  $("#description").innerHTML='<section class="statement-block"><h3>Problem statement</h3><p>'+escapeHtml(spec.statement)+'</p><div class="statement-formats"><div class="format-card"><b>Input format</b><span>'+escapeHtml(spec.inputFormat)+'</span></div><div class="format-card"><b>Output format</b><span>'+escapeHtml(spec.outputFormat)+'</span></div></div></section><section class="samples-section"><div class="samples-heading"><h3>Examples</h3><span>All 3 visible test cases</span></div><div class="sample-list">'+samplesHtml+'</div></section>'+(spec.referenceUrl?'<p class="reference-source">Related problem: <a href="'+escapeHtml(spec.referenceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(spec.referenceTitle||"Open reference")+' ↗</a></p>':"")+'<p class="problem-note">These standalone input/output conventions are authored for AP X CODE. Run checks the 3 visible examples; Submit checks all 10 cases.</p>';
+  $("#description").innerHTML='<section class="statement-block"><h3>Problem statement</h3><p>'+escapeHtml(spec.statement)+'</p><div class="statement-formats"><div class="format-card"><b>Input format</b><span>'+escapeHtml(spec.inputFormat)+'</span></div><div class="format-card"><b>Output format</b><span>'+escapeHtml(spec.outputFormat)+'</span></div></div></section><section class="samples-section"><div class="samples-heading"><h3>Examples</h3><span>All 3 visible test cases</span></div><div class="sample-list">'+samplesHtml+'</div></section><p class="problem-note">These standalone input/output conventions are authored for AP X CODE. Run checks the 3 visible examples; Submit checks all 10 cases.</p>';
   renderTestRows();
  }
  $("#output").textContent="Run your code to evaluate all 3 visible sample cases.";
@@ -150,6 +195,16 @@ const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Problem bank request failed ("+response.status+").");return response.json()})
  .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==34||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==3))throw new Error("Problem bank is incomplete or invalid.");problemBank=data.problems;return problemBank})
  .catch(error=>{problemBankError=error;console.error("Problem bank failed to load:",error);return []});
+let solutionBank=[];
+let solutionBankError=null;
+let activeStudyPanel=null;
+const solutionBankReady=fetch("/data/solutions.json",{cache:"no-cache"})
+ .then(response=>{if(!response.ok)throw new Error("Solution bank request failed ("+response.status+").");return response.json()})
+ .then(data=>{
+  if(!Array.isArray(data.solutions)||data.solutions.length!==34||data.solutions.some((item,index)=>item.id!==index+1||!item.hint||!item.approach||!item.complexity||!["java","python","c"].every(language=>typeof item.solutions?.[language]==="string"&&item.solutions[language].trim())))throw new Error("Hints or language solutions are incomplete.");
+  solutionBank=data.solutions;return solutionBank;
+ })
+ .catch(error=>{solutionBankError=error;console.error("Solution bank failed to load:",error);return []});
 const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
 const FIREBASE_CONFIG={apiKey:"AIzaSyDIOwpWHr5CLICxaYmEbql_Cj8BeY5U4KE",authDomain:"ap-x-code.firebaseapp.com",projectId:"ap-x-code",storageBucket:"ap-x-code.firebasestorage.app",messagingSenderId:"235116501709",appId:"1:235116501709:web:06a5e0f077acd8ffc0e784"};
 async function configureSupabase(){
@@ -391,6 +446,8 @@ $("#googleAuth").onclick=async()=>{
   message.textContent=error.code==="auth/popup-closed-by-user"?"Google sign-in was cancelled.":(error.message||"Google sign-in failed.");
  }finally{button.disabled=false}
 };
+$("#hintToggle").onclick=()=>setStudyPanel("hint");
+$("#solutionToggle").onclick=()=>setStudyPanel("solution");
 $("#languageSelect").onchange=()=>{
  if(editor){
   saveCurrentDraft();
@@ -398,6 +455,7 @@ $("#languageSelect").onchange=()=>{
   window.monaco.editor.setModelLanguage(editor.getModel(),editorLanguage==="python"?"python":editorLanguage==="c"?"c":"java");
   restoreCurrentDraft();
  }
+ if(activeStudyPanel==="solution")renderStudyPanel();
 };
 $("#resetCode").onclick=()=>{if(editor){setEditorValue(templates[editorLanguage]);saveCurrentDraft()}};
 $("#runBtn").onclick=()=>runCode(false);
