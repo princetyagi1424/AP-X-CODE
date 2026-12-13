@@ -26,7 +26,7 @@ function persistSolved(){
  catch(error){console.warn("Local progress storage unavailable:",error)}
 }
 let current=null,editor=null,client=null,session=null,firebaseAuth=null;
-let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="";
+let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 function renderProblems(){
  const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
@@ -173,11 +173,56 @@ function applyUserIdentity(user,nameOverride){
  const name=String(nameOverride||user?.displayName||user?.email||"Guest mode").trim();
  $("#userMini").querySelector("b").textContent=name;
  const avatar=$("#userMini .avatar");
- if(user?.photoURL)avatar.innerHTML='<img src="'+escapeHtml(user.photoURL)+'" alt="">';
- else avatar.textContent=name.slice(0,1).toUpperCase()||"G";
+ const photo=profileAvatarUrl||user?.photoURL||"";
+ avatar.replaceChildren();
+ if(photo){
+  const image=document.createElement("img");
+  image.src=photo;image.alt="Profile photo";
+  avatar.appendChild(image);
+ }else{
+  avatar.textContent=name.slice(0,1).toUpperCase()||"G";
+ }
+}
+function showProfilePreview(photoUrl){
+ const image=$("#profilePreview"),fallback=$("#profilePreviewFallback");
+ if(photoUrl){
+  image.src=photoUrl;image.hidden=false;fallback.hidden=true;
+ }else{
+  image.removeAttribute("src");image.hidden=true;fallback.hidden=false;
+  fallback.textContent=($("#profileName").value.trim()||"G").slice(0,1).toUpperCase();
+ }
+}
+function fileToDataUrl(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>typeof reader.result==="string"?resolve(reader.result):reject(new Error("Could not read the selected image."));
+  reader.onerror=()=>reject(new Error("Could not read the selected image."));
+  reader.readAsDataURL(file);
+ });
+}
+async function prepareProfileAvatar(file){
+ if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Choose a JPG, PNG or WebP image.");
+ if(file.size>8*1024*1024)throw new Error("Choose an image smaller than 8 MB.");
+ const source=await fileToDataUrl(file);
+ const image=new Image();image.src=source;
+ if(typeof image.decode==="function")await image.decode();
+ else await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("This image could not be opened."))});
+ if(!image.naturalWidth||!image.naturalHeight||Math.max(image.naturalWidth,image.naturalHeight)>8000)throw new Error("The image dimensions are not supported.");
+ const side=Math.min(image.naturalWidth,image.naturalHeight);
+ const left=Math.floor((image.naturalWidth-side)/2),top=Math.floor((image.naturalHeight-side)/2);
+ const canvas=document.createElement("canvas");canvas.width=320;canvas.height=320;
+ const context=canvas.getContext("2d");
+ if(!context)throw new Error("Image editing is unavailable in this browser.");
+ context.drawImage(image,left,top,side,side,0,0,320,320);
+ for(const quality of [.86,.78,.70,.62]){
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+  if(blob&&blob.size<=90*1024)return fileToDataUrl(blob);
+ }
+ throw new Error("This image could not be compressed below 90 KB. Try a simpler image.");
 }
 async function updateUser(user,revision){
  profileDisplayName=user?.displayName||"";
+ profileAvatarUrl="";
  applyUserIdentity(user,profileDisplayName);
  $("#profileBtn").classList.toggle("hidden",!user);
  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
@@ -191,10 +236,9 @@ async function updateUser(user,revision){
   if(!response.ok)throw new Error(data.error||"Progress sync failed.");
   if(revision!==authRevision||session?.uid!==user.uid)return;
   solved=new Set(Array.isArray(data.solved)?data.solved.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[]);
-  if(typeof data.displayName==="string"&&data.displayName.trim()){
-   profileDisplayName=data.displayName.trim();
-   applyUserIdentity(user,profileDisplayName);
-  }
+  if(typeof data.displayName==="string"&&data.displayName.trim())profileDisplayName=data.displayName.trim();
+  profileAvatarUrl=typeof data.avatarUrl==="string"?data.avatarUrl:"";
+  applyUserIdentity(user,profileDisplayName);
   updateStats();renderProblems();
   $("#userMini").querySelector("small").textContent="Signed in with Google · progress synced";
  }catch(error){
@@ -226,12 +270,36 @@ function modal(id,show){
 }
 function openProfileEditor(){
  if(!session){modal("authModal",true);$("#authMessage").textContent="Sign in with Google to edit your profile.";return}
+ profileAvatarDraft=null;profileAvatarChanged=false;profileRemoveAvatar=false;
  $("#profileEmail").value=session.email||"";
  $("#profileName").value=profileDisplayName||session.displayName||"";
+ $("#profileImageFile").value="";
  $("#profileMessage").textContent="";
  $("#saveProfile").disabled=false;
+ showProfilePreview(profileAvatarUrl||session.photoURL||"");
  $("#profileModal").classList.remove("hidden");
  $("#profileName").focus();
+}
+async function handleProfileImage(){
+ const input=$("#profileImageFile"),message=$("#profileMessage");
+ const file=input.files?.[0];
+ if(!file)return;
+ message.textContent="Preparing image locally…";
+ try{
+  profileAvatarDraft=await prepareProfileAvatar(file);
+  profileAvatarChanged=true;profileRemoveAvatar=false;
+  showProfilePreview(profileAvatarDraft);
+  message.textContent="Image ready. Save changes to apply it.";
+ }catch(error){
+  input.value="";
+  message.textContent=error?.message||"Could not use this image.";
+ }
+}
+function resetProfileImage(){
+ profileAvatarDraft=null;profileAvatarChanged=true;profileRemoveAvatar=true;
+ $("#profileImageFile").value="";
+ showProfilePreview(session?.photoURL||"");
+ $("#profileMessage").textContent="Google photo will be used after you save.";
 }
 async function saveProfile(){
  const button=$("#saveProfile"),message=$("#profileMessage");
@@ -241,11 +309,16 @@ async function saveProfile(){
  button.disabled=true;message.textContent="Saving profile…";
  try{
   const token=await session.getIdToken();
+  const payload={action:"profile",displayName};
+  if(profileAvatarChanged){
+   if(profileRemoveAvatar)payload.removeAvatar=true;
+   else if(profileAvatarDraft)payload.avatarDataUrl=profileAvatarDraft;
+  }
   const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},
-   body:JSON.stringify({action:"profile",displayName}),
-   signal:AbortSignal.timeout(20000)
+   body:JSON.stringify(payload),
+   signal:AbortSignal.timeout(25000)
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Could not update your profile.");
@@ -254,9 +327,12 @@ async function saveProfile(){
    if(firebaseAuth?.currentUser?.updateProfile)await firebaseAuth.currentUser.updateProfile({displayName:savedName});
   }catch(error){console.warn("Firebase display-name mirror could not be refreshed:",error)}
   profileDisplayName=savedName;
+  profileAvatarUrl=typeof data.avatarUrl==="string"?data.avatarUrl:"";
+  profileAvatarDraft=null;profileAvatarChanged=false;profileRemoveAvatar=false;
   applyUserIdentity(session,savedName);
   $("#userMini").querySelector("small").textContent="Profile updated · progress synced";
-  message.textContent="Profile name updated successfully.";
+  showProfilePreview(profileAvatarUrl||session.photoURL||"");
+  message.textContent="Profile updated successfully.";
   loadLeaderboard();
  }catch(error){
   message.textContent=error?.name==="TimeoutError"?"Request timed out. Check your connection and retry.":(error?.message||"Could not update your profile.");
@@ -299,6 +375,8 @@ $("#loginBtn").onclick=async()=>{
 };
 $("#loginSmall").onclick=()=>modal("authModal",true);
 $("#profileBtn").onclick=openProfileEditor;
+$("#profileImageFile").onchange=handleProfileImage;
+$("#resetProfileImage").onclick=resetProfileImage;
 $("#saveProfile").onclick=saveProfile;
 $("#googleAuth").onclick=async()=>{
  const button=$("#googleAuth"),message=$("#authMessage");
