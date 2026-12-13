@@ -117,8 +117,10 @@ function baseCaseEditableOffsets(code,language){
  const prefix=language==="python"?"# ":"// ",startToken=prefix+BASE_CASE_START,endToken=prefix+BASE_CASE_END;
  const startIndex=code.indexOf(startToken),endIndex=code.indexOf(endToken);
  if(startIndex<0||endIndex<0||endIndex<=startIndex||code.indexOf(startToken,startIndex+startToken.length)>=0||code.indexOf(endToken,endIndex+endToken.length)>=0)return null;
- const lineEnd=code.indexOf("\n",startIndex);
- return lineEnd<0?null:{start:lineEnd+1,end:endIndex};
+ const startLineStart=code.lastIndexOf("\n",startIndex-1)+1,startLineEnd=code.indexOf("\n",startIndex);
+ const endLineStart=code.lastIndexOf("\n",endIndex-1)+1,endLineEnd=code.indexOf("\n",endIndex);
+ if(startLineEnd<0||code.slice(startLineStart,startLineEnd).trim()!==startToken||code.slice(endLineStart,endLineEnd<0?code.length:endLineEnd).trim()!==endToken)return null;
+ return {start:startLineEnd+1,end:endLineStart};
 }
 let acceptedEditorValue="",restoringLockedEdit=false,baseCaseDecorations=[];
 function isBaseCaseEditor(){return Boolean(current&&BASE_CASE_QUESTION_IDS.has(current.id))}
@@ -319,6 +321,7 @@ async function openQuestion(id){
  $("#runStatus").textContent="IDLE";
  $("#editorStatus").textContent="Ready";
  if(editor)restoreCurrentDraft();
+ if(isBaseCaseEditor())$("#editorStatus").textContent=baseCaseTemplateFor(current.id,editorLanguage)?"Only Base Case is editable":"Base Case template unavailable";
  showView("workspace");
  if(editor)setTimeout(()=>editor.layout(),80);
 }
