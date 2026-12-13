@@ -27,6 +27,7 @@ function persistSolved(){
 }
 let current=null,editor=null,client=null,session=null,firebaseAuth=null;
 let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false;
+let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 function renderProblems(){
  const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
@@ -148,7 +149,7 @@ async function openQuestion(id){
  showView("workspace");
  if(editor)setTimeout(()=>editor.layout(),80);
 }
-function showView(view){document.body.classList.toggle("workspace-mode",view==="workspace");["problems","workspace","leaderboard","progress"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#pageTitle").textContent=view.toUpperCase();if(view==="leaderboard")loadLeaderboard();if(view==="progress")renderProgress();if(editor&&view==="workspace")setTimeout(()=>editor.layout(),80)}
+function showView(view){document.body.classList.toggle("workspace-mode",view==="workspace");["problems","workspace","leaderboard","progress","submissions"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#pageTitle").textContent=view==="submissions"?"MY SUBMISSIONS":view.toUpperCase();if(view==="leaderboard")loadLeaderboard();if(view==="progress")renderProgress();if(view==="submissions")loadSubmissions(true);if(editor&&view==="workspace")setTimeout(()=>editor.layout(),80)}
 function renderProgress(){$("#progressTopics").innerHTML=groups.map(([name])=>{let all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length;return `<div class="topic-card"><div class="topic-head"><span class="topic-name">${name}</span><span class="topic-meta">${done} / ${all.length} solved</span></div><div class="progress" style="margin:0 15px 14px"><span style="width:${done/all.length*100}%"></span></div></div>`}).join("")}
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
@@ -288,7 +289,14 @@ async function updateUser(user,revision){
  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
  solved=readStoredSolved(user?.uid);updateStats();renderProblems();
- if(!user)return;
+ if(!user){
+  if(!$("#submissionsView").classList.contains("hidden")){
+   $("#submissionRows").innerHTML='<div class="empty-state">Sign in with Google to view your saved submissions.</div>';
+   $("#submissionSummary").textContent="Your submission history is private to your account.";
+   $("#loadMoreSubmissions").classList.add("hidden");
+  }
+  return;
+ }
  try{
   const token=await user.getIdToken();
   const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},signal:AbortSignal.timeout(15000)});
@@ -301,6 +309,7 @@ async function updateUser(user,revision){
   applyUserIdentity(user,profileDisplayName);
   updateStats();renderProblems();
   $("#userMini").querySelector("small").textContent="Signed in with Google · progress synced";
+  if(!$("#submissionsView").classList.contains("hidden"))loadSubmissions(true);
  }catch(error){
   if(revision!==authRevision||session?.uid!==user.uid)return;
   console.error("Progress sync failed:",error);
@@ -320,6 +329,64 @@ async function loadLeaderboard(){
  }catch(error){
   console.error("Leaderboard load failed:",error);
   container.innerHTML='<div class="empty-state">Leaderboard temporarily unavailable. Retry from this page.</div>';
+ }
+}
+async function loadSubmissions(reset=true){
+ const rows=$("#submissionRows"),summary=$("#submissionSummary"),more=$("#loadMoreSubmissions"),refresh=$("#refreshSubmissions");
+ if(!rows||submissionsLoading)return;
+ if(!session){
+  rows.innerHTML='<div class="empty-state">Sign in with Google to see your submission history.</div>';
+  summary.textContent="Submissions are private to your account.";
+  more.classList.add("hidden");
+  return;
+ }
+ const requestedUser=session.uid,revision=authRevision;
+ if(reset){submissionsOffset=0;submissionsHasMore=false;rows.innerHTML='<div class="empty-state">Loading your submissions…</div>';}
+ submissionsLoading=true;
+ more.disabled=true;if(refresh)refresh.disabled=true;
+ try{
+  const token=await session.getIdToken();
+  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},
+   body:JSON.stringify({action:"history",offset:submissionsOffset,limit:25}),
+   signal:AbortSignal.timeout(20000)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Could not load submission history.");
+  if(revision!==authRevision||session?.uid!==requestedUser)return;
+  const records=Array.isArray(data.submissions)?data.submissions:[];
+  if(reset)rows.innerHTML="";
+  if(records.length){
+   const html=records.map(record=>{
+    const problem=questions.find(q=>q.id===Number(record.question_id));
+    const title=problem?.title||("Question "+record.question_id);
+    const date=new Date(record.created_at);
+    const dateLabel=Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleString();
+    const verdict=String(record.verdict||"Submitted");
+    const accepted=verdict==="Accepted";
+    const passed=Number(record.passed_tests)||0;
+    const total=Number(record.total_tests)||10;
+    const code=typeof record.source_code==="string"?record.source_code:"";
+    return '<article class="submission-card"><div class="submission-card-top"><div class="submission-question"><span class="submission-number">Q'+String(record.question_id).padStart(2,"0")+'</span><div><b>'+escapeHtml(title)+'</b><small>'+escapeHtml(dateLabel)+'</small></div></div><span class="submission-verdict '+(accepted?"accepted":"not-accepted")+'">'+escapeHtml(verdict)+'</span></div><div class="submission-meta"><span>'+escapeHtml(({java:"Java",python:"Python 3",c:"C (GCC)"}[record.language]||record.language))+'</span><span>'+passed+'/'+total+' tests passed</span><span>Submission #'+escapeHtml(record.id)+'</span></div><details class="submission-code"><summary>View submitted code</summary><pre><code>'+escapeHtml(code)+'</code></pre></details></article>';
+   }).join("");
+   rows.insertAdjacentHTML("beforeend",html);
+   submissionsOffset+=records.length;
+  }else if(reset){
+   rows.innerHTML='<div class="empty-state"><b>No submissions yet</b><p>Open a question, write your code and press Submit. Your attempts will appear here.</p></div>';
+  }
+  submissionsHasMore=Boolean(data.hasMore);
+  more.classList.toggle("hidden",!submissionsHasMore);
+  summary.textContent=submissionsOffset?("Showing "+submissionsOffset+" saved submission"+(submissionsOffset===1?"":"s")):"No submissions saved yet.";
+ }catch(error){
+  if(revision!==authRevision||session?.uid!==requestedUser)return;
+  console.error("Submission history load failed:",error);
+  if(reset)rows.innerHTML='<div class="empty-state"><b>Could not load submission history</b><p>'+escapeHtml(error?.message||"Please try again.")+'</p><button type="button" id="retrySubmissions">Retry</button></div>';
+  summary.textContent="History is temporarily unavailable.";
+  const retry=$("#retrySubmissions");if(retry)retry.onclick=()=>loadSubmissions(true);
+ }finally{
+  submissionsLoading=false;
+  more.disabled=false;if(refresh)refresh.disabled=false;
  }
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -435,6 +502,8 @@ $("#loginBtn").onclick=async()=>{
 };
 $("#loginSmall").onclick=()=>modal("authModal",true);
 $("#profileBtn").onclick=openProfileEditor;
+$("#refreshSubmissions").onclick=()=>loadSubmissions(true);
+$("#loadMoreSubmissions").onclick=()=>loadSubmissions(false);
 $("#profileImageFile").onchange=handleProfileImage;
 $("#resetProfileImage").onclick=resetProfileImage;
 $("#saveProfile").onclick=saveProfile;
