@@ -1132,6 +1132,7 @@ function initializeEditor(){
     links:false,
     dragAndDrop:false
    });
+   editor.addCommand(window.monaco.KeyMod.CtrlCmd|window.monaco.KeyCode.Enter,()=>runCode(false));
    activeEditorModelKey=editorModelKey(0,editorLanguage);
    acceptedEditorValue=initialModel.getValue();
    editor.onDidChangeModelContent(handleEditorContentChange);
@@ -1211,7 +1212,6 @@ $("#submitBtn").onclick=()=>runCode(true);
 document.addEventListener("keydown",event=>{
  const target=event.target;
  const editorHasFocus=Boolean(editor?.hasTextFocus?.())||Boolean(target?.closest?.("#editor"));
- if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&editorHasFocus&&!event.isComposing){event.preventDefault();event.stopPropagation();runCode(false);return}
  if(event.key==="Escape"&&!editorHasFocus){
   if(!$("#profileModal").classList.contains("hidden"))$("#profileModal").classList.add("hidden");
   else if(!$("#authModal").classList.contains("hidden"))modal("authModal",false);
