@@ -20,10 +20,12 @@ for (const [index, problem] of problems.entries()) {
   if (problem.samples.some(sample => typeof sample.input !== "string" || typeof sample.output !== "string")) throw new Error("Invalid sample input/output for question " + id);
   const material = study.solutions[index];
   if (material.id !== id || !material.hint || !material.approach || !material.complexity) throw new Error("Hint or explanation missing for question " + id);
-  for (const language of ["java", "python", "c"]) {
-    const code = material.solutions?.[language];
-    if (typeof code !== "string" || !code.trim() || !code.includes("main")) throw new Error("Complete " + language + " solution missing for question " + id);
-  }
+  const java = material.solutions?.java;
+  const python = material.solutions?.python;
+  const c = material.solutions?.c;
+  if (typeof java !== "string" || !java.includes("public class Main")) throw new Error("Complete Java solution missing for question " + id);
+  if (typeof python !== "string" || !python.includes("print(")) throw new Error("Complete Python solution missing for question " + id);
+  if (typeof c !== "string" || !c.includes("int main(void)")) throw new Error("Complete C solution missing for question " + id);
 }
 if (problems[7].samples[1].output !== "4") throw new Error("Q8 sample 2 must count four distinct length-3 windows.");
 if (problems[16].samples[0].output !== "30") throw new Error("Q17 Baseball Game sample 1 must total 30.");
