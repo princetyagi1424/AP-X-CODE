@@ -56,6 +56,137 @@ function setEditorFontSize(nextSize){
  updateEditorFontSizeControls();
 }
 
+const WORKSPACE_LAYOUT_KEY="apx-workspace-layout-v1";
+function readWorkspaceLayout(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(WORKSPACE_LAYOUT_KEY)||"{}");
+  return {
+   problemWidth:Number.isFinite(Number(saved.problemWidth))?Math.min(62,Math.max(28,Number(saved.problemWidth))):43,
+   problemMobileHeight:Number.isFinite(Number(saved.problemMobileHeight))?Math.min(.62,Math.max(.28,Number(saved.problemMobileHeight))):.42,
+   testResultsHeight:Number.isFinite(Number(saved.testResultsHeight))?Math.min(520,Math.max(110,Number(saved.testResultsHeight))):null
+  };
+ }catch(error){console.warn("Workspace layout preference unavailable:",error);return {problemWidth:43,problemMobileHeight:.42,testResultsHeight:null}}
+}
+const workspaceLayout=readWorkspaceLayout();
+function saveWorkspaceLayout(){
+ try{localStorage.setItem(WORKSPACE_LAYOUT_KEY,JSON.stringify(workspaceLayout))}
+ catch(error){console.warn("Could not save workspace layout:",error)}
+}
+function applyWorkspaceLayout(grid){
+ grid.style.setProperty("--problem-pane-width",workspaceLayout.problemWidth+"%");
+ grid.style.setProperty("--problem-pane-mobile-height",(workspaceLayout.problemMobileHeight*100)+"%");
+ if(Number.isFinite(workspaceLayout.testResultsHeight))grid.style.setProperty("--test-results-height",workspaceLayout.testResultsHeight+"px");
+}
+function initializeWorkspaceResizers(){
+ const grid=$("#workspaceGrid"),problemHandle=$("#problemEditorSplitter"),resultsHandle=$("#testResultsSplitter");
+ const editorPanel=problemHandle?.nextElementSibling?.nextElementSibling;
+ if(!grid||!problemHandle||!resultsHandle||!editorPanel)return;
+ const mobileQuery=window.matchMedia("(max-width:680px)");
+ applyWorkspaceLayout(grid);
+ const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+ function updateProblemHandle(){
+  const mobile=mobileQuery.matches;
+  problemHandle.classList.toggle("pane-splitter-horizontal",mobile);
+  problemHandle.classList.toggle("pane-splitter-vertical",!mobile);
+  problemHandle.setAttribute("aria-orientation",mobile?"horizontal":"vertical");
+  problemHandle.setAttribute("aria-valuemin",mobile?"28":"28");
+  problemHandle.setAttribute("aria-valuemax",mobile?"62":"62");
+  problemHandle.setAttribute("aria-valuenow",String(Math.round((mobile?workspaceLayout.problemMobileHeight:workspaceLayout.problemWidth/100)*100)));
+ }
+ function setProblemWidth(value){
+  const width=grid.clientWidth||grid.getBoundingClientRect().width;
+  const minPercent=Math.max(28,280/Math.max(1,width)*100);
+  const maxPercent=Math.min(62,(width-350)/Math.max(1,width)*100);
+  workspaceLayout.problemWidth=clamp(value,minPercent,Math.max(minPercent,maxPercent));
+  grid.style.setProperty("--problem-pane-width",workspaceLayout.problemWidth+"%");
+  problemHandle.setAttribute("aria-valuenow",String(Math.round(workspaceLayout.problemWidth)));
+  editor?.layout();
+ }
+ function setProblemHeightRatio(value){
+  workspaceLayout.problemMobileHeight=clamp(value,.28,.62);
+  grid.style.setProperty("--problem-pane-mobile-height",(workspaceLayout.problemMobileHeight*100)+"%");
+  problemHandle.setAttribute("aria-valuenow",String(Math.round(workspaceLayout.problemMobileHeight*100)));
+  editor?.layout();
+ }
+ function resultsMaxHeight(){
+  return Math.max(140,Math.min(520,editorPanel.clientHeight*.62,editorPanel.clientHeight-260));
+ }
+ function setResultsHeight(value){
+  const next=clamp(value,110,resultsMaxHeight());
+  workspaceLayout.testResultsHeight=next;
+  grid.style.setProperty("--test-results-height",next+"px");
+  resultsHandle.setAttribute("aria-valuenow",String(Math.round(next)));
+  editor?.layout();
+ }
+ updateProblemHandle();
+ problemHandle.addEventListener("pointerdown",event=>{
+  if(event.button!==0)return;
+  event.preventDefault();
+  const mobile=mobileQuery.matches;
+  const start=mobile?event.clientY:event.clientX;
+  const initial=mobile?grid.clientHeight*workspaceLayout.problemMobileHeight:grid.clientWidth*workspaceLayout.problemWidth/100;
+  const move=moveEvent=>{
+   const delta=(mobile?moveEvent.clientY:moveEvent.clientX)-start;
+   if(mobile)setProblemHeightRatio((initial+delta)/Math.max(1,grid.clientHeight));
+   else setProblemWidth((initial+delta)/Math.max(1,grid.clientWidth)*100);
+  };
+  const finish=()=>{
+   document.removeEventListener("pointermove",move);
+   document.removeEventListener("pointerup",finish);
+   document.removeEventListener("pointercancel",finish);
+   document.body.classList.remove("workspace-resizing");
+   saveWorkspaceLayout();
+  };
+  document.body.classList.add("workspace-resizing");
+  document.addEventListener("pointermove",move);
+  document.addEventListener("pointerup",finish,{once:true});
+  document.addEventListener("pointercancel",finish,{once:true});
+ });
+ problemHandle.addEventListener("keydown",event=>{
+  const mobile=mobileQuery.matches;
+  const key=event.key;
+  if(mobile&&(key==="ArrowUp"||key==="ArrowDown")){
+   event.preventDefault();setProblemHeightRatio(workspaceLayout.problemMobileHeight+(key==="ArrowDown"?.02:-.02));saveWorkspaceLayout();
+  }else if(!mobile&&(key==="ArrowLeft"||key==="ArrowRight")){
+   event.preventDefault();setProblemWidth(workspaceLayout.problemWidth+(key==="ArrowRight"?2:-2));saveWorkspaceLayout();
+  }else if(key==="Home"||key==="End"){
+   event.preventDefault();
+   if(mobile)setProblemHeightRatio(key==="Home"?.28:.62);
+   else setProblemWidth(key==="Home"?28:62);
+   saveWorkspaceLayout();
+  }
+ });
+ resultsHandle.addEventListener("pointerdown",event=>{
+  if(event.button!==0)return;
+  event.preventDefault();
+  const startY=event.clientY;
+  const initial=resultsHandle.nextElementSibling?.getBoundingClientRect().height||workspaceLayout.testResultsHeight||184;
+  const move=moveEvent=>setResultsHeight(initial-(moveEvent.clientY-startY));
+  const finish=()=>{
+   document.removeEventListener("pointermove",move);
+   document.removeEventListener("pointerup",finish);
+   document.removeEventListener("pointercancel",finish);
+   document.body.classList.remove("workspace-resizing");
+   saveWorkspaceLayout();
+  };
+  document.body.classList.add("workspace-resizing");
+  document.addEventListener("pointermove",move);
+  document.addEventListener("pointerup",finish,{once:true});
+  document.addEventListener("pointercancel",finish,{once:true});
+ });
+ resultsHandle.addEventListener("keydown",event=>{
+  if(event.key==="ArrowUp"||event.key==="ArrowDown"){
+   event.preventDefault();setResultsHeight((workspaceLayout.testResultsHeight||resultsHandle.nextElementSibling?.getBoundingClientRect().height||184)+(event.key==="ArrowUp"?16:-16));saveWorkspaceLayout();
+  }else if(event.key==="Home"||event.key==="End"){
+   event.preventDefault();setResultsHeight(event.key==="Home"?110:resultsMaxHeight());saveWorkspaceLayout();
+  }
+ });
+ const syncViewport=()=>{updateProblemHandle();editor?.layout()};
+ window.addEventListener("resize",syncViewport);
+ if(typeof mobileQuery.addEventListener==="function")mobileQuery.addEventListener("change",syncViewport);
+ else if(typeof mobileQuery.addListener==="function")mobileQuery.addListener(syncViewport);
+}
+
 function renderProblems(){
  const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
  if(!searchEl||!difficultyEl||!list)return;
@@ -860,6 +991,7 @@ $("#languageSelect").onchange=()=>{
 $("#decreaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize-1);
 $("#increaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize+1);
 updateEditorFontSizeControls();
+initializeWorkspaceResizers();
 $("#resetCode").onclick=()=>{if(editor){setEditorValue(getStarterCode(current?.id,editorLanguage));saveCurrentDraft();updateBaseCaseEditorUI()}};
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
