@@ -138,11 +138,11 @@ h1 em{font-style:normal;color:var(--primary)}
 .reference-source a{color:var(--primary);text-decoration:none;font-weight:600}
 .reference-source a:hover{text-decoration:underline}
 .test-preview{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
-.test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:12px;font-weight:700;margin-bottom:9px}
-.test-head span{color:var(--muted);font-size:11px;font-weight:500}
-#testRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.test-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--surface-soft);border:1px solid var(--line);border-radius:7px;color:var(--text-soft);font-size:11px}
-.test-row .case-status{font-size:10px;font-weight:700;white-space:nowrap}
+.test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px;font-weight:800;margin-bottom:11px}
+.test-head span{color:var(--muted);font-size:12px;font-weight:600}
+#testRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.test-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;color:var(--text-soft);font-size:13px;line-height:1.45}
+.test-row .case-status{font-size:12px;font-weight:800;white-space:nowrap}
 .test-row .case-status.passed{color:var(--success)}
 .test-row .case-status.failed{color:var(--danger)}
 .test-row .case-status.pending{color:var(--muted)}
@@ -173,10 +173,10 @@ h1 em{font-style:normal;color:var(--primary)}
 .submit-btn{background:var(--primary);border-color:var(--primary);color:white}
 .submit-btn:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
 .run-btn:disabled,.submit-btn:disabled{opacity:.55;cursor:wait}
-.output-panel{height:164px;flex:0 0 164px;border-top:1px solid var(--line);background:var(--surface)}
-.output-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;color:var(--text);font-size:11px;font-weight:700}
-.output-head span{color:var(--muted);font:10px "DM Mono",monospace}
-#output{margin:0;padding:0 14px 12px;color:var(--text-soft);font:11px/1.6 "JetBrains Mono","DM Mono",monospace;white-space:pre-wrap;overflow:auto;max-height:125px}
+.output-panel{height:184px;flex:0 0 184px;border-top:1px solid var(--line);background:var(--surface)}
+.output-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;color:var(--text);font-size:13px;font-weight:800}
+.output-head span{color:var(--muted);font:12px "DM Mono",monospace}
+#output{margin:0;padding:0 14px 14px;color:var(--text-soft);font:13px/1.7 "JetBrains Mono","DM Mono",monospace;white-space:pre-wrap;overflow:auto;max-height:140px}
 .page-hero{padding:46px 0 26px}
 .page-hero h1{margin:10px 0}
 .page-hero h1 span{color:var(--primary)}
@@ -265,7 +265,11 @@ h1 em{font-style:normal;color:var(--primary)}
  .workspace-mode .problem-copy{padding:12px 0;font-size:13px}
  .workspace-mode .sample-io{grid-template-columns:1fr 1fr}
  .workspace-mode .sample-io pre{font-size:10px}
- .workspace-mode #testRows{grid-template-columns:1fr 1fr}
+ .workspace-mode #testRows{grid-template-columns:1fr 1fr;gap:7px}
+ .workspace-mode .test-head{font-size:13px}
+ .workspace-mode .test-head span{font-size:11px}
+ .workspace-mode .test-row{font-size:12px;padding:9px 10px;gap:6px}
+ .workspace-mode .test-row .case-status{font-size:11px}
  .workspace-brand{display:none}
  .workspace-mode .editor-toolbar{height:48px;flex-basis:48px;padding:0 10px}
  .workspace-mode .editor-heading small{display:none}
@@ -273,8 +277,10 @@ h1 em{font-style:normal;color:var(--primary)}
  .workspace-mode .run-actions{min-height:58px;flex-basis:58px;padding:8px 10px}
  .workspace-mode .run-hint{display:none}
  .workspace-mode .run-btn,.workspace-mode .submit-btn{padding:9px 12px;font-size:12px}
- .workspace-mode .output-panel{height:145px;flex-basis:145px}
- .workspace-mode #output{max-height:105px}
+ .workspace-mode .output-panel{height:165px;flex-basis:165px}
+ .workspace-mode .output-head{font-size:12px}
+ .workspace-mode .output-head span{font-size:11px}
+ .workspace-mode #output{font-size:12px;line-height:1.65;max-height:125px}
 }
 @media(max-width:390px){
  .problem-row{grid-template-columns:22px minmax(0,1fr) 46px 44px}
