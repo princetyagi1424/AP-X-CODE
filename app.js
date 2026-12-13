@@ -1119,6 +1119,7 @@ function initializeEditor(){
     autoClosingOvertype:"always",
     autoSurround:"languageDefined",
     autoIndent:"advanced",
+    autoIndentOnPaste:true,
     insertSpaces:true,
     detectIndentation:false,
     trimAutoWhitespace:false,
