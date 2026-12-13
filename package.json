@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "npx vercel dev"
+    "dev": "npx vercel dev",
+    "check": "node --check app.js && node -e \"const p=require('./data/problems.json');if(p.problems.length!==34||p.problems.some(x=>!Array.isArray(x.samples)||x.samples.length!==3))process.exit(1);console.log('Problem bank OK:',p.problems.length)\""
   }
 }
