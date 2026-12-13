@@ -123,6 +123,11 @@ if (!html.includes('class="search-control"') || !html.includes('id="clearSearchB
 if (!app.includes('<details class="topic-card"') || !app.includes('class="topic-progress"') || !app.includes('class="problem-status completed"') || !app.includes('list.querySelectorAll(".problem-row").forEach(el=>el.addEventListener("click"')) throw new Error("Accessible collapsible topic groups and solved states are missing.");
 if (!css.includes(".hero-continue{") || !css.includes(".topic-progress{") || !css.includes(".problem-row-title{") || !css.includes("grid-template-columns:repeat(4,minmax(0,1fr))") || !css.includes("calc(92px + env(safe-area-inset-bottom))")) throw new Error("Dashboard hierarchy, topic progress and labeled mobile navigation styles are missing.");
 
+
+if (!html.includes('title="Back to problem list"') || !html.includes('title="Show problem description"') || !html.includes('title="Run sample tests (Ctrl + Enter)"')) throw new Error("Compact workspace controls must retain clear accessible tooltips.");
+if (!css.includes('height:46px!important') || !css.includes('height:36px!important') || !css.includes('height:40px!important') || !css.includes('calc(100dvh - 46px)!important')) throw new Error("Compact header, problem tabs and editor toolbar dimensions are missing.");
+if (!css.includes('width:27px;height:27px') || !css.includes('content:"AX"') || !css.includes('#resetCode small{display:none!important}')) throw new Error("Compact brand and icon-only reset control styles are missing.");
+
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, and no service-role key in frontend.");
 
 if (!css.includes(".test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px") || !css.includes("font-size:13px;line-height:1.45") || !css.includes(".test-row .case-status{font-size:12px") || !css.includes("font:13px/1.7") || !css.includes(".workspace-mode .test-row{font-size:12px")) throw new Error("Judge test result and output typography must remain readable on desktop and mobile.");

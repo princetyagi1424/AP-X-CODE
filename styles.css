@@ -958,3 +958,120 @@ button:disabled{cursor:not-allowed}
  .problem-row-title b{font-size:10px}
  .problem-status{font-size:8px}
 }
+
+/* Compact workspace chrome: reclaim vertical space for the problem and editor */
+body.workspace-mode .workspace-head{
+ height:46px!important;min-height:46px;flex:0 0 46px!important;
+ padding:0 14px!important;gap:10px!important;
+}
+body.workspace-mode .workspace-head .back-btn{
+ display:inline-flex;align-items:center;gap:5px;
+ padding:4px 7px 4px 0;font-size:12px;line-height:1;
+}
+body.workspace-mode .workspace-head .back-btn span:first-child{font-size:18px;line-height:1}
+body.workspace-mode .workspace-head-divider{height:19px}
+body.workspace-mode .workspace-meta{gap:6px}
+body.workspace-mode .problem-number{font-size:11px}
+body.workspace-mode .workspace-meta .pill{padding:3px 7px;font-size:9px}
+body.workspace-mode .workspace-meta .difficulty{font-size:11px}
+body.workspace-mode .workspace-shortcut{font-size:10px}
+body.workspace-mode .workspace-head-actions{gap:6px}
+body.workspace-mode .workspace-head .run-btn,
+body.workspace-mode .workspace-head .submit-btn{
+ min-height:30px;height:30px;padding:5px 10px;
+ border-radius:6px;font-size:11px;line-height:1;gap:6px;
+}
+body.workspace-mode .workspace-head .run-btn span:first-child,
+body.workspace-mode .workspace-head .submit-btn span:first-child{font-size:11px}
+body.workspace-mode .workspace-brand{
+ display:flex;align-items:center;justify-content:center;
+ width:27px;height:27px;flex:none;margin-left:2px;
+ border:1px solid #dbe3ed;border-radius:7px;background:#f8fafc;
+ color:#334155;font-size:0;letter-spacing:0;
+}
+body.workspace-mode .workspace-brand:before{
+ content:"AX";font-size:11px;line-height:1;font-weight:850;letter-spacing:-.8px;color:#2563eb;
+}
+body.workspace-mode .workspace-grid{height:calc(100dvh - 46px)!important}
+body.workspace-mode .problem-tabs{
+ height:36px!important;min-height:36px;flex:0 0 36px!important;
+ padding:0 11px!important;gap:2px!important;
+}
+body.workspace-mode .problem-tab{
+ min-height:36px;padding:0 8px!important;gap:5px;
+ font-size:11px;line-height:1;letter-spacing:0;
+}
+body.workspace-mode .problem-tab.active:after{left:8px;right:8px;height:2px}
+body.workspace-mode .problem-panel-content{padding:17px 20px 24px}
+body.workspace-mode .problem-panel-content>.study-panel{padding:20px 20px}
+body.workspace-mode .editor-toolbar{
+ height:40px!important;min-height:40px;flex:0 0 40px!important;
+ padding:0 11px!important;gap:8px!important;
+}
+body.workspace-mode .editor-heading{gap:6px;font-size:13px;line-height:1}
+body.workspace-mode .editor-heading .editor-dot{width:6px;height:6px}
+body.workspace-mode .editor-heading small{display:none!important}
+body.workspace-mode .language-control-label{display:none!important}
+body.workspace-mode .editor-toolbar select{
+ min-width:91px;height:30px;padding:4px 8px;
+ border-radius:6px;font-size:11px;
+}
+body.workspace-mode .font-size-control{gap:1px;padding:1px;border-radius:6px}
+body.workspace-mode .font-size-control button{width:23px;height:24px;font-size:11px}
+body.workspace-mode .font-size-control output{min-width:32px;font-size:9px}
+body.workspace-mode #resetCode{
+ width:29px;height:29px;display:grid;place-items:center;
+ padding:0;border-radius:6px;font-size:14px;
+}
+body.workspace-mode #resetCode small{display:none!important}
+body.workspace-mode .editor-footer{height:22px;flex:0 0 22px;padding:0 11px;font-size:9px}
+body.workspace-mode .pane-splitter-horizontal{height:6px;min-height:6px}
+body.workspace-mode .pane-splitter-horizontal span{width:34px;height:2px}
+body.workspace-mode .problem-editor-splitter{width:6px;min-width:6px}
+body.workspace-mode .problem-editor-splitter span{width:2px;height:34px}
+@media(max-width:1050px){
+ body.workspace-mode .workspace-head{height:44px!important;min-height:44px;flex-basis:44px!important;padding:0 10px!important;gap:7px!important}
+ body.workspace-mode .workspace-grid{height:calc(100dvh - 44px)!important}
+ body.workspace-mode .workspace-shortcut{display:none!important}
+ body.workspace-mode .workspace-head .run-btn,body.workspace-mode .workspace-head .submit-btn{min-height:29px;height:29px;padding:5px 8px}
+ body.workspace-mode .editor-toolbar{height:39px!important;min-height:39px;flex-basis:39px!important}
+ body.workspace-mode .problem-tabs{height:35px!important;min-height:35px;flex-basis:35px!important}
+ body.workspace-mode .problem-tab{min-height:35px}
+}
+@media(max-width:680px){
+ body.workspace-mode .workspace-head{height:42px!important;min-height:42px;flex-basis:42px!important;padding:0 7px!important;gap:5px!important}
+ body.workspace-mode .workspace-grid{height:calc(100dvh - 42px)!important}
+ body.workspace-mode .workspace-head .back-btn{font-size:10px;gap:3px;padding-right:3px}
+ body.workspace-mode .workspace-head .back-btn span:first-child{font-size:16px}
+ body.workspace-mode .workspace-head-divider{height:17px}
+ body.workspace-mode .workspace-meta{gap:4px}
+ body.workspace-mode .problem-number{font-size:9px}
+ body.workspace-mode .workspace-meta .pill{display:inline-flex;padding:3px 5px;font-size:8px}
+ body.workspace-mode .workspace-meta .difficulty{font-size:9px}
+ body.workspace-mode .workspace-head-actions{gap:4px}
+ body.workspace-mode .workspace-head .run-btn,body.workspace-mode .workspace-head .submit-btn{height:27px;min-height:27px;padding:4px 6px;font-size:9px;gap:4px}
+ body.workspace-mode .workspace-brand{display:none!important}
+ body.workspace-mode .problem-tabs{height:33px!important;min-height:33px;flex-basis:33px!important;padding:0 5px!important}
+ body.workspace-mode .problem-tab{height:33px;min-height:33px;padding:0 7px!important;gap:4px;font-size:10px}
+ body.workspace-mode .problem-panel-content{padding:12px 13px 18px}
+ body.workspace-mode .problem-panel-content>.study-panel{padding:15px 13px}
+ body.workspace-mode .editor-toolbar{height:37px!important;min-height:37px;flex-basis:37px!important;padding:0 6px!important;gap:4px!important}
+ body.workspace-mode .editor-heading{font-size:11px;gap:4px}
+ body.workspace-mode .editor-toolbar select{min-width:75px;max-width:95px;height:27px;padding:3px 5px;font-size:10px}
+ body.workspace-mode .font-size-control button{width:20px;height:22px;font-size:9px}
+ body.workspace-mode .font-size-control output{display:none}
+ body.workspace-mode #resetCode{width:25px;height:26px;font-size:12px;padding:0}
+ body.workspace-mode .editor-footer{height:20px;flex-basis:20px;padding:0 6px;font-size:8px}
+ body.workspace-mode .problem-editor-splitter{height:6px;min-height:6px}
+ body.workspace-mode .problem-editor-splitter span{width:30px;height:2px}
+ body.workspace-mode .pane-splitter-horizontal{height:6px;min-height:6px}
+}
+@media(max-width:390px){
+ body.workspace-mode .workspace-head{gap:3px!important}
+ body.workspace-mode .workspace-head .back-label{display:none}
+ body.workspace-mode .workspace-head .back-btn{width:24px;justify-content:center}
+ body.workspace-mode .workspace-head .workspace-meta{gap:3px}
+ body.workspace-mode .workspace-meta .pill{display:none}
+ body.workspace-mode .workspace-head .run-btn,body.workspace-mode .workspace-head .submit-btn{padding:4px 5px}
+ body.workspace-mode .problem-tab{padding:0 5px!important;font-size:9px}
+}
