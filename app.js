@@ -196,7 +196,8 @@ function renderProblems(){
  const searchEl=$("#searchInput"),topicEl=$("#topicFilter"),statusEl=$("#statusFilter"),list=$("#topicList");
  if(!searchEl||!topicEl||!statusEl||!list)return;
  const query=searchEl.value.trim().toLowerCase(),topicFilter=topicEl.value,statusFilter=statusEl.value;
- let visibleCount=0;
+ const collapsedTopics=new Set([...list.querySelectorAll("details.topic-card:not([open])")].map(card=>card.dataset.topic));
+ let visibleCount=0,visibleTopics=0;
  const sections=groups.map(([topic])=>{
   if(topicFilter!=="all"&&topic!==topicFilter)return "";
   const items=questions.filter(q=>{
@@ -210,21 +211,29 @@ function renderProblems(){
    return haystack.includes(query);
   });
   if(!items.length)return "";
-  visibleCount+=items.length;
+  visibleCount++;visibleTopics++;
+  visibleCount+=items.length-1;
   const completed=items.filter(q=>solved.has(q.id)).length;
-  const rows=items.map(q=>'<div class="problem-row" data-id="'+q.id+'" role="button" tabindex="0" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(q.id).padStart(2,"0")+'</span><b>'+escapeHtml(q.title)+'</b><span class="difficulty '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span><span class="solved-tag">'+(solved.has(q.id)?"✓ Solved":"Solve →")+'</span></div>').join("");
-  return '<div class="topic-card"><div class="topic-head"><span class="topic-name">'+escapeHtml(topic.toUpperCase())+'</span><span class="topic-meta">'+completed+'/'+items.length+' completed</span></div><div class="topic-problems">'+rows+'</div></div>';
+  const percent=Math.round(completed/items.length*100);
+  const rows=items.map(q=>{
+   const solvedQuestion=solved.has(q.id);
+   const status=solvedQuestion?'<span class="problem-status completed">✓ Solved</span>':'<span class="problem-status pending">Solve <span aria-hidden="true">→</span></span>';
+   return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(q.id).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(q.id).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+status+'</button>';
+  }).join("");
+  const isOpen=!collapsedTopics.has(topic);
+  return '<details class="topic-card" data-topic="'+escapeHtml(topic)+'"'+(isOpen?' open':'')+'><summary class="topic-head"><span class="topic-heading-copy"><b class="topic-name">'+escapeHtml(topic)+'</b><small>'+items.length+' question'+(items.length===1?'':'s')+'</small></span><span class="topic-head-progress"><span class="topic-completion">'+completed+' / '+items.length+' solved</span><span class="topic-progress"><i style="width:'+percent+'%"></i></span></span><span class="topic-chevron" aria-hidden="true">⌄</span></summary><div class="topic-problems">'+rows+'</div></details>';
  }).filter(Boolean);
- list.innerHTML=sections.length?sections.join(""):'<div class="empty-state"><b>No questions match these filters</b><p>Try another topic or search term. You can also clear the filters to see all 34 questions.</p><button type="button" id="clearProblemFilters">Clear filters</button></div>';
+ list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 34 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
  const summary=$("#librarySummary");
- if(summary)summary.textContent=visibleCount+" of 34 questions · "+new Set(questions.map(q=>q.topic)).size+" topics · "+solved.size+" solved";
+ if(summary)summary.textContent=visibleCount+" questions · "+visibleTopics+" topics · "+solved.size+" solved";
  const clear=$("#clearProblemFilters");
- if(clear)clear.onclick=()=>{searchEl.value="";topicEl.value="all";statusEl.value="all";renderProblems();searchEl.focus()};
- list.querySelectorAll(".problem-row").forEach(el=>{
-  const open=()=>openQuestion(Number(el.dataset.id));
-  el.addEventListener("click",open);
-  el.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open()}});
- });
+ if(clear)clear.onclick=()=>{
+  searchEl.value="";topicEl.value="all";statusEl.value="all";
+  renderProblems();searchEl.focus();
+ };
+ const clearSearch=$("#clearSearchBtn");
+ if(clearSearch)clearSearch.classList.toggle("hidden",!searchEl.value);
+ list.querySelectorAll(".problem-row").forEach(el=>el.addEventListener("click",()=>openQuestion(Number(el.dataset.id))));
  updateStats();
 }
 
@@ -233,8 +242,16 @@ function updateStats(){
  $("#solvedCount").textContent=solved.size;
  $("#statSolved").innerHTML=solved.size+' <i>/ 34</i>';
  $("#progressBar").style.width=(Math.min(solved.size,34)/34*100)+"%";
+ const continueButton=$("#continueLearningBtn");
+ if(continueButton){
+  const next=questions.find(question=>!solved.has(question.id));
+  continueButton.innerHTML=next?'<span>Continue · Q'+String(next.id).padStart(2,"0")+'</span><b aria-hidden="true">→</b>':'<span>Review all questions</span><b aria-hidden="true">↗</b>';
+  continueButton.setAttribute("aria-label",next?"Continue with question "+next.id+": "+next.title:"Review all questions");
+  continueButton.onclick=()=>openQuestion(next?.id||1);
+ }
  persistSolved();
 }
+
 function setResultSummary(title,detail,state="neutral"){
  const summary=$("#resultSummary");
  if(!summary)return;
@@ -1145,6 +1162,7 @@ function initializeEditor(){
  },error=>{console.error("Monaco loader failed:",error);showEditorError("The editor service is unreachable. Check your connection and retry.")});
 }
 $("#searchInput").oninput=renderProblems;
+$("#clearSearchBtn").onclick=()=>{$("#searchInput").value="";renderProblems();$("#searchInput").focus()};
 $("#topicFilter").onchange=renderProblems;
 $("#statusFilter").onchange=renderProblems;
 $("#testcaseTab").onclick=()=>setOutputTab("testcase");
@@ -1211,10 +1229,15 @@ $("#submitBtn").onclick=()=>runCode(true);
 document.addEventListener("keydown",event=>{
  const target=event.target;
  const editorHasFocus=Boolean(editor?.hasTextFocus?.())||Boolean(target?.closest?.("#editor"));
+ const isTyping=target instanceof HTMLElement&&Boolean(target.closest("input,textarea,select,[contenteditable='true']"));
+ if(event.key==="/"&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!isTyping&&!editorHasFocus&&!document.body.classList.contains("workspace-mode")){
+  event.preventDefault();$("#searchInput")?.focus();return;
+ }
  if(event.key==="Escape"&&!editorHasFocus){
   if(!$("#profileModal").classList.contains("hidden"))$("#profileModal").classList.add("hidden");
   else if(!$("#authModal").classList.contains("hidden"))modal("authModal",false);
   else if(document.body.classList.contains("workspace-mode"))showView("problems");
+  else if(target===$("#searchInput")&&$("#searchInput").value){$("#searchInput").value="";renderProblems();$("#searchInput").blur();}
  }
 });
 problemBankReady.then(()=>renderProblems());

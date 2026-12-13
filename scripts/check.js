@@ -117,6 +117,12 @@ if (!app.includes('$("#descriptionTab").onclick=()=>setStudyPanel(null)') || !ap
 if (!html.includes('id="resultSummary"') || !app.includes("function setResultSummary(") || !app.includes("function setResultConsole(") || !app.includes('class="test-result-card ')) throw new Error("Expanded testcase result cards and verdict summary are missing.");
 if (!css.includes(".test-result-card{") || !css.includes(".test-result-pair{") || !css.includes("body.workspace-mode #output.result-console") || !app.includes('WORKSPACE_LAYOUT_KEY="apx-workspace-layout-v3"')) throw new Error("Readable results panel and increased default height are missing.");
 
+
+if (!html.includes('id="continueLearningBtn"') || !app.includes('continueButton.onclick=()=>openQuestion(next?.id||1)')) throw new Error("Dashboard Continue Learning action must open the next unsolved question.");
+if (!html.includes('class="search-control"') || !html.includes('id="clearSearchBtn"') || !app.includes('$("#clearSearchBtn").onclick=') || !app.includes('event.key==="/"')) throw new Error("Problem search clear and slash shortcuts are missing.");
+if (!app.includes('<details class="topic-card"') || !app.includes('class="topic-progress"') || !app.includes('class="problem-status completed"') || !app.includes('list.querySelectorAll(".problem-row").forEach(el=>el.addEventListener("click"')) throw new Error("Accessible collapsible topic groups and solved states are missing.");
+if (!css.includes(".hero-continue{") || !css.includes(".topic-progress{") || !css.includes(".problem-row-title{") || !css.includes("grid-template-columns:repeat(4,minmax(0,1fr))") || !css.includes("calc(92px + env(safe-area-inset-bottom))")) throw new Error("Dashboard hierarchy, topic progress and labeled mobile navigation styles are missing.");
+
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, and no service-role key in frontend.");
 
 if (!css.includes(".test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px") || !css.includes("font-size:13px;line-height:1.45") || !css.includes(".test-row .case-status{font-size:12px") || !css.includes("font:13px/1.7") || !css.includes(".workspace-mode .test-row{font-size:12px")) throw new Error("Judge test result and output typography must remain readable on desktop and mobile.");
