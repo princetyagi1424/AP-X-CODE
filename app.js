@@ -1007,7 +1007,7 @@ function triggerSpideyCelebration(){
  web.className="apx-spidey-web";
  const image=document.createElement("img");
  image.className="apx-spidey-image";
- image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-02";
+ image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-04";
  image.alt="";
  image.draggable=false;
  image.addEventListener("error",()=>{
