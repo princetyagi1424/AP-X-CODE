@@ -448,7 +448,6 @@ function rankBadgeMarkup(rank){
  return '<span class="rank-badge rank-'+tier+'" aria-label="Rank '+value+'">'+cup+'<b>'+value+'</b></span>';
 }
 function applyLeaderboardSnapshot(snapshot){
- leaderboardUserId=typeof snapshot?.userId==="string"?snapshot.userId:null;
  const rank=Number(snapshot?.rank),score=Number(snapshot?.score),solvedCount=Number(snapshot?.solvedCount);
  leaderboardUserRank=Number.isInteger(rank)&&rank>0?rank:null;
  leaderboardUserScore=Number.isFinite(score)&&score>=0?score:0;
@@ -463,10 +462,6 @@ function renderHomeRank(){
   title.textContent="Sign in to join";
   score.textContent="Your score will appear here";
   hint.textContent="Compete with other AP X CODE learners.";
- }else if(!leaderboardUserId){
-  title.textContent="Ranking unavailable";
-  score.textContent="Your account rank is being synced.";
-  hint.textContent="Refresh this page to retry.";
  }else if(!leaderboardUserRank){
   title.textContent="Not ranked yet";
   score.textContent=leaderboardUserScore.toLocaleString("en-IN")+" points";
@@ -494,43 +489,37 @@ async function refreshLeaderboardSnapshot(){
  }catch(error){console.warn("Leaderboard rank refresh failed:",error)}
 }
 function renderLeaderboardRow(user,rank){
- const isCurrent=Boolean(leaderboardUserId&&user.user_id===leaderboardUserId);
- const solvedCount=Math.max(0,Number(user.solved_count)||0);
- const score=solvedCount*100;
- return '<div class="leader-row '+(rank<=3?"leader-row-podium":"")+(isCurrent?" leader-row-current":"")+'"><span class="leader-rank-cell">'+rankBadgeMarkup(rank)+'</span><div class="leader-coder"><b>'+escapeHtml(user.display_name||"Coder")+'</b>'+(isCurrent?'<span class="leader-you-pill">YOU</span>':"")+'</div><strong class="leader-score">'+score.toLocaleString("en-IN")+' <small>PTS</small></strong></div>';
+ const isCurrent=Boolean(user.isCurrent);
+ const score=Math.max(0,Number(user.score)||0);
+ const displayName=String(user.displayName||"Coder");
+ return '<div class="leader-row '+(Number(rank)<=3?"leader-row-podium":"")+(isCurrent?" leader-row-current":"")+'"><span class="leader-rank-cell">'+rankBadgeMarkup(rank)+'</span><div class="leader-coder"><b>'+escapeHtml(displayName)+'</b>'+(isCurrent?'<span class="leader-you-pill">YOU</span>':"")+'</div><strong class="leader-score">'+score.toLocaleString("en-IN")+' <small>PTS</small></strong></div>';
 }
 async function loadLeaderboard(){
  const container=$("#leaderRows");
  if(!container)return;
  const requestRevision=++leaderboardLoadRevision;
- if(!client){container.innerHTML='<div class="empty-state">Leaderboard service is not connected.</div>';return}
  container.innerHTML='<div class="empty-state">Loading leaderboard…</div>';
  try{
-  const {data,error}=await client.from("leaderboard_stats")
-   .select("user_id,display_name,solved_count")
-   .order("solved_count",{ascending:false})
-   .order("display_name",{ascending:true})
-   .order("user_id",{ascending:true})
-   .limit(100);
-  if(error)throw error;
-  const rows=Array.isArray(data)?data:[];
-  let ownRow=leaderboardUserId?rows.find(row=>row.user_id===leaderboardUserId):null;
-  if(leaderboardUserId&&!ownRow){
-   const {data:ownData,error:ownError}=await client.from("leaderboard_stats")
-    .select("user_id,display_name,solved_count")
-    .eq("user_id",leaderboardUserId)
-    .maybeSingle();
-   if(ownError)throw ownError;
-   ownRow=ownData||null;
-  }
+  const token=session?await session.getIdToken():SUPABASE_KEY;
+  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},
+   body:JSON.stringify({action:"leaderboard"}),
+   signal:AbortSignal.timeout(20000)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Leaderboard temporarily unavailable.");
   if(requestRevision!==leaderboardLoadRevision)return;
-  if(!rows.length&&!ownRow){
+  const rows=Array.isArray(data.rows)?data.rows:[];
+  const ownPosition=data.ownPosition&&typeof data.ownPosition==="object"?data.ownPosition:null;
+  if(session)applyLeaderboardSnapshot(data.currentUser||null);
+  else applyLeaderboardSnapshot(null);
+  if(!rows.length&&!ownPosition){
    container.innerHTML='<div class="empty-state">No scores yet. Be the first to claim the top spot.</div>';
    return;
   }
-  const topRows=rows.map((user,index)=>renderLeaderboardRow(user,leaderboardUserId&&user.user_id===leaderboardUserId&&leaderboardUserRank?leaderboardUserRank:index+1)).join("");
-  const ownOutside=ownRow&&!rows.some(user=>user.user_id===leaderboardUserId);
-  container.innerHTML=topRows+(ownOutside?'<div class="leader-current-section">YOUR CURRENT POSITION</div>'+renderLeaderboardRow(ownRow,leaderboardUserRank||"—"):"");
+  const topRows=rows.map(user=>renderLeaderboardRow(user,user.rank)).join("");
+  container.innerHTML=topRows+(ownPosition?'<div class="leader-current-section">YOUR CURRENT POSITION</div>'+renderLeaderboardRow(ownPosition,ownPosition.rank):"");
  }catch(error){
   if(requestRevision!==leaderboardLoadRevision)return;
   console.error("Leaderboard load failed:",error);
