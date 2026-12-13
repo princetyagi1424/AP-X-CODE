@@ -28,6 +28,7 @@ function persistSolved(){
 let current=null,editor=null,client=null,session=null,firebaseAuth=null;
 let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false;
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false;
+let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 const DEFAULT_EDITOR_FONT_SIZE=16;
 const MIN_EDITOR_FONT_SIZE=12;
@@ -298,7 +299,7 @@ async function runCode(submit=false){
    $("#output").textContent=(data.accepted?"ACCEPTED":"NOT ACCEPTED")+" — "+data.passed+"/10 tests passed\nVisible: "+data.visiblePassed+"/3 passed\nHidden: "+data.hiddenPassed+"/7 passed"+(details?"\n\n"+details:"");
    $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/10 PASSED";
    $("#editorStatus").textContent=data.accepted?"All 10 test cases passed":"Some test cases failed";
-   if(data.accepted){solved.add(current.id);updateStats();renderProblems();}
+   if(data.accepted){solved.add(current.id);updateStats();renderProblems();refreshLeaderboardSnapshot();}
   }
  }catch(error){
   const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":(error?.message||"Judge service is unavailable.");
@@ -399,6 +400,7 @@ async function updateUser(user,revision){
  $("#profileBtn").classList.toggle("hidden",!user);
  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
+ applyLeaderboardSnapshot(null);
  solved=readStoredSolved(user?.uid);updateStats();renderProblems();
  if(!user){
   if(!$("#submissionsView").classList.contains("hidden")){
@@ -406,6 +408,7 @@ async function updateUser(user,revision){
    $("#submissionSummary").textContent="Your submission history is private to your account.";
    $("#loadMoreSubmissions").classList.add("hidden");
   }
+  loadLeaderboard();
   return;
  }
  try{
@@ -415,29 +418,121 @@ async function updateUser(user,revision){
   if(!response.ok)throw new Error(data.error||"Progress sync failed.");
   if(revision!==authRevision||session?.uid!==user.uid)return;
   solved=new Set(Array.isArray(data.solved)?data.solved.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[]);
+  applyLeaderboardSnapshot(data.leaderboard);
   if(typeof data.displayName==="string"&&data.displayName.trim())profileDisplayName=data.displayName.trim();
   profileAvatarUrl=typeof data.avatarUrl==="string"?data.avatarUrl:"";
   applyUserIdentity(user,profileDisplayName);
   updateStats();renderProblems();
   $("#userMini").querySelector("small").textContent="Signed in with Google · progress synced";
+  loadLeaderboard();
   if(!$("#submissionsView").classList.contains("hidden"))loadSubmissions(true);
  }catch(error){
   if(revision!==authRevision||session?.uid!==user.uid)return;
   console.error("Progress sync failed:",error);
+  applyLeaderboardSnapshot(null);
+  loadLeaderboard();
   $("#userMini").querySelector("small").textContent="Signed in · profile/progress sync unavailable";
  }
+}
+function rankSuffix(rank){
+ const value=Number(rank);
+ const mod100=value%100;
+ if(mod100>=11&&mod100<=13)return "th";
+ return value%10===1?"st":value%10===2?"nd":value%10===3?"rd":"th";
+}
+function rankBadgeMarkup(rank){
+ const value=Number(rank);
+ if(!Number.isInteger(value)||value<1)return '<span class="rank-badge rank-unranked" aria-label="Unranked"><b>—</b></span>';
+ const tier=value===1?"gold":value===2?"silver":value===3?"bronze":"standard";
+ const cup=value<=3?'<span class="rank-cup" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10v3h4v2a5 5 0 0 1-5 5h-1v3h3v2H6v-2h3v-3H8a5 5 0 0 1-5-5V6h4V3Zm10 5V5H7v3a5 5 0 0 0 10 0ZM5 8H4a3 3 0 0 0 2.5 2.96A6.9 6.9 0 0 1 5 8Zm15 0h-1a6.9 6.9 0 0 1-1.5 2.96A3 3 0 0 0 20 8Z"/></svg></span>':"";
+ return '<span class="rank-badge rank-'+tier+'" aria-label="Rank '+value+'">'+cup+'<b>'+value+'</b></span>';
+}
+function applyLeaderboardSnapshot(snapshot){
+ leaderboardUserId=typeof snapshot?.userId==="string"?snapshot.userId:null;
+ const rank=Number(snapshot?.rank),score=Number(snapshot?.score),solvedCount=Number(snapshot?.solvedCount);
+ leaderboardUserRank=Number.isInteger(rank)&&rank>0?rank:null;
+ leaderboardUserScore=Number.isFinite(score)&&score>=0?score:0;
+ leaderboardUserSolved=Number.isFinite(solvedCount)&&solvedCount>=0?solvedCount:0;
+ renderHomeRank();
+}
+function renderHomeRank(){
+ const medal=$("#homeRankMedal"),title=$("#homeRankTitle"),score=$("#homeRankScore"),hint=$("#homeRankHint");
+ if(!medal||!title||!score||!hint)return;
+ medal.innerHTML=rankBadgeMarkup(leaderboardUserRank);
+ if(!session){
+  title.textContent="Sign in to join";
+  score.textContent="Your score will appear here";
+  hint.textContent="Compete with other AP X CODE learners.";
+ }else if(!leaderboardUserId){
+  title.textContent="Ranking unavailable";
+  score.textContent="Your account rank is being synced.";
+  hint.textContent="Refresh this page to retry.";
+ }else if(!leaderboardUserRank){
+  title.textContent="Not ranked yet";
+  score.textContent=leaderboardUserScore.toLocaleString("en-IN")+" points";
+  hint.textContent="Solve and accept a question to enter the leaderboard.";
+ }else{
+  title.textContent=leaderboardUserRank+rankSuffix(leaderboardUserRank)+" place";
+  score.textContent=leaderboardUserScore.toLocaleString("en-IN")+" points";
+  hint.textContent=leaderboardUserRank===1?"You're leading the leaderboard.":leaderboardUserRank<=3?"You're on the podium. Keep going.":"Earn 100 points for each new accepted question.";
+ }
+}
+async function refreshLeaderboardSnapshot(){
+ if(!session)return;
+ const requestedUser=session.uid,revision=authRevision;
+ try{
+  const token=await session.getIdToken();
+  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+   headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},
+   signal:AbortSignal.timeout(15000)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Could not refresh leaderboard rank.");
+  if(revision!==authRevision||session?.uid!==requestedUser)return;
+  applyLeaderboardSnapshot(data.leaderboard);
+  loadLeaderboard();
+ }catch(error){console.warn("Leaderboard rank refresh failed:",error)}
+}
+function renderLeaderboardRow(user,rank){
+ const isCurrent=Boolean(leaderboardUserId&&user.user_id===leaderboardUserId);
+ const solvedCount=Math.max(0,Number(user.solved_count)||0);
+ const score=solvedCount*100;
+ return '<div class="leader-row '+(rank<=3?"leader-row-podium":"")+(isCurrent?" leader-row-current":"")+'"><span class="leader-rank-cell">'+rankBadgeMarkup(rank)+'</span><div class="leader-coder"><b>'+escapeHtml(user.display_name||"Coder")+'</b>'+(isCurrent?'<span class="leader-you-pill">YOU</span>':"")+'</div><strong class="leader-score">'+score.toLocaleString("en-IN")+' <small>PTS</small></strong></div>';
 }
 async function loadLeaderboard(){
  const container=$("#leaderRows");
  if(!container)return;
+ const requestRevision=++leaderboardLoadRevision;
  if(!client){container.innerHTML='<div class="empty-state">Leaderboard service is not connected.</div>';return}
  container.innerHTML='<div class="empty-state">Loading leaderboard…</div>';
  try{
-  const {data,error}=await client.from("leaderboard_stats").select("display_name,solved_count").order("solved_count",{ascending:false}).order("display_name",{ascending:true}).limit(100);
+  const {data,error}=await client.from("leaderboard_stats")
+   .select("user_id,display_name,solved_count")
+   .order("solved_count",{ascending:false})
+   .order("display_name",{ascending:true})
+   .order("user_id",{ascending:true})
+   .limit(100);
   if(error)throw error;
   const rows=Array.isArray(data)?data:[];
-  container.innerHTML=rows.length?rows.map((user,index)=>'<div class="leader-row"><b>#'+(index+1)+'</b><span>'+escapeHtml(user.display_name||"Coder")+'</span><span>'+(Number(user.solved_count)||0)+'</span><b>'+((Number(user.solved_count)||0)*100)+'</b></div>').join(""):'<div class="empty-state">No solved questions yet. Be the first.</div>';
+  let ownRow=leaderboardUserId?rows.find(row=>row.user_id===leaderboardUserId):null;
+  if(leaderboardUserId&&!ownRow){
+   const {data:ownData,error:ownError}=await client.from("leaderboard_stats")
+    .select("user_id,display_name,solved_count")
+    .eq("user_id",leaderboardUserId)
+    .maybeSingle();
+   if(ownError)throw ownError;
+   ownRow=ownData||null;
+  }
+  if(requestRevision!==leaderboardLoadRevision)return;
+  if(!rows.length&&!ownRow){
+   container.innerHTML='<div class="empty-state">No scores yet. Be the first to claim the top spot.</div>';
+   return;
+  }
+  const topRows=rows.map((user,index)=>renderLeaderboardRow(user,leaderboardUserId&&user.user_id===leaderboardUserId&&leaderboardUserRank?leaderboardUserRank:index+1)).join("");
+  const ownOutside=ownRow&&!rows.some(user=>user.user_id===leaderboardUserId);
+  container.innerHTML=topRows+(ownOutside?'<div class="leader-current-section">YOUR CURRENT POSITION</div>'+renderLeaderboardRow(ownRow,leaderboardUserRank||"—"):"");
  }catch(error){
+  if(requestRevision!==leaderboardLoadRevision)return;
   console.error("Leaderboard load failed:",error);
   container.innerHTML='<div class="empty-state">Leaderboard temporarily unavailable. Retry from this page.</div>';
  }
