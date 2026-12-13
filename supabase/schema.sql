@@ -38,11 +38,17 @@ create table if not exists public.submission_history (
 create index if not exists submission_history_user_created_idx
   on public.submission_history(user_id, created_at desc, id desc);
 alter table public.submission_history enable row level security;
-revoke all on table public.submission_history from anon, authenticated;
+drop policy if exists "Direct submission history access blocked" on public.submission_history;
+create policy "Direct submission history access blocked" on public.submission_history
+  for all to anon, authenticated using (false) with check (false);
+revoke all on table public.submission_history from public, anon, authenticated;
 grant all on table public.submission_history to service_role;
 grant usage, select on sequence public.submission_history_id_seq to service_role;
 
 alter table public.profiles enable row level security;
+drop policy if exists "Direct profile access blocked" on public.profiles;
+create policy "Direct profile access blocked" on public.profiles
+  for all to anon, authenticated using (false) with check (false);
 alter table public.submissions enable row level security;
 drop policy if exists "Profiles are publicly readable" on public.profiles;
 drop policy if exists "Users can update own profile" on public.profiles;
@@ -53,7 +59,7 @@ create policy "Users can read own submissions" on public.submissions
   for select to authenticated using ((select auth.uid()) = user_id);
 create policy "Users can create own sample runs" on public.submissions
   for insert to authenticated with check ((select auth.uid()) = user_id and status = 'sample-run');
-revoke all on table public.profiles from anon, authenticated;
+revoke all on table public.profiles from public, anon, authenticated;
 revoke all on table public.submissions from public, anon, authenticated;
 grant select, insert on table public.submissions to authenticated;
 grant all on table public.submissions to service_role;
