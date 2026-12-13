@@ -193,19 +193,33 @@ function initializeWorkspaceResizers(){
 }
 
 function renderProblems(){
- const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
- if(!searchEl||!difficultyEl||!list)return;
- const query=searchEl.value.trim().toLowerCase(),difficulty=difficultyEl.value;
+ const searchEl=$("#searchInput"),topicEl=$("#topicFilter"),statusEl=$("#statusFilter"),list=$("#topicList");
+ if(!searchEl||!topicEl||!statusEl||!list)return;
+ const query=searchEl.value.trim().toLowerCase(),topicFilter=topicEl.value,statusFilter=statusEl.value;
+ let visibleCount=0;
  const sections=groups.map(([topic])=>{
-  const items=questions.filter(q=>q.topic===topic&&q.title.toLowerCase().includes(query)&&(difficulty==="all"||q.difficulty===difficulty));
+  if(topicFilter!=="all"&&topic!==topicFilter)return "";
+  const items=questions.filter(q=>{
+   if(q.topic!==topic)return false;
+   const isSolved=solved.has(q.id);
+   if(statusFilter==="solved"&&!isSolved)return false;
+   if(statusFilter==="unsolved"&&isSolved)return false;
+   if(!query)return true;
+   const spec=problemBank.find(problem=>problem.id===q.id);
+   const haystack=[q.title,q.topic,spec?.statement,spec?.inputFormat,spec?.outputFormat].filter(Boolean).join(" ").toLowerCase();
+   return haystack.includes(query);
+  });
   if(!items.length)return "";
+  visibleCount+=items.length;
   const completed=items.filter(q=>solved.has(q.id)).length;
   const rows=items.map(q=>'<div class="problem-row" data-id="'+q.id+'" role="button" tabindex="0" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(q.id).padStart(2,"0")+'</span><b>'+escapeHtml(q.title)+'</b><span class="difficulty '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span><span class="solved-tag">'+(solved.has(q.id)?"✓ Solved":"Solve →")+'</span></div>').join("");
   return '<div class="topic-card"><div class="topic-head"><span class="topic-name">'+escapeHtml(topic.toUpperCase())+'</span><span class="topic-meta">'+completed+'/'+items.length+' completed</span></div><div class="topic-problems">'+rows+'</div></div>';
  }).filter(Boolean);
- list.innerHTML=sections.length?sections.join(""):'<div class="empty-state"><b>No matching questions</b><p>Try a different search or difficulty filter.</p><button type="button" id="clearProblemFilters">Clear filters</button></div>';
+ list.innerHTML=sections.length?sections.join(""):'<div class="empty-state"><b>No questions match these filters</b><p>Try another topic or search term. You can also clear the filters to see all 34 questions.</p><button type="button" id="clearProblemFilters">Clear filters</button></div>';
+ const summary=$("#librarySummary");
+ if(summary)summary.textContent=visibleCount+" of 34 questions · "+new Set(questions.map(q=>q.topic)).size+" topics · "+solved.size+" solved";
  const clear=$("#clearProblemFilters");
- if(clear)clear.onclick=()=>{searchEl.value="";difficultyEl.value="all";renderProblems();searchEl.focus()};
+ if(clear)clear.onclick=()=>{searchEl.value="";topicEl.value="all";statusEl.value="all";renderProblems();searchEl.focus()};
  list.querySelectorAll(".problem-row").forEach(el=>{
   const open=()=>openQuestion(Number(el.dataset.id));
   el.addEventListener("click",open);
@@ -213,6 +227,8 @@ function renderProblems(){
  });
  updateStats();
 }
+
+
 function updateStats(){
  $("#solvedCount").textContent=solved.size;
  $("#statSolved").innerHTML=solved.size+' <i>/ 34</i>';
@@ -231,6 +247,42 @@ function renderTestRows(result=null,mode="idle"){
  }
  $("#testRows").innerHTML=rows+`<div class="test-row hidden-tests"><span>Hidden tests (7)</span><b class="case-status ${hiddenClass}">${hiddenText}</b></div>`;
 }
+function setOutputTab(tab){
+ const testcase=tab==="testcase";
+ $("#testcaseTab")?.classList.toggle("active",testcase);
+ $("#testResultTab")?.classList.toggle("active",!testcase);
+ $("#testcaseTab")?.setAttribute("aria-selected",String(testcase));
+ $("#testResultTab")?.setAttribute("aria-selected",String(!testcase));
+ $("#customTestcasePanel")?.classList.toggle("hidden",!testcase);
+ $("#output")?.classList.toggle("hidden",testcase);
+}
+function customInputStorageKey(id){return "apx-custom-input-"+id}
+function saveCustomInputDraft(){
+ if(!current)return;
+ try{localStorage.setItem(customInputStorageKey(current.id),$("#customInput").value)}
+ catch(error){console.warn("Custom input could not be saved locally:",error)}
+}
+function restoreCustomInputDraft(){
+ const input=$("#customInput"),sampleSelect=$("#sampleInputSelect");
+ if(!input)return;
+ let saved=null;
+ try{saved=localStorage.getItem(customInputStorageKey(current.id))}
+ catch(error){console.warn("Custom input storage unavailable:",error)}
+ input.value=saved??"";
+ if(sampleSelect)sampleSelect.value="";
+}
+function loadSelectedSampleInput(){
+ const sampleNumber=Number($("#sampleInputSelect")?.value);
+ if(!Number.isInteger(sampleNumber)||sampleNumber<1||sampleNumber>3||!current)return;
+ const spec=problemBank.find(problem=>problem.id===current.id);
+ const sample=spec?.samples?.[sampleNumber-1];
+ if(!sample)return;
+ $("#customInput").value=String(sample.input??"");
+ saveCustomInputDraft();
+ $("#customInput").focus();
+ $("#sampleInputSelect").value="";
+}
+
 function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"+id+"-"+language:null}
 function editorModelKey(id,language){return String(id)+":"+language}
 function editorLanguageId(language){return language==="python"?"python":language==="c"?"c":"java"}
@@ -465,14 +517,13 @@ function setStudyPanel(kind){
 }
 async function openQuestion(id){
  const revision=++openQuestionRevision;
+ const nextQuestion=questions.find(q=>q.id===id);
+ if(!nextQuestion)return;
  if(current&&editor){
   flushCurrentDraft();
   if(activeEditorModelKey)editorViewStates.set(activeEditorModelKey,editor.saveViewState());
  }
- await Promise.all([problemBankReady,solutionBankReady,baseCaseTemplatesReady]);
- if(revision!==openQuestionRevision)return;
- current=questions.find(q=>q.id===id);
- if(!current)return;
+ current=nextQuestion;
  activeStudyPanel=null;
  $("#hintToggle")?.setAttribute("aria-pressed","false");
  $("#solutionToggle")?.setAttribute("aria-pressed","false");
@@ -480,82 +531,165 @@ async function openQuestion(id){
  $("#solutionToggle")?.classList.remove("active");
  $("#studyPanel")?.classList.add("hidden");
  $("#studyPanel").innerHTML="";
- const spec=problemBank.find(q=>q.id===id);
  $("#problemTopic").textContent=current.topic.toUpperCase();
  $("#problemDifficulty").textContent=current.difficulty;
  $("#problemDifficulty").className="difficulty "+current.difficulty.toLowerCase();
  $("#problemNumber").textContent=String(id).padStart(2,"0");
  $("#problemName").textContent=current.title;
+ $("#description").innerHTML='<div class="problem-loading" role="status">Loading question details…</div>';
+ $("#testRows").innerHTML='<div class="empty-state">Loading judge tests…</div>';
+ $("#output").textContent="Question is loading. Run results will appear here.";
+ $("#runStatus").textContent="LOADING";
+ $("#editorStatus").textContent="Loading question…";
+ $("#runBtn").disabled=true;$("#submitBtn").disabled=true;$("#runCustomBtn").disabled=true;
+ setOutputTab("testcase");
+ showView("workspace");
+ await Promise.all([problemBankReady,solutionBankReady,baseCaseTemplatesReady]);
+ if(revision!==openQuestionRevision||current?.id!==id)return;
+ const spec=problemBank.find(q=>q.id===id);
  if(problemBankError||!spec){
   $("#description").innerHTML='<div class="problem-load-error" role="alert"><b>Question details could not be loaded.</b><p>'+escapeHtml(problemBankError?.message||"Problem data is unavailable.")+'</p><button type="button" onclick="location.reload()">Reload page</button></div>';
   $("#testRows").innerHTML="";
- }else{
-  const sampleList=Array.isArray(spec.samples)?spec.samples:[];
-  const samplesHtml=sampleList.map((sample,i)=>'<article class="sample-card"><div class="sample-card-head"><b>Example '+(i+1)+'</b><span>Visible sample</span></div><div class="sample-io"><div><label>Input</label><pre>'+escapeHtml(sample.input)+'</pre></div><div><label>Output</label><pre>'+escapeHtml(sample.output)+'</pre></div></div></article>').join("");
-  $("#description").innerHTML='<section class="statement-block"><h3>Problem statement</h3><p>'+escapeHtml(spec.statement)+'</p><div class="statement-formats"><div class="format-card"><b>Input format</b><span>'+escapeHtml(spec.inputFormat)+'</span></div><div class="format-card"><b>Output format</b><span>'+escapeHtml(spec.outputFormat)+'</span></div></div></section><section class="samples-section"><div class="samples-heading"><h3>Examples</h3><span>All 3 visible test cases</span></div><div class="sample-list">'+samplesHtml+'</div></section><p class="problem-note">These standalone input/output conventions are authored for AP X CODE. Run checks the 3 visible examples; Submit checks all 10 cases.</p>';
-  renderTestRows();
+  $("#runStatus").textContent="UNAVAILABLE";
+  $("#editorStatus").textContent="Question data unavailable";
+  return;
  }
- $("#output").textContent="Run your code to evaluate all 3 visible sample cases.";
+ const sampleList=Array.isArray(spec.samples)?spec.samples:[];
+ const samplesHtml=sampleList.map((sample,i)=>'<article class="sample-card"><div class="sample-card-head"><b>Example '+(i+1)+'</b><span>Visible sample</span></div><div class="sample-io"><div><label>Input</label><pre>'+escapeHtml(sample.input)+'</pre></div><div><label>Output</label><pre>'+escapeHtml(sample.output)+'</pre></div></div></article>').join("");
+ $("#description").innerHTML='<section class="statement-block"><h3>Problem statement</h3><p>'+escapeHtml(spec.statement)+'</p><div class="statement-formats"><div class="format-card"><b>Input format</b><span>'+escapeHtml(spec.inputFormat)+'</span></div><div class="format-card"><b>Output format</b><span>'+escapeHtml(spec.outputFormat)+'</span></div></div></section><section class="samples-section"><div class="samples-heading"><h3>Examples</h3><span>All 3 visible test cases</span></div><div class="sample-list">'+samplesHtml+'</div></section><p class="problem-note">These standalone input/output conventions are authored for AP X CODE. Run checks the 3 visible examples; Run Custom tests your own input; Submit checks all 10 cases.</p>';
+ renderTestRows();
+ restoreCustomInputDraft();
+ $("#output").textContent="Run your program to evaluate all 3 visible sample cases.";
  $("#runStatus").textContent="IDLE";
  $("#editorStatus").textContent="Ready";
  if(editor)restoreCurrentDraft();
  if(isBaseCaseEditor())$("#editorStatus").textContent=baseCaseTemplateFor(current.id,editorLanguage)?"Only Base Case is editable":"Base Case template unavailable";
- showView("workspace");
+ const canRun=Boolean(editor&&baseCaseTemplateFor(current.id,editorLanguage)||editor&&!isBaseCaseEditor());
+ $("#runBtn").disabled=!canRun||judgeRequestActive;
+ $("#submitBtn").disabled=!canRun||judgeRequestActive;
+ $("#runCustomBtn").disabled=!canRun||judgeRequestActive;
  if(editor)setTimeout(()=>editor.layout(),80);
 }
-function showView(view){document.body.classList.toggle("workspace-mode",view==="workspace");["problems","workspace","leaderboard","progress","submissions"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#pageTitle").textContent=view==="submissions"?"MY SUBMISSIONS":view.toUpperCase();if(view==="leaderboard")loadLeaderboard();if(view==="progress")renderProgress();if(view==="submissions")loadSubmissions(true);if(editor&&view==="workspace")setTimeout(()=>editor.layout(),80)}
+
+
+function showView(view){
+ if(view!=="workspace")openQuestionRevision++;
+ document.body.classList.toggle("workspace-mode",view==="workspace");
+ ["problems","workspace","leaderboard","progress","submissions"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ $("#pageTitle").textContent=view==="submissions"?"MY SUBMISSIONS":view.toUpperCase();
+ if(view==="leaderboard")loadLeaderboard();
+ if(view==="progress")renderProgress();
+ if(view==="submissions")loadSubmissions(true);
+ if(editor&&view==="workspace")setTimeout(()=>editor.layout(),80);
+}
+
+
 function renderProgress(){$("#progressTopics").innerHTML=groups.map(([name])=>{let all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length;return `<div class="topic-card"><div class="topic-head"><span class="topic-name">${name}</span><span class="topic-meta">${done} / ${all.length} solved</span></div><div class="progress" style="margin:0 15px 14px"><span style="width:${done/all.length*100}%"></span></div></div>`}).join("")}
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
-async function runCode(submit=false){
+async function runCode(submit=false,customInput=null){
  if(!current)return;
- if(isBaseCaseEditor()&&!baseCaseTemplateFor(current.id,editorLanguage)){
+ const requestQuestionId=current.id;
+ const requestLanguage=editorLanguage;
+ const requestEditorKey=activeEditorModelKey;
+ if(problemBankError||!problemBank.some(problem=>problem.id===requestQuestionId)){
+  $("#output").textContent="Question details are unavailable. Reload the page and retry.";
+  $("#runStatus").textContent="QUESTION ERROR";
+  setOutputTab("result");
+  return;
+ }
+ if(isBaseCaseEditor()&&!baseCaseTemplateFor(requestQuestionId,requestLanguage)){
   $("#output").textContent="The Base Case template could not load. Refresh the page and retry.";
   $("#runStatus").textContent="TEMPLATE ERROR";
   $("#editorStatus").textContent="Base Case template unavailable";
+  setOutputTab("result");
   return;
  }
- if(!editor){$("#output").textContent="The code editor has not loaded. Refresh the page and try again.";return}
- if(judgeRequestActive)return;
+ if(!editor){$("#output").textContent="The code editor has not loaded. Refresh the page and try again.";setOutputTab("result");return}
+ if(judgeRequestActive){$("#editorStatus").textContent="A previous run is still finishing. Try again in a moment.";return}
  if(submit&&!session){modal("authModal",true);$("#authMessage").textContent="Sign in with Google before submitting.";return}
+ const customRun=!submit&&customInput!==null;
+ const requestCode=editor.getValue();
+ if(typeof customInput==="string"&&customInput.length>10000){
+  $("#output").textContent="Custom input is too long. Keep it under 10,000 characters.";
+  $("#runStatus").textContent="INPUT TOO LARGE";
+  setOutputTab("result");
+  return;
+ }
  judgeRequestActive=true;
- const runBtn=$("#runBtn"),submitBtn=$("#submitBtn");
- runBtn.disabled=true;submitBtn.disabled=true;
- $("#runStatus").textContent=submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
- $("#editorStatus").textContent=submit?"Running visible and hidden tests…":"Running visible samples…";
- $("#output").textContent=submit?"Submitting solution…":"Checking sample test cases…";
+ const runBtn=$("#runBtn"),submitBtn=$("#submitBtn"),customBtn=$("#runCustomBtn");
+ runBtn.disabled=true;submitBtn.disabled=true;if(customBtn)customBtn.disabled=true;
+ $("#runStatus").textContent=customRun?"RUNNING CUSTOM INPUT":submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
+ $("#editorStatus").textContent=customRun?"Running your custom input…":submit?"Running visible and hidden tests…":"Running visible samples…";
+ $("#output").textContent=customRun?"Executing custom input…":submit?"Submitting solution…":"Checking sample test cases…";
+ setOutputTab("result");
  try{
   const lang=languageInfo();
+  const payload={action:submit?"submit":"run",questionId:requestQuestionId,language:lang.language,code:requestCode};
+  if(customRun)payload.customInput=customInput;
   const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,"apikey":SUPABASE_KEY},
-   body:JSON.stringify({action:submit?"submit":"run",questionId:current.id,language:lang.language,code:editor.getValue()}),
+   body:JSON.stringify(payload),
    signal:AbortSignal.timeout(submit?90000:30000)
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Judge service returned an unexpected response.");
-  if(!Array.isArray(data.results)||data.results.length!==(submit?10:3))throw new Error("Judge returned an incomplete test result. No verdict was recorded.");
-  if(!submit){
+  if(customRun){
+   if(data.mode!=="custom-run"||!data.result||typeof data.result!=="object")throw new Error("Custom execution returned an incomplete result. Please retry.");
+  }else if(!Array.isArray(data.results)||data.results.length!==(submit?10:3)){
+   throw new Error("Judge returned an incomplete test result. No verdict was recorded.");
+  }
+  if(submit&&data.accepted){
+   solved.add(requestQuestionId);
+   updateStats();
+   renderProblems();
+   refreshLeaderboardSnapshot();
+  }
+  const sameQuestion=current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey;
+  if(!sameQuestion)return;
+  const sourceChanged=editorLanguage!==requestLanguage||editor.getValue()!==requestCode;
+  const sourceNote=sourceChanged?"NOTE: These results are for the code snapshot sent when you clicked Run. Your editor has changed since then.\n\n":"";
+  if(customRun){
+   const result=data.result;
+   const blocks=["CUSTOM INPUT · EXECUTION FINISHED","Status: "+String(result.status||"Finished"),"Output:\n"+(result.actual||"(no standard output)")];
+   if(result.compile_output)blocks.push("Compiler:\n"+result.compile_output);
+   if(result.stderr)blocks.push("Runtime error:\n"+result.stderr);
+   $("#output").textContent=sourceNote+blocks.join("\n\n");
+   $("#runStatus").textContent=String(result.status||"EXECUTED").toUpperCase();
+   $("#editorStatus").textContent="Custom input execution finished";
+  }else if(!submit){
    renderTestRows(data,"run");
-   $("#output").textContent=data.results.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+"\nExpected: "+(r.expected??"")+"\nYour output: "+(r.actual||"(no output)")+(r.compile_output?"\nCompiler: "+r.compile_output:"")+(r.stderr?"\nRuntime: "+r.stderr:"")).join("\n\n");
+   $("#output").textContent=sourceNote+data.results.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+"\nExpected: "+(r.expected??"")+"\nYour output: "+(r.actual||"(no output)")+(r.compile_output?"\nCompiler: "+r.compile_output:"")+(r.stderr?"\nRuntime: "+r.stderr:"")).join("\n\n");
    $("#runStatus").textContent=data.passed+"/3 SAMPLES PASSED";
    $("#editorStatus").textContent=data.passed===3?"All visible samples passed":"One or more samples failed";
   }else{
    renderTestRows(data,"submit");
    const visible=data.results.filter(r=>!r.hidden);
    const details=visible.map(r=>"Sample "+r.case+": "+(r.passed?"PASSED":"FAILED")+" · expected "+(r.expected??"")+" · got "+(r.actual||"(no output)")+(r.compile_output?" · "+r.compile_output:"")+(r.stderr?" · "+r.stderr:"")).join("\n");
-   $("#output").textContent=(data.accepted?"ACCEPTED":"NOT ACCEPTED")+" — "+data.passed+"/10 tests passed\nVisible: "+data.visiblePassed+"/3 passed\nHidden: "+data.hiddenPassed+"/7 passed"+(details?"\n\n"+details:"");
+   $("#output").textContent=sourceNote+(data.accepted?"ACCEPTED":"NOT ACCEPTED")+" — "+data.passed+"/10 tests passed\nVisible: "+data.visiblePassed+"/3 passed\nHidden: "+data.hiddenPassed+"/7 passed"+(details?"\n\n"+details:"");
    $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/10 PASSED";
    $("#editorStatus").textContent=data.accepted?"All 10 test cases passed":"Some test cases failed";
-   if(data.accepted){solved.add(current.id);updateStats();renderProblems();refreshLeaderboardSnapshot();}
   }
  }catch(error){
-  const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":(error?.message||"Judge service is unavailable.");
-  $("#output").textContent=message;$("#runStatus").textContent="ERROR";$("#editorStatus").textContent="Judge unavailable";
+  const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"Could not reach the code runner. Check your internet connection and retry.":(error?.message||"Judge service is unavailable.");
+  if(current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey){
+   $("#output").textContent=message;
+   $("#runStatus").textContent="ERROR";
+   $("#editorStatus").textContent="Judge unavailable";
+   setOutputTab("result");
+  }
  }finally{
-  judgeRequestActive=false;runBtn.disabled=!editor;submitBtn.disabled=!editor;
+  judgeRequestActive=false;
+  const canRun=Boolean(editor&&current&&problemBank.some(problem=>problem.id===current.id)&&(!isBaseCaseEditor()||baseCaseTemplateFor(current.id,editorLanguage)));
+  runBtn.disabled=!canRun;
+  submitBtn.disabled=!canRun;
+  if(customBtn)customBtn.disabled=!canRun;
  }
 }
+
+
 let problemBank=[];
 const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Problem bank request failed ("+response.status+").");return response.json()})
@@ -989,7 +1123,14 @@ function initializeEditor(){
  },error=>{console.error("Monaco loader failed:",error);showEditorError("The editor service is unreachable. Check your connection and retry.")});
 }
 $("#searchInput").oninput=renderProblems;
-$("#difficultyFilter").onchange=renderProblems;
+$("#topicFilter").onchange=renderProblems;
+$("#statusFilter").onchange=renderProblems;
+$("#testcaseTab").onclick=()=>setOutputTab("testcase");
+$("#testResultTab").onclick=()=>setOutputTab("result");
+$("#sampleInputSelect").onchange=loadSelectedSampleInput;
+$("#customInput").oninput=saveCustomInputDraft;
+$("#clearCustomInput").onclick=()=>{$("#customInput").value="";saveCustomInputDraft();$("#customInput").focus()};
+$("#runCustomBtn").onclick=()=>runCode(false,$("#customInput").value);
 $("#backBtn").onclick=()=>showView("problems");
 document.querySelectorAll(".nav-item").forEach(button=>button.onclick=()=>showView(button.dataset.view));
 document.querySelectorAll("[data-close]").forEach(button=>button.onclick=()=>modal("authModal",false));
@@ -1037,7 +1178,7 @@ $("#decreaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize-1);
 $("#increaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize+1);
 updateEditorFontSizeControls();
 initializeWorkspaceResizers();
-$("#resetCode").onclick=()=>{if(editor){setEditorValue(getStarterCode(current?.id,editorLanguage));saveCurrentDraft();updateBaseCaseEditorUI()}};
+$("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft();updateBaseCaseEditorUI()}};
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 document.addEventListener("keydown",event=>{
@@ -1050,6 +1191,7 @@ document.addEventListener("keydown",event=>{
   else if(document.body.classList.contains("workspace-mode"))showView("problems");
  }
 });
+problemBankReady.then(()=>renderProblems());
 renderProblems();
 configureSupabase();
 initializeEditor();
