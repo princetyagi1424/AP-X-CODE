@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ap-x-code.vercel.app/sitemap.xml
