@@ -83,7 +83,12 @@ function renderStudyPanel(){
   const code=item.solutions?.[language];
   if(typeof code!=="string"||!code.trim()){panel.innerHTML='<div class="study-error">The selected language solution is unavailable.</div>';panel.classList.remove("hidden");return}
   const languageLabel={java:"Java",python:"Python 3",c:"C (GCC)"}[language]||language;
-  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button><button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button></div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">Choose Java, Python or C from the editor language selector to view its complete solution. Loading the solution replaces the current editor contents.</p>';
+  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><select id="studyLanguageSelect" class="study-language-select" aria-label="Solution language"><option value="java"'+(language==="java"?" selected":"")+'>Java</option><option value="python"'+(language==="python"?" selected":"")+'>Python 3</option><option value="c"'+(language==="c"?" selected":"")+'>C (GCC)</option></select><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button><button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button></div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">Complete standalone program, including input reading and output. Loading it replaces the current editor contents.</p>';
+  const languageControl=$("#studyLanguageSelect");
+  if(languageControl)languageControl.onchange=()=>{
+   $("#languageSelect").value=languageControl.value;
+   $("#languageSelect").dispatchEvent(new Event("change"));
+  };
   const copyButton=$("#copyStudySolution");
   if(copyButton)copyButton.onclick=async()=>{
    try{await navigator.clipboard.writeText(code);copyButton.textContent="Copied";}
