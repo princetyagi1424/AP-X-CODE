@@ -339,7 +339,7 @@ function readDraft(id,language){
   return cleaned;
  }catch(error){console.warn("Draft storage unavailable:",error);return starter}
 }
-function getQuestionEditorModel(id,language){function getQuestionEditorModel(id,language){
+function getQuestionEditorModel(id,language){
  const key=editorModelKey(id,language);
  let model=editorModels.get(key);
  if(model&&!model.isDisposed())return model;
