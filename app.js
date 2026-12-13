@@ -945,6 +945,80 @@ function renderProgress(){
 }
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
+
+const VERDICT_SOUND_URLS=Object.freeze({
+ failed:"https://www.myinstants.com/media/sounds/asdasd_xyorzJ8.mp3",
+ success:"https://www.myinstants.com/media/sounds/anime-wow-sound-effect.mp3"
+});
+const verdictAudioPlayers=new Map();
+function getVerdictAudio(kind){
+ const source=VERDICT_SOUND_URLS[kind];
+ if(!source||typeof Audio==="undefined")return null;
+ if(!verdictAudioPlayers.has(kind)){
+  const audio=new Audio(source);
+  audio.preload="auto";
+  audio.volume=.84;
+  verdictAudioPlayers.set(kind,audio);
+ }
+ return verdictAudioPlayers.get(kind);
+}
+function warmVerdictAudio(){
+ ["failed","success"].forEach(kind=>{
+  const audio=getVerdictAudio(kind);
+  if(!audio)return;
+  const wasMuted=audio.muted;
+  audio.muted=true;
+  const playPromise=audio.play();
+  if(playPromise&&typeof playPromise.then==="function"){
+   playPromise.then(()=>{
+    audio.pause();
+    try{audio.currentTime=0}catch{}
+    audio.muted=wasMuted;
+   }).catch(()=>{audio.muted=wasMuted});
+  }else{
+   audio.pause();
+   try{audio.currentTime=0}catch{}
+   audio.muted=wasMuted;
+  }
+ });
+}
+function playVerdictSound(kind){
+ const audio=getVerdictAudio(kind);
+ if(!audio)return;
+ audio.pause();
+ try{audio.currentTime=0}catch{}
+ audio.muted=false;
+ audio.volume=.84;
+ const playback=audio.play();
+ if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("Verdict sound could not autoplay:",error));
+}
+function triggerSpideyCelebration(){
+ const previous=$("#apxSpideyCelebration");
+ if(previous)previous.remove();
+ const overlay=document.createElement("div");
+ overlay.id="apxSpideyCelebration";
+ overlay.className="apx-spidey-overlay";
+ overlay.setAttribute("aria-hidden","true");
+ const web=document.createElement("span");
+ web.className="apx-spidey-web";
+ const image=document.createElement("img");
+ image.className="apx-spidey-image";
+ image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-02";
+ image.alt="";
+ image.draggable=false;
+ image.addEventListener("error",()=>{
+  console.warn("Spider-Man celebration image could not be loaded.");
+  overlay.remove();
+ },{once:true});
+ overlay.append(web,image);
+ document.body.appendChild(overlay);
+ window.setTimeout(()=>{
+  if(!overlay.isConnected)return;
+  overlay.classList.add("is-leaving");
+  window.setTimeout(()=>overlay.remove(),420);
+ },4300);
+}
+
 async function runCode(submit=false,customInput=null){
  if(!current)return;
  if(editorQuestionLoading){$("#editorStatus").textContent="Question is still loading. Try again in a moment.";return;}
@@ -971,6 +1045,7 @@ async function runCode(submit=false,customInput=null){
   setOutputTab("result");
   return;
  }
+ if(!customRun)warmVerdictAudio();
  judgeRequestActive=true;
  const runBtn=$("#runBtn"),submitBtn=$("#submitBtn"),customBtn=$("#runCustomBtn");
  runBtn.disabled=true;submitBtn.disabled=true;if(customBtn)customBtn.disabled=true;
@@ -1006,6 +1081,13 @@ async function runCode(submit=false,customInput=null){
   }
   const sameQuestion=current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey;
   if(!sameQuestion)return;
+  if(!customRun&&Array.isArray(data.results)){
+   const allTestsPassed=submit
+    ?data.accepted===true&&Number(data.passed)===10&&data.results.every(item=>item.passed===true)
+    :Number(data.passed)===3&&data.results.every(item=>item.passed===true);
+   playVerdictSound(allTestsPassed?"success":"failed");
+   if(submit&&allTestsPassed)window.setTimeout(triggerSpideyCelebration,220);
+  }
   const sourceChanged=editorLanguage!==requestLanguage||editor.getValue()!==requestCode;
   const sourceNote=sourceChanged?"NOTE: These results are for the code snapshot sent when you clicked Run. Your editor has changed since then.\n\n":"";
   if(customRun){

@@ -1293,3 +1293,14 @@ html[data-theme="dark"] .topic-progress-track{background:#26364d}
  .success-metric b{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){.skeleton-shimmer:after{animation:none}.success-dialog{animation:none}.topic-progress-card{transition:none}}
+
+/* 10/10 testcase celebration: web drops first, then the supplied hanging character travels upward. */
+.apx-spidey-overlay{position:fixed;inset:0;z-index:12000;overflow:hidden;pointer-events:none;opacity:1}
+.apx-spidey-web{position:absolute;top:0;left:50%;width:2px;height:100vh;transform:translateX(-50%) scaleY(0);transform-origin:top;background:linear-gradient(180deg,rgba(226,242,255,.98),rgba(147,197,253,.88));box-shadow:0 0 7px rgba(147,197,253,.42);animation:apxSpideyWebDrop .52s cubic-bezier(.2,.7,.25,1) forwards}
+.apx-spidey-image{position:absolute;left:50%;top:110vh;width:min(62vw,260px);max-height:86vh;height:auto;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 12px 20px rgba(0,0,0,.2));mix-blend-mode:multiply;animation:apxSpideyRise 3.55s cubic-bezier(.38,.04,.64,.96) .55s forwards}
+.apx-spidey-overlay.is-leaving{animation:apxSpideyFade .42s ease-out forwards}
+@keyframes apxSpideyWebDrop{from{transform:translateX(-50%) scaleY(0)}to{transform:translateX(-50%) scaleY(1)}}
+@keyframes apxSpideyRise{0%{top:110vh;opacity:0}8%{opacity:1}100%{top:-440px;opacity:1}}
+@keyframes apxSpideyFade{to{opacity:0}}
+@media(max-width:540px){.apx-spidey-image{width:min(68vw,218px)}}
+@media(prefers-reduced-motion:reduce){.apx-spidey-web{animation-duration:.12s}.apx-spidey-image{animation-duration:1.2s;animation-timing-function:linear}}
