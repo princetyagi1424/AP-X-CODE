@@ -26,7 +26,7 @@ function persistSolved(){
  catch(error){console.warn("Local progress storage unavailable:",error)}
 }
 let current=null,editor=null,client=null,session=null,firebaseAuth=null;
-let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false;
+let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="";
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 function renderProblems(){
  const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
@@ -169,11 +169,17 @@ async function configureSupabase(){
   $("#leaderRows").innerHTML='<div class="empty-state">Leaderboard service could not initialize.</div>';
  }
 }
-async function updateUser(user,revision){
- const name=user?.displayName||user?.email||"Guest mode";
+function applyUserIdentity(user,nameOverride){
+ const name=String(nameOverride||user?.displayName||user?.email||"Guest mode").trim();
  $("#userMini").querySelector("b").textContent=name;
  const avatar=$("#userMini .avatar");
- avatar.innerHTML=user?.photoURL?'<img src="'+escapeHtml(user.photoURL)+'" alt="">':escapeHtml(name.slice(0,1).toUpperCase()||"G");
+ if(user?.photoURL)avatar.innerHTML='<img src="'+escapeHtml(user.photoURL)+'" alt="">';
+ else avatar.textContent=name.slice(0,1).toUpperCase()||"G";
+}
+async function updateUser(user,revision){
+ profileDisplayName=user?.displayName||"";
+ applyUserIdentity(user,profileDisplayName);
+ $("#profileBtn").classList.toggle("hidden",!user);
  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
  solved=readStoredSolved(user?.uid);updateStats();renderProblems();
@@ -185,12 +191,16 @@ async function updateUser(user,revision){
   if(!response.ok)throw new Error(data.error||"Progress sync failed.");
   if(revision!==authRevision||session?.uid!==user.uid)return;
   solved=new Set(Array.isArray(data.solved)?data.solved.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[]);
+  if(typeof data.displayName==="string"&&data.displayName.trim()){
+   profileDisplayName=data.displayName.trim();
+   applyUserIdentity(user,profileDisplayName);
+  }
   updateStats();renderProblems();
   $("#userMini").querySelector("small").textContent="Signed in with Google · progress synced";
  }catch(error){
   if(revision!==authRevision||session?.uid!==user.uid)return;
   console.error("Progress sync failed:",error);
-  $("#userMini").querySelector("small").textContent="Signed in · progress sync unavailable";
+  $("#userMini").querySelector("small").textContent="Signed in · profile/progress sync unavailable";
  }
 }
 async function loadLeaderboard(){
@@ -213,6 +223,46 @@ function modal(id,show){
  const element=$("#"+id);if(!element)return;
  element.classList.toggle("hidden",!show);
  if(id==="authModal"&&show){$("#authMessage").textContent="";$("#googleAuth").disabled=false}
+}
+function openProfileEditor(){
+ if(!session){modal("authModal",true);$("#authMessage").textContent="Sign in with Google to edit your profile.";return}
+ $("#profileEmail").value=session.email||"";
+ $("#profileName").value=profileDisplayName||session.displayName||"";
+ $("#profileMessage").textContent="";
+ $("#saveProfile").disabled=false;
+ $("#profileModal").classList.remove("hidden");
+ $("#profileName").focus();
+}
+async function saveProfile(){
+ const button=$("#saveProfile"),message=$("#profileMessage");
+ const displayName=$("#profileName").value.trim();
+ if(!session){message.textContent="Your sign-in session has expired. Sign in again.";return}
+ if(displayName.length<2||displayName.length>40){message.textContent="Enter a name between 2 and 40 characters.";return}
+ button.disabled=true;message.textContent="Saving profile…";
+ try{
+  const token=await session.getIdToken();
+  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},
+   body:JSON.stringify({action:"profile",displayName}),
+   signal:AbortSignal.timeout(20000)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Could not update your profile.");
+  const savedName=String(data.displayName||displayName);
+  try{
+   if(firebaseAuth?.currentUser?.updateProfile)await firebaseAuth.currentUser.updateProfile({displayName:savedName});
+  }catch(error){console.warn("Firebase display-name mirror could not be refreshed:",error)}
+  profileDisplayName=savedName;
+  applyUserIdentity(session,savedName);
+  $("#userMini").querySelector("small").textContent="Profile updated · progress synced";
+  message.textContent="Profile name updated successfully.";
+  loadLeaderboard();
+ }catch(error){
+  message.textContent=error?.name==="TimeoutError"?"Request timed out. Check your connection and retry.":(error?.message||"Could not update your profile.");
+ }finally{
+  button.disabled=false;
+ }
 }
 function showEditorError(message){
  const container=$("#editor");
@@ -240,12 +290,16 @@ $("#difficultyFilter").onchange=renderProblems;
 $("#backBtn").onclick=()=>showView("problems");
 document.querySelectorAll(".nav-item").forEach(button=>button.onclick=()=>showView(button.dataset.view));
 document.querySelectorAll("[data-close]").forEach(button=>button.onclick=()=>modal("authModal",false));
+document.querySelectorAll("[data-profile-close]").forEach(button=>button.onclick=()=>$("#profileModal").classList.add("hidden"));
+$("#profileModal").addEventListener("click",event=>{if(event.target===$("#profileModal"))$("#profileModal").classList.add("hidden")});
 $("#loginBtn").onclick=async()=>{
  if(session){try{await firebaseAuth?.signOut()}catch(error){$("#authMessage").textContent=error.message||"Could not sign out."}return}
  if(!firebaseAuth){modal("authModal",true);$("#authMessage").textContent="Authentication service is unavailable. Refresh the page and retry.";return}
  modal("authModal",true);
 };
 $("#loginSmall").onclick=()=>modal("authModal",true);
+$("#profileBtn").onclick=openProfileEditor;
+$("#saveProfile").onclick=saveProfile;
 $("#googleAuth").onclick=async()=>{
  const button=$("#googleAuth"),message=$("#authMessage");
  if(!firebaseAuth){message.textContent="Authentication service could not load. Refresh and retry.";return}
@@ -272,7 +326,11 @@ $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 document.addEventListener("keydown",event=>{
  if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){event.preventDefault();runCode(false)}
- if(event.key==="Escape"&&document.body.classList.contains("workspace-mode"))showView("problems");
+ if(event.key==="Escape"){
+  if(!$("#profileModal").classList.contains("hidden"))$("#profileModal").classList.add("hidden");
+  else if(!$("#authModal").classList.contains("hidden"))modal("authModal",false);
+  else if(document.body.classList.contains("workspace-mode"))showView("problems");
+ }
 });
 renderProblems();
 configureSupabase();
