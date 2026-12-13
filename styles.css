@@ -426,3 +426,101 @@ h1 em{font-style:normal;color:var(--primary)}
 .base-case-editable-gutter{border-left:3px solid #16a34a}
 
 .base-case-placeholder{color:#94a3b8!important;opacity:.78;font-style:italic;pointer-events:none;user-select:none}
+
+
+/* Workspace typography and LeetCode-style resizable panes */
+.workspace-mode .workspace-grid{
+ grid-template-columns:minmax(280px,var(--problem-pane-width,43%)) 10px minmax(340px,1fr);
+ grid-template-rows:minmax(0,1fr);
+ overflow:hidden;
+}
+.workspace-mode .problem-panel{grid-column:1;grid-row:1;min-width:0}
+.workspace-mode .problem-editor-splitter{grid-column:2;grid-row:1}
+.workspace-mode .editor-panel{grid-column:3;grid-row:1;min-width:0}
+.pane-splitter{
+ position:relative;z-index:4;display:flex;align-items:center;justify-content:center;
+ flex:none;background:#f1f5f9;border:0;touch-action:none;user-select:none;
+ transition:background .12s ease;
+}
+.pane-splitter:hover,.pane-splitter:focus-visible,.workspace-resizing .pane-splitter{background:#dbeafe}
+.pane-splitter-vertical{width:10px;min-width:10px;cursor:col-resize;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0}
+.pane-splitter-horizontal{height:10px;min-height:10px;width:100%;cursor:row-resize;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
+.pane-splitter span{display:block;border-radius:99px;background:repeating-linear-gradient(to bottom,#94a3b8 0 2px,transparent 2px 5px);width:4px;height:42px}
+.pane-splitter-horizontal span{width:44px;height:4px;background:repeating-linear-gradient(to right,#94a3b8 0 2px,transparent 2px 5px)}
+.pane-splitter:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+.workspace-resizing,.workspace-resizing *{cursor:col-resize!important;user-select:none!important}
+.workspace-resizing:has(#testResultsSplitter:active),
+.workspace-resizing:has(#testResultsSplitter:focus){cursor:row-resize!important}
+.workspace-mode .output-panel{
+ display:flex;flex-direction:column;min-height:0;height:var(--test-results-height,184px);
+ flex:0 0 var(--test-results-height,184px);max-height:62%;overflow:hidden;
+}
+.workspace-mode .output-head{flex:none}
+.workspace-mode #output{flex:1;min-height:0;max-height:none;overflow:auto;font-size:14px;line-height:1.7}
+html,body{font-size:16px}
+.nav-item{font-size:15px}
+.brand{font-size:16px}
+.hero p,.page-hero p{font-size:16px}
+.section-head h2{font-size:25px}
+.filters input,.filters select,.editor-toolbar select{font-size:14px}
+.stat-card small{font-size:11px}
+.stat-card b{font-size:26px}
+.problem-title .eyebrow{font-size:11px;font-weight:800;letter-spacing:1px}
+.problem-title h2{font-size:27px;line-height:1.3}
+.problem-copy{font-size:15.5px;line-height:1.75}
+.statement-block h3,.samples-heading h3{font-size:17px}
+.format-card b{font-size:13px}
+.format-card span{font-size:13px;line-height:1.6}
+.samples-heading span{font-size:12px}
+.sample-card-head b{font-size:13px}
+.sample-card-head span{font-size:11px}
+.sample-io label{font-size:11px}
+.sample-io pre{font-size:13px;line-height:1.6}
+.test-head{font-size:15px}
+.test-head span{font-size:13px}
+.test-row{font-size:14px;line-height:1.5}
+.test-row .case-status{font-size:13px}
+.editor-heading{font-size:15px}
+.editor-heading small{font-size:12px}
+.editor-toolbar select{font-size:13px}
+.font-size-control output{font-size:11px}
+.editor-footer{font-size:11px}
+.run-hint{font-size:12px}
+.run-btn,.submit-btn{font-size:14px}
+.output-head{font-size:14px}
+.output-head span{font-size:13px}
+.reference-source{font-size:13px}
+.study-panel{font-size:14px;line-height:1.7}
+.study-panel-head b,.study-hint{font-size:14px}
+.study-kicker{font-size:10px}
+.study-meta span{font-size:12px}
+.study-meta b{font-size:10px}
+.study-code{font-size:12px;line-height:1.7}
+@media(max-width:680px){
+ .workspace-mode .workspace-grid{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(210px,var(--problem-pane-mobile-height,42%)) 10px minmax(340px,1fr);
+  overflow:hidden;
+ }
+ .workspace-mode .problem-panel{grid-column:1;grid-row:1;min-width:0;border-right:0;border-bottom:0}
+ .workspace-mode .problem-editor-splitter{grid-column:1;grid-row:2}
+ .workspace-mode .editor-panel{grid-column:1;grid-row:3;min-width:0}
+ .workspace-mode .problem-editor-splitter{height:10px;width:100%;min-height:10px;cursor:row-resize}
+ .workspace-mode .problem-editor-splitter span{width:44px;height:4px;background:repeating-linear-gradient(to right,#94a3b8 0 2px,transparent 2px 5px)}
+ .workspace-mode .output-panel{height:var(--test-results-height,165px);flex-basis:var(--test-results-height,165px);max-height:58%}
+ .workspace-mode .problem-title h2{font-size:21px}
+ .workspace-mode .problem-copy{font-size:14.5px}
+ .workspace-mode .test-head{font-size:14px}
+ .workspace-mode .test-head span{font-size:12px}
+ .workspace-mode .test-row{font-size:13px}
+ .workspace-mode .test-row .case-status{font-size:12px}
+ .workspace-mode #output{font-size:13px;line-height:1.65}
+ .workspace-mode .editor-toolbar select{font-size:12px}
+ .workspace-mode .run-btn,.workspace-mode .submit-btn{font-size:13px}
+ .workspace-resizing,.workspace-resizing *{cursor:row-resize!important}
+}
+@media(max-width:390px){
+ .workspace-mode .workspace-grid{grid-template-rows:minmax(190px,var(--problem-pane-mobile-height,40%)) 10px minmax(330px,1fr)}
+ .workspace-mode .problem-title h2{font-size:19px}
+ .workspace-mode .problem-copy{font-size:14px}
+}
