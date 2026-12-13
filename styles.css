@@ -499,7 +499,7 @@ html,body{font-size:16px}
 @media(max-width:680px){
  .workspace-mode .workspace-grid{
   grid-template-columns:minmax(0,1fr);
-  grid-template-rows:minmax(210px,var(--problem-pane-mobile-height,42%)) 10px minmax(340px,1fr);
+  grid-template-rows:minmax(210px,var(--problem-pane-mobile-height,42%)) 10px minmax(300px,1fr);
   overflow:hidden;
  }
  .workspace-mode .problem-panel{grid-column:1;grid-row:1;min-width:0;border-right:0;border-bottom:0}
@@ -519,7 +519,7 @@ html,body{font-size:16px}
  .workspace-mode .run-btn,.workspace-mode .submit-btn{font-size:13px}
 }
 @media(max-width:390px){
- .workspace-mode .workspace-grid{grid-template-rows:minmax(190px,var(--problem-pane-mobile-height,40%)) 10px minmax(330px,1fr)}
+ .workspace-mode .workspace-grid{grid-template-rows:minmax(190px,var(--problem-pane-mobile-height,40%)) 10px minmax(300px,1fr)}
  .workspace-mode .problem-title h2{font-size:19px}
  .workspace-mode .problem-copy{font-size:14px}
 }
