@@ -18,7 +18,7 @@ function readStoredSolved(){
 }
 function persistSolved(){try{localStorage.setItem("apx-solved",JSON.stringify([...solved]))}catch(error){console.warn("Local progress storage unavailable:",error)}}
 let current=null,editor=null,client=null,session=null,firebaseAuth=null;
-let solved=readStoredSolved(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java";
+let solved=readStoredSolved(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 function renderProblems(){
  const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
@@ -59,14 +59,10 @@ function renderTestRows(result=null,mode="idle"){
  }
  $("#testRows").innerHTML=rows+`<div class="test-row hidden-tests"><span>Hidden tests (7)</span><b class="case-status ${hiddenClass}">${hiddenText}</b></div>`;
 }
-function draftKey(id=current?.id,language=editorLanguage){return id?`apx-draft-${id`-${language`:null}
+function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"+id+"-"+language:null}
+function setEditorValue(value){if(!editor)return;suspendDraftSave=true;try{editor.setValue(value)}finally{suspendDraftSave=false}}
 function saveCurrentDraft(){if(!current||!editor)return;try{localStorage.setItem(draftKey(current.id,editorLanguage),editor.getValue())}catch(error){console.warn("Draft storage unavailable:",error)}}
-function restoreCurrentDraft(){
- if(!current||!editor)return;
- let draft=null;
- try{draft=localStorage.getItem(draftKey(current.id,editorLanguage))}catch{}
- editor.setValue(draft??templates[$("#languageSelect").value]);
-}
+function restoreCurrentDraft(){if(!current||!editor)return;let draft=null;try{draft=localStorage.getItem(draftKey(current.id,editorLanguage))}catch{}setEditorValue(draft??templates[editorLanguage])}
 async function openQuestion(id){
  if(current&&editor)saveCurrentDraft();
  await problemBankReady;
@@ -224,7 +220,7 @@ function initializeEditor(){
   try{
    editorLanguage=$("#languageSelect").value;
    editor=window.monaco.editor.create($("#editor"),{value:templates[editorLanguage],language:editorLanguage==="python"?"python":editorLanguage==="c"?"c":"java",theme:"vs",automaticLayout:true,fontSize:16,lineHeight:25,fontFamily:"JetBrains Mono",minimap:{enabled:false},scrollBeyondLastLine:false,roundedSelection:false,tabSize:4,wordWrap:"on",padding:{top:18,bottom:18},glyphMargin:false,renderLineHighlight:"line",cursorBlinking:"smooth",smoothScrolling:true,stickyScroll:{enabled:false},overviewRulerLanes:0,scrollbar:{verticalScrollbarSize:10,horizontalScrollbarSize:10}});
-   editor.onDidChangeModelContent(()=>saveCurrentDraft());
+   editor.onDidChangeModelContent(()=>{if(!suspendDraftSave)saveCurrentDraft()});
    if(current)restoreCurrentDraft();
    $("#runBtn").disabled=false;$("#submitBtn").disabled=false;
    setTimeout(()=>editor?.layout(),80);
@@ -259,12 +255,11 @@ $("#languageSelect").onchange=()=>{
  if(editor){
   saveCurrentDraft();
   editorLanguage=$("#languageSelect").value;
-  editor.setValue(templates[editorLanguage]);
   window.monaco.editor.setModelLanguage(editor.getModel(),editorLanguage==="python"?"python":editorLanguage==="c"?"c":"java");
   restoreCurrentDraft();
  }
 };
-$("#resetCode").onclick=()=>{if(editor){editor.setValue(templates[editorLanguage]);saveCurrentDraft()}};
+$("#resetCode").onclick=()=>{if(editor){setEditorValue(templates[editorLanguage]);saveCurrentDraft()}};
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 document.addEventListener("keydown",event=>{
