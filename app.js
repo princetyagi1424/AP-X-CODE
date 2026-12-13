@@ -1003,24 +1003,32 @@ function triggerSpideyCelebration(){
  overlay.id="apxSpideyCelebration";
  overlay.className="apx-spidey-overlay";
  overlay.setAttribute("aria-hidden","true");
+
+ // The web and character share one rig so the tether can never drift away.
+ const rig=document.createElement("div");
+ rig.className="apx-spidey-rig";
  const web=document.createElement("span");
  web.className="apx-spidey-web";
+ const anchor=document.createElement("span");
+ anchor.className="apx-spidey-anchor";
  const image=document.createElement("img");
  image.className="apx-spidey-image";
- image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-04";
+ image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-06";
  image.alt="";
  image.draggable=false;
  image.addEventListener("error",()=>{
   console.warn("Spider-Man celebration image could not be loaded.");
   overlay.remove();
  },{once:true});
- overlay.append(web,image);
+
+ rig.append(web,image);
+ overlay.append(anchor,rig);
  document.body.appendChild(overlay);
  window.setTimeout(()=>{
   if(!overlay.isConnected)return;
   overlay.classList.add("is-leaving");
   window.setTimeout(()=>overlay.remove(),420);
- },4300);
+ },4350);
 }
 
 async function runCode(submit=false,customInput=null){

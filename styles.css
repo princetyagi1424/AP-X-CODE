@@ -1294,13 +1294,156 @@ html[data-theme="dark"] .topic-progress-track{background:#26364d}
 }
 @media(prefers-reduced-motion:reduce){.skeleton-shimmer:after{animation:none}.success-dialog{animation:none}.topic-progress-card{transition:none}}
 
-/* 10/10 testcase celebration: web drops first, then the supplied hanging character travels upward. */
-.apx-spidey-overlay{position:fixed;inset:0;z-index:12000;overflow:hidden;pointer-events:none;opacity:1}
-.apx-spidey-web{position:absolute;top:0;left:50%;width:2px;height:100vh;transform:translateX(-50%) scaleY(0);transform-origin:top;background:linear-gradient(180deg,rgba(226,242,255,.98),rgba(147,197,253,.88));box-shadow:0 0 7px rgba(147,197,253,.42);animation:apxSpideyWebDrop .52s cubic-bezier(.2,.7,.25,1) forwards}
-.apx-spidey-image{position:absolute;left:50%;top:110vh;width:min(62vw,220px);max-height:86vh;height:auto;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 12px 20px rgba(0,0,0,.2));animation:apxSpideyRise 3.55s cubic-bezier(.38,.04,.64,.96) .55s forwards}
-.apx-spidey-overlay.is-leaving{animation:apxSpideyFade .42s ease-out forwards}
-@keyframes apxSpideyWebDrop{from{transform:translateX(-50%) scaleY(0)}to{transform:translateX(-50%) scaleY(1)}}
-@keyframes apxSpideyRise{0%{top:110vh;opacity:0}8%{opacity:1}100%{top:-440px;opacity:1}}
-@keyframes apxSpideyFade{to{opacity:0}}
-@media(max-width:540px){.apx-spidey-image{width:min(68vw,218px)}}
-@media(prefers-reduced-motion:reduce){.apx-spidey-web{animation-duration:.12s}.apx-spidey-image{animation-duration:1.2s;animation-timing-function:linear}}
+/* Premium 10/10 celebration: one shared rig keeps the silk tether physically attached to Spider-Man. */
+@property --apx-spidey-y{
+ syntax:"<length>";
+ inherits:true;
+ initial-value:0px;
+}
+@property --apx-spidey-web-length{
+ syntax:"<length>";
+ inherits:true;
+ initial-value:0px;
+}
+.apx-spidey-overlay{
+ position:fixed;
+ inset:0;
+ z-index:12000;
+ overflow:hidden;
+ pointer-events:none;
+ isolation:isolate;
+ opacity:1;
+ background:radial-gradient(ellipse 300px 72vh at 50% 52%,rgba(56,189,248,.085),transparent 72%);
+}
+.apx-spidey-anchor{
+ position:absolute;
+ z-index:2;
+ top:0;
+ left:50%;
+ width:13px;
+ height:13px;
+ border:1px solid rgba(219,239,255,.95);
+ border-radius:50%;
+ background:radial-gradient(circle,rgba(255,255,255,1) 0 16%,rgba(147,197,253,.9) 34%,rgba(59,130,246,.16) 72%,transparent 74%);
+ box-shadow:0 0 7px 2px rgba(191,219,254,.72),0 0 22px 7px rgba(59,130,246,.28);
+ transform:translate(-50%,-50%) scale(.65);
+ animation:apxSpideyAnchorPulse .62s cubic-bezier(.18,.75,.25,1) .2s 2 both;
+}
+.apx-spidey-rig{
+ --apx-spidey-y:110vh;
+ --apx-spidey-web-length:0px;
+ position:absolute;
+ top:0;
+ left:50%;
+ width:1px;
+ height:100%;
+ transform-origin:top center;
+ animation:apxSpideyTravel 4.35s linear forwards,apxSpideySwing 3.25s cubic-bezier(.35,.02,.2,1) .72s both;
+}
+.apx-spidey-web{
+ position:absolute;
+ top:0;
+ left:-1px;
+ display:block;
+ width:2px;
+ height:var(--apx-spidey-web-length);
+ border-radius:999px;
+ background:linear-gradient(90deg,rgba(147,197,253,.28),rgba(255,255,255,.98) 48%,rgba(191,219,254,.75));
+ box-shadow:0 0 4px rgba(219,234,254,.92),0 0 12px rgba(96,165,250,.48);
+}
+.apx-spidey-web::before{
+ content:"";
+ position:absolute;
+ top:0;
+ bottom:0;
+ left:50%;
+ width:12px;
+ transform:translateX(-50%);
+ background:linear-gradient(90deg,transparent,rgba(147,197,253,.22),transparent);
+ filter:blur(3px);
+}
+.apx-spidey-web::after{
+ content:"";
+ position:absolute;
+ left:50%;
+ bottom:-4px;
+ width:7px;
+ height:7px;
+ border:1px solid rgba(239,246,255,.95);
+ border-radius:50%;
+ background:radial-gradient(circle,white 0 20%,rgba(191,219,254,.9) 44%,rgba(59,130,246,.38) 72%);
+ box-shadow:0 0 8px rgba(191,219,254,.9);
+ transform:translateX(-50%);
+}
+.apx-spidey-image{
+ position:absolute;
+ top:var(--apx-spidey-y);
+ left:0;
+ display:block;
+ width:min(62vw,220px);
+ max-height:86vh;
+ height:auto;
+ object-fit:contain;
+ transform:translateX(-50%);
+ filter:drop-shadow(0 12px 20px rgba(0,0,0,.22)) drop-shadow(0 0 14px rgba(96,165,250,.12));
+ will-change:top,transform,opacity;
+ animation:apxSpideyImageReveal .34s ease-out .72s both;
+}
+.apx-spidey-overlay.is-leaving{
+ animation:apxSpideyFade .42s ease-out forwards;
+}
+@keyframes apxSpideyTravel{
+ 0%{
+  --apx-spidey-y:110vh;
+  --apx-spidey-web-length:0px;
+  animation-timing-function:cubic-bezier(.2,.72,.22,1);
+ }
+ 13%{
+  --apx-spidey-y:110vh;
+  --apx-spidey-web-length:calc(110vh + 18px);
+  animation-timing-function:linear;
+ }
+ 17%{
+  --apx-spidey-y:110vh;
+  --apx-spidey-web-length:calc(110vh + 18px);
+  animation-timing-function:cubic-bezier(.42,.02,.18,1);
+ }
+ 54%{
+  --apx-spidey-y:-18px;
+  --apx-spidey-web-length:0px;
+  animation-timing-function:cubic-bezier(.28,.02,.18,1);
+ }
+ 100%{
+  --apx-spidey-y:-100vh;
+  --apx-spidey-web-length:0px;
+ }
+}
+@keyframes apxSpideySwing{
+ 0%,12%{transform:rotate(0deg)}
+ 28%{transform:rotate(2.7deg)}
+ 47%{transform:rotate(-2.1deg)}
+ 66%{transform:rotate(1.25deg)}
+ 83%{transform:rotate(-.55deg)}
+ 100%{transform:rotate(0deg)}
+}
+@keyframes apxSpideyImageReveal{
+ from{opacity:0}
+ to{opacity:1}
+}
+@keyframes apxSpideyAnchorPulse{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}
+ 55%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}
+ 100%{opacity:.9;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes apxSpideyFade{
+ to{opacity:0}
+}
+@media(max-width:540px){
+ .apx-spidey-image{width:min(68vw,220px);max-height:82vh}
+ .apx-spidey-overlay{background:radial-gradient(ellipse 220px 62vh at 50% 52%,rgba(56,189,248,.08),transparent 72%)}
+}
+@media(prefers-reduced-motion:reduce){
+ .apx-spidey-rig{animation-duration:2.6s,2.6s}
+ .apx-spidey-anchor{animation-duration:.2s;animation-iteration-count:1}
+ .apx-spidey-image{animation-duration:.12s}
+}
