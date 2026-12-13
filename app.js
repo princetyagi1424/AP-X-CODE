@@ -67,7 +67,8 @@ function persistSolved(){
  catch(error){console.warn("Local progress storage unavailable:",error)}
 }
 let current=null,editor=null,client=null,session=null,firebaseAuth=null,editorQuestionLoading=false;
-let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false;
+let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false,profileSyncing=false,currentStreakDays=0;
+let editorFormatProviders=[];
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submissionsQuestionId=null;
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
@@ -262,7 +263,8 @@ function renderProblems(){
    return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(q.id).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(q.id).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+status+'</button>';
   }).join("");
   const isOpen=!collapsedTopics.has(topic);
-  return '<details class="topic-card" data-topic="'+escapeHtml(topic)+'"'+(isOpen?' open':'')+'><summary class="topic-head"><span class="topic-heading-copy"><b class="topic-name">'+escapeHtml(topic)+'</b><small>'+items.length+' question'+(items.length===1?'':'s')+'</small></span><span class="topic-head-progress"><span class="topic-completion">'+completed+' / '+items.length+' solved</span><span class="topic-progress"><i style="width:'+percent+'%"></i></span></span><span class="topic-chevron" aria-hidden="true">⌄</span></summary><div class="topic-problems">'+rows+'</div></details>';
+  const topicIcons={"Arrays":"▦","Strings":"Aa","Recursion":"↻","Stack":"▤","Monotonic Stack":"↗","Sliding Window":"▱","Two Pointers":"⇄","Binary Search":"⌕","Linked List":"⛓","Maths / Number Problems":"∑"};
+  return '<details class="topic-card" data-topic="'+escapeHtml(topic)+'"'+(isOpen?' open':'')+'><summary class="topic-head"><span class="topic-heading-copy"><span class="topic-title-line"><span class="topic-icon" aria-hidden="true">'+(topicIcons[topic]||"◇")+'</span><b class="topic-name">'+escapeHtml(topic)+'</b></span><small>'+items.length+' question'+(items.length===1?'':'s')+'</small></span><span class="topic-head-progress"><span class="topic-completion">'+completed+' / '+items.length+' solved</span><span class="topic-progress"><i style="width:'+percent+'%"></i></span></span><span class="topic-chevron" aria-hidden="true">⌄</span></summary><div class="topic-problems">'+rows+'</div></details>';
  }).filter(Boolean);
  list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 34 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
  const summary=$("#librarySummary");
@@ -279,6 +281,184 @@ function renderProblems(){
 }
 
 
+function applyActivityStreak(value){
+ currentStreakDays=Number.isFinite(Number(value))?Math.max(0,Math.min(400,Math.floor(Number(value)))):0;
+ const pill=$("#currentStreakPill"),count=$("#currentStreak");
+ if(count)count.textContent=String(currentStreakDays);
+ if(pill)pill.classList.toggle("hidden",!session);
+}
+function setProfileSyncing(loading){
+ profileSyncing=Boolean(loading&&session);
+ $("#userMini")?.classList.toggle("profile-loading",profileSyncing);
+ if(!$("#profileModal")?.classList.contains("hidden")){
+  $("#profileSkeleton")?.classList.toggle("hidden",!profileSyncing);
+  $("#profileEditorContent")?.classList.toggle("hidden",profileSyncing);
+ }
+}
+function userSnapshotUrl(){
+ let timezone="UTC";
+ try{timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"}catch{}
+ return SUPABASE_URL+"/functions/v1/judge?timezone="+encodeURIComponent(timezone);
+}
+function leaderboardSkeletonMarkup(count=6){
+ return '<div class="leaderboard-skeleton" aria-label="Loading leaderboard" aria-busy="true">'+Array.from({length:count},()=>'<div class="leader-skeleton-row"><span class="skeleton-shimmer skeleton-rank"></span><span class="skeleton-shimmer skeleton-avatar"></span><span class="leader-skeleton-copy"><i class="skeleton-shimmer"></i><i class="skeleton-shimmer"></i></span><span class="skeleton-shimmer skeleton-score"></span></div>').join("")+'</div>';
+}
+function closeSubmissionSuccess(){
+ $("#submissionSuccessModal")?.classList.add("hidden");
+ document.body.classList.remove("success-dialog-open");
+}
+function openSubmissionSuccess(result,questionId){
+ const overlay=$("#submissionSuccessModal");
+ if(!overlay)return;
+ const runtime=result?.runtimeMs,memory=result?.memoryMb;
+ $("#successRuntime").textContent=runtime==null||!Number.isFinite(Number(runtime))?"—":Math.round(Number(runtime))+" ms";
+ $("#successMemory").textContent=memory==null||!Number.isFinite(Number(memory))?"—":Number(memory).toFixed(1)+" MB";
+ $("#successTestSummary").textContent=(Number(result?.passed)||10)+"/"+(Number(result?.total)||10)+" test cases passed";
+ const next=questions.find(item=>item.id>questionId&&!solved.has(item.id));
+ const nextButton=$("#successNextQuestion");
+ nextButton.classList.toggle("hidden",!next);
+ nextButton.onclick=()=>{
+  closeSubmissionSuccess();
+  const candidate=next||questions.find(item=>!solved.has(item.id));
+  if(candidate)openQuestion(candidate.id);
+ };
+ overlay.classList.remove("hidden");
+ document.body.classList.add("success-dialog-open");
+ if(typeof window.confetti==="function"){
+  const burst=origin=>window.confetti({particleCount:72,spread:70,startVelocity:36,gravity:.92,ticks:190,origin:{x:origin,y:.58},colors:["#60a5fa","#34d399","#f8fafc","#a78bfa","#fbbf24"]});
+  burst(.22);burst(.78);
+ }
+}
+function parseCompilerDiagnostics(output){
+ const source=String(output||"");
+ const found=[],seen=new Set();
+ const patterns=[
+  /(?:^|\n)[^\n:]+\.(?:java|c|h):(?<line>\d+):(?:(?<column>\d+):)?\s*(?:fatal error|error|warning):\s*(?<message>[^\n]+)/gi,
+  /File "[^"]+", line (?<line>\d+)(?:, in [^\n]+)?[\s\S]{0,220}?(?<message>(?:SyntaxError|IndentationError|NameError|TypeError|ValueError|IndexError): [^\n]+)/gi
+ ];
+ for(const pattern of patterns){
+  for(const match of source.matchAll(pattern)){
+   const line=Number(match.groups?.line);
+   if(!Number.isInteger(line)||line<1)continue;
+   const column=Math.max(1,Number(match.groups?.column)||1);
+   const message=String(match.groups?.message||match[0]).trim();
+   const key=line+":"+column+":"+message;
+   if(seen.has(key))continue;
+   seen.add(key);found.push({line,column,message,severity:/warning/i.test(match[0])?"warning":"error"});
+  }
+ }
+ return found;
+}
+function setEditorDiagnostics(output){
+ const model=editor?.getModel();
+ if(!model||!window.monaco?.editor)return;
+ const markers=parseCompilerDiagnostics(output).filter(item=>item.line<=model.getLineCount()).map(item=>{
+  const max=model.getLineMaxColumn(item.line);
+  const start=Math.min(item.column,Math.max(1,max-1));
+  return {startLineNumber:item.line,endLineNumber:item.line,startColumn:start,endColumn:Math.min(max,start+1),message:item.message,severity:item.severity==="warning"?window.monaco.MarkerSeverity.Warning:window.monaco.MarkerSeverity.Error,source:"AP X CODE Judge"};
+ });
+ window.monaco.editor.setModelMarkers(model,"apx-code-judge",markers);
+ if(markers.length)editor.revealLineInCenter(markers[0].startLineNumber);
+}
+function scanBraceLine(line,inBlockComment){
+ let open=0,close=0,block=inBlockComment,quote=null,escaped=false;
+ for(let index=0;index<line.length;index++){
+  const char=line[index],next=line[index+1];
+  if(block){if(char==="*"&&next==="/"){block=false;index++}continue}
+  if(quote){if(escaped){escaped=false;continue}if(char==="\\"){escaped=true;continue}if(char===quote)quote=null;continue}
+  if(char==="/"&&next==="/")break;
+  if(char==="/"&&next==="*"){block=true;index++;continue}
+  if(char==='"'||char==="'"){quote=char;continue}
+  if(char==="{")open++;else if(char==="}")close++;
+ }
+ return {open,close,block};
+}
+function formatBraceCode(source,tabSize,language){
+ let depth=0,block=false;
+ const lines=source.replace(/\r\n?/g,"\n").split("\n");
+ const output=lines.map(line=>{
+  const trimmed=line.trim();
+  if(!trimmed)return "";
+  const scan=scanBraceLine(line,block);block=scan.block;
+  const leadingClosers=(trimmed.match(/^}+/)||[""])[0].length;
+  let level=Math.max(0,depth-leadingClosers);
+  if(/^(case\b|default\s*:)/.test(trimmed))level=Math.max(0,level-1);
+  const directive=language==="c"&&trimmed.startsWith("#");
+  const formatted=(directive?"":" ".repeat(level*tabSize))+trimmed;
+  depth=Math.max(0,depth+scan.open-scan.close);
+  return formatted;
+ });
+ const result=output.join("\n");
+ return source.endsWith("\n")?result+"\n":result;
+}
+function scanPythonLine(line){
+ let brackets=0,quote=null,escaped=false,comment=false;
+ for(let i=0;i<line.length;i++){
+  const char=line[i],next=line[i+1],third=line[i+2];
+  if(comment)break;
+  if(quote){if(escaped){escaped=false;continue}if(char==="\\"){escaped=true;continue}if(char===quote)quote=null;continue}
+  if((char==='"'||char==="'")&&next===char&&third===char){i+=2;continue}
+  if(char==='"'||char==="'"){quote=char;continue}
+  if(char==="#"){comment=true;continue}
+  if("([{".includes(char))brackets++;
+  if(")]}".includes(char))brackets=Math.max(0,brackets-1);
+ }
+ const clean=line.replace(/#.*$/,"").trimEnd();
+ return {brackets,opensBlock:/:\s*$/.test(clean)};
+}
+function formatPythonCode(source,tabSize){
+ let level=0,bracketDepth=0,tripleQuote=null;
+ const lines=source.replace(/\r\n?/g,"\n").split("\n");
+ const output=lines.map(line=>{
+  const trimmed=line.trim();
+  if(!trimmed)return "";
+  if(tripleQuote){
+   const result=line.replace(/[ \t]+$/,"");
+   if(result.includes(tripleQuote))tripleQuote=null;
+   return result;
+  }
+  const dedent=/^(elif\b|else\s*:|except\b|finally\s*:|case\b)/.test(trimmed);
+  const visibleLevel=Math.max(0,level-(dedent?1:0));
+  const info=scanPythonLine(trimmed);
+  let formatted=bracketDepth>0
+   ?line.replace(/[ \t]+$/,"").replace(/\t/g," ".repeat(tabSize))
+   :" ".repeat(visibleLevel*tabSize)+trimmed;
+  if(trimmed.includes('"""')&&(trimmed.match(/"""/g)||[]).length%2===1)tripleQuote='"""';
+  else if(trimmed.includes("'''")&&(trimmed.match(/'''/g)||[]).length%2===1)tripleQuote="'''";
+  bracketDepth=Math.max(0,bracketDepth+info.brackets);
+  if(bracketDepth===0&&info.opensBlock)level=visibleLevel+1;
+  else if(bracketDepth===0)level=visibleLevel;
+  return formatted;
+ });
+ const result=output.join("\n");
+ return source.endsWith("\n")?result+"\n":result;
+}
+function registerEditorFormatProviders(){
+ if(!window.monaco?.languages||editorFormatProviders.length)return;
+ for(const language of ["java","python","c"]){
+  editorFormatProviders.push(window.monaco.languages.registerDocumentFormattingEditProvider(language,{
+   provideDocumentFormattingEdits(model,options){
+    const formatted=language==="python"?formatPythonCode(model.getValue(),options.tabSize||4):formatBraceCode(model.getValue(),options.tabSize||4,language);
+    return [{range:model.getFullModelRange(),text:formatted}];
+   }
+  }));
+ }
+}
+async function formatCurrentCode(){
+ if(!editor||editorQuestionLoading||!editor.getModel())return;
+ const button=$("#formatCode");
+ if(button)button.disabled=true;
+ try{
+  const before=editor.getValue();
+  await editor.getAction("editor.action.formatDocument").run();
+  const changed=editor.getValue()!==before;
+  flushCurrentDraft();
+  $("#editorStatus").textContent=changed?"Code formatted and saved":"Code is already formatted";
+ }catch(error){
+  console.error("Code formatting failed:",error);
+  $("#editorStatus").textContent="Could not format this code";
+ }finally{if(button)button.disabled=false;editor.focus()}
+}
 function updateStats(){
  $("#solvedCount").textContent=solved.size;
  $("#statSolved").innerHTML=solved.size+' <i>/ 34</i>';
@@ -439,6 +619,7 @@ function updateJudgeActionAvailability(){
 function handleEditorContentChange(){
  if(!editor?.getModel()||suspendDraftSave)return;
  saveCurrentDraft();
+ setEditorDiagnostics("");
 }
 
 const editorModels=new Map();
@@ -754,7 +935,14 @@ function initializeAppRoute(){
  history.replaceState({...(history.state||{}),apxRoute:route.view,scrollY:window.scrollY||0},"",location.href);
  if(route.view!=="problems")showView(route.view);
 }
-function renderProgress(){$("#progressTopics").innerHTML=groups.map(([name])=>{let all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length;return `<div class="topic-card"><div class="topic-head"><span class="topic-name">${name}</span><span class="topic-meta">${done} / ${all.length} solved</span></div><div class="progress" style="margin:0 15px 14px"><span style="width:${done/all.length*100}%"></span></div></div>`}).join("")}
+function renderProgress(){
+ const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑"];
+ $("#progressTopics").innerHTML=groups.map(([name],index)=>{
+  const all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length;
+  const percent=all.length?Math.round(done/all.length*100):0;
+  return '<article class="topic-progress-card"><div class="topic-progress-card-head"><span class="topic-progress-icon">'+icons[index]+'</span><div><b>'+escapeHtml(name)+'</b><small>'+all.length+' questions</small></div><strong>'+done+'/'+all.length+'</strong></div><div class="topic-progress-track"><i style="width:'+percent+'%"></i></div><span class="topic-progress-caption">'+percent+'% complete</span></article>';
+ }).join("");
+}
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
 async function runCode(submit=false,customInput=null){
@@ -775,6 +963,7 @@ async function runCode(submit=false,customInput=null){
  if(submit&&!session){modal("authModal",true);$("#authMessage").textContent="Sign in with Google before submitting.";return}
  const customRun=!submit&&customInput!==null;
  const requestCode=editor.getValue();
+ setEditorDiagnostics("");
  if(typeof customInput==="string"&&customInput.length>10000){
   setResultSummary("Input too large","Keep custom input under 10,000 characters.","failed");
   setResultConsole("Custom input is too long. Keep it under 10,000 characters.");
@@ -812,6 +1001,8 @@ async function runCode(submit=false,customInput=null){
    updateStats();
    renderProblems();
    refreshLeaderboardSnapshot();
+  }else if(submit){
+   refreshLeaderboardSnapshot();
   }
   const sameQuestion=current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey;
   if(!sameQuestion)return;
@@ -819,6 +1010,7 @@ async function runCode(submit=false,customInput=null){
   const sourceNote=sourceChanged?"NOTE: These results are for the code snapshot sent when you clicked Run. Your editor has changed since then.\n\n":"";
   if(customRun){
    const result=data.result;
+   setEditorDiagnostics([result.compile_output,result.stderr].filter(Boolean).join("\n"));
    const blocks=["CUSTOM INPUT · EXECUTION FINISHED","Status: "+String(result.status||"Finished"),"Output:\\n"+(result.actual||"(no standard output)")];
    if(result.compile_output)blocks.push("Compiler:\\n"+result.compile_output);
    if(result.stderr)blocks.push("Runtime error:\\n"+result.stderr);
@@ -828,13 +1020,18 @@ async function runCode(submit=false,customInput=null){
    $("#runStatus").textContent=String(result.status||"EXECUTED").toUpperCase();
    $("#editorStatus").textContent="Custom input execution finished";
   }else if(!submit){
+   const diagnosticText=data.results.flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\n");
+   setEditorDiagnostics(diagnosticText);
    renderTestRows(data,"run");
    const diagnostics=data.results.flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\\n\\n");
    setResultConsole(sourceNote+diagnostics);
    $("#runStatus").textContent=data.passed+"/3 SAMPLES PASSED";
    $("#editorStatus").textContent=data.passed===3?"All visible samples passed":"One or more samples failed";
   }else{
+   const diagnosticText=data.results.filter(item=>!item.hidden).flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\n");
+   setEditorDiagnostics(diagnosticText);
    renderTestRows(data,"submit");
+   if(data.accepted)openSubmissionSuccess(data,requestQuestionId);
    const diagnostics=data.results.filter(item=>!item.hidden).flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\\n\\n");
    setResultConsole(sourceNote+diagnostics);
    $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/10 PASSED";
@@ -942,6 +1139,8 @@ async function prepareProfileAvatar(file){
  throw new Error("This image could not be compressed below 90 KB. Try a simpler image.");
 }
 async function updateUser(user,revision){
+ setProfileSyncing(Boolean(user));
+ applyActivityStreak(0);
  profileDisplayName=user?.displayName||"";
  profileAvatarUrl="";
  applyUserIdentity(user,profileDisplayName);
@@ -956,12 +1155,13 @@ async function updateUser(user,revision){
    $("#submissionSummary").textContent="Your submission history is private to your account.";
    $("#loadMoreSubmissions").classList.add("hidden");
   }
+  setProfileSyncing(false);
   loadLeaderboard();
   return;
  }
  try{
   const token=await user.getIdToken();
-  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},signal:AbortSignal.timeout(15000)});
+  const response=await fetch(userSnapshotUrl(),{headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},signal:AbortSignal.timeout(15000)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Progress sync failed.");
   if(revision!==authRevision||session?.uid!==user.uid)return;
@@ -969,6 +1169,8 @@ async function updateUser(user,revision){
   applyLeaderboardSnapshot(data.leaderboard);
   if(typeof data.displayName==="string"&&data.displayName.trim())profileDisplayName=data.displayName.trim();
   profileAvatarUrl=typeof data.avatarUrl==="string"?data.avatarUrl:"";
+  applyActivityStreak(data.currentStreakDays);
+  setProfileSyncing(false);
   applyUserIdentity(user,profileDisplayName);
   updateStats();renderProblems();
   $("#userMini").querySelector("small").textContent="Signed in with Google · progress synced";
@@ -977,6 +1179,8 @@ async function updateUser(user,revision){
  }catch(error){
   if(revision!==authRevision||session?.uid!==user.uid)return;
   console.error("Progress sync failed:",error);
+  setProfileSyncing(false);
+  applyActivityStreak(0);
   applyLeaderboardSnapshot(null);
   loadLeaderboard();
   $("#userMini").querySelector("small").textContent="Signed in · profile/progress sync unavailable";
@@ -1025,7 +1229,7 @@ async function refreshLeaderboardSnapshot(){
  const requestedUser=session.uid,revision=authRevision;
  try{
   const token=await session.getIdToken();
-  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+  const response=await fetch(userSnapshotUrl(),{
    headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},
    signal:AbortSignal.timeout(15000)
   });
@@ -1033,6 +1237,7 @@ async function refreshLeaderboardSnapshot(){
   if(!response.ok)throw new Error(data.error||"Could not refresh leaderboard rank.");
   if(revision!==authRevision||session?.uid!==requestedUser)return;
   applyLeaderboardSnapshot(data.leaderboard);
+  applyActivityStreak(data.currentStreakDays);
   loadLeaderboard();
  }catch(error){console.warn("Leaderboard rank refresh failed:",error)}
 }
@@ -1046,7 +1251,7 @@ async function loadLeaderboard(){
  const container=$("#leaderRows");
  if(!container)return;
  const requestRevision=++leaderboardLoadRevision;
- container.innerHTML='<div class="empty-state">Loading leaderboard…</div>';
+ container.innerHTML=leaderboardSkeletonMarkup(6);
  try{
   const token=session?await session.getIdToken():SUPABASE_KEY;
   const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
@@ -1155,8 +1360,10 @@ function openProfileEditor(){
  $("#profileMessage").textContent="";
  $("#saveProfile").disabled=false;
  showProfilePreview(profileAvatarUrl||session.photoURL||"");
+ $("#profileSkeleton")?.classList.toggle("hidden",!profileSyncing);
+ $("#profileEditorContent")?.classList.toggle("hidden",profileSyncing);
  $("#profileModal").classList.remove("hidden");
- $("#profileName").focus();
+ if(!profileSyncing)$("#profileName").focus();
 }
 async function handleProfileImage(){
  const input=$("#profileImageFile"),message=$("#profileMessage");
@@ -1232,6 +1439,7 @@ function initializeEditor(){
   try{
    editorLanguage=$("#languageSelect").value;
    const initialModel=getQuestionEditorModel(0,editorLanguage);
+   registerEditorFormatProviders();
    editor=window.monaco.editor.create($("#editor"),{
     model:initialModel,
     theme:"vs",
@@ -1284,6 +1492,7 @@ function initializeEditor(){
     dragAndDrop:false
    });
    editor.addCommand(window.monaco.KeyMod.CtrlCmd|window.monaco.KeyCode.Enter,()=>runCode(false));
+   editor.addCommand(window.monaco.KeyMod.CtrlCmd|window.monaco.KeyMod.Shift|window.monaco.KeyCode.Enter,()=>runCode(true));
    activeEditorModelKey=editorModelKey(0,editorLanguage);
 
    editor.onDidChangeModelContent(handleEditorContentChange);
@@ -1328,6 +1537,9 @@ $("#loginBtn").onclick=async()=>{
 };
 $("#loginSmall").onclick=()=>modal("authModal",true);
 $("#profileBtn").onclick=openProfileEditor;
+$("#closeSuccessDialog").onclick=closeSubmissionSuccess;
+$("#closeSuccessButton").onclick=closeSubmissionSuccess;
+$("#submissionSuccessModal").addEventListener("click",event=>{if(event.target===$("#submissionSuccessModal"))closeSubmissionSuccess()});
 $("#themeToggle").onclick=toggleTheme;
 $("#workspaceThemeToggle").onclick=toggleTheme;
 $("#refreshSubmissions").onclick=()=>loadSubmissions(true);
@@ -1370,6 +1582,7 @@ initializeWorkspaceResizers();
 $("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft()}};
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
+$("#formatCode").onclick=formatCurrentCode;
 document.addEventListener("keydown",event=>{
  const target=event.target;
  const editorHasFocus=Boolean(editor?.hasTextFocus?.())||Boolean(target?.closest?.("#editor"));
@@ -1378,7 +1591,8 @@ document.addEventListener("keydown",event=>{
   event.preventDefault();$("#searchInput")?.focus();return;
  }
  if(event.key==="Escape"&&!editorHasFocus){
-  if(!$("#profileModal").classList.contains("hidden"))$("#profileModal").classList.add("hidden");
+  if(!$("#submissionSuccessModal").classList.contains("hidden"))closeSubmissionSuccess();
+  else if(!$("#profileModal").classList.contains("hidden"))$("#profileModal").classList.add("hidden");
   else if(!$("#authModal").classList.contains("hidden"))modal("authModal",false);
   else if(document.body.classList.contains("workspace-mode"))returnToProblems();
   else if(target===$("#searchInput")&&$("#searchInput").value){$("#searchInput").value="";renderProblems();$("#searchInput").blur();}

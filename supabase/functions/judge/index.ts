@@ -199,10 +199,14 @@ async function executeOne(language: string, code: string, input: string, expecte
   }
   const actual = result.stdout || "";
   const passed = result.status.id === 3 && normalize(actual) === normalize(expected);
+  const timeSeconds = result.time == null ? null : Number(result.time);
+  const memoryKb = result.memory == null ? null : Number(result.memory);
   return {
     unavailable: false, passed,
     status: result.status.description || "Finished",
     actual, expected,
+    runtimeMs: Number.isFinite(timeSeconds) ? Math.max(0, Math.round(timeSeconds * 1000)) : null,
+    memoryMb: Number.isFinite(memoryKb) ? Math.round(memoryKb / 1024 * 10) / 10 : null,
     compileOutput: result.compile_output || "",
     stderr: result.stderr || "",
     error: null
@@ -240,6 +244,37 @@ Deno.serve(async (req: Request) => {
     if (error) return reply(req, { error: "Could not load saved progress." }, 500);
     const { data: profile, error: profileError } = await admin.from("profiles").select("display_name,avatar_url").eq("id", account.userId).maybeSingle();
     if (profileError) return reply(req, { error: "Could not load your profile." }, 500);
+    const url = new URL(req.url);
+    let timezone = url.searchParams.get("timezone") || "UTC";
+    try { new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(new Date()); }
+    catch { timezone = "UTC"; }
+    const since = new Date(Date.now() - 400 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: activityRows, error: activityError } = await admin.from("submission_history")
+      .select("created_at")
+      .eq("user_id", account.userId)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(2000);
+    if (activityError) return reply(req, { error: "Could not load your activity streak." }, 500);
+    const dayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" });
+    const dayKey = (value: Date) => {
+      const parts = dayFormatter.formatToParts(value);
+      const part = (type: string) => parts.find(item => item.type === type)?.value || "00";
+      return part("year") + "-" + part("month") + "-" + part("day");
+    };
+    const activityDays = new Set((activityRows || []).map((row: any) => dayKey(new Date(row.created_at))));
+    const shiftDay = (key: string, amount: number) => {
+      const date = new Date(key + "T00:00:00.000Z");
+      date.setUTCDate(date.getUTCDate() + amount);
+      return date.toISOString().slice(0, 10);
+    };
+    let cursorDay = dayKey(new Date());
+    if (!activityDays.has(cursorDay)) cursorDay = shiftDay(cursorDay, -1);
+    let currentStreakDays = 0;
+    while (currentStreakDays < 400 && activityDays.has(cursorDay)) {
+      currentStreakDays++;
+      cursorDay = shiftDay(cursorDay, -1);
+    }
     const displayName = String(profile?.display_name || claims.name || email.split("@")[0] || "Coder");
     const solvedIds = [...new Set((data || []).map((row: any) => Number(row.question_id)).filter((id: number) => Number.isInteger(id)))];
     const { data: leaderboard, error: leaderboardError } = await getLeaderboardRankSummary(admin, account.userId, displayName, solvedIds.length);
@@ -248,7 +283,8 @@ Deno.serve(async (req: Request) => {
       solved: solvedIds,
       displayName,
       avatarUrl: profile?.avatar_url || null,
-      leaderboard
+      leaderboard,
+      currentStreakDays
     });
   }
   if (req.method !== "POST") return reply(req, { error: "Method not allowed." }, 405);
@@ -453,6 +489,10 @@ Deno.serve(async (req: Request) => {
   }
   if (results.some(result => result.unavailable)) return reply(req, { error: "Execution service did not finish all requested cases. No verdict was recorded; please retry." }, 503);
   const passed = results.filter(result => result.passed).length;
+  const runtimeValues = results.map(result => result.runtimeMs).filter((value: any) => Number.isFinite(value));
+  const memoryValues = results.map(result => result.memoryMb).filter((value: any) => Number.isFinite(value));
+  const runtimeMs = runtimeValues.length ? Math.max(...runtimeValues) : null;
+  const memoryMb = memoryValues.length ? Math.max(...memoryValues) : null;
   if (action === "run" && isCustomRun) {
     const result = results[0];
     return reply(req, {
@@ -460,6 +500,8 @@ Deno.serve(async (req: Request) => {
       result: {
         status: result.status,
         actual: result.actual,
+        runtimeMs: result.runtimeMs,
+        memoryMb: result.memoryMb,
         compile_output: result.compileOutput,
         stderr: result.stderr
       }
@@ -502,6 +544,7 @@ Deno.serve(async (req: Request) => {
   return reply(req, {
     mode: "submit", accepted, passed, total: 10,
     visiblePassed, hiddenPassed, hiddenTotal: 7,
+    runtimeMs, memoryMb,
     results: results.map((result, index) => index < 3
       ? { case: index + 1, hidden: false, passed: result.passed, status: result.status, expected: result.expected, actual: result.actual, compile_output: result.compileOutput, stderr: result.stderr }
       : { case: index + 1, hidden: true, passed: result.passed, status: result.status })
