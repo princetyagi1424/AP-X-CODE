@@ -152,35 +152,61 @@ const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
 const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
 const FIREBASE_CONFIG={apiKey:"AIzaSyDIOwpWHr5CLICxaYmEbql_Cj8BeY5U4KE",authDomain:"ap-x-code.firebaseapp.com",projectId:"ap-x-code",storageBucket:"ap-x-code.firebasestorage.app",messagingSenderId:"235116501709",appId:"1:235116501709:web:06a5e0f077acd8ffc0e784"};
 async function configureSupabase(){
- if(!window.firebase||!window.supabase){console.error("Required SDK failed to load");return}
- if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
- firebaseAuth=firebase.auth();
- client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- firebaseAuth.onAuthStateChanged(user=>{session=user;updateUser()});
- loadLeaderboard();
-}
-async function updateUser(){
- const user=session;
- if(!user){solved=new Set();localStorage.removeItem("apx-solved");updateStats();renderProblems();}
- const name=user?.displayName||user?.email||"Guest mode";
- $("#userMini").querySelector("b").textContent=name;
- $("#userMini").querySelector("small").textContent=user?"Signed in with Google · progress synced":"Sign in to sync progress";
- $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
- if(user){
-  try{
-   const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{headers:{"Authorization":"Bearer "+await user.getIdToken(),"apikey":SUPABASE_KEY}});
-   const data=await response.json();
-   if(!response.ok)throw new Error(data.error||"Progress sync failed");
-   solved=new Set(data.solved||[]);
-   updateStats();
-   renderProblems();
-  }catch(error){
-   console.error("Progress sync failed:",error);
-   $("#userMini").querySelector("small").textContent="Signed in · progress sync unavailable";
-  }
+ try{
+  if(!window.firebase||!window.supabase)throw new Error("Authentication or database SDK failed to load.");
+  if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+  firebaseAuth=firebase.auth();
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  firebaseAuth.onAuthStateChanged(user=>{session=user;updateUser(user,++authRevision)},error=>{
+   console.error("Firebase auth state error:",error);
+   $("#userMini").querySelector("small").textContent="Sign-in state unavailable. Refresh to retry.";
+  });
+  loadLeaderboard();
+ }catch(error){
+  console.error("Platform initialization failed:",error);
+  $("#userMini").querySelector("small").textContent="Authentication unavailable. Check your connection and refresh.";
+  $("#leaderRows").innerHTML='<div class="empty-state">Leaderboard service could not initialize.</div>';
  }
 }
-async function loadLeaderboard(){if(!client){$("#leaderRows").innerHTML='<div class="empty-state">Leaderboard is loading.</div>';return}const {data,error}=await client.from("leaderboard_stats").select("display_name,solved_count").order("solved_count",{ascending:false}).limit(100);if(error){$("#leaderRows").innerHTML='<div class="empty-state">Leaderboard temporarily unavailable.</div>';return}$("#leaderRows").innerHTML=data.length?data.map((u,i)=>`<div class="leader-row"><b>#${i+1}</b><span>${escapeHtml(u.display_name||"Coder")}</span><span>${u.solved_count}</span><b>${(u.solved_count*100)}</b></div>`).join(""):'<div class="empty-state">No solved questions yet. Be the first.</div>'}
+async function updateUser(user,revision){
+ const name=user?.displayName||user?.email||"Guest mode";
+ $("#userMini").querySelector("b").textContent=name;
+ const avatar=$("#userMini .avatar");
+ avatar.innerHTML=user?.photoURL?'<img src="'+escapeHtml(user.photoURL)+'" alt="">':escapeHtml(name.slice(0,1).toUpperCase()||"G");
+ $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
+ $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
+ solved=new Set();updateStats();renderProblems();
+ if(!user)return;
+ try{
+  const token=await user.getIdToken();
+  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},signal:AbortSignal.timeout(15000)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Progress sync failed.");
+  if(revision!==authRevision||session?.uid!==user.uid)return;
+  solved=new Set(Array.isArray(data.solved)?data.solved.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[]);
+  updateStats();renderProblems();
+  $("#userMini").querySelector("small").textContent="Signed in with Google · progress synced";
+ }catch(error){
+  if(revision!==authRevision||session?.uid!==user.uid)return;
+  console.error("Progress sync failed:",error);
+  $("#userMini").querySelector("small").textContent="Signed in · progress sync unavailable";
+ }
+}
+async function loadLeaderboard(){
+ const container=$("#leaderRows");
+ if(!container)return;
+ if(!client){container.innerHTML='<div class="empty-state">Leaderboard service is not connected.</div>';return}
+ container.innerHTML='<div class="empty-state">Loading leaderboard…</div>';
+ try{
+  const {data,error}=await client.from("leaderboard_stats").select("display_name,solved_count").order("solved_count",{ascending:false}).order("display_name",{ascending:true}).limit(100);
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:[];
+  container.innerHTML=rows.length?rows.map((user,index)=>`<div class="leader-row"><b>#${index+1`</b><span>${escapeHtml(user.display_name||"Coder")`</span><span>${Number(user.solved_count)||0`</span><b>${(Number(user.solved_count)||0)*100`</b></div>`).join(""):'<div class="empty-state">No solved questions yet. Be the first.</div>';
+ }catch(error){
+  console.error("Leaderboard load failed:",error);
+  container.innerHTML='<div class="empty-state">Leaderboard temporarily unavailable. Retry from this page.</div>';
+ }
+}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function modal(id,show){$("#"+id).classList.toggle("hidden",!show)}
 $("#searchInput").oninput=renderProblems;$("#difficultyFilter").onchange=renderProblems;$("#backBtn").onclick=()=>showView("problems");document.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>showView(b.dataset.view));document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>modal("authModal",false));$("#loginBtn").onclick=async()=>{if(session){await firebaseAuth.signOut();return}modal("authModal",true)};$("#loginSmall").onclick=()=>modal("authModal",true);$("#googleAuth").onclick=async()=>{try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await firebaseAuth.signInWithPopup(provider);modal("authModal",false)}catch(error){alert(error.code==="auth/popup-closed-by-user"?"Google sign-in was cancelled.":error.message)}};$("#languageSelect").onchange=()=>{if(editor)editor.setValue(templates[$("#languageSelect").value])};$("#resetCode").onclick=()=>editor&&editor.setValue(templates[$("#languageSelect").value]);$("#runBtn").onclick=()=>runCode(false);$("#submitBtn").onclick=()=>runCode(true);document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")runCode(false);if(e.key==="Escape"&&document.body.classList.contains("workspace-mode"))showView("problems")});
