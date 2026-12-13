@@ -278,23 +278,63 @@ function updateBaseCaseEditorUI(){
  }
  baseCaseDecorations=editor.deltaDecorations(baseCaseDecorations,decorations);
 }
+function restoreRejectedEditorEdit(model,changedValue){
+ const previousValue=acceptedEditorValue;
+ const selections=(editor?.getSelections?.()||[]).map(selection=>({
+  anchor:model.getOffsetAt({lineNumber:selection.selectionStartLineNumber,column:selection.selectionStartColumn}),
+  active:model.getOffsetAt({lineNumber:selection.positionLineNumber,column:selection.positionColumn})
+ }));
+ let prefix=0;
+ const sharedLength=Math.min(previousValue.length,changedValue.length);
+ while(prefix<sharedLength&&previousValue.charCodeAt(prefix)===changedValue.charCodeAt(prefix))prefix++;
+ let suffix=0;
+ while(suffix<previousValue.length-prefix&&suffix<changedValue.length-prefix&&previousValue.charCodeAt(previousValue.length-1-suffix)===changedValue.charCodeAt(changedValue.length-1-suffix))suffix++;
+ const changedEnd=changedValue.length-suffix;
+ const restoredText=previousValue.slice(prefix,previousValue.length-suffix);
+ const mapOffset=offset=>{
+  if(offset<=prefix)return offset;
+  if(offset>=changedEnd)return Math.max(prefix,Math.min(previousValue.length,offset+(restoredText.length-(changedEnd-prefix))));
+  return prefix+Math.min(offset-prefix,restoredText.length);
+ };
+ restoringLockedEdit=true;
+ try{
+  const start=model.getPositionAt(prefix),end=model.getPositionAt(changedEnd);
+  model.applyEdits([{range:new window.monaco.Range(start.lineNumber,start.column,end.lineNumber,end.column),text:restoredText,forceMoveMarkers:true}]);
+ }finally{
+  restoringLockedEdit=false;
+ }
+ acceptedEditorValue=previousValue;
+ updateBaseCaseEditorUI();
+ const restoredSelections=selections.map(selection=>{
+  const anchor=model.getPositionAt(mapOffset(selection.anchor));
+  const active=model.getPositionAt(mapOffset(selection.active));
+  return new window.monaco.Selection(anchor.lineNumber,anchor.column,active.lineNumber,active.column);
+ });
+ if(restoredSelections.length){
+  queueMicrotask(()=>{
+   if(editor?.getModel()===model)editor.setSelections(restoredSelections);
+  });
+ }
+}
 function handleEditorContentChange(event){
  const model=editor?.getModel();if(!model)return;
  const next=model.getValue();
- if(suspendDraftSave||restoringLockedEdit){acceptedEditorValue=next;updateBaseCaseEditorUI();return}
+ if(suspendDraftSave)return;
+ if(restoringLockedEdit)return;
  if(isBaseCaseEditor()){
   const allowed=baseCaseEditableOffsets(acceptedEditorValue,editorLanguage);
   const inside=Boolean(allowed&&event.changes.length&&event.changes.every(change=>change.rangeOffset>=allowed.start&&change.rangeOffset+change.rangeLength<=allowed.end));
   if(!inside||!hasBaseCaseMarkers(next)||!baseCaseEditableOffsets(next,editorLanguage)){
-   const pos=editor.getPosition();restoringLockedEdit=true;
-   try{model.setValue(acceptedEditorValue);if(pos){const line=Math.min(pos.lineNumber,model.getLineCount());editor.setPosition({lineNumber:line,column:Math.min(pos.column,model.getLineMaxColumn(line))})}}
-   finally{restoringLockedEdit=false}
+   restoreRejectedEditorEdit(model,next);
    $("#editorStatus").textContent="Locked code cannot be edited. Write only inside the Base Case section.";
-   updateBaseCaseEditorUI();return;
+   return;
   }
  }
- acceptedEditorValue=next;updateBaseCaseEditorUI();if(!suspendDraftSave)saveCurrentDraft();
+ acceptedEditorValue=next;
+ updateBaseCaseEditorUI();
+ saveCurrentDraft();
 }
+
 const editorModels=new Map();
 const editorViewStates=new Map();
 let activeEditorModelKey=null;
@@ -917,15 +957,15 @@ function initializeEditor(){
     acceptSuggestionOnEnter:"off",
     tabCompletion:"off",
     parameterHints:{enabled:false},
-    autoClosingBrackets:"languageDefined",
-    autoClosingQuotes:"languageDefined",
-    autoClosingDelete:"always",
-    autoClosingOvertype:"always",
-    autoSurround:"languageDefined",
-    autoIndent:"full",
+    autoClosingBrackets:"never",
+    autoClosingQuotes:"never",
+    autoClosingDelete:"never",
+    autoClosingOvertype:"never",
+    autoSurround:"never",
+    autoIndent:"advanced",
     insertSpaces:true,
     detectIndentation:false,
-    trimAutoWhitespace:true,
+    trimAutoWhitespace:false,
     matchBrackets:"always",
     bracketPairColorization:{enabled:true},
     guides:{bracketPairs:true,indentation:true,highlightActiveIndentation:true},
