@@ -77,10 +77,11 @@ for (const id of baseCaseIds) {
     const end = source.indexOf(endToken);
     const lineEnd = source.indexOf("\n", start);
     const region = start >= 0 && end > start && lineEnd >= 0 ? source.slice(lineEnd + 1, end).trim() : "";
-    const expected = language === "python" ? "# TODO: write your Base Case here" : "// TODO: write your Base Case here";
-    if (region !== expected) throw new Error("Base Case starter must show a clear editable TODO region: " + id + " / " + language);
+    const expected = Number(id) >= 9 && Number(id) <= 13 ? "" : (language === "python" ? "# TODO: write your Base Case here" : "// TODO: write your Base Case here");
+    if (region !== expected) throw new Error("Base Case starter must show the expected editable region: " + id + " / " + language);
   }
 }
+if (!app.includes('content:"Write code here"') || !app.includes('model.getLineContent(startLine).trim()===""') || !css.includes(".base-case-placeholder{") || !css.includes("color:#94a3b8!important")) throw new Error("Recursion Base Case placeholder must be light, blank by default, and disappear after typing.");
 if (!html.includes('id="baseCaseHelp"') || !app.includes('$("#baseCaseHelp")') || !app.includes('"BASE CASE ONLY"') || !css.includes(".base-case-help{")) throw new Error("Visible Base Case-only instructions are missing.");
 if (!baseCaseIds.every(id => ["java","python","c"].every(language => typeof baseCaseTemplates.questions?.[id]?.[language] === "string" && baseCaseTemplates.questions[id][language].includes("<BASE_CASE_START>") && baseCaseTemplates.questions[id][language].includes("<BASE_CASE_END>")))) throw new Error("Base Case-only templates must exist for all recursion/linked-list questions and all three languages.");
 if (!app.includes("function handleEditorContentChange(event)") || !app.includes("change.rangeOffset>=allowed.start") || !app.includes("change.rangeOffset+change.rangeLength<=allowed.end") || !app.includes("Locked code cannot be edited") || !app.includes("function baseCaseEditableOffsets")) throw new Error("Locked editor range enforcement is missing.");
