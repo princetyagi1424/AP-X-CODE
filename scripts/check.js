@@ -131,7 +131,7 @@ if (!css.includes('width:27px;height:27px') || !css.includes('content:"AX"') || 
 
 if (html.includes('data-view="submissions"') || !html.includes('id="problemSubmissionsLink"')) throw new Error("Submissions must only be opened from the selected question, not from global navigation.");
 if (!html.includes('id="themeToggle"') || !html.includes('id="workspaceThemeToggle"') || !app.includes('localStorage.getItem(THEME_STORAGE_KEY)') || !app.includes('document.documentElement.dataset.theme=activeTheme')) throw new Error("Persistent light/dark theme controls are missing.");
-if (!html.includes('id="backToQuestionBtn"') || !app.includes('body:JSON.stringify({action:"history",questionId:requestedQuestionId,offset:submissionsOffset,limit:25})') || !judge.includes('.eq("question_id", questionId)')) throw new Error("Submissions must be filtered to the selected question in both client and server.");
+if (!html.includes('id="backToQuestionBtn"') || !app.includes('body:JSON.stringify({action:"history",questionId:requestedQuestionId,offset:submissionsOffset,limit:25})') || !edge.includes('.eq("question_id", questionId)')) throw new Error("Submissions must be filtered to the selected question in both client and server.");
 if (!app.includes('history.pushState({apxRoute:"workspace",questionId:id,fromProblems:true,scrollY:listScrollY}') || !app.includes('function handleAppPopState(event)') || !app.includes('restoreProblemListScroll(event.state?.scrollY)')) throw new Error("Question routes must survive refresh and restore the previous problem-list position on back.");
 if (!css.includes('repeat(3,minmax(0,1fr))') || !css.includes(':root[data-theme="dark"]')) throw new Error("Three-item mobile navigation or dark theme styles are missing.");
 
