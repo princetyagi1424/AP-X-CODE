@@ -67,7 +67,7 @@ h1 em{font-style:normal;color:var(--primary)}
 .hero-stat{display:flex;align-items:center;gap:13px;margin-right:5%;color:var(--muted);font-size:10px;font-weight:700;line-height:1.6}
 .hero-stat strong{font-size:52px;color:var(--text);letter-spacing:-3px}
 .ring{width:52px;height:52px;border:1px solid #bfdbfe;border-radius:50%;display:grid;place-items:center;color:var(--primary);font-size:11px;font-weight:700;margin-left:10px;background:var(--primary-soft)}
-.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .stat-card{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:16px 18px;min-height:100px;box-shadow:var(--shadow)}
 .stat-card small{display:block;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.9px}
 .stat-card b{display:block;font-size:24px;margin:8px 0 3px;color:var(--text)}
@@ -181,6 +181,32 @@ h1 em{font-style:normal;color:var(--primary)}
 .page-hero h1{margin:10px 0}
 .page-hero h1 span{color:var(--primary)}
 .leader-table{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+.leader-row{grid-template-columns:100px minmax(0,1fr) 170px;align-items:center;gap:14px;padding:14px 20px;min-height:54px;transition:background .15s,border-color .15s}
+.leader-head{min-height:46px;grid-template-columns:100px minmax(0,1fr) 170px}
+.leader-rank-cell{display:flex;align-items:center}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:50px;height:31px;padding:0 9px;border:1px solid transparent;border-radius:9px;font:800 12px/1 Inter,system-ui,sans-serif;white-space:nowrap}
+.rank-badge b{font:inherit}
+.rank-cup{display:inline-flex;width:15px;height:15px;align-items:center;justify-content:center}
+.rank-cup svg{width:100%;height:100%;fill:currentColor}
+.rank-gold{background:#fff7d6;border-color:#f6d875;color:#986b00}
+.rank-silver{background:#f0f3f7;border-color:#cbd5e1;color:#64748b}
+.rank-bronze{background:#fff0e5;border-color:#edc09b;color:#a85c26}
+.rank-standard{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.rank-unranked{background:#f1f5f9;border-color:#e2e8f0;color:#64748b}
+.leader-coder{display:flex;align-items:center;gap:10px;min-width:0}
+.leader-coder b{font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.leader-you-pill{flex:none;padding:4px 7px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:800;letter-spacing:.5px}
+.leader-score{justify-self:start;color:var(--text);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.leader-score small{font-size:9px;letter-spacing:.6px;color:var(--muted)}
+.leader-row-podium{background:#fffdfa}
+.leader-row-current{position:relative;background:#eaf3ff!important;box-shadow:inset 4px 0 #2563eb;border-bottom-color:#bfdbfe}
+.leader-row-current .leader-coder b,.leader-row-current .leader-score{color:#1747a6}
+.leader-current-section{padding:11px 20px 8px;background:#f8fbff;border-top:1px dashed #bfdbfe;color:#2563eb;font-size:10px;font-weight:850;letter-spacing:1px}
+.rank-stat-card{display:flex;flex-direction:column;justify-content:center;gap:7px}
+.home-rank-main{display:flex;align-items:center;gap:10px;min-height:34px}
+.home-rank-main b{display:block;margin:0;font-size:15px;line-height:1.25;letter-spacing:-.2px;overflow-wrap:anywhere}
+.rank-stat-hint{font-size:10px;line-height:1.45;color:var(--muted)}
+
 .leader-row{display:grid;grid-template-columns:90px 1fr 130px 130px;padding:15px 20px;border-bottom:1px solid var(--line);font-size:13px}
 .leader-head{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.8px;background:var(--surface-soft)}
 .empty-state{padding:35px;text-align:center;color:var(--muted);font-size:13px}
@@ -194,6 +220,7 @@ h1 em{font-style:normal;color:var(--primary)}
 .google-btn{width:100%;margin:15px 0}
 .auth-card small{display:block}
 @media(max-width:1100px){
+ .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}
  .main{padding-left:24px;padding-right:24px}
  .workspace-grid{grid-template-columns:minmax(340px,45%) minmax(0,55%)}
  .run-hint{max-width:200px;line-height:1.4}
