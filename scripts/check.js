@@ -4,6 +4,7 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
 const problems = bank.problems;
@@ -43,11 +44,13 @@ if (!app.includes("async function loadSubmissions") || !app.includes('action:"hi
 if (!html.includes('data-view="submissions"') || !html.includes('id="submissionsView"') || !html.includes('id="submissionRows"')) throw new Error("My Submissions navigation or view is missing.");
 if (!html.includes('id="homeRankMedal"') || !html.includes('id="homeRankScore"') || !html.includes('id="homeRankHint"')) throw new Error("Homepage leaderboard rank card is missing.");
 if (!html.includes('<span>SCORE</span>') || html.includes('<span>SOLVED</span>')) throw new Error("Leaderboard must display score without solved-question counts.");
-if (!app.includes('select("user_id,display_name,solved_count")') || !app.includes('user.user_id===leaderboardUserId') || !app.includes("leaderboardUserRank")) throw new Error("Authenticated leaderboard identity/highlight logic is missing.");
+if (!app.includes('JSON.stringify({action:"leaderboard"})') || app.includes('select("user_id,display_name,solved_count")') || !app.includes("Boolean(user.isCurrent)")) throw new Error("Sanitized authenticated leaderboard UI integration is missing.");
 if (!app.includes("function rankBadgeMarkup(rank)") || !app.includes('value===1?"gold":value===2?"silver":value===3?"bronze":"standard"') || !app.includes('leader-row-current')) throw new Error("Leaderboard podium medals/current-user styling is missing.");
 if (!css.includes(".rank-gold{") || !css.includes(".rank-silver{") || !css.includes(".rank-bronze{")) throw new Error("Gold, silver and bronze podium badge styles are missing.");
+if (!css.includes(".rank-gold{") || !css.includes(".rank-silver{") || !css.includes(".rank-bronze{")) throw new Error("Gold, silver and bronze podium badge styles are missing.");
 const judgeSource = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
-if (!judgeSource.includes('leaderboard: {') || !judgeSource.includes('leaderboardRank = 1 +') || !judgeSource.includes('gt("solved_count", leaderboardSolved)')) throw new Error("Authenticated server-side leaderboard rank calculation is missing.");
+if (!judgeSource.includes("async function getLeaderboardRankSummary") || !judgeSource.includes("rank: 1 +") || !judgeSource.includes('gt("solved_count", solvedCount)')) throw new Error("Authenticated server-side leaderboard rank calculation is missing.");
+if (!judgeSource.includes('action === "leaderboard"') || !judgeSource.includes("isCurrent: Boolean(currentUserId") || !judgeSource.includes("ownPosition")) throw new Error("Sanitized leaderboard response or current-user position is missing.");
 if (!css.includes(".leader-row-current{") || !css.includes("@media(max-width:680px)") || !css.includes("grid-template-columns:68px minmax(0,1fr) 96px")) throw new Error("Responsive current-user leaderboard layout is missing.");
 
 
