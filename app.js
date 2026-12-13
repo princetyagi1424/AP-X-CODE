@@ -69,8 +69,24 @@ function renderTestRows(result=null,mode="idle"){
  $("#testRows").innerHTML=rows+`<div class="test-row hidden-tests"><span>Hidden tests (7)</span><b class="case-status ${hiddenClass}">${hiddenText}</b></div>`;
 }
 function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"+id+"-"+language:null}
-function setEditorValue(value){if(!editor)return;suspendDraftSave=true;try{editor.setValue(value)}finally{suspendDraftSave=false}}
-function saveCurrentDraft(){if(!current||!editor)return;try{localStorage.setItem(draftKey(current.id,editorLanguage),editor.getValue())}catch(error){console.warn("Draft storage unavailable:",error)}}
+let draftSaveTimer=null;
+function setEditorValue(value){
+ if(!editor)return;
+ suspendDraftSave=true;
+ try{
+  const model=editor.getModel();
+  if(model&&model.getValue()!==value)model.setValue(value);
+ }finally{suspendDraftSave=false}
+}
+function saveCurrentDraft(){
+ if(!current||!editor)return;
+ const questionId=current.id,language=editorLanguage,code=editor.getValue();
+ if(draftSaveTimer)clearTimeout(draftSaveTimer);
+ draftSaveTimer=setTimeout(()=>{
+  try{localStorage.setItem(draftKey(questionId,language),code)}
+  catch(error){console.warn("Draft storage unavailable:",error)}
+ },250);
+}
 function restoreCurrentDraft(){if(!current||!editor)return;let draft=null;try{draft=localStorage.getItem(draftKey(current.id,editorLanguage))}catch{}setEditorValue(draft??templates[editorLanguage])}
 function renderStudyPanel(){
  const panel=$("#studyPanel");
@@ -480,7 +496,42 @@ function initializeEditor(){
  window.require(["vs/editor/editor.main"],()=>{
   try{
    editorLanguage=$("#languageSelect").value;
-   editor=window.monaco.editor.create($("#editor"),{value:templates[editorLanguage],language:editorLanguage==="python"?"python":editorLanguage==="c"?"c":"java",theme:"vs",automaticLayout:true,fontSize:16,lineHeight:25,fontFamily:"JetBrains Mono",minimap:{enabled:false},scrollBeyondLastLine:false,roundedSelection:false,tabSize:4,wordWrap:"on",padding:{top:18,bottom:18},glyphMargin:false,renderLineHighlight:"line",cursorBlinking:"smooth",smoothScrolling:true,stickyScroll:{enabled:false},overviewRulerLanes:0,scrollbar:{verticalScrollbarSize:10,horizontalScrollbarSize:10}});
+   editor=window.monaco.editor.create($("#editor"),{
+    value:templates[editorLanguage],
+    language:editorLanguage==="python"?"python":editorLanguage==="c"?"c":"java",
+    theme:"vs",
+    automaticLayout:true,
+    fontSize:16,
+    lineHeight:25,
+    fontFamily:"JetBrains Mono",
+    minimap:{enabled:false},
+    scrollBeyondLastLine:false,
+    roundedSelection:false,
+    tabSize:4,
+    wordWrap:"on",
+    padding:{top:18,bottom:18},
+    glyphMargin:false,
+    renderLineHighlight:"line",
+    cursorBlinking:"solid",
+    cursorSmoothCaretAnimation:"off",
+    smoothScrolling:false,
+    stickyScroll:{enabled:false},
+    overviewRulerLanes:0,
+    scrollbar:{verticalScrollbarSize:10,horizontalScrollbarSize:10},
+    quickSuggestions:false,
+    suggestOnTriggerCharacters:false,
+    acceptSuggestionOnEnter:"off",
+    tabCompletion:"off",
+    parameterHints:{enabled:false},
+    autoClosingBrackets:"never",
+    autoClosingQuotes:"never",
+    autoSurround:"never",
+    autoIndent:"advanced",
+    formatOnType:false,
+    formatOnPaste:false,
+    links:false,
+    dragAndDrop:false
+   });
    editor.onDidChangeModelContent(()=>{if(!suspendDraftSave)saveCurrentDraft()});
    if(current)restoreCurrentDraft();
    $("#runBtn").disabled=false;$("#submitBtn").disabled=false;
@@ -535,8 +586,10 @@ $("#resetCode").onclick=()=>{if(editor){setEditorValue(templates[editorLanguage]
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 document.addEventListener("keydown",event=>{
- if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){event.preventDefault();runCode(false)}
- if(event.key==="Escape"){
+ const target=event.target;
+ const editorHasFocus=Boolean(editor?.hasTextFocus?.())||Boolean(target?.closest?.("#editor"));
+ if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&!editorHasFocus){event.preventDefault();runCode(false)}
+ if(event.key==="Escape"&&!editorHasFocus){
   if(!$("#profileModal").classList.contains("hidden"))$("#profileModal").classList.add("hidden");
   else if(!$("#authModal").classList.contains("hidden"))modal("authModal",false);
   else if(document.body.classList.contains("workspace-mode"))showView("problems");
