@@ -407,3 +407,7 @@ h1 em{font-style:normal;color:var(--primary)}
 .editor-heading small.base-case-mode{color:#b45309;font-weight:700;letter-spacing:.025em}
 .locked-code-line{background:rgba(148,163,184,.075)}
 .locked-code-gutter{border-left:2px solid #cbd5e1}
+
+@media(max-width:680px){
+ .workspace-mode .editor-heading small.base-case-mode{display:block;font-size:8px;max-width:120px;line-height:1.2}
+}
