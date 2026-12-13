@@ -69,25 +69,79 @@ function renderTestRows(result=null,mode="idle"){
  $("#testRows").innerHTML=rows+`<div class="test-row hidden-tests"><span>Hidden tests (7)</span><b class="case-status ${hiddenClass}">${hiddenText}</b></div>`;
 }
 function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"+id+"-"+language:null}
+function editorModelKey(id,language){return String(id)+":"+language}
+function editorLanguageId(language){return language==="python"?"python":language==="c"?"c":"java"}
+const editorModels=new Map();
+const editorViewStates=new Map();
+let activeEditorModelKey=null;
 let draftSaveTimer=null;
-function setEditorValue(value){
- if(!editor)return;
- suspendDraftSave=true;
+let openQuestionRevision=0;
+
+function readDraft(id,language){
  try{
-  const model=editor.getModel();
-  if(model&&model.getValue()!==value)model.setValue(value);
- }finally{suspendDraftSave=false}
+  const value=localStorage.getItem(draftKey(id,language));
+  return value===null?templates[language]:value;
+ }catch(error){
+  console.warn("Draft storage unavailable:",error);
+  return templates[language];
+ }
+}
+function getQuestionEditorModel(id,language){
+ const key=editorModelKey(id,language);
+ let model=editorModels.get(key);
+ if(model&&!model.isDisposed())return model;
+ const uri=window.monaco.Uri.parse("inmemory://ap-x-code/question-"+id+"/"+language);
+ model=window.monaco.editor.createModel(readDraft(id,language),editorLanguageId(language),uri);
+ editorModels.set(key,model);
+ return model;
+}
+function flushCurrentDraft(){
+ if(draftSaveTimer){clearTimeout(draftSaveTimer);draftSaveTimer=null}
+ if(!editor||!current)return;
+ const model=editor.getModel();
+ if(!model)return;
+ const key=activeEditorModelKey||editorModelKey(current.id,editorLanguage);
+ try{localStorage.setItem(draftKey(current.id,editorLanguage),model.getValue())}
+ catch(error){console.warn("Draft storage unavailable:",error)}
 }
 function saveCurrentDraft(){
- if(!current||!editor)return;
- const questionId=current.id,language=editorLanguage,code=editor.getValue();
+ if(!editor||!current)return;
+ const questionId=current.id,language=editorLanguage;
+ const model=editor.getModel();
+ if(!model)return;
+ const code=model.getValue();
  if(draftSaveTimer)clearTimeout(draftSaveTimer);
  draftSaveTimer=setTimeout(()=>{
+  draftSaveTimer=null;
   try{localStorage.setItem(draftKey(questionId,language),code)}
   catch(error){console.warn("Draft storage unavailable:",error)}
- },250);
+ },400);
 }
-function restoreCurrentDraft(){if(!current||!editor)return;let draft=null;try{draft=localStorage.getItem(draftKey(current.id,editorLanguage))}catch{}setEditorValue(draft??templates[editorLanguage])}
+function setEditorValue(value){
+ if(!editor)return;
+ const model=editor.getModel();
+ if(!model||model.getValue()===value)return;
+ suspendDraftSave=true;
+ try{
+  model.setValue(value);
+  editor.setPosition({lineNumber:1,column:1});
+  editor.setScrollTop(0);
+  editor.setScrollLeft(0);
+ }finally{suspendDraftSave=false}
+ flushCurrentDraft();
+}
+function restoreCurrentDraft(){
+ if(!current||!editor)return;
+ const nextKey=editorModelKey(current.id,editorLanguage);
+ if(activeEditorModelKey===nextKey&&editor.getModel())return;
+ flushCurrentDraft();
+ if(activeEditorModelKey)editorViewStates.set(activeEditorModelKey,editor.saveViewState());
+ const nextModel=getQuestionEditorModel(current.id,editorLanguage);
+ editor.setModel(nextModel);
+ activeEditorModelKey=nextKey;
+ const viewState=editorViewStates.get(nextKey);
+ if(viewState)editor.restoreViewState(viewState);
+}
 function renderStudyPanel(){
  const panel=$("#studyPanel");
  if(!panel||!current||!activeStudyPanel){if(panel)panel.classList.add("hidden");return}
@@ -132,8 +186,13 @@ function setStudyPanel(kind){
  renderStudyPanel();
 }
 async function openQuestion(id){
- if(current&&editor)saveCurrentDraft();
+ const revision=++openQuestionRevision;
+ if(current&&editor){
+  flushCurrentDraft();
+  if(activeEditorModelKey)editorViewStates.set(activeEditorModelKey,editor.saveViewState());
+ }
  await Promise.all([problemBankReady,solutionBankReady]);
+ if(revision!==openQuestionRevision)return;
  current=questions.find(q=>q.id===id);
  if(!current)return;
  activeStudyPanel=null;
@@ -496,9 +555,9 @@ function initializeEditor(){
  window.require(["vs/editor/editor.main"],()=>{
   try{
    editorLanguage=$("#languageSelect").value;
+   const initialModel=getQuestionEditorModel(0,editorLanguage);
    editor=window.monaco.editor.create($("#editor"),{
-    value:templates[editorLanguage],
-    language:editorLanguage==="python"?"python":editorLanguage==="c"?"c":"java",
+    model:initialModel,
     theme:"vs",
     automaticLayout:true,
     fontSize:16,
@@ -533,15 +592,18 @@ function initializeEditor(){
     autoClosingBrackets:"never",
     autoClosingQuotes:"never",
     autoSurround:"never",
-    autoIndent:"none",
+    autoIndent:"keep",
     formatOnType:false,
     formatOnPaste:false,
     links:false,
     dragAndDrop:false
    });
+   activeEditorModelKey=editorModelKey(0,editorLanguage);
    editor.onDidChangeModelContent(()=>{if(!suspendDraftSave)saveCurrentDraft()});
    editor.onDidFocusEditorText(()=>{document.body.classList.add("code-editor-focused")});
-   editor.onDidBlurEditorText(()=>{document.body.classList.remove("code-editor-focused")});
+   editor.onDidBlurEditorText(()=>{document.body.classList.remove("code-editor-focused");flushCurrentDraft()});
+   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushCurrentDraft()});
+   window.addEventListener("pagehide",flushCurrentDraft);
    if(current)restoreCurrentDraft();
    $("#runBtn").disabled=false;$("#submitBtn").disabled=false;
    setTimeout(()=>editor?.layout(),80);
@@ -583,12 +645,14 @@ $("#googleAuth").onclick=async()=>{
 $("#hintToggle").onclick=()=>setStudyPanel("hint");
 $("#solutionToggle").onclick=()=>setStudyPanel("solution");
 $("#languageSelect").onchange=()=>{
+ const nextLanguage=$("#languageSelect").value;
+ if(!["java","python","c"].includes(nextLanguage))return;
  if(editor){
-  saveCurrentDraft();
-  editorLanguage=$("#languageSelect").value;
-  window.monaco.editor.setModelLanguage(editor.getModel(),editorLanguage==="python"?"python":editorLanguage==="c"?"c":"java");
-  restoreCurrentDraft();
+  flushCurrentDraft();
+  if(activeEditorModelKey)editorViewStates.set(activeEditorModelKey,editor.saveViewState());
  }
+ editorLanguage=nextLanguage;
+ if(editor&&current)restoreCurrentDraft();
  if(activeStudyPanel==="solution")renderStudyPanel();
 };
 $("#resetCode").onclick=()=>{if(editor){setEditorValue(templates[editorLanguage]);saveCurrentDraft()}};
