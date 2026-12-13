@@ -98,6 +98,56 @@ function renderTestRows(result=null,mode="idle"){
 function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"+id+"-"+language:null}
 function editorModelKey(id,language){return String(id)+":"+language}
 function editorLanguageId(language){return language==="python"?"python":language==="c"?"c":"java"}
+const BASE_CASE_START="<BASE_CASE_START>",BASE_CASE_END="<BASE_CASE_END>";
+let baseCaseTemplates={},baseCaseTemplatesError=null;
+const baseCaseTemplatesReady=fetch("/data/base-case-templates.json",{cache:"no-cache"})
+ .then(r=>{if(!r.ok)throw new Error("Base Case templates request failed ("+r.status+").");return r.json()})
+ .then(data=>{const ids=["9","10","11","12","13","29","30","31","32","33"];if(!data.questions||!ids.every(id=>["java","python","c"].every(lang=>typeof data.questions[id]?.[lang]==="string"&&data.questions[id][lang].includes(BASE_CASE_START)&&data.questions[id][lang].includes(BASE_CASE_END))))throw new Error("Base Case templates are incomplete.");baseCaseTemplates=data.questions;return baseCaseTemplates})
+ .catch(error=>{baseCaseTemplatesError=error;console.error("Base Case templates failed:",error);return {}});
+function baseCaseTemplateFor(id,language){return baseCaseTemplates[String(id)]?.[language]||null}
+function getStarterCode(id,language){return baseCaseTemplateFor(id,language)||templates[language]}
+function hasBaseCaseMarkers(code){return typeof code==="string"&&code.includes(BASE_CASE_START)&&code.includes(BASE_CASE_END)&&code.indexOf(BASE_CASE_START)<code.indexOf(BASE_CASE_END)}
+function baseCaseEditableOffsets(code,language){
+ const prefix=language==="python"?"# ":"// ",startToken=prefix+BASE_CASE_START,endToken=prefix+BASE_CASE_END;
+ const startIndex=code.indexOf(startToken),endIndex=code.indexOf(endToken);
+ if(startIndex<0||endIndex<0||endIndex<=startIndex||code.indexOf(startToken,startIndex+startToken.length)>=0||code.indexOf(endToken,endIndex+endToken.length)>=0)return null;
+ const lineEnd=code.indexOf("\n",startIndex);
+ return lineEnd<0?null:{start:lineEnd+1,end:endIndex};
+}
+let acceptedEditorValue="",restoringLockedEdit=false,baseCaseDecorations=[];
+function isBaseCaseEditor(){return Boolean(current&&baseCaseTemplateFor(current.id,editorLanguage))}
+function updateBaseCaseEditorUI(){
+ const hint=$("#editorModeHint"),enabled=isBaseCaseEditor();
+ if(hint){hint.textContent=enabled?"BASE CASE ONLY · REST OF CODE LOCKED":"Write your solution";hint.classList.toggle("base-case-mode",enabled)}
+ if(!editor||!editor.getModel())return;
+ const model=editor.getModel(),decorations=[];
+ if(enabled){
+  const range=baseCaseEditableOffsets(model.getValue(),editorLanguage);
+  if(range){
+   const startLine=model.getPositionAt(range.start).lineNumber,endLine=model.getPositionAt(range.end).lineNumber-1,last=model.getLineCount();
+   if(startLine>1)decorations.push({range:new window.monaco.Range(1,1,startLine-1,model.getLineMaxColumn(startLine-1)),options:{isWholeLine:true,className:"locked-code-line",linesDecorationsClassName:"locked-code-gutter"}});
+   if(endLine<last)decorations.push({range:new window.monaco.Range(endLine+1,1,last,model.getLineMaxColumn(last)),options:{isWholeLine:true,className:"locked-code-line",linesDecorationsClassName:"locked-code-gutter"}});
+  }
+ }
+ baseCaseDecorations=editor.deltaDecorations(baseCaseDecorations,decorations);
+}
+function handleEditorContentChange(event){
+ const model=editor?.getModel();if(!model)return;
+ const next=model.getValue();
+ if(suspendDraftSave||restoringLockedEdit){acceptedEditorValue=next;updateBaseCaseEditorUI();return}
+ if(isBaseCaseEditor()){
+  const allowed=baseCaseEditableOffsets(acceptedEditorValue,editorLanguage);
+  const inside=Boolean(allowed&&event.changes.length&&event.changes.every(change=>change.rangeOffset>=allowed.start&&change.rangeOffset+change.rangeLength<=allowed.end));
+  if(!inside||!hasBaseCaseMarkers(next)||!baseCaseEditableOffsets(next,editorLanguage)){
+   const pos=editor.getPosition();restoringLockedEdit=true;
+   try{model.setValue(acceptedEditorValue);if(pos){const line=Math.min(pos.lineNumber,model.getLineCount());editor.setPosition({lineNumber:line,column:Math.min(pos.column,model.getLineMaxColumn(line))})}}
+   finally{restoringLockedEdit=false}
+   $("#editorStatus").textContent="Locked code cannot be edited. Write only inside the Base Case section.";
+   updateBaseCaseEditorUI();return;
+  }
+ }
+ acceptedEditorValue=next;updateBaseCaseEditorUI();if(!suspendDraftSave)saveCurrentDraft();
+}
 const editorModels=new Map();
 const editorViewStates=new Map();
 let activeEditorModelKey=null;
@@ -105,13 +155,12 @@ let draftSaveTimer=null;
 let openQuestionRevision=0;
 
 function readDraft(id,language){
+ const starter=getStarterCode(id,language);
  try{
   const value=localStorage.getItem(draftKey(id,language));
-  return value===null?templates[language]:value;
- }catch(error){
-  console.warn("Draft storage unavailable:",error);
-  return templates[language];
- }
+  if(baseCaseTemplateFor(id,language))return hasBaseCaseMarkers(value)?value:starter;
+  return value===null?starter:value;
+ }catch(error){console.warn("Draft storage unavailable:",error);return starter}
 }
 function getQuestionEditorModel(id,language){
  const key=editorModelKey(id,language);
@@ -160,7 +209,9 @@ function setEditorValue(value){
  if(!model||model.getValue()===value)return;
  suspendDraftSave=true;
  try{
+  if(isBaseCaseEditor()&&!hasBaseCaseMarkers(value)){ $("#editorStatus").textContent="This question allows edits only inside the Base Case section."; return; }
   model.setValue(value);
+  acceptedEditorValue=model.getValue();
   editor.setPosition({lineNumber:1,column:1});
   editor.setScrollTop(0);
   editor.setScrollLeft(0);
@@ -176,6 +227,8 @@ function restoreCurrentDraft(){
  const nextModel=getQuestionEditorModel(current.id,editorLanguage);
  editor.setModel(nextModel);
  activeEditorModelKey=nextKey;
+ acceptedEditorValue=nextModel.getValue();
+ updateBaseCaseEditorUI();
  const viewState=editorViewStates.get(nextKey);
  if(viewState)editor.restoreViewState(viewState);
 }
@@ -191,7 +244,8 @@ function renderStudyPanel(){
   const code=item.solutions?.[language];
   if(typeof code!=="string"||!code.trim()){panel.innerHTML='<div class="study-error">The selected language solution is unavailable.</div>';panel.classList.remove("hidden");return}
   const languageLabel={java:"Java",python:"Python 3",c:"C (GCC)"}[language]||language;
-  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><select id="studyLanguageSelect" class="study-language-select" aria-label="Solution language"><option value="java"'+(language==="java"?" selected":"")+'>Java</option><option value="python"'+(language==="python"?" selected":"")+'>Python 3</option><option value="c"'+(language==="c"?" selected":"")+'>C (GCC)</option></select><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button><button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button></div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">Complete standalone program, including input reading and output. Loading it replaces the current editor contents.</p>';
+  const baseCaseOnly=isBaseCaseEditor();
+  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><select id="studyLanguageSelect" class="study-language-select" aria-label="Solution language"><option value="java"'+(language==="java"?" selected":"")+'>Java</option><option value="python"'+(language==="python"?" selected":"")+'>Python 3</option><option value="c"'+(language==="c"?" selected":"")+'>C (GCC)</option></select><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button>'+(baseCaseOnly?'':'<button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button>')+'</div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">'+(baseCaseOnly?'The editor is locked to the Base Case section for this question.':'Complete standalone program, including input reading and output. Loading it replaces the current editor contents.')+'</p>';
   const languageControl=$("#studyLanguageSelect");
   if(languageControl)languageControl.onchange=()=>{
    $("#languageSelect").value=languageControl.value;
@@ -228,7 +282,7 @@ async function openQuestion(id){
   flushCurrentDraft();
   if(activeEditorModelKey)editorViewStates.set(activeEditorModelKey,editor.saveViewState());
  }
- await Promise.all([problemBankReady,solutionBankReady]);
+ await Promise.all([problemBankReady,solutionBankReady,baseCaseTemplatesReady]);
  if(revision!==openQuestionRevision)return;
  current=questions.find(q=>q.id===id);
  if(!current)return;
@@ -727,7 +781,8 @@ function initializeEditor(){
     dragAndDrop:false
    });
    activeEditorModelKey=editorModelKey(0,editorLanguage);
-   editor.onDidChangeModelContent(()=>{if(!suspendDraftSave)saveCurrentDraft()});
+   acceptedEditorValue=initialModel.getValue();
+   editor.onDidChangeModelContent(handleEditorContentChange);
    editor.onDidFocusEditorText(()=>{document.body.classList.add("code-editor-focused")});
    editor.onDidBlurEditorText(()=>{document.body.classList.remove("code-editor-focused");flushCurrentDraft()});
    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushCurrentDraft()});
@@ -787,7 +842,7 @@ $("#languageSelect").onchange=()=>{
 $("#decreaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize-1);
 $("#increaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize+1);
 updateEditorFontSizeControls();
-$("#resetCode").onclick=()=>{if(editor){setEditorValue(templates[editorLanguage]);saveCurrentDraft()}};
+$("#resetCode").onclick=()=>{if(editor){setEditorValue(getStarterCode(current?.id,editorLanguage));saveCurrentDraft();updateBaseCaseEditorUI()}};
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 document.addEventListener("keydown",event=>{
