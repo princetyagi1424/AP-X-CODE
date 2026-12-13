@@ -18,7 +18,7 @@ function readStoredSolved(){
 }
 function persistSolved(){try{localStorage.setItem("apx-solved",JSON.stringify([...solved]))}catch(error){console.warn("Local progress storage unavailable:",error)}}
 let current=null,editor=null,client=null,session=null,firebaseAuth=null;
-let solved=readStoredSolved(),authRevision=0,judgeRequestActive=false,problemBankError=null;
+let solved=readStoredSolved(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java";
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 function renderProblems(){
  const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
@@ -62,12 +62,12 @@ function renderTestRows(result=null,mode="idle"){
  }
  $("#testRows").innerHTML=rows+`<div class="test-row hidden-tests"><span>Hidden tests (7)</span><b class="case-status ${hiddenClass}">${hiddenText}</b></div>`;
 }
-function draftKey(id=current?.id,language=$("#languageSelect")?.value||"java"){return id?`apx-draft-${id`-${language`:null}
-function saveCurrentDraft(){if(!current||!editor)return;try{localStorage.setItem(draftKey(),editor.getValue())}catch(error){console.warn("Draft storage unavailable:",error)}}
+function draftKey(id=current?.id,language=editorLanguage){return id?`apx-draft-${id`-${language`:null}
+function saveCurrentDraft(){if(!current||!editor)return;try{localStorage.setItem(draftKey(current.id,editorLanguage),editor.getValue())}catch(error){console.warn("Draft storage unavailable:",error)}}
 function restoreCurrentDraft(){
  if(!current||!editor)return;
  let draft=null;
- try{draft=localStorage.getItem(draftKey())}catch{}
+ try{draft=localStorage.getItem(draftKey(current.id,editorLanguage))}catch{}
  editor.setValue(draft??templates[$("#languageSelect").value]);
 }
 async function openQuestion(id){
@@ -208,6 +208,72 @@ async function loadLeaderboard(){
  }
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function modal(id,show){$("#"+id).classList.toggle("hidden",!show)}
-$("#searchInput").oninput=renderProblems;$("#difficultyFilter").onchange=renderProblems;$("#backBtn").onclick=()=>showView("problems");document.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>showView(b.dataset.view));document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>modal("authModal",false));$("#loginBtn").onclick=async()=>{if(session){await firebaseAuth.signOut();return}modal("authModal",true)};$("#loginSmall").onclick=()=>modal("authModal",true);$("#googleAuth").onclick=async()=>{try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await firebaseAuth.signInWithPopup(provider);modal("authModal",false)}catch(error){alert(error.code==="auth/popup-closed-by-user"?"Google sign-in was cancelled.":error.message)}};$("#languageSelect").onchange=()=>{if(editor)editor.setValue(templates[$("#languageSelect").value])};$("#resetCode").onclick=()=>editor&&editor.setValue(templates[$("#languageSelect").value]);$("#runBtn").onclick=()=>runCode(false);$("#submitBtn").onclick=()=>runCode(true);document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")runCode(false);if(e.key==="Escape"&&document.body.classList.contains("workspace-mode"))showView("problems")});
-renderProblems();configureSupabase();require.config({paths:{vs:"https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs"}});require(["vs/editor/editor.main"],()=>{editor=monaco.editor.create($("#editor"),{value:templates.java,language:"java",theme:"vs",automaticLayout:true,fontSize:16,lineHeight:25,fontFamily:"JetBrains Mono",minimap:{enabled:false},scrollBeyondLastLine:false,roundedSelection:false,tabSize:4,wordWrap:"on",padding:{top:18,bottom:18},glyphMargin:false,renderLineHighlight:"line",cursorBlinking:"smooth",smoothScrolling:true,stickyScroll:{enabled:false},overviewRulerLanes:0,scrollbar:{verticalScrollbarSize:10,horizontalScrollbarSize:10}});$("#languageSelect").onchange=()=>{const l=$("#languageSelect").value;editor.setValue(templates[l]);monaco.editor.setModelLanguage(editor.getModel(),l==="python"?"python":l==="c"?"c":"java")}});
+function modal(id,show){
+ const element=$("#"+id);if(!element)return;
+ element.classList.toggle("hidden",!show);
+ if(id==="authModal"&&show){$("#authMessage").textContent="";$("#googleAuth").disabled=false}
+}
+function showEditorError(message){
+ const container=$("#editor");
+ container.innerHTML='<div class="editor-load-error" role="alert"><b>Code editor could not load</b><span>'+escapeHtml(message)+'</span><button type="button" id="retryEditor">Retry editor</button></div>';
+ $("#runBtn").disabled=true;$("#submitBtn").disabled=true;
+ const retry=$("#retryEditor");
+ if(retry)retry.onclick=()=>{container.innerHTML="";initializeEditor()};
+}
+function initializeEditor(){
+ if(typeof window.require!=="function"){showEditorError("The editor library did not load. Check your connection and retry.");return}
+ window.require.config({paths:{vs:"https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs"}});
+ window.require(["vs/editor/editor.main"],()=>{
+  try{
+   editorLanguage=$("#languageSelect").value;
+   editor=window.monaco.editor.create($("#editor"),{value:templates[editorLanguage],language:editorLanguage==="python"?"python":editorLanguage==="c"?"c":"java",theme:"vs",automaticLayout:true,fontSize:16,lineHeight:25,fontFamily:"JetBrains Mono",minimap:{enabled:false},scrollBeyondLastLine:false,roundedSelection:false,tabSize:4,wordWrap:"on",padding:{top:18,bottom:18},glyphMargin:false,renderLineHighlight:"line",cursorBlinking:"smooth",smoothScrolling:true,stickyScroll:{enabled:false},overviewRulerLanes:0,scrollbar:{verticalScrollbarSize:10,horizontalScrollbarSize:10}});
+   editor.onDidChangeModelContent(()=>saveCurrentDraft());
+   if(current)restoreCurrentDraft();
+   $("#runBtn").disabled=false;$("#submitBtn").disabled=false;
+   setTimeout(()=>editor?.layout(),80);
+  }catch(error){console.error("Editor initialization failed:",error);showEditorError(error.message||"Editor initialization failed.")}
+ },error=>{console.error("Monaco loader failed:",error);showEditorError("The editor service is unreachable. Check your connection and retry.")});
+}
+$("#searchInput").oninput=renderProblems;
+$("#difficultyFilter").onchange=renderProblems;
+$("#backBtn").onclick=()=>showView("problems");
+document.querySelectorAll(".nav-item").forEach(button=>button.onclick=()=>showView(button.dataset.view));
+document.querySelectorAll("[data-close]").forEach(button=>button.onclick=()=>modal("authModal",false));
+$("#loginBtn").onclick=async()=>{
+ if(session){try{await firebaseAuth?.signOut()}catch(error){$("#authMessage").textContent=error.message||"Could not sign out."}return}
+ if(!firebaseAuth){modal("authModal",true);$("#authMessage").textContent="Authentication service is unavailable. Refresh the page and retry.";return}
+ modal("authModal",true);
+};
+$("#loginSmall").onclick=()=>modal("authModal",true);
+$("#googleAuth").onclick=async()=>{
+ const button=$("#googleAuth"),message=$("#authMessage");
+ if(!firebaseAuth){message.textContent="Authentication service could not load. Refresh and retry.";return}
+ button.disabled=true;message.textContent="Opening secure Google sign-in…";
+ try{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account"});
+  await firebaseAuth.signInWithPopup(provider);
+  modal("authModal",false);
+ }catch(error){
+  message.textContent=error.code==="auth/popup-closed-by-user"?"Google sign-in was cancelled.":(error.message||"Google sign-in failed.");
+ }finally{button.disabled=false}
+};
+$("#languageSelect").onchange=()=>{
+ if(editor){
+  saveCurrentDraft();
+  editorLanguage=$("#languageSelect").value;
+  editor.setValue(templates[editorLanguage]);
+  window.monaco.editor.setModelLanguage(editor.getModel(),editorLanguage==="python"?"python":editorLanguage==="c"?"c":"java");
+  restoreCurrentDraft();
+ }
+};
+$("#resetCode").onclick=()=>{if(editor){editor.setValue(templates[editorLanguage]);saveCurrentDraft()}};
+$("#runBtn").onclick=()=>runCode(false);
+$("#submitBtn").onclick=()=>runCode(true);
+document.addEventListener("keydown",event=>{
+ if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){event.preventDefault();runCode(false)}
+ if(event.key==="Escape"&&document.body.classList.contains("workspace-mode"))showView("problems");
+});
+renderProblems();
+configureSupabase();
+initializeEditor();
