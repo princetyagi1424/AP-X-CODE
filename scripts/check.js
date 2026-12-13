@@ -32,6 +32,8 @@ if (problems[7].samples[1].output !== "4") throw new Error("Q8 sample 2 must cou
 if (problems[16].samples[0].output !== "30") throw new Error("Q17 Baseball Game sample 1 must total 30.");
 if (!app.includes('action:"profile"') || !app.includes("avatarDataUrl")) throw new Error("Profile editor integration is missing.");
 if (!app.includes("solutionBankReady") || !app.includes('setStudyPanel("hint")') || !app.includes('setStudyPanel("solution")')) throw new Error("Hint/solution UI wiring is missing.");
+if (!app.includes('quickSuggestions:false') || !app.includes('autoClosingBrackets:"never"') || !app.includes('autoClosingQuotes:"never"') || !app.includes('smoothScrolling:false') || !app.includes('cursorSmoothCaretAnimation:"off"')) throw new Error("Monaco editor keyboard/cursor stability options are missing.");
+if (!app.includes("let draftSaveTimer=null") || !app.includes("clearTimeout(draftSaveTimer)")) throw new Error("Debounced editor draft saving is missing.");
 if (!app.includes("async function loadSubmissions") || !app.includes('action:"history"') || !app.includes('view==="submissions"')) throw new Error("Submission history client integration is missing.");
 if (!html.includes('data-view="submissions"') || !html.includes('id="submissionsView"') || !html.includes('id="submissionRows"')) throw new Error("My Submissions navigation or view is missing.");
 const schema = fs.readFileSync(path.join(root, "supabase", "schema.sql"), "utf8");
