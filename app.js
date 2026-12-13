@@ -37,9 +37,21 @@ async function updateUser(){
  const user=session;
  const name=user?.displayName||user?.email||"Guest mode";
  $("#userMini").querySelector("b").textContent=name;
- $("#userMini").querySelector("small").textContent=user?"Signed in with Google · progress sync":"Sign in to sync progress";
+ $("#userMini").querySelector("small").textContent=user?"Signed in with Google · progress synced":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
- if(user){const cached=JSON.parse(localStorage.getItem("apx-solved")||"[]");solved=new Set(cached);updateStats();renderProblems();}
+ if(user){
+  try{
+   const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{headers:{"Authorization":"Bearer "+await user.getIdToken(),"apikey":SUPABASE_KEY}});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||"Progress sync failed");
+   solved=new Set(data.solved||[]);
+   updateStats();
+   renderProblems();
+  }catch(error){
+   console.error("Progress sync failed:",error);
+   $("#userMini").querySelector("small").textContent="Signed in · progress sync unavailable";
+  }
+ }
 }
 async function loadLeaderboard(){if(!client){$("#leaderRows").innerHTML='<div class="empty-state">Leaderboard is loading.</div>';return}const {data,error}=await client.from("leaderboard_stats").select("display_name,solved_count").order("solved_count",{ascending:false}).limit(100);if(error){$("#leaderRows").innerHTML='<div class="empty-state">Leaderboard temporarily unavailable.</div>';return}$("#leaderRows").innerHTML=data.length?data.map((u,i)=>`<div class="leader-row"><b>#${i+1}</b><span>${escapeHtml(u.display_name||"Coder")}</span><span>${u.solved_count}</span><b>${(u.solved_count*100)}</b></div>`).join(""):'<div class="empty-state">No solved questions yet. Be the first.</div>'}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
