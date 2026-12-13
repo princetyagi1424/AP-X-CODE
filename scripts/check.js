@@ -63,3 +63,10 @@ if (/\.from\(["'](?:profiles|submissions|submission_history|leaderboard_stats)["
 if (!judgeSource.includes("const MAX_REQUEST_BYTES = 160 * 1024;") || !judgeSource.includes("async function readJsonBody(") || !judgeSource.includes("await readJsonBody(req)") || !judgeSource.includes("Request body is too large.")) throw new Error("Judge request body size limit is missing.");
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A server-only Supabase secret appears in frontend JavaScript.");
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, and no service-role key in frontend.");
+
+const baseCaseTemplates = JSON.parse(fs.readFileSync(path.join(root, "data", "base-case-templates.json"), "utf8"));
+const baseCaseIds = ["9","10","11","12","13","29","30","31","32","33"];
+if (!baseCaseIds.every(id => ["java","python","c"].every(language => typeof baseCaseTemplates.questions?.[id]?.[language] === "string" && baseCaseTemplates.questions[id][language].includes("<BASE_CASE_START>") && baseCaseTemplates.questions[id][language].includes("<BASE_CASE_END>")))) throw new Error("Base Case-only templates must exist for all recursion/linked-list questions and all three languages.");
+if (!app.includes("function handleEditorContentChange(event)") || !app.includes("change.rangeOffset>=allowed.start") || !app.includes("change.rangeOffset+change.rangeLength<=allowed.end") || !app.includes("Locked code cannot be edited") || !app.includes("function baseCaseEditableOffsets")) throw new Error("Locked editor range enforcement is missing.");
+if (!app.includes("baseCaseTemplatesReady") || !app.includes("getStarterCode(current?.id,editorLanguage)") || !html.includes('id="editorModeHint"')) throw new Error("Base Case-only editor mode UI or template loading is missing.");
+if (!app.includes("const baseCaseOnly=isBaseCaseEditor()") || !app.includes("baseCaseOnly?'':'<button type=\"button\" id=\"useStudySolution\"")) throw new Error("Full solution cannot be loaded into a Base Case-only editor.");
