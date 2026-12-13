@@ -17,9 +17,9 @@ A self-contained DSA practice platform for Java, Python 3 and C.
 - Java 62, Python 71 and C 50 execute through the public Judge0 CE service.
 
 ## Account and progress
-- Firebase Google Authentication, editable display name and profile photo, per-user accepted progress, and an aggregate public leaderboard.
+- Firebase Google Authentication, editable display name and profile photo, per-user accepted progress, and a public leaderboard served through a sanitized Edge Function.
 - Supabase Edge Function verifies Firebase ID tokens and performs trusted profile/progress/history operations. The service-role key is never exposed in frontend JavaScript.
-- RLS is enabled. Profile records and source-code history are private to the trusted Edge Function; the public leaderboard contains only display name and solved count.
+- RLS is enabled. Profile records, source-code history and raw leaderboard statistics are private to the trusted Edge Function; public leaderboard responses contain display names and scores only.
 
 ## Local development
 ```bash
