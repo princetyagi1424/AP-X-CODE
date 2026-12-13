@@ -901,7 +901,7 @@ button:disabled{cursor:not-allowed}
  .app-shell{display:block;min-height:100dvh}
  .sidebar{position:fixed;inset:auto 0 0;width:100%;height:calc(66px + env(safe-area-inset-bottom));min-height:66px;flex:none;z-index:12;padding:6px 8px calc(6px + env(safe-area-inset-bottom));flex-direction:row;align-items:center;justify-content:center;border-right:0;border-top:1px solid #e2e8f0;background:rgba(255,255,255,.96);box-shadow:0 -5px 22px rgba(15,23,42,.06);backdrop-filter:blur(14px)}
  .sidebar>.brand,.sidebar>.side-bottom{display:none}
- .sidebar nav{width:100%;height:100%;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .sidebar nav{width:100%;height:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  .sidebar .nav-item{min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px;border:0;border-radius:9px;text-align:center;font-size:17px;line-height:1}
  .sidebar .nav-item span{display:block;margin:0;font-size:9px;font-weight:650;line-height:1.2;letter-spacing:0}
  .sidebar .nav-item.active{background:#eff6ff;color:#1d4ed8}
@@ -1074,4 +1074,133 @@ body.workspace-mode .problem-editor-splitter span{width:2px;height:34px}
  body.workspace-mode .workspace-meta .pill{display:none}
  body.workspace-mode .workspace-head .run-btn,body.workspace-mode .workspace-head .submit-btn{padding:4px 5px}
  body.workspace-mode .problem-tab{padding:0 5px!important;font-size:9px}
+}
+
+/* Persistent light / dark application theme (Monaco editor surface remains unchanged) */
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --page:#0b1220;--surface:#111a29;--surface-soft:#152033;--surface-muted:#1c293d;
+ --line:#2b3a50;--line-strong:#40536d;--text:#e5edf7;--text-soft:#c7d2e2;
+ --muted:#9aaac0;--muted-light:#71839d;--primary:#78aaff;--primary-dark:#548fe9;
+ --primary-soft:#152d51;--success:#4ade80;--success-soft:#0d2b20;
+ --danger:#f87171;--danger-soft:#351b22;--warning:#fbbf24;--warning-soft:#352a15;
+ --shadow:0 1px 3px rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.18);
+}
+html[data-theme="dark"],html[data-theme="dark"] body{background:var(--page);color:var(--text)}
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .topbar{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .user-mini b,
+html[data-theme="dark"] .crumb b{color:var(--text)}
+html[data-theme="dark"] .side-note,
+html[data-theme="dark"] .user-mini small{color:var(--muted)}
+html[data-theme="dark"] .nav-item{color:var(--text-soft)}
+html[data-theme="dark"] .nav-item.active{background:#172b49;border-color:#254775;color:#9dc2ff}
+html[data-theme="dark"] .hero{
+ border-color:#263e60;
+ background:radial-gradient(circle at 92% 16%,rgba(50,91,150,.32),transparent 28%),linear-gradient(115deg,#111a29 0%,#142238 58%,#152943 100%);
+}
+html[data-theme="dark"] .hero h1,
+html[data-theme="dark"] .hero-stat strong,
+html[data-theme="dark"] .section-head h2{color:var(--text)}
+html[data-theme="dark"] .hero p,
+html[data-theme="dark"] .hero-stat span{color:var(--muted)}
+html[data-theme="dark"] .hero-stat{background:rgba(15,25,42,.82);border-color:#2c405c}
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .topic-card,
+html[data-theme="dark"] .library-empty,
+html[data-theme="dark"] .submission-toolbar,
+html[data-theme="dark"] .submission-card,
+html[data-theme="dark"] .leader-table,
+html[data-theme="dark"] .empty-state{
+ background:var(--surface);border-color:var(--line);color:var(--text);
+}
+html[data-theme="dark"] .stat-card small,
+html[data-theme="dark"] .stat-sub,
+html[data-theme="dark"] .rank-stat-hint,
+html[data-theme="dark"] .library-helper,
+html[data-theme="dark"] .library-summary,
+html[data-theme="dark"] .library-tip{color:var(--muted)}
+html[data-theme="dark"] .search-control,
+html[data-theme="dark"] .filters select{
+ background:#111b2b;border-color:var(--line);color:var(--text);
+}
+html[data-theme="dark"] .search-control input{color:var(--text)}
+html[data-theme="dark"] .search-control input::placeholder{color:#8292a8}
+html[data-theme="dark"] .search-control kbd,
+html[data-theme="dark"] .library-tip kbd{background:#1c2a3e;border-color:#35455d;color:#a9b8ca}
+html[data-theme="dark"] .search-clear{background:#25364e;color:#d3deeb}
+html[data-theme="dark"] .topic-head,
+html[data-theme="dark"] .topic-problems{border-color:var(--line)}
+html[data-theme="dark"] .topic-name,
+html[data-theme="dark"] .problem-row-title b{color:var(--text)}
+html[data-theme="dark"] .topic-heading-copy small,
+html[data-theme="dark"] .problem-row-title small{color:var(--muted-light)}
+html[data-theme="dark"] .topic-progress{background:#29384d}
+html[data-theme="dark"] .problem-row{background:var(--surface);border-color:#263449;color:var(--text)}
+html[data-theme="dark"] .problem-row:hover{background:#17263b}
+html[data-theme="dark"] .problem-index{background:#1b2a3e;color:#a9bbd0}
+html[data-theme="dark"] .page-hero h1{color:var(--text)}
+html[data-theme="dark"] .page-hero p,
+html[data-theme="dark"] .submission-retention-note{color:var(--muted)}
+html[data-theme="dark"] .submission-card-top,
+html[data-theme="dark"] .submission-meta{border-color:var(--line)}
+html[data-theme="dark"] .submission-question b{color:var(--text)}
+html[data-theme="dark"] .submission-question small{color:var(--muted)}
+html[data-theme="dark"] .submission-code pre{background:#0b1220;color:#dbeafe;border-color:var(--line)}
+html[data-theme="dark"] .leader-row{border-color:var(--line);color:var(--text)}
+html[data-theme="dark"] .leader-head{background:#1a2739;color:#b8c7d9}
+html[data-theme="dark"] .leader-row:not(.leader-head):hover{background:#18263a}
+html[data-theme="dark"] .modal{background:rgba(1,5,12,.72)}
+html[data-theme="dark"] .modal-card{background:var(--surface);border-color:var(--line);color:var(--text)}
+html[data-theme="dark"] .modal-card p,
+html[data-theme="dark"] .profile-image-actions small{color:var(--muted)}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea{color-scheme:dark}
+.theme-toggle{
+ display:grid;place-items:center;width:34px;height:34px;flex:none;
+ border:1px solid var(--line);border-radius:9px;background:var(--surface);
+ color:var(--text-soft);font-size:17px;line-height:1;
+ transition:background .15s,border-color .15s,transform .15s;
+}
+.theme-toggle:hover{background:var(--surface-muted);border-color:var(--line-strong);transform:translateY(-1px)}
+.workspace-theme-toggle{margin-left:2px;width:28px;height:28px;border-radius:7px;font-size:14px}
+.page-back-link{
+ display:inline-flex;align-items:center;gap:7px;margin:0 0 19px;padding:8px 11px;
+ border:1px solid var(--line);border-radius:8px;background:var(--surface);
+ color:var(--text-soft);font-size:12px;font-weight:650;
+}
+.page-back-link:hover{border-color:var(--line-strong);color:var(--primary)}
+.question-submissions-hero{padding-top:34px}
+html[data-theme="dark"] .page-back-link{background:var(--surface);border-color:var(--line);color:var(--text-soft)}
+/* The question pane follows the selected theme; the Monaco editor and its controls remain untouched. */
+html[data-theme="dark"] body.workspace-mode{background:#0b1220;color:#e5edf7}
+html[data-theme="dark"] body.workspace-mode .workspace-head,
+html[data-theme="dark"] body.workspace-mode .problem-panel,
+html[data-theme="dark"] body.workspace-mode .problem-tabs,
+html[data-theme="dark"] body.workspace-mode .problem-panel-content,
+html[data-theme="dark"] body.workspace-mode .problem-description-view{
+ background:#0f1929;border-color:#26364d;color:#e5edf7;
+}
+html[data-theme="dark"] body.workspace-mode .workspace-head{border-bottom-color:#26364d}
+html[data-theme="dark"] body.workspace-mode .back-btn,
+html[data-theme="dark"] body.workspace-mode .problem-tab{color:#b7c5d8}
+html[data-theme="dark"] body.workspace-mode .problem-title h2{color:#f1f5f9}
+html[data-theme="dark"] body.workspace-mode .problem-copy{color:#d0d9e6}
+html[data-theme="dark"] body.workspace-mode .problem-tab.active{color:#9cc2ff}
+html[data-theme="dark"] body.workspace-mode .problem-tab.active:after{background:#60a5fa}
+html[data-theme="dark"] body.workspace-mode .problem-tab:hover{background:#17253a}
+html[data-theme="dark"] body.workspace-mode .study-panel{
+ background:#0f1929;border-color:#26364d;color:#d0d9e6;
+}
+html[data-theme="dark"] body.workspace-mode .study-panel .study-panel-head{border-color:#2b3b51}
+html[data-theme="dark"] body.workspace-mode .study-panel .study-panel-head b{color:#f1f5f9}
+html[data-theme="dark"] body.workspace-mode .study-panel .study-hint{color:#d5deea}
+html[data-theme="dark"] body.workspace-mode .study-panel .study-meta span{background:#17253a;border-color:#2c3d55;color:#cbd5e1}
+html[data-theme="dark"] body.workspace-mode .problem-editor-splitter{background:#1a2a40}
+html[data-theme="dark"] body.workspace-mode .problem-editor-splitter:hover{background:#263b58}
+@media(max-width:680px){
+ html[data-theme="dark"] .sidebar{background:rgba(17,26,41,.97);border-top-color:#2b3a50}
+ html[data-theme="dark"] .sidebar .nav-item.active{background:#1a3153}
 }

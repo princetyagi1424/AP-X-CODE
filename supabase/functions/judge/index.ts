@@ -303,10 +303,13 @@ Deno.serve(async (req: Request) => {
     if (!claims.sub || !email || claims.email_verified !== true || claims.firebase?.sign_in_provider !== "google.com") {
       return reply(req, { error: "A verified Google sign-in is required." }, 403);
     }
+    const questionId = Number(body.questionId);
     const offset = Number(body.offset ?? 0);
     const limit = Number(body.limit ?? 25);
-    if (!Number.isInteger(offset) || offset < 0 || offset > 10000 || !Number.isInteger(limit) || limit < 1 || limit > 25) {
-      return reply(req, { error: "Invalid submission history page." }, 400);
+    if (!Number.isInteger(questionId) || questionId < 1 || questionId > 34 ||
+        !Number.isInteger(offset) || offset < 0 || offset > 10000 ||
+        !Number.isInteger(limit) || limit < 1 || limit > 25) {
+      return reply(req, { error: "Invalid question submission history request." }, 400);
     }
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const account = await resolveSupabaseUser(admin, claims);
@@ -314,12 +317,14 @@ Deno.serve(async (req: Request) => {
     const { data, error } = await admin.from("submission_history")
       .select("id,question_id,language,source_code,verdict,passed_tests,total_tests,created_at")
       .eq("user_id", account.userId)
+      .eq("question_id", questionId)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .range(offset, offset + limit - 1);
-    if (error) return reply(req, { error: "Could not load your submission history." }, 500);
+    if (error) return reply(req, { error: "Could not load this question's submission history." }, 500);
     const rows = data || [];
     return reply(req, {
+      questionId,
       submissions: rows,
       offset,
       limit,
