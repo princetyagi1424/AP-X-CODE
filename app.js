@@ -56,7 +56,7 @@ function setEditorFontSize(nextSize){
  updateEditorFontSizeControls();
 }
 
-const WORKSPACE_LAYOUT_KEY="apx-workspace-layout-v1";
+const WORKSPACE_LAYOUT_KEY="apx-workspace-layout-v2";
 function readWorkspaceLayout(){
  try{
   const saved=JSON.parse(localStorage.getItem(WORKSPACE_LAYOUT_KEY)||"{}");
