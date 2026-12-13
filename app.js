@@ -62,42 +62,38 @@ function renderTestRows(result=null,mode="idle"){
  }
  $("#testRows").innerHTML=rows+`<div class="test-row hidden-tests"><span>Hidden tests (7)</span><b class="case-status ${hiddenClass}">${hiddenText}</b></div>`;
 }
+function draftKey(id=current?.id,language=$("#languageSelect")?.value||"java"){return id?`apx-draft-${id`-${language`:null}
+function saveCurrentDraft(){if(!current||!editor)return;try{localStorage.setItem(draftKey(),editor.getValue())}catch(error){console.warn("Draft storage unavailable:",error)}}
+function restoreCurrentDraft(){
+ if(!current||!editor)return;
+ let draft=null;
+ try{draft=localStorage.getItem(draftKey())}catch{}
+ editor.setValue(draft??templates[$("#languageSelect").value]);
+}
 async function openQuestion(id){
+ if(current&&editor)saveCurrentDraft();
  await problemBankReady;
  current=questions.find(q=>q.id===id);
+ if(!current)return;
  const spec=problemBank.find(q=>q.id===id);
  $("#problemTopic").textContent=current.topic.toUpperCase();
  $("#problemDifficulty").textContent=current.difficulty;
  $("#problemDifficulty").className="difficulty "+current.difficulty.toLowerCase();
  $("#problemNumber").textContent=String(id).padStart(2,"0");
  $("#problemName").textContent=current.title;
- const sampleList=(spec?.samples||[{input:spec?.exampleInput||"",output:spec?.exampleOutput||""}]);
- const samplesHtml=sampleList.map((sample,i)=>`<article class="sample-card">
-   <div class="sample-card-head"><b>Example ${i+1}</b><span>Visible sample</span></div>
-   <div class="sample-io">
-    <div><label>Input</label><pre>${escapeHtml(sample.input)}</pre></div>
-    <div><label>Output</label><pre>${escapeHtml(sample.output)}</pre></div>
-   </div>
-  </article>`).join("");
- const statementHtml=spec?`<section class="statement-block">
-  <h3>Problem statement</h3><p>${escapeHtml(spec.statement)}</p>
-  <div class="statement-formats">
-   <div class="format-card"><b>Input format</b><span>${escapeHtml(spec.inputFormat)}</span></div>
-   <div class="format-card"><b>Output format</b><span>${escapeHtml(spec.outputFormat)}</span></div>
-  </div>
- </section>
- <section class="samples-section">
-  <div class="samples-heading"><h3>Examples</h3><span>All 3 visible test cases</span></div>
-  <div class="sample-list">${samplesHtml}</div>
- </section>
- ${spec.referenceUrl?'<p class="reference-source">Related problem: <a href="'+escapeHtml(spec.referenceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(spec.referenceTitle||"Open reference")+' ↗</a></p>':""}
- <p class="problem-note">Run checks these 3 examples. Submit checks all 10 test cases, including 7 hidden cases.</p>`:'<p>Problem specification unavailable.</p>';
- $("#description").innerHTML=statementHtml;
- renderTestRows();
+ if(problemBankError||!spec){
+  $("#description").innerHTML='<div class="problem-load-error" role="alert"><b>Question details could not be loaded.</b><p>'+escapeHtml(problemBankError?.message||"Problem data is unavailable.")+'</p><button type="button" onclick="location.reload()">Reload page</button></div>';
+  $("#testRows").innerHTML="";
+ }else{
+  const sampleList=Array.isArray(spec.samples)?spec.samples:[];
+  const samplesHtml=sampleList.map((sample,i)=>`<article class="sample-card"><div class="sample-card-head"><b>Example ${i+1`</b><span>Visible sample</span></div><div class="sample-io"><div><label>Input</label><pre>${escapeHtml(sample.input)`</pre></div><div><label>Output</label><pre>${escapeHtml(sample.output)`</pre></div></div></article>`).join("");
+  $("#description").innerHTML=`<section class="statement-block"><h3>Problem statement</h3><p>${escapeHtml(spec.statement)`</p><div class="statement-formats"><div class="format-card"><b>Input format</b><span>${escapeHtml(spec.inputFormat)`</span></div><div class="format-card"><b>Output format</b><span>${escapeHtml(spec.outputFormat)`</span></div></div></section><section class="samples-section"><div class="samples-heading"><h3>Examples</h3><span>All 3 visible test cases</span></div><div class="sample-list">${samplesHtml`</div></section>${spec.referenceUrl?'<p class="reference-source">Related problem: <a href="'+escapeHtml(spec.referenceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(spec.referenceTitle||"Open reference")+' ↗</a></p>':""`<p class="problem-note">These standalone input/output conventions are authored for AP X CODE. Run checks the 3 visible examples; Submit checks all 10 cases.</p>`;
+  renderTestRows();
+ }
  $("#output").textContent="Run your code to evaluate all 3 visible sample cases.";
  $("#runStatus").textContent="IDLE";
  $("#editorStatus").textContent="Ready";
- if(editor)editor.setValue(templates[$("#languageSelect").value]);
+ if(editor)restoreCurrentDraft();
  showView("workspace");
  if(editor)setTimeout(()=>editor.layout(),80);
 }
