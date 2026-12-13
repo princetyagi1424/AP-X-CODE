@@ -41,7 +41,7 @@ async function openQuestion(id){
  $("#problemDifficulty").className="difficulty "+current.difficulty.toLowerCase();
  $("#problemNumber").textContent=String(id).padStart(2,"0");
  $("#problemName").textContent=current.title;
- $("#description").innerHTML=spec?'<p>'+escapeHtml(spec.statement)+'</p><p><b>Input:</b> '+escapeHtml(spec.inputFormat)+'</p><p><b>Output:</b> '+escapeHtml(spec.outputFormat)+'</p><p><b>Note:</b> These standalone I/O conventions are authored for AP X CODE because the supplied university PDF lists titles only.</p>':'<p>Problem specification unavailable.</p>';
+ $("#description").innerHTML=spec?'<p>'+escapeHtml(spec.statement)+'</p><p><b>Input:</b> '+escapeHtml(spec.inputFormat)+'</p><p><b>Output:</b> '+escapeHtml(spec.outputFormat)+'</p><p><b>Note:</b> These standalone I/O conventions are authored for AP X CODE because the supplied university PDF lists titles only.</p>'+(spec.referenceUrl?'<p class="reference-source">Related problem: <a href="'+escapeHtml(spec.referenceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(spec.referenceTitle||"Open reference")+' ↗</a></p>':''):'<p>Problem specification unavailable.</p>';
  const samples=spec?.samples||[{input:spec?.exampleInput||"",output:spec?.exampleOutput||""}];
  $("#examples").innerHTML=samples.map((sample,i)=>'<div class="example"><b>Example '+(i+1)+' Input</b><pre>'+escapeHtml(sample.input)+'</pre><b>Expected Output</b><pre>'+escapeHtml(sample.output)+'</pre></div>').join("");
  renderTestRows();
