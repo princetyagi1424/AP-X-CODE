@@ -43,19 +43,56 @@ grant select, update on public.profiles to authenticated;
 grant select, insert on public.submissions to authenticated;
 -- Accepted verdicts must be written only by a trusted server-side judge. Never expose service-role credentials in the browser.
 
--- Public leaderboard aggregate. SECURITY DEFINER exposes only aggregate counts, never other users' submissions.
-create or replace function public.leaderboard_rows()
-returns table(display_name text, solved_count integer, points integer)
-language sql security definer set search_path = public stable
+-- Public aggregate-only leaderboard. No user can write stats directly.
+create table if not exists public.leaderboard_stats (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default 'Coder',
+  solved_count integer not null default 0 check (solved_count >= 0),
+  updated_at timestamptz not null default now()
+);
+alter table public.leaderboard_stats enable row level security;
+drop policy if exists "Leaderboard stats are public" on public.leaderboard_stats;
+create policy "Leaderboard stats are public" on public.leaderboard_stats for select to anon, authenticated using (true);
+revoke all on public.leaderboard_stats from anon, authenticated;
+grant select on public.leaderboard_stats to anon, authenticated;
+
+create or replace function public.refresh_leaderboard_user(p_user_id uuid)
+returns void language plpgsql security definer set search_path = public
 as $$
-  select coalesce(p.display_name, 'Coder')::text,
-         count(distinct s.question_id)::integer,
-         (count(distinct s.question_id) * 100)::integer
-  from public.profiles p
-  left join public.submissions s on s.user_id = p.id and s.status = 'accepted'
-  group by p.id, p.display_name
-  order by count(distinct s.question_id) desc, p.display_name asc
-  limit 100;
-$$;
-revoke all on function public.leaderboard_rows() from public;
-grant execute on function public.leaderboard_rows() to anon, authenticated;
+declare n text; c integer;
+begin
+  select coalesce(display_name,'Coder') into n from public.profiles where id=p_user_id;
+  select count(distinct question_id)::integer into c from public.submissions where user_id=p_user_id and status='accepted';
+  insert into public.leaderboard_stats(user_id,display_name,solved_count,updated_at)
+  values(p_user_id,coalesce(n,'Coder'),coalesce(c,0),now())
+  on conflict(user_id) do update set display_name=excluded.display_name, solved_count=excluded.solved_count, updated_at=now();
+end; $$;
+revoke all on function public.refresh_leaderboard_user(uuid) from public, anon, authenticated;
+
+create or replace function public.on_accepted_submission_refresh()
+returns trigger language plpgsql security definer set search_path = public
+as $$ begin
+  if new.status='accepted' then perform public.refresh_leaderboard_user(new.user_id); end if;
+  return new;
+end; $$;
+revoke all on function public.on_accepted_submission_refresh() from public, anon, authenticated;
+drop trigger if exists submissions_refresh_leaderboard on public.submissions;
+create trigger submissions_refresh_leaderboard after insert or update of status on public.submissions
+for each row execute function public.on_accepted_submission_refresh();
+
+create or replace function public.on_profile_refresh_leaderboard()
+returns trigger language plpgsql security definer set search_path = public
+as $$ begin
+  perform public.refresh_leaderboard_user(new.id);
+  return new;
+end; $$;
+revoke all on function public.on_profile_refresh_leaderboard() from public, anon, authenticated;
+drop trigger if exists profiles_refresh_leaderboard on public.profiles;
+create trigger profiles_refresh_leaderboard after insert or update of display_name on public.profiles
+for each row execute function public.on_profile_refresh_leaderboard();
+
+insert into public.leaderboard_stats(user_id,display_name,solved_count)
+select p.id,coalesce(p.display_name,'Coder'),count(distinct s.question_id)::integer
+from public.profiles p left join public.submissions s on s.user_id=p.id and s.status='accepted'
+group by p.id,p.display_name
+on conflict(user_id) do update set display_name=excluded.display_name,solved_count=excluded.solved_count,updated_at=now();
