@@ -523,3 +523,62 @@ html,body{font-size:16px}
  .workspace-mode .problem-title h2{font-size:19px}
  .workspace-mode .problem-copy{font-size:14px}
 }
+
+
+/* Learner-first problem discovery */
+.library-helper{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+.library-summary{margin:-5px 0 14px;color:var(--muted);font-size:12px;font-weight:600}
+.filters{flex-wrap:wrap;align-items:center}
+.filters input{min-width:190px}
+.filters select{min-width:145px}
+.problem-row .solved-tag{white-space:nowrap}
+.problem-row .problem-difficulty{justify-self:end}
+.problem-row b{line-height:1.4}
+#topicList{min-width:0}
+#topicList .empty-state p{margin:7px 0 13px;line-height:1.55}
+
+/* LeetCode-style testcase and result tabs */
+.workspace-mode .output-panel{display:flex;flex-direction:column;min-height:0}
+.output-head{min-height:44px;flex:0 0 44px;gap:12px;padding:5px 12px;border-bottom:1px solid var(--line)}
+.output-tabs{height:100%;display:flex;align-items:stretch;gap:5px;min-width:0}
+.output-tab{position:relative;border:0;border-radius:6px 6px 0 0;padding:0 13px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.output-tab:hover{background:var(--surface-soft);color:var(--text)}
+.output-tab.active{background:var(--primary-soft);color:var(--primary)}
+.output-tab.active:after{content:"";position:absolute;bottom:0;left:12px;right:12px;height:2px;border-radius:2px;background:var(--primary)}
+.output-content{flex:1;min-height:0;overflow:hidden;position:relative}
+.custom-testcase-panel{height:100%;min-height:0;display:flex;flex-direction:column;gap:8px;padding:9px 12px 10px}
+.custom-testcase-toolbar,.custom-testcase-tools,.custom-testcase-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.custom-testcase-toolbar label{font-size:12px;font-weight:700;color:var(--text-soft)}
+.custom-testcase-tools select{max-width:150px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;padding:5px 8px;color:var(--text-soft);font-size:11px}
+.clear-input-btn{border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);padding:5px 8px;font-size:11px;font-weight:600}
+.clear-input-btn:hover{color:var(--danger);border-color:#fecaca}
+#customInput{width:100%;flex:1;min-height:48px;max-height:150px;resize:vertical;border:1px solid var(--line-strong);border-radius:7px;background:#fbfdff;color:var(--text);padding:9px 11px;font:12px/1.55 "JetBrains Mono","DM Mono",monospace;white-space:pre;overflow:auto;outline:none}
+#customInput:focus{border-color:#93c5fd;box-shadow:0 0 0 3px #dbeafe}
+#customInput::placeholder{color:#94a3b8;white-space:normal;font:11px/1.5 Inter,system-ui,sans-serif}
+.custom-testcase-actions>span{min-width:0;color:var(--muted);font-size:10px;line-height:1.35}
+.run-custom-btn{flex:none;border:1px solid #bfdbfe;border-radius:7px;background:var(--primary-soft);color:var(--primary);padding:7px 11px;font-size:11px;font-weight:800}
+.run-custom-btn:hover{background:#dbeafe}
+.run-custom-btn:disabled{opacity:.55;cursor:wait}
+.workspace-mode #output{width:100%;height:100%;margin:0;padding:10px 13px 13px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.workspace-mode #output.hidden{display:none!important}
+.output-tab:focus-visible,.run-custom-btn:focus-visible,.clear-input-btn:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+@media(max-width:680px){
+ .filters{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .filters input{grid-column:1/-1;width:100%;min-width:0}
+ .filters select{min-width:0;width:100%;font-size:12px}
+ .library-summary{font-size:11px;margin:-5px 0 12px}
+ .output-head{min-height:40px;flex-basis:40px;padding:4px 8px}
+ .output-tab{padding:0 9px;font-size:11px}
+ .custom-testcase-panel{padding:7px 9px 8px;gap:6px}
+ .custom-testcase-toolbar label{font-size:11px}
+ .custom-testcase-tools select{max-width:120px;font-size:10px}
+ #customInput{font-size:12px;min-height:42px;padding:7px 9px}
+ .custom-testcase-actions>span{font-size:9px}
+ .run-custom-btn{font-size:10px;padding:7px 9px}
+}
+@media(max-width:390px){
+ .filters{grid-template-columns:1fr}
+ .filters input{grid-column:1}
+ .custom-testcase-actions{align-items:flex-start}
+ .custom-testcase-actions>span{max-width:58%}
+}
