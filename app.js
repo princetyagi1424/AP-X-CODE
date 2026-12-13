@@ -393,7 +393,7 @@ function setEditorValue(value){
  }finally{suspendDraftSave=false}
  flushCurrentDraft();
 }
-function restoreCurrentDraft(){function restoreCurrentDraft(){
+function restoreCurrentDraft(){
  if(!current||!editor)return;
  const nextKey=editorModelKey(current.id,editorLanguage);
  if(activeEditorModelKey===nextKey&&editor.getModel())return;
