@@ -29,6 +29,32 @@ let current=null,editor=null,client=null,session=null,firebaseAuth=null;
 let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false;
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
+const DEFAULT_EDITOR_FONT_SIZE=16;
+const MIN_EDITOR_FONT_SIZE=12;
+const MAX_EDITOR_FONT_SIZE=24;
+function readEditorFontSize(){
+ try{
+  const saved=Number(localStorage.getItem("apx-editor-font-size"));
+  if(Number.isFinite(saved)&&saved>=MIN_EDITOR_FONT_SIZE&&saved<=MAX_EDITOR_FONT_SIZE)return Math.round(saved);
+ }catch(error){console.warn("Editor preference storage unavailable:",error)}
+ return DEFAULT_EDITOR_FONT_SIZE;
+}
+let editorFontSize=readEditorFontSize();
+function updateEditorFontSizeControls(){
+ const value=$("#editorFontSizeValue"),decrease=$("#decreaseEditorFont"),increase=$("#increaseEditorFont");
+ if(value)value.textContent=editorFontSize+" px";
+ if(decrease)decrease.disabled=editorFontSize<=MIN_EDITOR_FONT_SIZE;
+ if(increase)increase.disabled=editorFontSize>=MAX_EDITOR_FONT_SIZE;
+}
+function setEditorFontSize(nextSize){
+ const size=Math.max(MIN_EDITOR_FONT_SIZE,Math.min(MAX_EDITOR_FONT_SIZE,Math.round(Number(nextSize)||DEFAULT_EDITOR_FONT_SIZE)));
+ editorFontSize=size;
+ try{localStorage.setItem("apx-editor-font-size",String(size))}
+ catch(error){console.warn("Could not save editor font size:",error)}
+ if(editor)editor.updateOptions({fontSize:size,lineHeight:Math.round(size*1.55)});
+ updateEditorFontSizeControls();
+}
+
 function renderProblems(){
  const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
  if(!searchEl||!difficultyEl||!list)return;
@@ -570,8 +596,8 @@ function initializeEditor(){
     model:initialModel,
     theme:"vs",
     automaticLayout:true,
-    fontSize:16,
-    lineHeight:25,
+    fontSize:editorFontSize,
+    lineHeight:Math.round(editorFontSize*1.55),
     fontFamily:"JetBrains Mono",
     minimap:{enabled:false},
     scrollBeyondLastLine:false,
@@ -616,6 +642,7 @@ function initializeEditor(){
    window.addEventListener("pagehide",flushCurrentDraft);
    if(current)restoreCurrentDraft();
    $("#runBtn").disabled=false;$("#submitBtn").disabled=false;
+   updateEditorFontSizeControls();
    setTimeout(()=>editor?.layout(),80);
   }catch(error){console.error("Editor initialization failed:",error);showEditorError(error.message||"Editor initialization failed.")}
  },error=>{console.error("Monaco loader failed:",error);showEditorError("The editor service is unreachable. Check your connection and retry.")});
@@ -665,6 +692,9 @@ $("#languageSelect").onchange=()=>{
  if(editor&&current)restoreCurrentDraft();
  if(activeStudyPanel==="solution")renderStudyPanel();
 };
+$("#decreaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize-1);
+$("#increaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize+1);
+updateEditorFontSizeControls();
 $("#resetCode").onclick=()=>{if(editor){setEditorValue(templates[editorLanguage]);saveCurrentDraft()}};
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
