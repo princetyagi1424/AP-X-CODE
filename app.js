@@ -25,7 +25,7 @@ function persistSolved(){
  try{localStorage.setItem("apx-solved-"+session.uid,JSON.stringify([...solved]))}
  catch(error){console.warn("Local progress storage unavailable:",error)}
 }
-let current=null,editor=null,client=null,session=null,firebaseAuth=null;
+let current=null,editor=null,client=null,session=null,firebaseAuth=null,editorQuestionLoading=false;
 let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false;
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false;
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
@@ -312,6 +312,13 @@ function baseCaseEditableOffsets(code,language){
 }
 let acceptedEditorValue="",restoringLockedEdit=false,baseCaseDecorations=[];
 function isBaseCaseEditor(){return Boolean(current&&BASE_CASE_QUESTION_IDS.has(current.id))}
+function updateJudgeActionAvailability(){
+ const hasQuestion=Boolean(current&&problemBank.some(problem=>problem.id===current.id));
+ const baseCaseReady=Boolean(!isBaseCaseEditor()||baseCaseTemplateFor(current.id,editorLanguage));
+ const available=Boolean(editor&&!editorQuestionLoading&&hasQuestion&&baseCaseReady&&!judgeRequestActive);
+ for(const id of ["runBtn","submitBtn","runCustomBtn"]){const button=$("#"+id);if(button)button.disabled=!available}
+ return available;
+}
 function updateBaseCaseEditorUI(){
  const hint=$("#editorModeHint"),enabled=isBaseCaseEditor();
  if(hint){const ready=Boolean(enabled&&baseCaseTemplateFor(current.id,editorLanguage));hint.textContent=enabled?(ready?"BASE CASE ONLY":"TEMPLATE NOT LOADED · REFRESH"):"Write your solution";hint.classList.toggle("base-case-mode",ready);hint.classList.toggle("base-case-error",enabled&&!ready)}
@@ -351,7 +358,12 @@ function restoreRejectedEditorEdit(model,changedValue){
  restoringLockedEdit=true;
  try{
   const start=model.getPositionAt(prefix),end=model.getPositionAt(changedEnd);
-  model.applyEdits([{range:new window.monaco.Range(start.lineNumber,start.column,end.lineNumber,end.column),text:restoredText,forceMoveMarkers:true}]);
+  const rollbackEdit={range:new window.monaco.Range(start.lineNumber,start.column,end.lineNumber,end.column),text:restoredText,forceMoveMarkers:true};
+  const applied=editor?.executeEdits("ap-x-code-base-case-guard",[rollbackEdit]);
+  if(!applied){
+   console.error("Monaco could not apply the Base Case rollback through its undo stack; using the recovery fallback.");
+   model.applyEdits([rollbackEdit]);
+  }
  }finally{
   restoringLockedEdit=false;
  }
@@ -523,6 +535,13 @@ async function openQuestion(id){
   flushCurrentDraft();
   if(activeEditorModelKey)editorViewStates.set(activeEditorModelKey,editor.saveViewState());
  }
+ editorQuestionLoading=true;
+ if(editor)editor.updateOptions({readOnly:true});
+ $("#languageSelect").disabled=true;
+ $("#resetCode").disabled=true;
+ $("#customInput").disabled=true;
+ $("#sampleInputSelect").disabled=true;
+ $("#clearCustomInput").disabled=true;
  current=nextQuestion;
  activeStudyPanel=null;
  $("#hintToggle")?.setAttribute("aria-pressed","false");
@@ -548,6 +567,8 @@ async function openQuestion(id){
  if(revision!==openQuestionRevision||current?.id!==id)return;
  const spec=problemBank.find(q=>q.id===id);
  if(problemBankError||!spec){
+  editorQuestionLoading=false;
+  updateJudgeActionAvailability();
   $("#description").innerHTML='<div class="problem-load-error" role="alert"><b>Question details could not be loaded.</b><p>'+escapeHtml(problemBankError?.message||"Problem data is unavailable.")+'</p><button type="button" onclick="location.reload()">Reload page</button></div>';
   $("#testRows").innerHTML="";
   $("#runStatus").textContent="UNAVAILABLE";
@@ -564,10 +585,14 @@ async function openQuestion(id){
  $("#editorStatus").textContent="Ready";
  if(editor)restoreCurrentDraft();
  if(isBaseCaseEditor())$("#editorStatus").textContent=baseCaseTemplateFor(current.id,editorLanguage)?"Only Base Case is editable":"Base Case template unavailable";
- const canRun=Boolean(editor&&baseCaseTemplateFor(current.id,editorLanguage)||editor&&!isBaseCaseEditor());
- $("#runBtn").disabled=!canRun||judgeRequestActive;
- $("#submitBtn").disabled=!canRun||judgeRequestActive;
- $("#runCustomBtn").disabled=!canRun||judgeRequestActive;
+ if(editor)editor.updateOptions({readOnly:false});
+ editorQuestionLoading=false;
+ $("#languageSelect").disabled=false;
+ $("#resetCode").disabled=false;
+ $("#customInput").disabled=false;
+ $("#sampleInputSelect").disabled=false;
+ $("#clearCustomInput").disabled=false;
+ updateJudgeActionAvailability();
  if(editor)setTimeout(()=>editor.layout(),80);
 }
 
@@ -682,10 +707,7 @@ async function runCode(submit=false,customInput=null){
   }
  }finally{
   judgeRequestActive=false;
-  const canRun=Boolean(editor&&current&&problemBank.some(problem=>problem.id===current.id)&&(!isBaseCaseEditor()||baseCaseTemplateFor(current.id,editorLanguage)));
-  runBtn.disabled=!canRun;
-  submitBtn.disabled=!canRun;
-  if(customBtn)customBtn.disabled=!canRun;
+  updateJudgeActionAvailability();
  }
 }
 
@@ -1047,7 +1069,7 @@ async function saveProfile(){
 function showEditorError(message){
  const container=$("#editor");
  container.innerHTML='<div class="editor-load-error" role="alert"><b>Code editor could not load</b><span>'+escapeHtml(message)+'</span><button type="button" id="retryEditor">Retry editor</button></div>';
- $("#runBtn").disabled=true;$("#submitBtn").disabled=true;
+ $("#runBtn").disabled=true;$("#submitBtn").disabled=true;$("#runCustomBtn").disabled=true;
  const retry=$("#retryEditor");
  if(retry)retry.onclick=()=>{container.innerHTML="";initializeEditor()};
 }
@@ -1115,8 +1137,9 @@ function initializeEditor(){
    editor.onDidBlurEditorText(()=>{document.body.classList.remove("code-editor-focused");flushCurrentDraft()});
    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushCurrentDraft()});
    window.addEventListener("pagehide",flushCurrentDraft);
-   if(current)restoreCurrentDraft();
-   $("#runBtn").disabled=false;$("#submitBtn").disabled=false;
+   if(current&&!editorQuestionLoading)restoreCurrentDraft();
+   if(editorQuestionLoading)editor.updateOptions({readOnly:true});
+   updateJudgeActionAvailability();
    updateEditorFontSizeControls();
    setTimeout(()=>editor?.layout(),80);
   }catch(error){console.error("Editor initialization failed:",error);showEditorError(error.message||"Editor initialization failed.")}
@@ -1164,6 +1187,7 @@ $("#googleAuth").onclick=async()=>{
 $("#hintToggle").onclick=()=>setStudyPanel("hint");
 $("#solutionToggle").onclick=()=>setStudyPanel("solution");
 $("#languageSelect").onchange=()=>{
+ if(editorQuestionLoading)return;
  const nextLanguage=$("#languageSelect").value;
  if(!["java","python","c"].includes(nextLanguage))return;
  if(editor){
@@ -1173,6 +1197,7 @@ $("#languageSelect").onchange=()=>{
  editorLanguage=nextLanguage;
  if(editor&&current)restoreCurrentDraft();
  if(activeStudyPanel==="solution")renderStudyPanel();
+ updateJudgeActionAvailability();
 };
 $("#decreaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize-1);
 $("#increaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize+1);
@@ -1184,7 +1209,7 @@ $("#submitBtn").onclick=()=>runCode(true);
 document.addEventListener("keydown",event=>{
  const target=event.target;
  const editorHasFocus=Boolean(editor?.hasTextFocus?.())||Boolean(target?.closest?.("#editor"));
- if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&!editorHasFocus){event.preventDefault();runCode(false)}
+ if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&editorHasFocus&&!event.isComposing){event.preventDefault();event.stopPropagation();runCode(false);return}
  if(event.key==="Escape"&&!editorHasFocus){
   if(!$("#profileModal").classList.contains("hidden"))$("#profileModal").classList.add("hidden");
   else if(!$("#authModal").classList.contains("hidden"))modal("authModal",false);
