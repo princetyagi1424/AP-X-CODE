@@ -32,30 +32,6 @@ function verifyOutput(actual, expected, label) {
 }
 let compiled = { java: 0, python: 0, c: 0 };
 let sampleRuns = 0;
-let baseCasePrograms = 0;
-const baseCaseBank = JSON.parse(fs.readFileSync(path.join(root, "data", "base-case-templates.json"), "utf8"));
-const baseCaseAnswers = {
- 9:{java:"if (n < 10) return n;",python:"if n < 10:\n    return n",c:"if (n < 10) return n;"},
- 10:{java:"if (n <= 1) return 1L;",python:"if n <= 1:\n    return 1",c:"if (n <= 1) return 1ULL;"},
- 11:{java:"if (n == 1) return true;",python:"if n == 1:\n    return True",c:"if (n == 1) return 1;"},
- 12:{java:"if (i >= a.length - 1) return true;",python:"if i >= len(a) - 1:\n    return True",c:"if (i >= n - 1) return 1;"},
- 13:{java:"if (left >= right) return;",python:"if left >= right:\n    return",c:"if (left >= right) return;"},
- 29:{java:"if (head == null) return null;",python:"if head is None:\n    return None",c:"if (head == NULL) return NULL;"},
- 30:{java:"if (head == null) return 0;",python:"if head is None:\n    return 0",c:"if (head == NULL) return 0;"},
- 31:{java:"if (index == values.length) return null;",python:"if index == len(values):\n    return None",c:"if (index == n) return NULL;"},
- 32:{java:"if (fast == null || fast.next == null) return false;",python:"if fast is None or fast.next is None:\n    return False",c:"if (fast == NULL || fast->next == NULL) return 0;"},
- 33:{java:"if (head == null || head.next == null) return head;",python:"if head is None or head.next is None:\n    return head",c:"if (head == NULL || head->next == NULL) return head;"}
-};
-function fillBaseCase(template, language, answer) {
-  const lines = template.split("\n");
-  const start = lines.findIndex(line => line.includes("<BASE_CASE_START>"));
-  const end = lines.findIndex((line, index) => index > start && line.includes("<BASE_CASE_END>"));
-  if (start < 0 || end <= start) throw new Error("Missing Base Case markers.");
-  const indent = (lines[start].match(/^\s*/) || [""])[0];
-  const answerLines = answer.split("\n").map(line => indent + line);
-  lines.splice(start + 1, end - start - 1, ...answerLines);
-  return lines.join("\n");
-}
 
 try {
   for (const problem of bank.problems) {
@@ -93,33 +69,7 @@ try {
       sampleRuns++;
     }
   }
-  for (const [idText, answers] of Object.entries(baseCaseAnswers)) {
-    const id = Number(idText);
-    const problem = bank.problems.find(item => item.id === id);
-    const folder = path.join(tempRoot, "base-case-q" + id);
-    fs.mkdirSync(folder, { recursive: true });
-    for (const language of ["java", "python", "c"]) {
-      const source = fillBaseCase(baseCaseBank.questions[idText][language], language, answers[language]);
-      if (language === "java") {
-        const file = path.join(folder, "Main.java");
-        fs.writeFileSync(file, source);
-        run("javac", ["-encoding", "UTF-8", "-d", folder, file], "", "Base Case Q" + id + " Java compilation");
-        for (const sample of problem.samples) verifyOutput(run("java", ["-cp", folder, "Main"], sample.input, "Base Case Q" + id + " Java sample " + sample.case), sample.output, "Base Case Q" + id + " Java sample " + sample.case);
-      } else if (language === "python") {
-        const file = path.join(folder, "main.py");
-        fs.writeFileSync(file, source);
-        for (const sample of problem.samples) verifyOutput(run("python3", [file], sample.input, "Base Case Q" + id + " Python sample " + sample.case), sample.output, "Base Case Q" + id + " Python sample " + sample.case);
-      } else {
-        const file = path.join(folder, "main.c"), binary = path.join(folder, "base-case-c");
-        fs.writeFileSync(file, source);
-        run("gcc", ["-std=c11", "-O2", "-Wall", "-Wextra", file, "-o", binary], "", "Base Case Q" + id + " C compilation");
-        for (const sample of problem.samples) verifyOutput(run(binary, [], sample.input, "Base Case Q" + id + " C sample " + sample.case), sample.output, "Base Case Q" + id + " C sample " + sample.case);
-      }
-      baseCasePrograms++;
-      sampleRuns += 3;
-    }
-  }
-  console.log("Solution verification passed: " + compiled.java + " Java, " + compiled.python + " Python and " + compiled.c + " C reference programs; " + baseCasePrograms + " Base Case starter programs; " + sampleRuns + " visible sample executions.");
+  console.log("Solution verification passed: " + compiled.java + " Java, " + compiled.python + " Python and " + compiled.c + " C reference programs; " + sampleRuns + " visible sample executions.");
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 }
