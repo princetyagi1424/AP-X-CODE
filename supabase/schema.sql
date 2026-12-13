@@ -3,7 +3,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text,
   avatar_url text,
-  firebase_uid text unique,
+  firebase_uid text,
   created_at timestamptz not null default now()
 );
 alter table public.profiles add column if not exists firebase_uid text;
@@ -28,6 +28,7 @@ drop policy if exists "Profiles are publicly readable" on public.profiles;
 drop policy if exists "Users can update own profile" on public.profiles;
 drop policy if exists "Users can read own submissions" on public.submissions;
 drop policy if exists "Users can create own submissions" on public.submissions;
+drop policy if exists "Users can create own sample runs" on public.submissions;
 create policy "Users can read own submissions" on public.submissions
   for select to authenticated using ((select auth.uid()) = user_id);
 create policy "Users can create own sample runs" on public.submissions
