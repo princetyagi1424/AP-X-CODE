@@ -61,11 +61,11 @@ function readWorkspaceLayout(){
  try{
   const saved=JSON.parse(localStorage.getItem(WORKSPACE_LAYOUT_KEY)||"{}");
   return {
-   problemWidth:Number.isFinite(Number(saved.problemWidth))?Math.min(62,Math.max(28,Number(saved.problemWidth))):43,
+   problemWidth:Number.isFinite(Number(saved.problemWidth))?Math.min(62,Math.max(28,Number(saved.problemWidth))):38,
    problemMobileHeight:Number.isFinite(Number(saved.problemMobileHeight))?Math.min(.62,Math.max(.28,Number(saved.problemMobileHeight))):.42,
    testResultsHeight:Number.isFinite(Number(saved.testResultsHeight))?Math.min(520,Math.max(110,Number(saved.testResultsHeight))):null
   };
- }catch(error){console.warn("Workspace layout preference unavailable:",error);return {problemWidth:43,problemMobileHeight:.42,testResultsHeight:null}}
+ }catch(error){console.warn("Workspace layout preference unavailable:",error);return {problemWidth:38,problemMobileHeight:.42,testResultsHeight:null}}
 }
 const workspaceLayout=readWorkspaceLayout();
 function saveWorkspaceLayout(){
@@ -254,13 +254,21 @@ function setOutputTab(tab){
  $("#testcaseTab")?.setAttribute("aria-selected",String(testcase));
  $("#testResultTab")?.setAttribute("aria-selected",String(!testcase));
  $("#customTestcasePanel")?.classList.toggle("hidden",!testcase);
- $("#output")?.classList.toggle("hidden",testcase);
+ $("#testResultPanel")?.classList.toggle("hidden",testcase);
 }
 function customInputStorageKey(id){return "apx-custom-input-"+id}
+function activateSampleTab(key){
+ document.querySelectorAll("[data-sample-case]").forEach(button=>{
+  const active=button.dataset.sampleCase===String(key);
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-selected",String(active));
+ });
+}
 function saveCustomInputDraft(){
  if(!current)return;
  try{localStorage.setItem(customInputStorageKey(current.id),$("#customInput").value)}
  catch(error){console.warn("Custom input could not be saved locally:",error)}
+ if(document.activeElement===$("#customInput"))activateSampleTab("custom");
 }
 function restoreCustomInputDraft(){
  const input=$("#customInput"),sampleSelect=$("#sampleInputSelect");
@@ -268,7 +276,15 @@ function restoreCustomInputDraft(){
  let saved=null;
  try{saved=localStorage.getItem(customInputStorageKey(current.id))}
  catch(error){console.warn("Custom input storage unavailable:",error)}
- input.value=saved??"";
+ const spec=problemBank.find(problem=>problem.id===current.id);
+ if(saved===null){
+  input.value=String(spec?.samples?.[0]?.input??"");
+  activateSampleTab("1");
+ }else{
+  input.value=saved;
+  const matched=(spec?.samples||[]).findIndex(sample=>String(sample.input??"")===saved);
+  activateSampleTab(matched>=0?String(matched+1):"custom");
+ }
  if(sampleSelect)sampleSelect.value="";
 }
 function loadSelectedSampleInput(){
@@ -278,9 +294,23 @@ function loadSelectedSampleInput(){
  const sample=spec?.samples?.[sampleNumber-1];
  if(!sample)return;
  $("#customInput").value=String(sample.input??"");
- saveCustomInputDraft();
+ try{localStorage.setItem(customInputStorageKey(current.id),$("#customInput").value)}
+ catch(error){console.warn("Custom input could not be saved locally:",error)}
+ activateSampleTab(String(sampleNumber));
  $("#customInput").focus();
  $("#sampleInputSelect").value="";
+}
+function selectSampleTab(key){
+ if(key==="custom"){
+  $("#customInput").value="";
+  try{localStorage.setItem(customInputStorageKey(current.id),"")}
+  catch(error){console.warn("Custom input could not be saved locally:",error)}
+  activateSampleTab("custom");
+  $("#customInput").focus();
+  return;
+ }
+ const select=$("#sampleInputSelect");
+ if(select){select.value=String(key);loadSelectedSampleInput()}
 }
 
 function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"+id+"-"+language:null}
@@ -442,9 +472,13 @@ function renderStudyPanel(){
 }
 function setStudyPanel(kind){
  activeStudyPanel=activeStudyPanel===kind?null:kind;
- const hint=$("#hintToggle"),solution=$("#solutionToggle");
+ const hint=$("#hintToggle"),solution=$("#solutionToggle"),descriptionTab=$("#descriptionTab");
  hint?.setAttribute("aria-pressed",String(activeStudyPanel==="hint"));
  solution?.setAttribute("aria-pressed",String(activeStudyPanel==="solution"));
+ hint?.setAttribute("aria-selected",String(activeStudyPanel==="hint"));
+ solution?.setAttribute("aria-selected",String(activeStudyPanel==="solution"));
+ descriptionTab?.setAttribute("aria-selected",String(!activeStudyPanel));
+ descriptionTab?.classList.toggle("active",!activeStudyPanel);
  hint?.classList.toggle("active",activeStudyPanel==="hint");
  solution?.classList.toggle("active",activeStudyPanel==="solution");
  renderStudyPanel();
@@ -470,6 +504,10 @@ async function openQuestion(id){
  $("#solutionToggle")?.setAttribute("aria-pressed","false");
  $("#hintToggle")?.classList.remove("active");
  $("#solutionToggle")?.classList.remove("active");
+ $("#descriptionTab")?.classList.add("active");
+ $("#descriptionTab")?.setAttribute("aria-selected","true");
+ $("#hintToggle")?.setAttribute("aria-selected","false");
+ $("#solutionToggle")?.setAttribute("aria-selected","false");
  $("#studyPanel")?.classList.add("hidden");
  $("#studyPanel").innerHTML="";
  $("#problemTopic").textContent=current.topic.toUpperCase();
@@ -1070,7 +1108,9 @@ $("#testcaseTab").onclick=()=>setOutputTab("testcase");
 $("#testResultTab").onclick=()=>setOutputTab("result");
 $("#sampleInputSelect").onchange=loadSelectedSampleInput;
 $("#customInput").oninput=saveCustomInputDraft;
-$("#clearCustomInput").onclick=()=>{$("#customInput").value="";saveCustomInputDraft();$("#customInput").focus()};
+document.querySelectorAll("[data-sample-case]").forEach(button=>button.onclick=()=>selectSampleTab(button.dataset.sampleCase));
+$("#clearCustomInput").onclick=()=>{$("#customInput").value="";saveCustomInputDraft();activateSampleTab("custom");$("#customInput").focus()};
+$("#problemSubmissionsLink").onclick=()=>showView("submissions");
 $("#runCustomBtn").onclick=()=>runCode(false,$("#customInput").value);
 $("#backBtn").onclick=()=>showView("problems");
 document.querySelectorAll(".nav-item").forEach(button=>button.onclick=()=>showView(button.dataset.view));

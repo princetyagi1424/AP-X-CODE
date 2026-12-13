@@ -102,8 +102,14 @@ if (!html.includes('id="clearCustomInput"') || !app.includes('window.confirm("Re
 
 if (!html.includes('id="workspaceGrid"') || !html.includes('id="problemEditorSplitter"') || !html.includes('id="testResultsSplitter"')) throw new Error("Resizable problem, editor, and test-result splitter controls are missing.");
 if (!app.includes("function initializeWorkspaceResizers()") || !app.includes("WORKSPACE_LAYOUT_KEY") || !app.includes("initializeWorkspaceResizers();") || !app.includes("workspaceLayout.testResultsHeight")) throw new Error("Workspace splitters must initialize and persist user pane sizes.");
-if (!css.includes("grid-template-columns:minmax(280px,var(--problem-pane-width,43%)) 10px minmax(340px,1fr)") || !css.includes("grid-template-rows:minmax(210px,var(--problem-pane-mobile-height,42%)) 10px minmax(300px,1fr)") || !css.includes("height:var(--test-results-height,184px)") || !css.includes(".pane-splitter-vertical{")) throw new Error("Resizable workspace layout must support desktop and mobile panes.");
+if (!css.includes("grid-template-columns:minmax(280px,var(--problem-pane-width,38%)) 8px minmax(0,1fr)") || !css.includes("grid-template-rows:minmax(210px,var(--problem-pane-mobile-height,42%)) 10px minmax(300px,1fr)") || !css.includes("height:var(--test-results-height,184px)") || !css.includes(".pane-splitter-vertical{")) throw new Error("Resizable workspace layout must support desktop and mobile panes.");
 if (!css.includes(".problem-copy{font-size:15.5px;line-height:1.75}") || !css.includes(".test-row{font-size:14px;line-height:1.5}") || !css.includes(".workspace-mode #output{flex:1;min-height:0;max-height:none;overflow:auto;font-size:14px;line-height:1.7}")) throw new Error("Readable workspace typography rules are missing.");
+
+
+if (!html.includes('class="problem-tabs"') || !html.includes('id="descriptionTab"') || !html.includes('id="testResultPanel"') || !html.includes('data-sample-case="custom"')) throw new Error("LeetCode-style workspace tabs and sample testcase navigation are missing.");
+if (!html.includes('id="runBtn" class="run-btn"') || !html.includes('id="submitBtn" class="submit-btn"') || !html.includes('class="workspace-head-actions"')) throw new Error("Workspace run/submit actions must be in the top toolbar.");
+if (!app.includes("function activateSampleTab(key)") || !app.includes('$("#testResultPanel")?.classList.toggle("hidden",testcase)') || !app.includes('document.querySelectorAll("[data-sample-case]")')) throw new Error("Sample case tabs or testcase/result panel switching are missing.");
+if (!css.includes("var(--problem-pane-width,38%)") || !css.includes(".problem-tabs{") || !css.includes(".case-tabs{") || !css.includes("body.workspace-mode .output-panel{")) throw new Error("Open LeetCode-inspired workspace styling is missing.");
 
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, and no service-role key in frontend.");
 
