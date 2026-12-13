@@ -12,12 +12,44 @@ const groups=[
 ];
 const questions=groups.flatMap(([topic,names])=>names.map((title,i)=>({topic,title,difficulty: /Rotate Array|Find All Numbers|Valid Parentheses|Daily Temperatures|Next Greater|Container With|Two Sum|Find First and Last|Linked List Cycle|Reverse Linked List/.test(title)?"Medium":"Easy"})));
 let seq=0;questions.forEach(q=>q.id=++seq);
-const $=s=>document.querySelector(s);let current=null,editor=null,client=null,session=null,firebaseAuth=null,solved=new Set(JSON.parse(localStorage.getItem("apx-solved")||"[]")),submissions=JSON.parse(localStorage.getItem("apx-submissions")||"[]"),activeTab="description";
+const $=s=>document.querySelector(s);
+function readStoredSolved(){
+ try{const value=JSON.parse(localStorage.getItem("apx-solved")||"[]");return new Set(Array.isArray(value)?value.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[])}catch{return new Set()}
+}
+function persistSolved(){try{localStorage.setItem("apx-solved",JSON.stringify([...solved]))}catch(error){console.warn("Local progress storage unavailable:",error)}}
+let current=null,editor=null,client=null,session=null,firebaseAuth=null;
+let solved=readStoredSolved(),authRevision=0,judgeRequestActive=false,problemBankError=null;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
-const topicSlug=s=>s.toLowerCase().replaceAll(/[^a-z0-9]+/g,"-");
-function renderProblems(){const query=$("#searchInput").value.toLowerCase(),difficulty=$("#difficultyFilter").value;$("#topicList").innerHTML=groups.map(([topic,names])=>{const items=questions.filter(q=>q.topic===topic&&q.title.toLowerCase().includes(query)&&(difficulty==="all"||q.difficulty===difficulty));if(!items.length)return"";return `<div class="topic-card"><div class="topic-head"><span class="topic-name">${topic.toUpperCase()}</span><span class="topic-meta">${items.filter(q=>solved.has(q.id)).length}/${items.length} COMPLETED　⌄</span></div><div class="topic-problems">${items.map(q=>`<div class="problem-row" data-id="${q.id}"><span class="problem-index">${String(q.id).padStart(2,"0")}</span><b>${q.title}</b><span class="difficulty ${q.difficulty.toLowerCase()}">${q.difficulty}</span><span class="solved-tag">${solved.has(q.id)?"✓ Solved":"Solve →"}</span></div>`).join("")}</div></div>`}).join("");document.querySelectorAll(".problem-row").forEach(el=>el.onclick=()=>openQuestion(+el.dataset.id));updateStats()}
-function updateStats(){$("#solvedCount").textContent=solved.size;$("#statSolved").innerHTML=solved.size+' <i>/ 34</i>';$("#progressBar").style.width=(solved.size/34*100)+"%";localStorage.setItem("apx-solved",JSON.stringify([...solved]))}
-
+function renderProblems(){
+ const searchEl=$("#searchInput"),difficultyEl=$("#difficultyFilter"),list=$("#topicList");
+ if(!searchEl||!difficultyEl||!list)return;
+ const query=searchEl.value.trim().toLowerCase(),difficulty=difficultyEl.value;
+ const sections=groups.map(([topic])=>{
+  const items=questions.filter(q=>q.topic===topic&&q.title.toLowerCase().includes(query)&&(difficulty==="all"||q.difficulty===difficulty));
+  if(!items.length)return "";
+  const completed=items.filter(q=>solved.has(q.id)).length;
+  const rows=items.map(q=>`<div class="problem-row" data-id="${q.id`" role="button" tabindex="0" aria-label="Open ${escapeHtml(q.title)`">
+   <span class="problem-index">${String(q.id).padStart(2,"0")`</span><b>${escapeHtml(q.title)`</b>
+   <span class="difficulty ${q.difficulty.toLowerCase()`">${q.difficulty`</span>
+   <span class="solved-tag">${solved.has(q.id)?"✓ Solved":"Solve →"`</span></div>`).join("");
+  return `<div class="topic-card"><div class="topic-head"><span class="topic-name">${escapeHtml(topic.toUpperCase())`</span><span class="topic-meta">${completed`/${items.length` completed</span></div><div class="topic-problems">${rows`</div></div>`;
+ }).filter(Boolean);
+ list.innerHTML=sections.length?sections.join(""):`<div class="empty-state"><b>No matching questions</b><p>Try a different search or difficulty filter.</p><button type="button" id="clearProblemFilters">Clear filters</button></div>`;
+ const clear=$("#clearProblemFilters");
+ if(clear)clear.onclick=()=>{searchEl.value="";difficultyEl.value="all";renderProblems();searchEl.focus()};
+ list.querySelectorAll(".problem-row").forEach(el=>{
+  const open=()=>openQuestion(Number(el.dataset.id));
+  el.addEventListener("click",open);
+  el.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open()}});
+ });
+ updateStats();
+}
+function updateStats(){
+ $("#solvedCount").textContent=solved.size;
+ $("#statSolved").innerHTML=solved.size+' <i>/ 34</i>';
+ $("#progressBar").style.width=(Math.min(solved.size,34)/34*100)+"%";
+ persistSolved();
+}
 function renderTestRows(result=null,mode="idle"){
  const received=result?.results||[];
  const visible=[0,1,2].map(i=>received.find(r=>r.case===i+1&&!r.hidden));
