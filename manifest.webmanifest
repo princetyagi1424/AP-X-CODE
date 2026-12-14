@@ -9,14 +9,8 @@
   "theme_color": "#0b1220",
   "icons": [
     {
-      "src": "/assets/apx-logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/assets/apx-apple-touch-icon.png",
-      "sizes": "180x180",
+      "src": "/assets/apx-logo-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     }
