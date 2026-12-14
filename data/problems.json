@@ -922,7 +922,7 @@
       "id": 18,
       "title": "Maximum Depth of Parentheses",
       "topic": "Stack",
-      "statement": "Given a balanced arithmetic expression, find the maximum nesting depth of its round parentheses. Ignore every character other than ( and ).",
+      "statement": "Given a balanced arithmetic expression, find the maximum nesting depth of its round parentheses. Ignore all non-parenthesis characters; only '(' and ')' affect the depth. The input is guaranteed to have balanced round parentheses.",
       "inputFormat": "One balanced expression; other characters may appear.",
       "outputFormat": "Maximum depth.",
       "exampleInput": "(1+(2*3)+((8)/4))+1",
