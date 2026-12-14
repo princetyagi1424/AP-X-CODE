@@ -1013,7 +1013,7 @@ function triggerSpideyCelebration(){
  anchor.className="apx-spidey-anchor";
  const image=document.createElement("img");
  image.className="apx-spidey-image";
- image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-07";
+ image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-08";
  image.alt="";
  image.draggable=false;
  image.addEventListener("error",()=>{

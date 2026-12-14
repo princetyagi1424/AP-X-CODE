@@ -1,0 +1,22 @@
+{
+  "name": "AP X CODE",
+  "short_name": "AP X CODE",
+  "description": "Practice DSA problems, run code and track your coding progress.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#030609",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "/assets/apx-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "education",
+    "developer"
+  ]
+}
