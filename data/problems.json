@@ -1146,7 +1146,7 @@
       "id": 37,
       "title": "Missing Number",
       "topic": "Arrays",
-      "statement": "An array contains n distinct numbers chosen from the range 0 through n. Find and print the one number from that range that is missing.",
+      "statement": "An array contains n-1 distinct numbers chosen from the range 0 through n-1. Find and print the one number from that range that is missing.",
       "inputFormat": "n followed by n-1 distinct integers",
       "outputFormat": "The missing integer.",
       "difficulty": "Easy",

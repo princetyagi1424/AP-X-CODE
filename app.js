@@ -236,19 +236,35 @@ function initializeWorkspaceResizers(){
 
 const pyqMorningQuestions=[35,36,37,38,39];
 const pyqEveningQuestions=[40,41,35,25,2];
-function renderPyqCards(ids,shift){
- return ids.map(id=>{
-  const q=questions.find(item=>item.id===id);
-  if(!q)return "";
-  return '<button type="button" class="pyq-question" data-pyq-id="'+id+'" data-pyq-shift="'+shift+'"><span class="pyq-q-number">Q'+String(id).padStart(2,"0")+'</span><span class="pyq-q-copy"><b>'+escapeHtml(q.title)+'</b><small>'+escapeHtml(q.difficulty)+' · 10 test cases</small></span><span class="pyq-open">Open →</span></button>';
- }).join("");
-}
-function renderPyqSection(){
- const root=$("#pyqSection");if(!root)return;
- const morningCards=renderPyqCards(pyqMorningQuestions,"morning");
- const eveningCards=renderPyqCards(pyqEveningQuestions,"evening");
- root.innerHTML='<div class="pyq-heading"><div><span class="eyebrow">PREVIOUS YEAR QUESTIONS</span><h2>Today’s PYQ · 14 December 2026</h2><p>Both exam shifts are listed separately. Repeated questions open the same item in the main library.</p></div><span class="pyq-date-chip">14 DEC 2026</span></div><div class="pyq-shifts"><section class="pyq-shift morning"><div class="pyq-shift-head"><span class="pyq-shift-icon">☀</span><div><b>Morning Shift</b><small>5 questions · Added</small></div><span class="pyq-shift-state">AVAILABLE</span></div><div class="pyq-question-list">'+morningCards+'</div></section><section class="pyq-shift evening"><div class="pyq-shift-head"><span class="pyq-shift-icon">☾</span><div><b>Evening Shift</b><small>5 questions · Added</small></div><span class="pyq-shift-state">AVAILABLE</span></div><div class="pyq-question-list">'+eveningCards+'</div></section></div>';
- root.querySelectorAll("[data-pyq-id]").forEach(button=>button.addEventListener("click",()=>openQuestion(Number(button.dataset.pyqId))));
+function renderPyqHub(){
+ const root=$("#pyqHub");
+ if(!root)return;
+ root.innerHTML='<div class="pyq-hub-heading"><div><span class="eyebrow">EXAM PRACTICE</span><h2>PYQs</h2><p>Previous Year Questions organised by date and exam shift.</p></div><span class="pyq-hub-icon">▤</span></div>'+
+ '<div class="pyq-stage" data-pyq-stage="dates"><button type="button" class="pyq-date-entry" data-pyq-action="open-date"><span class="pyq-date-entry-icon">▦</span><span class="pyq-date-entry-copy"><b>14 Dec 2026</b><small>10 question slots · 2 shifts</small></span><span class="pyq-entry-arrow">→</span></button></div>'+
+ '<div class="pyq-stage hidden" data-pyq-stage="shifts"><button type="button" class="pyq-back-link" data-pyq-action="back-date">← All dates</button><div class="pyq-stage-title"><span class="eyebrow">14 DECEMBER 2026</span><h3>Select a shift</h3><p>Choose the morning or evening exam paper.</p></div><div class="pyq-shift-picker"><button type="button" class="pyq-shift-entry morning" data-pyq-action="open-shift" data-pyq-shift="morning"><span class="pyq-shift-entry-icon">☀</span><span><b>Morning Shift</b><small>5 questions · Q35–Q39</small></span><span class="pyq-entry-arrow">→</span></button><button type="button" class="pyq-shift-entry evening" data-pyq-action="open-shift" data-pyq-shift="evening"><span class="pyq-shift-entry-icon">☾</span><span><b>Evening Shift</b><small>5 questions · Includes 3 repeated library questions</small></span><span class="pyq-entry-arrow">→</span></button></div></div>'+
+ '<div class="pyq-stage hidden" data-pyq-stage="questions"><button type="button" class="pyq-back-link" data-pyq-action="back-shifts">← Back to shifts</button><div class="pyq-stage-title"><span class="eyebrow">14 DECEMBER 2026</span><h3 id="pyqQuestionHeading">Morning Shift</h3><p>Select a question to open its statement, editor, examples and test cases.</p></div><div id="pyqQuestionList" class="pyq-question-list"></div></div>';
+ root.onclick=event=>{
+  const button=event.target.closest("button[data-pyq-action],button[data-pyq-id]");
+  if(!button||!root.contains(button))return;
+  const action=button.dataset.pyqAction;
+  const showStage=name=>root.querySelectorAll("[data-pyq-stage]").forEach(stage=>stage.classList.toggle("hidden",stage.dataset.pyqStage!==name));
+  if(action==="open-date"){showStage("shifts");return}
+  if(action==="back-date"){showStage("dates");return}
+  if(action==="back-shifts"){showStage("shifts");return}
+  if(action==="open-shift"){
+   const shift=button.dataset.pyqShift;
+   const ids=shift==="morning"?pyqMorningQuestions:pyqEveningQuestions;
+   const list=root.querySelector("#pyqQuestionList");
+   root.querySelector("#pyqQuestionHeading").textContent=shift==="morning"?"Morning Shift":"Evening Shift";
+   list.innerHTML=ids.map(id=>{
+    const q=questions.find(item=>item.id===id);
+    if(!q)return "";
+    return '<button type="button" class="pyq-question" data-pyq-id="'+id+'"><span class="pyq-q-number">Q'+String(id).padStart(2,"0")+'</span><span class="pyq-q-copy"><b>'+escapeHtml(q.title)+'</b><small>'+escapeHtml(q.topic)+' · '+escapeHtml(q.difficulty)+' · 10 test cases</small></span><span class="pyq-open">Open →</span></button>';
+   }).join("");
+   showStage("questions");return;
+  }
+  if(button.dataset.pyqId){openQuestion(Number(button.dataset.pyqId));}
+ };
 }
 function renderProblems(){
  const searchEl=$("#searchInput"),topicEl=$("#topicFilter"),statusEl=$("#statusFilter"),list=$("#topicList");
@@ -283,7 +299,6 @@ function renderProblems(){
   return '<details class="topic-card" data-topic="'+escapeHtml(topic)+'"'+(isOpen?' open':'')+'><summary class="topic-head"><span class="topic-heading-copy"><span class="topic-title-line"><span class="topic-icon" aria-hidden="true">'+(topicIcons[topic]||"◇")+'</span><b class="topic-name">'+escapeHtml(topic)+'</b></span><small>'+items.length+' question'+(items.length===1?'':'s')+'</small></span><span class="topic-head-progress"><span class="topic-completion">'+completed+' / '+items.length+' solved</span><span class="topic-progress"><i style="width:'+percent+'%"></i></span></span><span class="topic-chevron" aria-hidden="true">⌄</span></summary><div class="topic-problems">'+rows+'</div></details>';
  }).filter(Boolean);
  list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 39 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
- renderPyqSection();
  const summary=$("#librarySummary");
  if(summary)summary.textContent=visibleCount+" questions · "+visibleTopics+" topics · "+solved.size+" solved";
  const clear=$("#clearProblemFilters");
@@ -1096,12 +1111,13 @@ function initializeAppRoute(){
  if(route.view!=="problems")showView(route.view);
 }
 function renderProgress(){
- const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑"];
+ const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑","DP"];
  $("#progressTopics").innerHTML=groups.map(([name],index)=>{
   const all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length;
   const percent=all.length?Math.round(done/all.length*100):0;
   return '<article class="topic-progress-card"><div class="topic-progress-card-head"><span class="topic-progress-icon">'+icons[index]+'</span><div><b>'+escapeHtml(name)+'</b><small>'+all.length+' questions</small></div><strong>'+done+'/'+all.length+'</strong></div><div class="topic-progress-track"><i style="width:'+percent+'%"></i></div><span class="topic-progress-caption">'+percent+'% complete</span></article>';
  }).join("");
+ renderPyqHub();
 }
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
@@ -1902,7 +1918,7 @@ document.addEventListener("keydown",event=>{
   else if(target===$("#searchInput")&&$("#searchInput").value){$("#searchInput").value="";renderProblems();$("#searchInput").blur();}
  }
 });
-problemBankReady.then(()=>renderProblems());
+problemBankReady.then(()=>{renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress()});
 renderProblems();
 applyTheme(activeTheme);
 window.addEventListener("popstate",handleAppPopState);

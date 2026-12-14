@@ -23,7 +23,9 @@ const topicGroups = JSON.parse(groupMatch[1]);
 const knownTopics = new Set(topicGroups.map(group => group[0]));
 if (problems.some(problem => !knownTopics.has(problem.topic))) throw new Error("A question topic is missing from the homepage filters.");
 if (!app.includes("questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}))")) throw new Error("Homepage question IDs must come directly from the canonical problem bank.");
-if (!app.includes("const pyqMorningQuestions=[35,36,37,38,39]") || !app.includes("const pyqEveningQuestions=[40,41,35,25,2]")) throw new Error("Morning/evening PYQ shift mapping is incomplete.");
+if (!app.includes("const pyqMorningQuestions=[35,36,37,38,39]") || !app.includes("const pyqEveningQuestions=[40,41,35,25,2]") || !app.includes("function renderPyqHub()")) throw new Error("Morning/evening PYQ shift mapping is incomplete.");
+if (html.includes('id="pyqSection"') || !html.includes('id="pyqHub"') || !html.includes('id="progressView"')) throw new Error("PYQ hub must live under My Progress, not on the home question library.");
+if (!app.includes('data-pyq-stage="dates"') || !app.includes('data-pyq-stage="shifts"') || !app.includes('data-pyq-stage="questions"')) throw new Error("PYQ navigation must follow date, shift, then question stages.");
 for (const problem of problems) {
   const tests = judgeBank[String(problem.id)];
   if (!Array.isArray(tests) || tests.length !== 10) throw new Error("Question " + problem.id + " must have exactly 10 judge cases.");
