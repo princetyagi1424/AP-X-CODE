@@ -1021,7 +1021,7 @@ function triggerSpideyCelebration(){
   const spark=document.createElement("span");
   spark.className="apx-spidey-spark";
   spark.style.setProperty("--spark-angle",(i*20)+"deg");
-  spark.style.setProperty("--spark-distance",(26+(i%4)*13)+"px");
+  spark.style.setProperty("--spark-distance",(-26-(i%4)*13)+"px");
   spark.style.setProperty("--spark-delay",(i%6)*.035+"s");
   sparks.appendChild(spark);
  }
