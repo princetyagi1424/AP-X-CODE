@@ -87,7 +87,7 @@ try {
     return [...lines.slice(0, start + 1), ...inserted, ...lines.slice(end)].join(newline);
   }
 
-  for (const id of [29, 30, 31, 32, 33]) {
+  for (const id of [29, 30, 31, 32, 33, 35]) {
     const problem = bank.problems.find(item => item.id === id);
     const material = study.solutions.find(item => item.id === id);
     const dir = path.join(tempRoot, "guided-q" + id);

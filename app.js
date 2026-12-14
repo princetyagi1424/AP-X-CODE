@@ -1,13 +1,13 @@
 const groups=[
-["Arrays",["Move Zeroes","Second Largest Element","Find All Numbers Appearing Twice in an Array","Rotate Array"]],
+["Arrays",["Move Zeroes","Second Largest Element","Find All Numbers Appearing Twice in an Array","Rotate Array","Missing Number","Move Negative Numbers to the Beginning"]],
 ["Strings",["Find First Unique Character in a Given String","Count Vowels and Consonants","Valid Palindrome","Substring of Size 3 with Distinct Characters"]],
 ["Recursion",["Add Digits","Factorial Using Recursion","Power of 3 Using Recursion","Array Sorted or Not (Normal / Recursive Approach)","Reverse Vowels"]],
-["Stack",["Backspace String Compare","Valid Parentheses","Adjacent Duplicate Characters","Baseball Game","Maximum Depth of Parentheses"]],
+["Stack",["Backspace String Compare","Valid Parentheses","Adjacent Duplicate Characters","Baseball Game","Maximum Depth of Parentheses","Remove Adjacent Duplicates"]],
 ["Monotonic Stack",["Daily Temperatures","Next Greater Element","Next Smaller Element"]],
-["Sliding Window",["Maximum Sum of Subarray of Size K","Distinct Numbers in a Sliding Window"]],
+["Sliding Window",["Maximum Sum of Subarray of Size K","Distinct Numbers in a Sliding Window","Longest Substring Without Repeating Characters"]],
 ["Two Pointers",["Container With Most Water","Two Sum"]],
 ["Binary Search",["Search Insert Position","Find First and Last Position of an Element in a Sorted Array","Kth Missing Positive Number"]],
-["Linked List",["Delete the Head Node of a Linked List","Find the Length of a Linked List","Insert a Node at the Beginning of a Linked List","Linked List Cycle Detection","Reverse Linked List"]],
+["Linked List",["Delete the Head Node of a Linked List","Find the Length of a Linked List","Insert a Node at the Beginning of a Linked List","Linked List Cycle Detection","Reverse Linked List","Delete the Nth Node from a Linked List"]],
 ["Maths / Number Problems",["Double Reverse Number"]]
 ];
 const questions=groups.flatMap(([topic,names])=>names.map((title,i)=>({topic,title,difficulty: /Rotate Array|Find All Numbers|Valid Parentheses|Daily Temperatures|Next Greater|Container With|Two Sum|Find First and Last|Linked List Cycle|Reverse Linked List/.test(title)?"Medium":"Easy"})));
@@ -58,7 +58,7 @@ function readStoredSolved(userId){
  if(!userId)return new Set();
  try{
   const value=JSON.parse(localStorage.getItem("apx-solved-"+userId)||"[]");
-  return new Set(Array.isArray(value)?value.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[]);
+  return new Set(Array.isArray(value)?value.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=39):[]);
  }catch{return new Set()}
 }
 function persistSolved(){
@@ -234,6 +234,13 @@ function initializeWorkspaceResizers(){
  else if(typeof mobileQuery.addListener==="function")mobileQuery.addListener(syncViewport);
 }
 
+const pyqMorningQuestions=[35,36,37,38,39];
+function renderPyqSection(){
+ const root=$("#pyqSection");if(!root)return;
+ const cards=pyqMorningQuestions.map(id=>{const q=questions.find(item=>item.id===id);if(!q)return "";return '<button type="button" class="pyq-question" data-pyq-id="'+id+'"><span class="pyq-q-number">'+String(id).padStart(2,"0")+'</span><span class="pyq-q-copy"><b>'+escapeHtml(q.title)+'</b><small>'+escapeHtml(q.difficulty)+' · 10 test cases</small></span><span class="pyq-open">Open →</span></button>';}).join("");
+ root.innerHTML='<div class="pyq-heading"><div><span class="eyebrow">PREVIOUS YEAR QUESTIONS</span><h2>Today’s PYQ · 14 December 2026</h2><p>Questions from the morning shift. Evening shift is reserved for the next set.</p></div><span class="pyq-date-chip">14 DEC 2026</span></div><div class="pyq-shifts"><section class="pyq-shift morning"><div class="pyq-shift-head"><span class="pyq-shift-icon">☀</span><div><b>Morning Shift</b><small>5 questions · Added</small></div><span class="pyq-shift-state">AVAILABLE</span></div><div class="pyq-question-list">'+cards+'</div></section><section class="pyq-shift evening"><div class="pyq-shift-head"><span class="pyq-shift-icon">☾</span><div><b>Evening Shift</b><small>Questions will appear here</small></div><span class="pyq-shift-state pending">UPCOMING</span></div><div class="pyq-evening-empty">No evening-shift questions added yet.</div></section></div>';
+ root.querySelectorAll("[data-pyq-id]").forEach(button=>button.addEventListener("click",()=>openQuestion(Number(button.dataset.pyqId))));
+}
 function renderProblems(){
  const searchEl=$("#searchInput"),topicEl=$("#topicFilter"),statusEl=$("#statusFilter"),list=$("#topicList");
  if(!searchEl||!topicEl||!statusEl||!list)return;
@@ -266,7 +273,8 @@ function renderProblems(){
   const topicIcons={"Arrays":"▦","Strings":"Aa","Recursion":"↻","Stack":"▤","Monotonic Stack":"↗","Sliding Window":"▱","Two Pointers":"⇄","Binary Search":"⌕","Linked List":"⛓","Maths / Number Problems":"∑"};
   return '<details class="topic-card" data-topic="'+escapeHtml(topic)+'"'+(isOpen?' open':'')+'><summary class="topic-head"><span class="topic-heading-copy"><span class="topic-title-line"><span class="topic-icon" aria-hidden="true">'+(topicIcons[topic]||"◇")+'</span><b class="topic-name">'+escapeHtml(topic)+'</b></span><small>'+items.length+' question'+(items.length===1?'':'s')+'</small></span><span class="topic-head-progress"><span class="topic-completion">'+completed+' / '+items.length+' solved</span><span class="topic-progress"><i style="width:'+percent+'%"></i></span></span><span class="topic-chevron" aria-hidden="true">⌄</span></summary><div class="topic-problems">'+rows+'</div></details>';
  }).filter(Boolean);
- list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 34 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
+ list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 39 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
+ renderPyqSection();
  const summary=$("#librarySummary");
  if(summary)summary.textContent=visibleCount+" questions · "+visibleTopics+" topics · "+solved.size+" solved";
  const clear=$("#clearProblemFilters");
@@ -461,8 +469,8 @@ async function formatCurrentCode(){
 }
 function updateStats(){
  $("#solvedCount").textContent=solved.size;
- $("#statSolved").innerHTML=solved.size+' <i>/ 34</i>';
- $("#progressBar").style.width=(Math.min(solved.size,34)/34*100)+"%";
+ $("#statSolved").innerHTML=solved.size+' <i>/ 39</i>';
+ $("#progressBar").style.width=(Math.min(solved.size,39)/39*100)+"%";
  const continueButton=$("#continueLearningBtn");
  if(continueButton){
   const next=questions.find(question=>!solved.has(question.id));
@@ -588,7 +596,7 @@ let questionStarterTemplates={};
 const questionStarterTemplatesReady=fetch("/data/question-starters.json",{cache:"no-cache"})
  .then(r=>{if(!r.ok)throw new Error("Question starter templates request failed ("+r.status+").");return r.json()})
  .then(data=>{
-  const ids=["9","10","11","12","13","29","30","31","32","33"];
+  const ids=["9","10","11","12","13","29","30","31","32","33","35"];
   if(!data.questions||!ids.every(id=>["java","python","c"].every(lang=>typeof data.questions[id]?.[lang]==="string")))throw new Error("Question starter templates are incomplete.");
   questionStarterTemplates=data.questions;
   return questionStarterTemplates;
@@ -1030,7 +1038,7 @@ function routeFromLocation(){
  const match=location.hash.match(/^#problem\/(\d+)(?:\/(submissions))?$/i);
  if(match){
   const questionId=Number(match[1]);
-  if(!Number.isInteger(questionId)||questionId<1||questionId>34)return {view:"problems"};
+  if(!Number.isInteger(questionId)||questionId<1||questionId>39)return {view:"problems"};
   return {view:match[2]?"submissions":"workspace",questionId};
  }
  const view=location.hash.replace(/^#/,"");
@@ -1340,7 +1348,7 @@ async function runCode(submit=false,customInput=null){
 let problemBank=[];
 const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Problem bank request failed ("+response.status+").");return response.json()})
- .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==34||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==3))throw new Error("Problem bank is incomplete or invalid.");problemBank=data.problems;return problemBank})
+ .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==39||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==3))throw new Error("Problem bank is incomplete or invalid.");problemBank=data.problems;return problemBank})
  .catch(error=>{problemBankError=error;console.error("Problem bank failed to load:",error);return []});
 let solutionBank=[];
 let solutionBankError=null;
@@ -1348,7 +1356,7 @@ let activeStudyPanel=null;
 const solutionBankReady=fetch("/data/solutions.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Solution bank request failed ("+response.status+").");return response.json()})
  .then(data=>{
-  if(!Array.isArray(data.solutions)||data.solutions.length!==34||data.solutions.some((item,index)=>item.id!==index+1||!item.hint||!item.approach||!item.complexity||!["java","python","c"].every(language=>typeof item.solutions?.[language]==="string"&&item.solutions[language].trim())))throw new Error("Hints or language solutions are incomplete.");
+  if(!Array.isArray(data.solutions)||data.solutions.length!==39||data.solutions.some((item,index)=>item.id!==index+1||!item.hint||!item.approach||!item.complexity||!["java","python","c"].every(language=>typeof item.solutions?.[language]==="string"&&item.solutions[language].trim())))throw new Error("Hints or language solutions are incomplete.");
   solutionBank=data.solutions;return solutionBank;
  })
  .catch(error=>{solutionBankError=error;console.error("Solution bank failed to load:",error);return []});

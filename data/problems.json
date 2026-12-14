@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "DSA_End_Term_Questions_Topic_Wise (1).pdf",
-  "note": "The source PDF supplies titles only. The following standalone stdin/stdout specifications and examples are platform-authored conventions, not source-provided university statements.",
+  "note": "The source PDF supplies titles only. The following standalone stdin/stdout specifications and examples are platform-authored conventions, not source-provided university statements. Five PYQ titles were transcribed from the user's exam screenshot; full statements and input/output conventions are platform-authored where not visible in the screenshot.",
   "problems": [
     {
       "id": 1,
@@ -1082,6 +1082,153 @@
       "visibleTestCount": 3,
       "referenceTitle": "A Number After a Double Reversal",
       "referenceUrl": "https://leetcode.com/problems/a-number-after-a-double-reversal/"
+    },
+    {
+      "id": 35,
+      "title": "Delete the Nth Node from a Linked List",
+      "topic": "Linked List",
+      "statement": "Given a singly linked list and a 1-based position k, delete the node at position k from the beginning. If k is outside the list, leave the list unchanged.",
+      "inputFormat": "n k followed by n node values",
+      "outputFormat": "Remaining node values separated by spaces; print Empty if the list is empty.",
+      "difficulty": "Medium",
+      "testCaseCount": 10,
+      "visibleTestCount": 3,
+      "referenceTitle": "Delete the Nth Node from a Linked List",
+      "samples": [
+        {
+          "case": 1,
+          "input": "5 3\n10 20 30 40 50",
+          "output": "10 20 40 50"
+        },
+        {
+          "case": 2,
+          "input": "1 1\n9",
+          "output": "Empty"
+        },
+        {
+          "case": 3,
+          "input": "4 1\n1 2 3 4",
+          "output": "2 3 4"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "title": "Longest Substring Without Repeating Characters",
+      "topic": "Sliding Window",
+      "statement": "Given a string, find the length of its longest contiguous substring that contains no repeated character.",
+      "inputFormat": "One line containing the string",
+      "outputFormat": "Maximum length as an integer.",
+      "difficulty": "Expert",
+      "testCaseCount": 10,
+      "visibleTestCount": 3,
+      "referenceTitle": "Longest Substring Without Repeating Characters",
+      "referenceUrl": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+      "samples": [
+        {
+          "case": 1,
+          "input": "abcabcbb",
+          "output": "3"
+        },
+        {
+          "case": 2,
+          "input": "bbbbb",
+          "output": "1"
+        },
+        {
+          "case": 3,
+          "input": "pwwkew",
+          "output": "3"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "title": "Missing Number",
+      "topic": "Arrays",
+      "statement": "An array contains n distinct numbers chosen from the range 0 through n. Find and print the one number from that range that is missing.",
+      "inputFormat": "n followed by n-1 distinct integers",
+      "outputFormat": "The missing integer.",
+      "difficulty": "Easy",
+      "testCaseCount": 10,
+      "visibleTestCount": 3,
+      "referenceTitle": "Missing Number",
+      "referenceUrl": "https://leetcode.com/problems/missing-number/",
+      "samples": [
+        {
+          "case": 1,
+          "input": "5\n0 1 3 4",
+          "output": "2"
+        },
+        {
+          "case": 2,
+          "input": "3\n0 1",
+          "output": "2"
+        },
+        {
+          "case": 3,
+          "input": "1\n",
+          "output": "0"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "title": "Move Negative Numbers to the Beginning",
+      "topic": "Arrays",
+      "statement": "Rearrange the array so all negative numbers appear before non-negative numbers. Preserve the original relative order within both groups.",
+      "inputFormat": "n followed by n integers",
+      "outputFormat": "Rearranged array separated by spaces.",
+      "difficulty": "Easy",
+      "testCaseCount": 10,
+      "visibleTestCount": 3,
+      "samples": [
+        {
+          "case": 1,
+          "input": "7\n-1 2 -3 4 5 -6 7",
+          "output": "-1 -3 -6 2 4 5 7"
+        },
+        {
+          "case": 2,
+          "input": "4\n1 -2 3 -4",
+          "output": "-2 -4 1 3"
+        },
+        {
+          "case": 3,
+          "input": "3\n-5 -1 -9",
+          "output": "-5 -1 -9"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "title": "Remove Adjacent Duplicates",
+      "topic": "Stack",
+      "statement": "Repeatedly remove pairs of equal adjacent characters until no adjacent equal pair remains. Print Empty if every character is removed.",
+      "inputFormat": "One string containing no whitespace",
+      "outputFormat": "Resulting string, or Empty if empty.",
+      "difficulty": "Medium",
+      "testCaseCount": 10,
+      "visibleTestCount": 3,
+      "referenceTitle": "Remove All Adjacent Duplicates In String",
+      "referenceUrl": "https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/",
+      "samples": [
+        {
+          "case": 1,
+          "input": "abbaca",
+          "output": "ca"
+        },
+        {
+          "case": 2,
+          "input": "azxxzy",
+          "output": "ay"
+        },
+        {
+          "case": 3,
+          "input": "aabbcc",
+          "output": "Empty"
+        }
+      ]
     }
   ]
 }

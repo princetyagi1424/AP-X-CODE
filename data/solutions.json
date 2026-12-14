@@ -404,6 +404,66 @@
         "python": "n = input().strip().lstrip(\"0\") or \"0\"\nprint(\"true\" if n == \"0\" or n[-1] != \"0\" else \"false\")",
         "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char n[1000005];\n    if (scanf(\"%1000000s\", n) != 1) return 0;\n    char *value = n;\n    while (value[0] == '0' && value[1] != '\\0') value++;\n    size_t len = strlen(value);\n    int reversible = strcmp(value, \"0\") == 0 || value[len - 1] != '0';\n    printf(\"%s\\n\", reversible ? \"true\" : \"false\");\n    return 0;\n}"
       }
+    },
+    {
+      "id": 35,
+      "hint": "1-based position k ke liye head deletion alag handle karo. Baaki cases mein k-1 node tak jaakar next pointer skip kara do.",
+      "approach": "Singly linked-list pointer update",
+      "complexity": "Time O(n), Space O(1)",
+      "functionSolutions": {
+        "java": "if (head == null || k <= 0) return head;\nif (k == 1) return head.next;\nNode current = head;\nfor (int i = 1; i < k - 1 && current.next != null; i++) current = current.next;\nif (current.next != null) current.next = current.next.next;\nreturn head;",
+        "python": "if head is None or k <= 0:\n    return head\nif k == 1:\n    return head.next\ncurrent = head\nfor _ in range(k - 2):\n    if current.next is None:\n        break\n    current = current.next\nif current.next is not None:\n    current.next = current.next.next\nreturn head",
+        "c": "if (head == NULL || k <= 0) return head;\nif (k == 1) return head->next;\nNode *current = head;\nfor (int i = 1; i < k - 1 && current->next != NULL; i++) current = current->next;\nif (current->next != NULL) current->next = current->next->next;\nreturn head;"
+      },
+      "solutions": {
+        "java": "import java.util.*;class Node{int data;Node next;Node(int d){data=d;}}\npublic class Main{static Node deleteNthNode(Node h,int k){if (head == null || k <= 0) return head;\nif (k == 1) return head.next;\nNode current = head;\nfor (int i = 1; i < k - 1 && current.next != null; i++) current = current.next;\nif (current.next != null) current.next = current.next.next;\nreturn head;}public static void main(String[]a){Scanner s=new Scanner(System.in);int n=s.nextInt(),k=s.nextInt();Node h=null,t=null;for(int i=0;i<n;i++){Node p=new Node(s.nextInt());if(h==null)h=p;else t.next=p;t=p;}h=deleteNthNode(h,k);if(h==null){System.out.println(\"Empty\");return;}StringBuilder o=new StringBuilder();while(h!=null){if(o.length()>0)o.append(' ');o.append(h.data);h=h.next;}System.out.println(o);}}",
+        "python": "class Node:\n def __init__(self,d):self.data=d;self.next=None\ndef delete_nth_node(head,k):\n if head is None or k <= 0:\n     return head\n if k == 1:\n     return head.next\n current = head\n for _ in range(k - 2):\n     if current.next is None:\n         break\n     current = current.next\n if current.next is not None:\n     current.next = current.next.next\n return head\nimport sys\nv=list(map(int,sys.stdin.read().split()))\nif v:\n n,k=v[0],v[1];h=t=None\n for x in v[2:2+n]:\n  p=Node(x)\n  if h is None:h=p\n  else:t.next=p\n  t=p\n h=delete_nth_node(h,k)\n if h is None:print(\"Empty\")\n else:\n  o=[]\n  while h:o.append(str(h.data));h=h.next\n  print(\" \".join(o))",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Node{int data;struct Node*next;}Node;\nNode*deleteNthNode(Node*h,int k){if (head == NULL || k <= 0) return head;\nif (k == 1) return head->next;\nNode *current = head;\nfor (int i = 1; i < k - 1 && current->next != NULL; i++) current = current->next;\nif (current->next != NULL) current->next = current->next->next;\nreturn head;}\nint main(void){int n,k;if(scanf(\"%d %d\",&n,&k)!=2)return 0;Node*h=NULL,*t=NULL;for(int i=0;i<n;i++){int x;scanf(\"%d\",&x);Node*p=malloc(sizeof(Node));if(!p)return 1;p->data=x;p->next=NULL;if(!h)h=p;else t->next=p;t=p;}h=deleteNthNode(h,k);if(!h)puts(\"Empty\");else{int f=1;while(h){printf(\"%s%d\",f?\"\":\" \",h->data);f=0;Node*z=h->next;free(h);h=z;}puts(\"\");}return 0;}"
+      }
+    },
+    {
+      "id": 36,
+      "hint": "Sliding window mein unique characters rakho. Duplicate mile to left pointer ko last seen index ke aage le jao.",
+      "approach": "Sliding window + last-seen index map",
+      "complexity": "Time O(n), Space O(character set)",
+      "solutions": {
+        "java": "import java.util.*;public class Main{public static void main(String[]z){Scanner s=new Scanner(System.in);String a=s.hasNextLine()?s.nextLine():\"\";Map<Character,Integer>m=new HashMap<>();int l=0,b=0;for(int r=0;r<a.length();r++){char c=a.charAt(r);if(m.containsKey(c))l=Math.max(l,m.get(c)+1);m.put(c,r);b=Math.max(b,r-l+1);}System.out.println(b);}}",
+        "python": "s = input()\nlast = {}\nleft = best = 0\nfor right, ch in enumerate(s):\n    if ch in last:\n        left = max(left, last[ch] + 1)\n    last[ch] = right\n    best = max(best, right - left + 1)\nprint(best)",
+        "c": "#include <stdio.h>\nint main(void){char s[1000005];if(!fgets(s,sizeof(s),stdin))return 0;int last[256];for(int i=0;i<256;i++)last[i]=-1;int l=0,b=0;for(int r=0;s[r]&&s[r]!='\\n'&&s[r]!='\\r';r++){unsigned char c=(unsigned char)s[r];if(last[c]>=l)l=last[c]+1;last[c]=r;if(r-l+1>b)b=r-l+1;}printf(\"%d\\n\",b);return 0;}"
+      }
+    },
+    {
+      "id": 37,
+      "hint": "0 se n tak ka expected sum n(n+1)/2 hota hai. Actual array sum subtract karo.",
+      "approach": "Arithmetic-series sum",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;public class Main{public static void main(String[]z){Scanner s=new Scanner(System.in);int n=s.nextInt();long sum=0;for(int i=0;i<n-1;i++)sum+=s.nextInt();System.out.println((long)n*(n+1)/2-sum);}}",
+        "python": "n = int(input())\na = list(map(int, input().split())) if n > 1 else []\nprint(n * (n + 1) // 2 - sum(a))",
+        "c": "#include <stdio.h>\nint main(void){int n;if(scanf(\"%d\",&n)!=1)return 0;long long sum=0,x;for(int i=0;i<n-1;i++){if(scanf(\"%lld\",&x)!=1)return 0;sum+=x;}printf(\"%lld\\n\",(long long)n*(n+1)/2-sum);return 0;}"
+      }
+    },
+    {
+      "id": 38,
+      "hint": "Stable partition: pehle negative values, phir zero aur positive values. Dono groups ka original order same rakho.",
+      "approach": "Stable partition",
+      "complexity": "Time O(n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;public class Main{public static void main(String[]z){Scanner s=new Scanner(System.in);int n=s.nextInt();int[]a=new int[n],o=new int[n];for(int i=0;i<n;i++)a[i]=s.nextInt();int p=0;for(int x:a)if(x<0)o[p++]=x;for(int x:a)if(x>=0)o[p++]=x;for(int i=0;i<n;i++)System.out.print((i==0?\"\":\" \")+o[i]);System.out.println();}}",
+        "python": "n = int(input())\na = list(map(int, input().split())) if n else []\nprint(*([x for x in a if x < 0] + [x for x in a if x >= 0]))",
+        "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void){int n;if(scanf(\"%d\",&n)!=1)return 0;int*a=malloc((size_t)(n?n:1)*sizeof(int));int*o=malloc((size_t)(n?n:1)*sizeof(int));if(!a||!o)return 1;for(int i=0;i<n;i++)scanf(\"%d\",&a[i]);int p=0;for(int i=0;i<n;i++)if(a[i]<0)o[p++]=a[i];for(int i=0;i<n;i++)if(a[i]>=0)o[p++]=a[i];for(int i=0;i<n;i++)printf(\"%s%d\",i?\" \":\"\",o[i]);puts(\"\");free(a);free(o);return 0;}"
+      }
+    },
+    {
+      "id": 39,
+      "hint": "Stack ki tarah output build karo. Naya character top ke equal ho to dono remove karo; warna character add karo.",
+      "approach": "Stack-based adjacent pair cancellation",
+      "complexity": "Time O(n), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;public class Main{public static void main(String[]z){Scanner s=new Scanner(System.in);String a=s.hasNext()?s.next():\"\";StringBuilder b=new StringBuilder();for(char c:a.toCharArray()){int n=b.length();if(n>0&&b.charAt(n-1)==c)b.deleteCharAt(n-1);else b.append(c);}System.out.println(b.length()==0?\"Empty\":b);}}",
+        "python": "s = input().strip()\nstack = []\nfor ch in s:\n    if stack and stack[-1] == ch:\n        stack.pop()\n    else:\n        stack.append(ch)\nprint(\"\".join(stack) if stack else \"Empty\")",
+        "c": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\nint main(void){char s[1000005];if(scanf(\"%1000000s\",s)!=1)return 0;size_t n=strlen(s),t=0;char*b=malloc(n+1);if(!b)return 1;for(size_t i=0;i<n;i++){if(t&&b[t-1]==s[i])t--;else b[t++]=s[i];}if(!t)puts(\"Empty\");else{b[t]='\\0';puts(b);}free(b);return 0;}"
+      }
     }
   ]
 }

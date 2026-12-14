@@ -11,8 +11,8 @@ const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json")
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
 const problems = bank.problems;
 
-if (!Array.isArray(problems) || problems.length !== 34) throw new Error("Expected exactly 34 problem specifications.");
-if (!Array.isArray(study.solutions) || study.solutions.length !== 34) throw new Error("Expected hints and solutions for all 34 questions.");
+if (!Array.isArray(problems) || problems.length !== 39) throw new Error("Expected exactly 39 problem specifications.");
+if (!Array.isArray(study.solutions) || study.solutions.length !== 39) throw new Error("Expected hints and solutions for all 39 questions.");
 const ids = new Set();
 for (const [index, problem] of problems.entries()) {
   const id = index + 1;
@@ -67,7 +67,7 @@ if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A serv
 
 
 const questionStarters = JSON.parse(fs.readFileSync(path.join(root, "data", "question-starters.json"), "utf8"));
-const starterIds = ["9","10","11","12","13","29","30","31","32","33"];
+const starterIds = ["9","10","11","12","13","29","30","31","32","33","35"];
 for (const id of starterIds) {
   for (const language of ["java","python","c"]) {
     const source = questionStarters.questions?.[id]?.[language];
@@ -88,7 +88,7 @@ if (!app.includes('id="useStudySolution"') || !app.includes("Complete standalone
 if (!app.includes("function buildFunctionSolutionCode(") || !app.includes("function focusFunctionBodyArea()") || !app.includes('current?.topic==="Linked List"')) {
   throw new Error("Linked-list solutions must load only inside the marked learner code area.");
 }
-for (const id of ["29","30","31","32","33"]) {
+for (const id of ["29","30","31","32","33","35"]) {
   const material = study.solutions.find(item => item.id === Number(id));
   for (const language of ["java","python","c"]) {
     if (typeof material?.functionSolutions?.[language] !== "string" || !material.functionSolutions[language].trim()) {
@@ -191,6 +191,6 @@ for (const id of ["29","30","31","32","33"]) {
 if (!app.includes("function focusStarterCodeArea()") || !app.includes("legacyLinkedListStarterHashes") || !app.includes("focusStarterCodeArea();")) {
   throw new Error("Linked-list starter cursor positioning or safe draft migration is missing.");
 }
-console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, official brand icon and PWA manifest, and no service-role key in frontend.");
+console.log("AP X CODE checks passed: 39 questions, 117 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, official brand icon and PWA manifest, and no service-role key in frontend.");
 
 if (!css.includes(".test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px") || !css.includes("font-size:13px;line-height:1.45") || !css.includes(".test-row .case-status{font-size:12px") || !css.includes("font:13px/1.7") || !css.includes(".workspace-mode .test-row{font-size:12px")) throw new Error("Judge test result and output typography must remain readable on desktop and mobile.");
