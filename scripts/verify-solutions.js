@@ -79,7 +79,7 @@ try {
     const start = lines.findIndex(line => line.includes("WRITE YOUR CODE BELOW THIS LINE"));
     const end = lines.findIndex((line, index) => index > start && line.includes("WRITE YOUR CODE ABOVE THIS LINE"));
     if (start < 0 || end <= start) throw new Error(label + ": function markers are missing.");
-    const indentation = lines[start].match(/^\\s*/)?.[0] || "";
+    const indentation = lines[start].match(/^\s*/)?.[0] || "";
     const bodyLines = body.split(newline);
     while (bodyLines.length && !bodyLines[0].trim()) bodyLines.shift();
     while (bodyLines.length && !bodyLines[bodyLines.length - 1].trim()) bodyLines.pop();
