@@ -147,7 +147,7 @@ try {
   }
 
   console.log("Guided linked-list verification passed: " + guidedCompiled.java + " Java, " + guidedCompiled.python + " Python and " + guidedCompiled.c + " C function solutions; " + guidedSampleRuns + " judge testcase executions.");
-  console.log("Solution verification passed: " + compiled.java + " Java, " + compiled.python + " Python and " + compiled.c + " C reference programs; " + sampleRuns + " visible sample executions.");
+  console.log("Solution verification passed: " + compiled.java + " Java, " + compiled.python + " Python and " + compiled.c + " C reference programs; " + sampleRuns + " judge testcase executions across all 41 questions.");
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 }
