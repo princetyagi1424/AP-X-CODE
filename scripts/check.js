@@ -14,6 +14,10 @@ const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json
 const problems = bank.problems;
 
 if (!Array.isArray(problems) || problems.length !== 41) throw new Error("Expected exactly 41 problem specifications.");
+const q18 = problems.find(problem => problem.id === 18);
+if (!q18?.statement?.includes("Ignore all non-parenthesis characters") || !q18.inputFormat?.includes("balanced expression")) {
+  throw new Error("Q18 statement and input format must match expression-based parenthesis-depth testcases.");
+}
 if (!Array.isArray(study.solutions) || study.solutions.length !== 41) throw new Error("Expected hints and solutions for all 41 questions.");
 for (const item of study.solutions) {
   for (const language of ["java", "python", "c"]) {
