@@ -182,6 +182,10 @@ for (const id of ["29","30","31","32","33"]) {
     if (!template.includes("class Node") && !template.includes("typedef struct Node")) {
       throw new Error("Linked-list question " + id + " is missing the provided Node structure for " + language + ".");
     }
+    const aboveMarker = template.indexOf("WRITE YOUR CODE ABOVE THIS LINE");
+    if (aboveMarker < 0 || /\\n\\s*return\\s+(?:head|0|false|False);?\\s*$/.test(template.slice(aboveMarker))) {
+      throw new Error("Linked-list default return must stay inside the learner code area: Q" + id + " / " + language);
+    }
   }
 }
 if (!app.includes("function focusStarterCodeArea()") || !app.includes("legacyLinkedListStarterHashes") || !app.includes("focusStarterCodeArea();")) {
