@@ -11,6 +11,23 @@ const groups=[
 ["Maths / Number Problems",["Double Reverse Number"]],
 ["Dynamic Programming",["Palindrome Partition Count"]]
 ];
+
+let questionDisplayNumberById=new Map();
+function rebuildQuestionDisplayNumbers(){
+ const byTopicAndTitle=new Map(questions.map(question=>[question.topic+"\u0000"+question.title,question]));
+ const next=new Map();
+ for(const [topic,titles] of groups){
+  for(const title of titles){
+   const question=byTopicAndTitle.get(topic+"\u0000"+title);
+   if(question&&!next.has(question.id))next.set(question.id,next.size+1);
+  }
+ }
+ for(const question of questions){if(!next.has(question.id))next.set(question.id,next.size+1)}
+ questionDisplayNumberById=next;
+}
+function displayQuestionNumber(questionId){
+ return questionDisplayNumberById.get(Number(questionId))||Number(questionId);
+}
 let questions=[];
 const $=s=>document.querySelector(s);
 const THEME_STORAGE_KEY="apx-theme";
@@ -292,7 +309,7 @@ function renderProblems(){
   const rows=items.map(q=>{
    const solvedQuestion=solved.has(q.id);
    const status=solvedQuestion?'<span class="problem-status completed">✓ Solved</span>':'<span class="problem-status pending">Solve <span aria-hidden="true">→</span></span>';
-   return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(q.id).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(q.id).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+status+'</button>';
+   return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+status+'</button>';
   }).join("");
   const isOpen=!collapsedTopics.has(topic);
   const topicIcons={"Arrays":"▦","Strings":"Aa","Recursion":"↻","Stack":"▤","Monotonic Stack":"↗","Sliding Window":"▱","Two Pointers":"⇄","Binary Search":"⌕","Linked List":"⛓","Maths / Number Problems":"∑"};
@@ -498,7 +515,7 @@ function updateStats(){
  const continueButton=$("#continueLearningBtn");
  if(continueButton){
   const next=questions.find(question=>!solved.has(question.id));
-  continueButton.innerHTML=next?'<span>Continue · Q'+String(next.id).padStart(2,"0")+'</span><b aria-hidden="true">→</b>':'<span>Review all questions</span><b aria-hidden="true">↗</b>';
+  continueButton.innerHTML=next?'<span>Continue · Q'+String(displayQuestionNumber(next.id)).padStart(2,"0")+'</span><b aria-hidden="true">→</b>':'<span>Review all questions</span><b aria-hidden="true">↗</b>';
   continueButton.setAttribute("aria-label",next?"Continue with question "+next.id+": "+next.title:"Review all questions");
   continueButton.onclick=()=>openQuestion(next?.id||1);
  }
@@ -957,7 +974,7 @@ async function openQuestion(id,options={}){
  $("#problemTopic").textContent=current.topic.toUpperCase();
  $("#problemDifficulty").textContent=current.difficulty;
  $("#problemDifficulty").className="difficulty "+current.difficulty.toLowerCase();
- $("#problemNumber").textContent=String(id).padStart(2,"0");
+ $("#problemNumber").textContent=String(displayQuestionNumber(id)).padStart(2,"0");
  $("#problemName").textContent=current.title;
  $("#description").innerHTML='<div class="problem-loading" role="status">Loading question details…</div>';
  $("#testRows").innerHTML='<div class="empty-state">Loading judge tests…</div>';
@@ -1008,11 +1025,12 @@ async function openQuestion(id,options={}){
 function showView(view){
  if(view!=="workspace")openQuestionRevision++;
  document.body.classList.toggle("workspace-mode",view==="workspace");
- ["problems","workspace","leaderboard","progress","submissions"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
+ ["problems","workspace","leaderboard","progress","pyq","submissions"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("#pageTitle").textContent=view==="submissions"?"QUESTION SUBMISSIONS":view.toUpperCase();
  if(view==="leaderboard")loadLeaderboard();
  if(view==="progress")renderProgress();
+ if(view==="pyq")renderPyqHub();
  if(view==="submissions"){
   if(!submissionsQuestionId&&current)submissionsQuestionId=current.id;
   const question=questions.find(item=>item.id===Number(submissionsQuestionId));
@@ -1066,7 +1084,7 @@ function routeFromLocation(){
   return {view:match[2]?"submissions":"workspace",questionId};
  }
  const view=location.hash.replace(/^#/,"");
- return {view:["leaderboard","progress"].includes(view)?view:"problems"};
+ return {view:["leaderboard","progress","pyq"].includes(view)?view:"problems"};
 }
 function handleAppPopState(event){
  const route=routeFromLocation();
@@ -1117,7 +1135,6 @@ function renderProgress(){
   const percent=all.length?Math.round(done/all.length*100):0;
   return '<article class="topic-progress-card"><div class="topic-progress-card-head"><span class="topic-progress-icon">'+icons[index]+'</span><div><b>'+escapeHtml(name)+'</b><small>'+all.length+' questions</small></div><strong>'+done+'/'+all.length+'</strong></div><div class="topic-progress-track"><i style="width:'+percent+'%"></i></div><span class="topic-progress-caption">'+percent+'% complete</span></article>';
  }).join("");
- renderPyqHub();
 }
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
@@ -1373,7 +1390,7 @@ async function runCode(submit=false,customInput=null){
 let problemBank=[];
 const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Problem bank request failed ("+response.status+").");return response.json()})
- .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==41||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==3))throw new Error("Problem bank is incomplete or invalid.");problemBank=data.problems;questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}));return problemBank})
+ .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==41||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==3))throw new Error("Problem bank is incomplete or invalid.");problemBank=data.problems;questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}));rebuildQuestionDisplayNumbers();return problemBank})
  .catch(error=>{problemBankError=error;console.error("Problem bank failed to load:",error);return []});
 let solutionBank=[];
 let solutionBankError=null;
@@ -1918,7 +1935,7 @@ document.addEventListener("keydown",event=>{
   else if(target===$("#searchInput")&&$("#searchInput").value){$("#searchInput").value="";renderProblems();$("#searchInput").blur();}
  }
 });
-problemBankReady.then(()=>{renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress()});
+problemBankReady.then(()=>{renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub()});
 renderProblems();
 applyTheme(activeTheme);
 window.addEventListener("popstate",handleAppPopState);
@@ -1982,7 +1999,7 @@ function initializeMicroInteractions(){
  };
  observeReveal(document);
 
- ["problems","workspace","leaderboard","progress","submissions"].forEach(name=>{
+ ["problems","workspace","leaderboard","progress","pyq","submissions"].forEach(name=>{
   const view=document.getElementById(name+"View");
   if(!view)return;
   new MutationObserver(()=>{
