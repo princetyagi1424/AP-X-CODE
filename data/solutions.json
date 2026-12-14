@@ -464,6 +464,28 @@
         "python": "s = input().strip()\nstack = []\nfor ch in s:\n    if stack and stack[-1] == ch:\n        stack.pop()\n    else:\n        stack.append(ch)\nprint(\"\".join(stack) if stack else \"Empty\")",
         "c": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\nint main(void){char s[1000005];if(scanf(\"%1000000s\",s)!=1)return 0;size_t n=strlen(s),t=0;char*b=malloc(n+1);if(!b)return 1;for(size_t i=0;i<n;i++){if(t&&b[t-1]==s[i])t--;else b[t++]=s[i];}if(!t)puts(\"Empty\");else{b[t]='\\0';puts(b);}free(b);return 0;}"
       }
+    },
+    {
+      "id": 40,
+      "hint": "Har possible palindrome ko odd aur even center se expand karo. dp[i] prefix S[0..i-1] ke minimum cuts rakhega; palindrome S[l..r] mile to dp[r+1] ko dp[l] + 1 se update karo.",
+      "approach": "Center expansion + dynamic programming",
+      "complexity": "Time O(n²), Space O(n)",
+      "solutions": {
+        "java": "import java.util.*;\n\npublic class Main {\n    static int minCuts(String s) {\n        int n = s.length();\n        int[] dp = new int[n + 1];\n        Arrays.fill(dp, Integer.MAX_VALUE);\n        dp[0] = -1;\n\n        for (int center = 0; center < n; center++) {\n            int left = center, right = center;\n            while (left >= 0 && right < n && s.charAt(left) == s.charAt(right)) {\n                dp[right + 1] = Math.min(dp[right + 1], dp[left] + 1);\n                left--;\n                right++;\n            }\n\n            left = center - 1;\n            right = center;\n            while (left >= 0 && right < n && s.charAt(left) == s.charAt(right)) {\n                dp[right + 1] = Math.min(dp[right + 1], dp[left] + 1);\n                left--;\n                right++;\n            }\n        }\n        return dp[n];\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine().trim();\n        System.out.println(minCuts(s));\n    }\n}",
+        "python": "s = input().strip()\nn = len(s)\ndp = [10**9] * (n + 1)\ndp[0] = -1\n\nfor center in range(n):\n    left = right = center\n    while left >= 0 and right < n and s[left] == s[right]:\n        dp[right + 1] = min(dp[right + 1], dp[left] + 1)\n        left -= 1\n        right += 1\n\n    left, right = center - 1, center\n    while left >= 0 and right < n and s[left] == s[right]:\n        dp[right + 1] = min(dp[right + 1], dp[left] + 1)\n        left -= 1\n        right += 1\n\nprint(dp[n])",
+        "c": "#include <stdio.h>\n#include <string.h>\n#include <limits.h>\n\nint main(void) {\n    char s[1005];\n    if (fgets(s, sizeof(s), stdin) == NULL) return 0;\n    int n = (int)strcspn(s, \"\\r\\n\");\n    int dp[1006];\n\n    for (int i = 0; i <= n; i++) dp[i] = INT_MAX / 2;\n    dp[0] = -1;\n\n    for (int center = 0; center < n; center++) {\n        int left = center, right = center;\n        while (left >= 0 && right < n && s[left] == s[right]) {\n            if (dp[left] + 1 < dp[right + 1]) dp[right + 1] = dp[left] + 1;\n            left--;\n            right++;\n        }\n\n        left = center - 1;\n        right = center;\n        while (left >= 0 && right < n && s[left] == s[right]) {\n            if (dp[left] + 1 < dp[right + 1]) dp[right + 1] = dp[left] + 1;\n            left--;\n            right++;\n        }\n    }\n\n    printf(\"%d\\n\", dp[n]);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 41,
+      "hint": "Pehle k elements ka sum nikalo. Har next window mein naya element add aur pichhla element subtract karo. Maximum sum ko k se divide karo.",
+      "approach": "Fixed-size sliding window",
+      "complexity": "Time O(n), Space O(1)",
+      "solutions": {
+        "java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int k = sc.nextInt();\n        int[] nums = new int[n];\n        for (int i = 0; i < n; i++) nums[i] = sc.nextInt();\n\n        long windowSum = 0;\n        for (int i = 0; i < k; i++) windowSum += nums[i];\n        long bestSum = windowSum;\n\n        for (int i = k; i < n; i++) {\n            windowSum += nums[i] - nums[i - k];\n            bestSum = Math.max(bestSum, windowSum);\n        }\n\n        System.out.printf(Locale.US, \"%.5f%n\", (double) bestSum / k);\n    }\n}",
+        "python": "import sys\n\ndata = list(map(int, sys.stdin.read().split()))\nn, k = data[0], data[1]\nnums = data[2:2 + n]\n\nwindow_sum = sum(nums[:k])\nbest_sum = window_sum\n\nfor i in range(k, n):\n    window_sum += nums[i] - nums[i - k]\n    best_sum = max(best_sum, window_sum)\n\nprint(f\"{best_sum / k:.5f}\")",
+        "c": "#include <stdio.h>\n\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n\n    int nums[100005];\n    for (int i = 0; i < n; i++) scanf(\"%d\", &nums[i]);\n\n    long long windowSum = 0;\n    for (int i = 0; i < k; i++) windowSum += nums[i];\n    long long bestSum = windowSum;\n\n    for (int i = k; i < n; i++) {\n        windowSum += (long long)nums[i] - nums[i - k];\n        if (windowSum > bestSum) bestSum = windowSum;\n    }\n\n    printf(\"%.5f\\n\", (double)bestSum / k);\n    return 0;\n}"
+      }
     }
   ]
 }

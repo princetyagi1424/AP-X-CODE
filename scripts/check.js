@@ -11,8 +11,27 @@ const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json")
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
 const problems = bank.problems;
 
-if (!Array.isArray(problems) || problems.length !== 39) throw new Error("Expected exactly 39 problem specifications.");
-if (!Array.isArray(study.solutions) || study.solutions.length !== 39) throw new Error("Expected hints and solutions for all 39 questions.");
+if (!Array.isArray(problems) || problems.length !== 41) throw new Error("Expected exactly 39 problem specifications.");
+if (!Array.isArray(study.solutions) || study.solutions.length !== 41) throw new Error("Expected hints and solutions for all 41 questions.");
+
+const judgeMatch = edge.match(/const testBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
+if (!judgeMatch) throw new Error("Judge test bank JSON could not be parsed.");
+const judgeBank = JSON.parse(JSON.parse(judgeMatch[1]));
+const groupMatch = app.match(/const groups=(\[[\s\S]*?\]);/);
+if (!groupMatch) throw new Error("Question topic groups are missing.");
+const topicGroups = JSON.parse(groupMatch[1]);
+const knownTopics = new Set(topicGroups.map(group => group[0]));
+if (problems.some(problem => !knownTopics.has(problem.topic))) throw new Error("A question topic is missing from the homepage filters.");
+if (!app.includes("questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}))")) throw new Error("Homepage question IDs must come directly from the canonical problem bank.");
+if (!app.includes("const pyqMorningQuestions=[35,36,37,38,39]") || !app.includes("const pyqEveningQuestions=[40,41,35,25,2]")) throw new Error("Morning/evening PYQ shift mapping is incomplete.");
+for (const problem of problems) {
+  const tests = judgeBank[String(problem.id)];
+  if (!Array.isArray(tests) || tests.length !== 10) throw new Error("Question " + problem.id + " must have exactly 10 judge cases.");
+  const samples = problem.samples.map(sample => [sample.input, sample.output]);
+  if (JSON.stringify(tests.slice(0, 3)) !== JSON.stringify(samples)) throw new Error("Question " + problem.id + " visible samples do not match its judge cases.");
+}
+if (!html.includes("<strong>41</strong>") || !html.includes("11 <i>collections</i>") || !html.includes("<option>Dynamic Programming</option>")) throw new Error("Homepage question/topic totals or Dynamic Programming filter are incorrect.");
+
 const ids = new Set();
 for (const [index, problem] of problems.entries()) {
   const id = index + 1;
@@ -167,7 +186,7 @@ if (!app.includes("const rig=document.createElement(\"div\")") || !app.includes(
 if (!css.includes("@property --apx-spidey-y") || !css.includes("@property --apx-spidey-web-length") || !css.includes("var(--apx-spidey-web-length)") || !css.includes("@keyframes apxSpideyTravel") || !css.includes("@keyframes apxSpideySwing")) throw new Error("Synchronized attached-rope travel and swing animation styles are missing.");
 if (!app.includes("apx-spidey-sparks") || !app.includes("apx-spidey-trail") || !app.includes("fireConfetti(105") || !app.includes("apxRefreshMotion(view)") || !app.includes("apx-view-enter")) throw new Error("Cinematic Spider-Man effects and view transition hooks are missing.");
 if (!css.includes("@keyframes apxSpideyBodyAction") || !css.includes("@keyframes apxSpideyTrailA") || !css.includes("@keyframes apxSpideyRing") || !css.includes("@keyframes apxAmbientDrift") || !css.includes("@keyframes apxPageEntrance") || !css.includes("@keyframes apxTapFlash")) throw new Error("Motion system animation styles are incomplete.");
-if (!app.includes("/assets/spider-hang.webp?v=verdict-effects-20261214-10") || !html.includes("app.js?v=pyq-shifts-20261214-01")) throw new Error("Spider-Man asset or app cache version is missing.");
+if (!app.includes("/assets/spider-hang.webp?v=verdict-effects-20261214-10") || !html.includes("app.js?v=pyq-shifts-20261214-02")) throw new Error("Spider-Man asset or app cache version is missing.");
 if (!html.includes("styles.css?v=verdict-effects-20261214-10")) throw new Error("Stylesheet cache version was not refreshed.");
 
 if (!html.includes('rel="manifest" href="/manifest.webmanifest"') || !html.includes('/assets/apx-logo-192.png') || !html.includes('class="workspace-brand"><img') || !html.includes('rel="icon" type="image/x-icon" href="/favicon.ico') || !html.includes('rel="apple-touch-icon" sizes="180x180" href="/assets/apx-apple-touch-icon.png')) throw new Error("Official AP X CODE branding, browser favicon or install manifest is missing.");
@@ -191,6 +210,6 @@ for (const id of ["29","30","31","32","33","35"]) {
 if (!app.includes("function focusStarterCodeArea()") || !app.includes("legacyLinkedListStarterHashes") || !app.includes("focusStarterCodeArea();")) {
   throw new Error("Linked-list starter cursor positioning or safe draft migration is missing.");
 }
-console.log("AP X CODE checks passed: 39 questions, 117 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, official brand icon and PWA manifest, and no service-role key in frontend.");
+console.log("AP X CODE checks passed: 41 questions, 117 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, official brand icon and PWA manifest, and no service-role key in frontend.");
 
 if (!css.includes(".test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px") || !css.includes("font-size:13px;line-height:1.45") || !css.includes(".test-row .case-status{font-size:12px") || !css.includes("font:13px/1.7") || !css.includes(".workspace-mode .test-row{font-size:12px")) throw new Error("Judge test result and output typography must remain readable on desktop and mobile.");

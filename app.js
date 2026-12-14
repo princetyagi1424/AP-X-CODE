@@ -4,14 +4,14 @@ const groups=[
 ["Recursion",["Add Digits","Factorial Using Recursion","Power of 3 Using Recursion","Array Sorted or Not (Normal / Recursive Approach)","Reverse Vowels"]],
 ["Stack",["Backspace String Compare","Valid Parentheses","Adjacent Duplicate Characters","Baseball Game","Maximum Depth of Parentheses","Remove Adjacent Duplicates"]],
 ["Monotonic Stack",["Daily Temperatures","Next Greater Element","Next Smaller Element"]],
-["Sliding Window",["Maximum Sum of Subarray of Size K","Distinct Numbers in a Sliding Window","Longest Substring Without Repeating Characters"]],
+["Sliding Window",["Maximum Sum of Subarray of Size K","Distinct Numbers in a Sliding Window","Longest Substring Without Repeating Characters","Maximum Average Subarray I"]],
 ["Two Pointers",["Container With Most Water","Two Sum"]],
 ["Binary Search",["Search Insert Position","Find First and Last Position of an Element in a Sorted Array","Kth Missing Positive Number"]],
 ["Linked List",["Delete the Head Node of a Linked List","Find the Length of a Linked List","Insert a Node at the Beginning of a Linked List","Linked List Cycle Detection","Reverse Linked List","Delete the Nth Node from a Linked List"]],
-["Maths / Number Problems",["Double Reverse Number"]]
+["Maths / Number Problems",["Double Reverse Number"]],
+["Dynamic Programming",["Palindrome Partition Count"]]
 ];
-const questions=groups.flatMap(([topic,names])=>names.map((title,i)=>({topic,title,difficulty: /Rotate Array|Find All Numbers|Valid Parentheses|Daily Temperatures|Next Greater|Container With|Two Sum|Find First and Last|Linked List Cycle|Reverse Linked List/.test(title)?"Medium":"Easy"})));
-let seq=0;questions.forEach(q=>q.id=++seq);
+let questions=[];
 const $=s=>document.querySelector(s);
 const THEME_STORAGE_KEY="apx-theme";
 const PROBLEM_SCROLL_KEY="apx-problem-list-scroll";
@@ -58,7 +58,7 @@ function readStoredSolved(userId){
  if(!userId)return new Set();
  try{
   const value=JSON.parse(localStorage.getItem("apx-solved-"+userId)||"[]");
-  return new Set(Array.isArray(value)?value.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=39):[]);
+  return new Set(Array.isArray(value)?value.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=41):[]);
  }catch{return new Set()}
 }
 function persistSolved(){
@@ -235,10 +235,19 @@ function initializeWorkspaceResizers(){
 }
 
 const pyqMorningQuestions=[35,36,37,38,39];
+const pyqEveningQuestions=[40,41,35,25,2];
+function renderPyqCards(ids,shift){
+ return ids.map(id=>{
+  const q=questions.find(item=>item.id===id);
+  if(!q)return "";
+  return '<button type="button" class="pyq-question" data-pyq-id="'+id+'" data-pyq-shift="'+shift+'"><span class="pyq-q-number">Q'+String(id).padStart(2,"0")+'</span><span class="pyq-q-copy"><b>'+escapeHtml(q.title)+'</b><small>'+escapeHtml(q.difficulty)+' · 10 test cases</small></span><span class="pyq-open">Open →</span></button>';
+ }).join("");
+}
 function renderPyqSection(){
  const root=$("#pyqSection");if(!root)return;
- const cards=pyqMorningQuestions.map(id=>{const q=questions.find(item=>item.id===id);if(!q)return "";return '<button type="button" class="pyq-question" data-pyq-id="'+id+'"><span class="pyq-q-number">'+String(id).padStart(2,"0")+'</span><span class="pyq-q-copy"><b>'+escapeHtml(q.title)+'</b><small>'+escapeHtml(q.difficulty)+' · 10 test cases</small></span><span class="pyq-open">Open →</span></button>';}).join("");
- root.innerHTML='<div class="pyq-heading"><div><span class="eyebrow">PREVIOUS YEAR QUESTIONS</span><h2>Today’s PYQ · 14 December 2026</h2><p>Questions from the morning shift. Evening shift is reserved for the next set.</p></div><span class="pyq-date-chip">14 DEC 2026</span></div><div class="pyq-shifts"><section class="pyq-shift morning"><div class="pyq-shift-head"><span class="pyq-shift-icon">☀</span><div><b>Morning Shift</b><small>5 questions · Added</small></div><span class="pyq-shift-state">AVAILABLE</span></div><div class="pyq-question-list">'+cards+'</div></section><section class="pyq-shift evening"><div class="pyq-shift-head"><span class="pyq-shift-icon">☾</span><div><b>Evening Shift</b><small>Questions will appear here</small></div><span class="pyq-shift-state pending">UPCOMING</span></div><div class="pyq-evening-empty">No evening-shift questions added yet.</div></section></div>';
+ const morningCards=renderPyqCards(pyqMorningQuestions,"morning");
+ const eveningCards=renderPyqCards(pyqEveningQuestions,"evening");
+ root.innerHTML='<div class="pyq-heading"><div><span class="eyebrow">PREVIOUS YEAR QUESTIONS</span><h2>Today’s PYQ · 14 December 2026</h2><p>Both exam shifts are listed separately. Repeated questions open the same item in the main library.</p></div><span class="pyq-date-chip">14 DEC 2026</span></div><div class="pyq-shifts"><section class="pyq-shift morning"><div class="pyq-shift-head"><span class="pyq-shift-icon">☀</span><div><b>Morning Shift</b><small>5 questions · Added</small></div><span class="pyq-shift-state">AVAILABLE</span></div><div class="pyq-question-list">'+morningCards+'</div></section><section class="pyq-shift evening"><div class="pyq-shift-head"><span class="pyq-shift-icon">☾</span><div><b>Evening Shift</b><small>5 questions · Added</small></div><span class="pyq-shift-state">AVAILABLE</span></div><div class="pyq-question-list">'+eveningCards+'</div></section></div>';
  root.querySelectorAll("[data-pyq-id]").forEach(button=>button.addEventListener("click",()=>openQuestion(Number(button.dataset.pyqId))));
 }
 function renderProblems(){
@@ -469,8 +478,8 @@ async function formatCurrentCode(){
 }
 function updateStats(){
  $("#solvedCount").textContent=solved.size;
- $("#statSolved").innerHTML=solved.size+' <i>/ 39</i>';
- $("#progressBar").style.width=(Math.min(solved.size,39)/39*100)+"%";
+ $("#statSolved").innerHTML=solved.size+' <i>/ 41</i>';
+ $("#progressBar").style.width=(Math.min(solved.size,41)/41*100)+"%";
  const continueButton=$("#continueLearningBtn");
  if(continueButton){
   const next=questions.find(question=>!solved.has(question.id));
@@ -1038,7 +1047,7 @@ function routeFromLocation(){
  const match=location.hash.match(/^#problem\/(\d+)(?:\/(submissions))?$/i);
  if(match){
   const questionId=Number(match[1]);
-  if(!Number.isInteger(questionId)||questionId<1||questionId>39)return {view:"problems"};
+  if(!Number.isInteger(questionId)||questionId<1||questionId>41)return {view:"problems"};
   return {view:match[2]?"submissions":"workspace",questionId};
  }
  const view=location.hash.replace(/^#/,"");
@@ -1348,7 +1357,7 @@ async function runCode(submit=false,customInput=null){
 let problemBank=[];
 const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Problem bank request failed ("+response.status+").");return response.json()})
- .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==39||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==3))throw new Error("Problem bank is incomplete or invalid.");problemBank=data.problems;return problemBank})
+ .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==41||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==3))throw new Error("Problem bank is incomplete or invalid.");problemBank=data.problems;questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}));return problemBank})
  .catch(error=>{problemBankError=error;console.error("Problem bank failed to load:",error);return []});
 let solutionBank=[];
 let solutionBankError=null;
@@ -1356,7 +1365,7 @@ let activeStudyPanel=null;
 const solutionBankReady=fetch("/data/solutions.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Solution bank request failed ("+response.status+").");return response.json()})
  .then(data=>{
-  if(!Array.isArray(data.solutions)||data.solutions.length!==39||data.solutions.some((item,index)=>item.id!==index+1||!item.hint||!item.approach||!item.complexity||!["java","python","c"].every(language=>typeof item.solutions?.[language]==="string"&&item.solutions[language].trim())))throw new Error("Hints or language solutions are incomplete.");
+  if(!Array.isArray(data.solutions)||data.solutions.length!==41||data.solutions.some((item,index)=>item.id!==index+1||!item.hint||!item.approach||!item.complexity||!["java","python","c"].every(language=>typeof item.solutions?.[language]==="string"&&item.solutions[language].trim())))throw new Error("Hints or language solutions are incomplete.");
   solutionBank=data.solutions;return solutionBank;
  })
  .catch(error=>{solutionBankError=error;console.error("Solution bank failed to load:",error);return []});

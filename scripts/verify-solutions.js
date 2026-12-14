@@ -6,6 +6,10 @@ const { spawnSync } = require("node:child_process");
 const root = path.join(__dirname, "..");
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
+const edgeSource = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
+const judgeMatch = edgeSource.match(/const testBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
+if (!judgeMatch) throw new Error("Could not parse the judge test bank.");
+const judgeBank = JSON.parse(JSON.parse(judgeMatch[1]));
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ap-x-code-solutions-"));
 
 function normalize(value) {
@@ -43,17 +47,22 @@ try {
     fs.writeFileSync(javaFile, material.solutions.java);
     run("javac", ["-encoding", "UTF-8", "-d", dir, javaFile], "", "Q" + problem.id + " Java compilation");
     compiled.java++;
-    for (const sample of problem.samples) {
-      const actual = run("java", ["-cp", dir, "Main"], sample.input, "Q" + problem.id + " Java sample " + sample.case);
-      verifyOutput(actual, sample.output, "Q" + problem.id + " Java sample " + sample.case);
+    const cases = judgeBank[String(problem.id)];
+    if (!Array.isArray(cases) || cases.length !== 10) throw new Error("Q" + problem.id + " must have exactly 10 judge cases.");
+    if (JSON.stringify(cases.slice(0, 3)) !== JSON.stringify(problem.samples.map(sample => [sample.input, sample.output]))) {
+      throw new Error("Q" + problem.id + " visible samples and judge cases are out of sync.");
+    }
+    for (const [index, [input, expected]] of cases.entries()) {
+      const actual = run("java", ["-cp", dir, "Main"], input, "Q" + problem.id + " Java test " + (index + 1));
+      verifyOutput(actual, expected, "Q" + problem.id + " Java test " + (index + 1));
       sampleRuns++;
     }
 
     const pyFile = path.join(dir, "main.py");
     fs.writeFileSync(pyFile, material.solutions.python);
-    for (const sample of problem.samples) {
-      const actual = run("python3", [pyFile], sample.input, "Q" + problem.id + " Python sample " + sample.case);
-      verifyOutput(actual, sample.output, "Q" + problem.id + " Python sample " + sample.case);
+    for (const [index, [input, expected]] of cases.entries()) {
+      const actual = run("python3", [pyFile], input, "Q" + problem.id + " Python test " + (index + 1));
+      verifyOutput(actual, expected, "Q" + problem.id + " Python test " + (index + 1));
       sampleRuns++;
     }
     compiled.python++;
@@ -63,9 +72,9 @@ try {
     fs.writeFileSync(cFile, material.solutions.c);
     run("gcc", ["-std=c11", "-O2", "-Wall", "-Wextra", cFile, "-o", binary], "", "Q" + problem.id + " C compilation");
     compiled.c++;
-    for (const sample of problem.samples) {
-      const actual = run(binary, [], sample.input, "Q" + problem.id + " C sample " + sample.case);
-      verifyOutput(actual, sample.output, "Q" + problem.id + " C sample " + sample.case);
+    for (const [index, [input, expected]] of cases.entries()) {
+      const actual = run(binary, [], input, "Q" + problem.id + " C test " + (index + 1));
+      verifyOutput(actual, expected, "Q" + problem.id + " C test " + (index + 1));
       sampleRuns++;
     }
   }
@@ -137,7 +146,7 @@ try {
     }
   }
 
-  console.log("Guided linked-list verification passed: " + guidedCompiled.java + " Java, " + guidedCompiled.python + " Python and " + guidedCompiled.c + " C function solutions; " + guidedSampleRuns + " visible sample executions.");
+  console.log("Guided linked-list verification passed: " + guidedCompiled.java + " Java, " + guidedCompiled.python + " Python and " + guidedCompiled.c + " C function solutions; " + guidedSampleRuns + " judge testcase executions.");
   console.log("Solution verification passed: " + compiled.java + " Java, " + compiled.python + " Python and " + compiled.c + " C reference programs; " + sampleRuns + " visible sample executions.");
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
