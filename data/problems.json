@@ -1944,7 +1944,7 @@
       "id": 37,
       "title": "Missing Number",
       "topic": "Arrays",
-      "statement": "An array contains exactly n - 1 distinct integers selected from the inclusive range 0 through n - 1. Exactly one value from that range is missing. Find and print it.",
+      "statement": "An array contains n-1 distinct numbers chosen from the inclusive range 0 through n-1. Exactly one number in this range is missing. Find and print that missing number.",
       "inputFormat": "n followed by n-1 distinct integers",
       "outputFormat": "The missing integer.",
       "difficulty": "Easy",
