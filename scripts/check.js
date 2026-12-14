@@ -156,7 +156,8 @@ if (!css.includes("@property --apx-spidey-y") || !css.includes("@property --apx-
 if (!app.includes("/assets/spider-hang.webp?v=verdict-effects-20261214-09") || !html.includes("app.js?v=verdict-effects-20261214-09")) throw new Error("Spider-Man asset or app cache version is missing.");
 if (!html.includes("styles.css?v=verdict-effects-20261214-09")) throw new Error("Stylesheet cache version was not refreshed.");
 
-if (!html.includes('rel="manifest" href="/manifest.webmanifest"') || !html.includes('/assets/apx-logo-192.png') || !html.includes('class="workspace-brand"><img') || !html.includes('rel="apple-touch-icon" href="/assets/apx-logo-192.png"')) throw new Error("Official AP X CODE branding or install manifest is missing.");
+if (!html.includes('rel="manifest" href="/manifest.webmanifest"') || !html.includes('/assets/apx-logo-192.png') || !html.includes('class="workspace-brand"><img') || !html.includes('rel="icon" type="image/x-icon" href="/favicon.ico') || !html.includes('rel="apple-touch-icon" sizes="180x180" href="/assets/apx-apple-touch-icon.png')) throw new Error("Official AP X CODE branding, browser favicon or install manifest is missing.");
+if (!fs.existsSync(path.join(root, "favicon.ico")) || !fs.existsSync(path.join(root, "assets", "apx-apple-touch-icon.png"))) throw new Error("A browser or Apple icon asset is missing.");
 if (!fs.existsSync(path.join(root, "manifest.webmanifest"))) throw new Error("PWA manifest file is missing.");
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, official brand icon and PWA manifest, and no service-role key in frontend.");
 
