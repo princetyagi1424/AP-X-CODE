@@ -5,6 +5,8 @@ const root = path.join(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+const schema = fs.readFileSync(path.join(root, "supabase", "schema.sql"), "utf8");
+const questionIdMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261214172759_allow_question_ids_35_to_41.sql"), "utf8");
 const edge = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
 const starters = JSON.parse(fs.readFileSync(path.join(root, "data", "question-starters.json"), "utf8")).questions;
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
@@ -13,6 +15,24 @@ const problems = bank.problems;
 
 if (!Array.isArray(problems) || problems.length !== 41) throw new Error("Expected exactly 41 problem specifications.");
 if (!Array.isArray(study.solutions) || study.solutions.length !== 41) throw new Error("Expected hints and solutions for all 41 questions.");
+for (const item of study.solutions) {
+  for (const language of ["java", "python", "c"]) {
+    const source = item.solutions?.[language];
+    if (typeof source !== "string" || source.trim().split(/\\r?\\n/).length < 3) {
+      throw new Error("Q" + item.id + " " + language + " solution must be formatted across readable lines.");
+    }
+    if (Math.max(...source.split(/\\r?\\n/).map(line => line.length)) > 180) {
+      throw new Error("Q" + item.id + " " + language + " solution contains an overlong line.");
+    }
+  }
+}
+const expectedQuestionIdConstraint = "question_id integer not null check (question_id between 1 and 41)";
+if (schema.split(expectedQuestionIdConstraint).length - 1 !== 2 ||
+    !questionIdMigration.includes("submissions_question_id_check") ||
+    !questionIdMigration.includes("submission_history_question_id_check") ||
+    (questionIdMigration.match(/between 1 and 41/g) || []).length !== 2) {
+  throw new Error("Both submission tables and their migration must allow question IDs 1 through 41.");
+}
 
 const judgeMatch = edge.match(/const testBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
 if (!judgeMatch) throw new Error("Judge test bank JSON could not be parsed.");

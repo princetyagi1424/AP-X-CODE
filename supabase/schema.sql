@@ -13,7 +13,7 @@ create unique index if not exists profiles_firebase_uid_unique
 create table if not exists public.submissions (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
-  question_id integer not null check (question_id between 1 and 34),
+  question_id integer not null check (question_id between 1 and 41),
   language text not null check (language in ('java','python','c')),
   status text not null check (status in ('accepted','sample-run','wrong-answer','runtime-error')),
   created_at timestamptz not null default now()
@@ -27,7 +27,7 @@ create unique index if not exists submissions_user_question_unique
 create table if not exists public.submission_history (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
-  question_id integer not null check (question_id between 1 and 34),
+  question_id integer not null check (question_id between 1 and 41),
   language text not null check (language in ('java','python','c')),
   source_code text not null check (char_length(source_code) between 1 and 20000),
   verdict text not null check (verdict in ('Accepted','Wrong Answer','Compilation Error','Runtime Error','Time Limit Exceeded')),

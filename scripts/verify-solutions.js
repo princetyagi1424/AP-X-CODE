@@ -52,7 +52,18 @@ try {
     if (JSON.stringify(cases.slice(0, 3)) !== JSON.stringify(problem.samples.map(sample => [sample.input, sample.output]))) {
       throw new Error("Q" + problem.id + " visible samples and judge cases are out of sync.");
     }
-    for (const [index, [input, expected]] of cases.entries()) {
+    const extraCases = {
+      34: [["00120", "false"], ["000526", "true"]],
+      35: [["3 4\n1 2 3", "1 2 3"], ["3 0\n1 2 3", "1 2 3"]],
+      36: [["abba", "2"], ["", "0"]],
+      37: [["5\n0 1\n3 4", "2"]],
+      38: [["6\n-1 -2\n3 -4 0 -5", "-1 -2 -4 -5 3 0"], ["0\n", ""]],
+      39: [["aabccba", "a"]],
+      40: [["abacdc", "1"]],
+      41: [["5 3\n-2 -1 -5 -3 -4", "-2.66667"]]
+    }[problem.id] || [];
+    const verificationCases = [...cases, ...extraCases];
+    for (const [index, [input, expected]] of verificationCases.entries()) {
       const actual = run("java", ["-cp", dir, "Main"], input, "Q" + problem.id + " Java test " + (index + 1));
       verifyOutput(actual, expected, "Q" + problem.id + " Java test " + (index + 1));
       sampleRuns++;
@@ -60,7 +71,7 @@ try {
 
     const pyFile = path.join(dir, "main.py");
     fs.writeFileSync(pyFile, material.solutions.python);
-    for (const [index, [input, expected]] of cases.entries()) {
+    for (const [index, [input, expected]] of verificationCases.entries()) {
       const actual = run("python3", [pyFile], input, "Q" + problem.id + " Python test " + (index + 1));
       verifyOutput(actual, expected, "Q" + problem.id + " Python test " + (index + 1));
       sampleRuns++;
@@ -72,7 +83,7 @@ try {
     fs.writeFileSync(cFile, material.solutions.c);
     run("gcc", ["-std=c11", "-O2", "-Wall", "-Wextra", cFile, "-o", binary], "", "Q" + problem.id + " C compilation");
     compiled.c++;
-    for (const [index, [input, expected]] of cases.entries()) {
+    for (const [index, [input, expected]] of verificationCases.entries()) {
       const actual = run(binary, [], input, "Q" + problem.id + " C test " + (index + 1));
       verifyOutput(actual, expected, "Q" + problem.id + " C test " + (index + 1));
       sampleRuns++;
