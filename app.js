@@ -604,21 +604,66 @@ function cleanLegacyStarterCode(value){
  }).join("\n");
 }
 const legacyLinkedListStarterHashes=Object.freeze({
-  "29:java": "bdfaaf61",
-  "29:python": "f06c61b3",
-  "29:c": "c62e547b",
-  "30:java": "f4a73f29",
-  "30:python": "8a652bed",
-  "30:c": "d96147ba",
-  "31:java": "631571e9",
-  "31:python": "136d4f63",
-  "31:c": "f11bcb0e",
-  "32:java": "dc1af54c",
-  "32:python": "5756e061",
-  "32:c": "a1999e50",
-  "33:java": "a1166c8a",
-  "33:python": "7c9c6fe0",
-  "33:c": "048f225d"
+  "29:java": [
+    "bdfaaf61",
+    "a652406c"
+  ],
+  "29:python": [
+    "f06c61b3",
+    "f0f4f3ed"
+  ],
+  "29:c": [
+    "c62e547b",
+    "bbad2ba8"
+  ],
+  "30:java": [
+    "f4a73f29",
+    "d8d265e3"
+  ],
+  "30:python": [
+    "8a652bed",
+    "bc8d1501"
+  ],
+  "30:c": [
+    "d96147ba",
+    "ab3dff38"
+  ],
+  "31:java": [
+    "631571e9",
+    "fd24382b"
+  ],
+  "31:python": [
+    "136d4f63",
+    "d6c1681e"
+  ],
+  "31:c": [
+    "f11bcb0e",
+    "862aa714"
+  ],
+  "32:java": [
+    "dc1af54c",
+    "ed0de7cf"
+  ],
+  "32:python": [
+    "5756e061",
+    "12474114"
+  ],
+  "32:c": [
+    "a1999e50",
+    "e713f6f4"
+  ],
+  "33:java": [
+    "a1166c8a",
+    "3d9802b4"
+  ],
+  "33:python": [
+    "7c9c6fe0",
+    "ec7e53fd"
+  ],
+  "33:c": [
+    "048f225d",
+    "5b55c3b2"
+  ]
 });
 function starterDraftHash(value){
  let hash=2166136261;
@@ -660,8 +705,8 @@ function readDraft(id,language){
   const saved=localStorage.getItem(draftKey(id,language));
   if(saved===null)return starter;
   const cleaned=cleanLegacyStarterCode(saved);
-  const legacyHash=legacyLinkedListStarterHashes[id+":"+language];
-  if(legacyHash&&starterDraftHash(cleaned)===legacyHash){
+  const legacyHashes=legacyLinkedListStarterHashes[id+":"+language];
+  if(legacyHashes&&legacyHashes.includes(starterDraftHash(cleaned))){
    try{localStorage.removeItem(draftKey(id,language))}catch(error){console.warn("Could not refresh the old linked-list starter draft:",error)}
    return starter;
   }
