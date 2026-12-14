@@ -11,7 +11,7 @@ const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json")
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
 const problems = bank.problems;
 
-if (!Array.isArray(problems) || problems.length !== 41) throw new Error("Expected exactly 39 problem specifications.");
+if (!Array.isArray(problems) || problems.length !== 41) throw new Error("Expected exactly 41 problem specifications.");
 if (!Array.isArray(study.solutions) || study.solutions.length !== 41) throw new Error("Expected hints and solutions for all 41 questions.");
 
 const judgeMatch = edge.match(/const testBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
@@ -21,10 +21,18 @@ const groupMatch = app.match(/const groups=(\[[\s\S]*?\]);/);
 if (!groupMatch) throw new Error("Question topic groups are missing.");
 const topicGroups = JSON.parse(groupMatch[1]);
 const knownTopics = new Set(topicGroups.map(group => group[0]));
+const orderedProblemIds = topicGroups.flatMap(([topic, titles]) => titles.map(title => problems.find(problem => problem.topic === topic && problem.title === title)?.id));
+if (orderedProblemIds.length !== problems.length || orderedProblemIds.some(id => !Number.isInteger(id)) || new Set(orderedProblemIds).size !== problems.length) throw new Error("Topic order must include every question exactly once for continuous display numbering.");
+if (!app.includes("function rebuildQuestionDisplayNumbers()") || !app.includes("function displayQuestionNumber(questionId)") || !app.includes("displayQuestionNumber(q.id)") || !app.includes("displayQuestionNumber(id)") || !app.includes("displayQuestionNumber(next.id)")) throw new Error("Question catalogue and workspace must use the continuous 01–41 display sequence while preserving canonical IDs.");
 if (problems.some(problem => !knownTopics.has(problem.topic))) throw new Error("A question topic is missing from the homepage filters.");
 if (!app.includes("questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}))")) throw new Error("Homepage question IDs must come directly from the canonical problem bank.");
 if (!app.includes("const pyqMorningQuestions=[35,36,37,38,39]") || !app.includes("const pyqEveningQuestions=[40,41,35,25,2]") || !app.includes("function renderPyqHub()")) throw new Error("Morning/evening PYQ shift mapping is incomplete.");
-if (html.includes('id="pyqSection"') || !html.includes('id="pyqHub"') || !html.includes('id="progressView"')) throw new Error("PYQ hub must live under My Progress, not on the home question library.");
+const progressViewStart = html.indexOf('<section id="progressView"');
+const pyqViewStart = html.indexOf('<section id="pyqView"');
+const submissionsViewStart = html.indexOf('<section id="submissionsView"');
+const progressMarkup = progressViewStart >= 0 && pyqViewStart > progressViewStart ? html.slice(progressViewStart, pyqViewStart) : "";
+const pyqMarkup = pyqViewStart >= 0 ? html.slice(pyqViewStart, submissionsViewStart > pyqViewStart ? submissionsViewStart : undefined) : "";
+if (!html.includes('data-view="pyq"') || !progressMarkup || progressMarkup.includes('id="pyqHub"') || !pyqMarkup.includes('id="pyqHub"') || !app.includes('if(view==="pyq")renderPyqHub()') || !app.includes('["leaderboard","progress","pyq"].includes(view)')) throw new Error("PYQ must be a separate top-level navigation page, outside My Progress.");
 if (!app.includes('data-pyq-stage="dates"') || !app.includes('data-pyq-stage="shifts"') || !app.includes('data-pyq-stage="questions"')) throw new Error("PYQ navigation must follow date, shift, then question stages.");
 for (const problem of problems) {
   const tests = judgeBank[String(problem.id)];
@@ -198,7 +206,7 @@ if (!app.includes("const rig=document.createElement(\"div\")") || !app.includes(
 if (!css.includes("@property --apx-spidey-y") || !css.includes("@property --apx-spidey-web-length") || !css.includes("var(--apx-spidey-web-length)") || !css.includes("@keyframes apxSpideyTravel") || !css.includes("@keyframes apxSpideySwing")) throw new Error("Synchronized attached-rope travel and swing animation styles are missing.");
 if (!app.includes("apx-spidey-sparks") || !app.includes("apx-spidey-trail") || !app.includes("fireConfetti(105") || !app.includes("apxRefreshMotion(view)") || !app.includes("apx-view-enter")) throw new Error("Cinematic Spider-Man effects and view transition hooks are missing.");
 if (!css.includes("@keyframes apxSpideyBodyAction") || !css.includes("@keyframes apxSpideyTrailA") || !css.includes("@keyframes apxSpideyRing") || !css.includes("@keyframes apxAmbientDrift") || !css.includes("@keyframes apxPageEntrance") || !css.includes("@keyframes apxTapFlash")) throw new Error("Motion system animation styles are incomplete.");
-if (!app.includes("/assets/spider-hang.webp?v=verdict-effects-20261214-10") || !html.includes("app.js?v=pyq-progress-hub-20261214-01")) throw new Error("Spider-Man asset or app cache version is missing.");
+if (!app.includes("/assets/spider-hang.webp?v=verdict-effects-20261214-10") || !html.includes("app.js?v=pyq-independent-nav-20261214-01")) throw new Error("Spider-Man asset or app cache version is missing.");
 if (!html.includes("styles.css?v=verdict-effects-20261214-10")) throw new Error("Stylesheet cache version was not refreshed.");
 
 if (!html.includes('rel="manifest" href="/manifest.webmanifest"') || !html.includes('/assets/apx-logo-192.png') || !html.includes('class="workspace-brand"><img') || !html.includes('rel="icon" type="image/x-icon" href="/favicon.ico') || !html.includes('rel="apple-touch-icon" sizes="180x180" href="/assets/apx-apple-touch-icon.png')) throw new Error("Official AP X CODE branding, browser favicon or install manifest is missing.");
