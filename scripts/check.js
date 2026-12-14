@@ -153,8 +153,8 @@ if (!app.includes("aayein-meme.mp3") || !app.includes("anime-wow-sound-effect.mp
 if (!app.includes("if(!customRun)warmVerdictAudio()") || !app.includes("if(!customRun&&Array.isArray(data.results))")) throw new Error("Custom-input execution must not trigger testcase verdict sounds.");
 if (!app.includes("const rig=document.createElement(\"div\")") || !app.includes('rig.append(web,image)') || !app.includes('overlay.append(anchor,rig)')) throw new Error("Spider-Man and rope must share one attached animation rig.");
 if (!css.includes("@property --apx-spidey-y") || !css.includes("@property --apx-spidey-web-length") || !css.includes("var(--apx-spidey-web-length)") || !css.includes("@keyframes apxSpideyTravel") || !css.includes("@keyframes apxSpideySwing")) throw new Error("Synchronized attached-rope travel and swing animation styles are missing.");
-if (!app.includes("/assets/spider-hang.webp?v=verdict-effects-20261214-06") || !html.includes("app.js?v=verdict-effects-20261214-06")) throw new Error("Spider-Man asset or app cache version is missing.");
-if (!html.includes("styles.css?v=verdict-effects-20261214-06")) throw new Error("Stylesheet cache version was not refreshed.");
+if (!app.includes("/assets/spider-hang.webp?v=verdict-effects-20261214-07") || !html.includes("app.js?v=verdict-effects-20261214-07")) throw new Error("Spider-Man asset or app cache version is missing.");
+if (!html.includes("styles.css?v=verdict-effects-20261214-07")) throw new Error("Stylesheet cache version was not refreshed.");
 
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, and no service-role key in frontend.");
 
