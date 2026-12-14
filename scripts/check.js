@@ -33,6 +33,16 @@ for (const problem of problems) {
   if (JSON.stringify(tests.slice(0, 3)) !== JSON.stringify(samples)) throw new Error("Question " + problem.id + " visible samples do not match its judge cases.");
 }
 if (!html.includes("<strong>41</strong>") || !html.includes("11 <i>collections</i>") || !html.includes("<option>Dynamic Programming</option>")) throw new Error("Homepage question/topic totals or Dynamic Programming filter are incorrect.");
+if (!html.includes("41 curated questions<br>11 topic collections")) throw new Error("Sidebar totals must match the 41-question, 11-topic catalogue.");
+const q37 = problems.find(problem => problem.id === 37);
+if (!q37.statement.includes("n-1 distinct numbers") || !q37.statement.includes("0 through n-1")) throw new Error("Q37 statement and n-1 input shape do not match.");
+const q36 = problems.find(problem => problem.id === 36);
+if (!q36.inputFormat.includes("ASCII only")) throw new Error("Q36 must constrain characters to ASCII so all three language implementations agree.");
+const q41 = problems.find(problem => problem.id === 41);
+if (!q41.inputFormat.includes("n ≤ 100000") || !q41.inputFormat.includes("k ≤ n")) throw new Error("Q41 C array bounds and k range must be explicit.");
+const q35C = study.solutions.find(item => item.id === 35).solutions.c;
+if (!q35C.includes("free(deleted)") || !q35C.includes("Node *deleted = head")) throw new Error("Q35 C deletion must release removed nodes.");
+
 
 const ids = new Set();
 for (const [index, problem] of problems.entries()) {
