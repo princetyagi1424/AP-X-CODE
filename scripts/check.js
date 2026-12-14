@@ -210,6 +210,6 @@ for (const id of ["29","30","31","32","33","35"]) {
 if (!app.includes("function focusStarterCodeArea()") || !app.includes("legacyLinkedListStarterHashes") || !app.includes("focusStarterCodeArea();")) {
   throw new Error("Linked-list starter cursor positioning or safe draft migration is missing.");
 }
-console.log("AP X CODE checks passed: 41 questions, 117 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, official brand icon and PWA manifest, and no service-role key in frontend.");
+console.log("AP X CODE checks passed: 41 questions, 123 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, official brand icon and PWA manifest, and no service-role key in frontend.");
 
 if (!css.includes(".test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px") || !css.includes("font-size:13px;line-height:1.45") || !css.includes(".test-row .case-status{font-size:12px") || !css.includes("font:13px/1.7") || !css.includes(".workspace-mode .test-row{font-size:12px")) throw new Error("Judge test result and output typography must remain readable on desktop and mobile.");
