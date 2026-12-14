@@ -6,6 +6,7 @@ const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 const edge = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
+const starters = JSON.parse(fs.readFileSync(path.join(root, "data", "question-starters.json"), "utf8")).questions;
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
 const problems = bank.problems;
@@ -161,6 +162,20 @@ if (!html.includes("styles.css?v=verdict-effects-20261214-10")) throw new Error(
 if (!html.includes('rel="manifest" href="/manifest.webmanifest"') || !html.includes('/assets/apx-logo-192.png') || !html.includes('class="workspace-brand"><img') || !html.includes('rel="icon" type="image/x-icon" href="/favicon.ico') || !html.includes('rel="apple-touch-icon" sizes="180x180" href="/assets/apx-apple-touch-icon.png')) throw new Error("Official AP X CODE branding, browser favicon or install manifest is missing.");
 if (!fs.existsSync(path.join(root, "favicon.ico")) || !fs.existsSync(path.join(root, "assets", "apx-apple-touch-icon.png"))) throw new Error("A browser or Apple icon asset is missing.");
 if (!fs.existsSync(path.join(root, "manifest.webmanifest"))) throw new Error("PWA manifest file is missing.");
+for (const id of ["29","30","31","32","33"]) {
+  for (const language of ["java","python","c"]) {
+    const template = starters[id]?.[language];
+    if (typeof template !== "string" || !template.includes("WRITE YOUR CODE BELOW THIS LINE") || !template.includes("WRITE YOUR CODE ABOVE THIS LINE")) {
+      throw new Error("Linked-list question " + id + " is missing its learner code area for " + language + ".");
+    }
+    if (!template.includes("class Node") && !template.includes("typedef struct Node")) {
+      throw new Error("Linked-list question " + id + " is missing the provided Node structure for " + language + ".");
+    }
+  }
+}
+if (!app.includes("function focusStarterCodeArea()") || !app.includes("legacyLinkedListStarterHashes") || !app.includes("focusStarterCodeArea();")) {
+  throw new Error("Linked-list starter cursor positioning or safe draft migration is missing.");
+}
 console.log("AP X CODE checks passed: 34 questions, 102 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, official brand icon and PWA manifest, and no service-role key in frontend.");
 
 if (!css.includes(".test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px") || !css.includes("font-size:13px;line-height:1.45") || !css.includes(".test-row .case-status{font-size:12px") || !css.includes("font:13px/1.7") || !css.includes(".workspace-mode .test-row{font-size:12px")) throw new Error("Judge test result and output typography must remain readable on desktop and mobile.");

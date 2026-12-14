@@ -603,6 +603,32 @@ function cleanLegacyStarterCode(value){
    && !/^(?:\/\/|#)\s*TODO: write your Base Case here$/.test(trimmed);
  }).join("\n");
 }
+const legacyLinkedListStarterHashes=Object.freeze({
+  "29:java": "bdfaaf61",
+  "29:python": "f06c61b3",
+  "29:c": "c62e547b",
+  "30:java": "f4a73f29",
+  "30:python": "8a652bed",
+  "30:c": "d96147ba",
+  "31:java": "631571e9",
+  "31:python": "136d4f63",
+  "31:c": "f11bcb0e",
+  "32:java": "dc1af54c",
+  "32:python": "5756e061",
+  "32:c": "a1999e50",
+  "33:java": "a1166c8a",
+  "33:python": "7c9c6fe0",
+  "33:c": "048f225d"
+});
+function starterDraftHash(value){
+ let hash=2166136261;
+ for(let index=0;index<value.length;index++){
+  hash^=value.charCodeAt(index);
+  hash=Math.imul(hash,16777619);
+ }
+ return (hash>>>0).toString(16).padStart(8,"0");
+}
+
 function getStarterCode(id,language){
  const starter=questionStarterTemplates[String(id)]?.[language];
  return typeof starter==="string"&&starter.trim()?starter:templates[language];
@@ -634,6 +660,11 @@ function readDraft(id,language){
   const saved=localStorage.getItem(draftKey(id,language));
   if(saved===null)return starter;
   const cleaned=cleanLegacyStarterCode(saved);
+  const legacyHash=legacyLinkedListStarterHashes[id+":"+language];
+  if(legacyHash&&starterDraftHash(cleaned)===legacyHash){
+   try{localStorage.removeItem(draftKey(id,language))}catch(error){console.warn("Could not refresh the old linked-list starter draft:",error)}
+   return starter;
+  }
   if(cleaned!==saved){try{localStorage.setItem(draftKey(id,language),cleaned)}catch(error){console.warn("Could not migrate the saved editor draft:",error)}}
   return cleaned;
  }catch(error){console.warn("Draft storage unavailable:",error);return starter}
@@ -691,6 +722,20 @@ function setEditorValue(value){
   editor.setScrollLeft(0);
  }finally{suspendDraftSave=false}
  flushCurrentDraft();
+}
+function focusStarterCodeArea(){
+ if(!current||!editor)return;
+ const model=editor.getModel();
+ if(!model||model.getValue()!==getStarterCode(current.id,editorLanguage))return;
+ let markerLine=0;
+ for(let line=1;line<=model.getLineCount();line++){
+  if(model.getLineContent(line).includes("WRITE YOUR CODE BELOW THIS LINE")){markerLine=line;break;}
+ }
+ if(!markerLine||markerLine>=model.getLineCount())return;
+ const targetLine=markerLine+1;
+ const indentation=model.getLineContent(targetLine).match(/^\s*/)?.[0].length||0;
+ editor.setPosition({lineNumber:targetLine,column:indentation+1});
+ editor.revealLineInCenter(targetLine);
 }
 function restoreCurrentDraft(){
  if(!current||!editor)return;
@@ -823,8 +868,11 @@ async function openQuestion(id,options={}){
  restoreCustomInputDraft();
  renderTestRows();
  $("#runStatus").textContent="IDLE";
- $("#editorStatus").textContent="Ready";
- if(editor)restoreCurrentDraft();
+ $("#editorStatus").textContent=current.topic==="Linked List"?"Ready · Write code between the marked lines":"Ready";
+ if(editor){
+  restoreCurrentDraft();
+  focusStarterCodeArea();
+ }
 
  if(editor)editor.updateOptions({readOnly:false});
  editorQuestionLoading=false;
@@ -1720,7 +1768,10 @@ $("#languageSelect").onchange=()=>{
   if(activeEditorModelKey)editorViewStates.set(activeEditorModelKey,editor.saveViewState());
  }
  editorLanguage=nextLanguage;
- if(editor&&current)restoreCurrentDraft();
+ if(editor&&current){
+  restoreCurrentDraft();
+  focusStarterCodeArea();
+ }
  if(activeStudyPanel==="solution")renderStudyPanel();
  updateJudgeActionAvailability();
 };
@@ -1728,7 +1779,7 @@ $("#decreaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize-1);
 $("#increaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize+1);
 updateEditorFontSizeControls();
 initializeWorkspaceResizers();
-$("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft()}};
+$("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft();focusStarterCodeArea()}};
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 $("#formatCode").onclick=formatCurrentCode;
