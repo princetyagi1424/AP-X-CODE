@@ -7,7 +7,7 @@
       "id": 1,
       "title": "Move Zeroes",
       "topic": "Arrays",
-      "statement": "Read n and n integers. Move all zeroes to the end while preserving the relative order of non-zero values. Print the resulting array.",
+      "statement": "Given an integer array, move every zero to the end while preserving the original relative order of all non-zero elements. Keep the array length and every value unchanged; only their positions may change.",
       "inputFormat": "n followed by n integers",
       "outputFormat": "The resulting array, space-separated.",
       "exampleInput": "5\n0 1 0 3 12",
@@ -17,29 +17,51 @@
         {
           "case": 1,
           "input": "5\n0 1 0 3 12",
-          "output": "1 3 12 0 0"
+          "output": "1 3 12 0 0",
+          "explanation": "The non-zero values 1, 3 and 12 keep their order, followed by the two zeroes."
         },
         {
           "case": 2,
           "input": "6\n0 0 1 0 2 0",
-          "output": "1 2 0 0 0 0"
+          "output": "1 2 0 0 0 0",
+          "explanation": "Only 1 and 2 are non-zero, so four zeroes follow them."
         },
         {
           "case": 3,
           "input": "4\n1 0 2 0",
-          "output": "1 2 0 0"
+          "output": "1 2 0 0",
+          "explanation": "The values 1 and 2 keep their order; both zeroes move to the end."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Move Zeroes",
-      "referenceUrl": "https://leetcode.com/problems/move-zeroes/"
+      "referenceUrl": "https://leetcode.com/problems/move-zeroes/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Treat the array as two stable groups: non-zero values first and zeroes last. The order among non-zero values must remain exactly as in the input; do not sort the array or discard zeroes."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "The output must contain the same number of zeroes as the input.",
+            "If there are no zeroes, the array remains unchanged."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 2,
       "title": "Second Largest Element",
       "topic": "Arrays",
-      "statement": "Print the second-largest distinct value. If fewer than two distinct values exist, print -1.",
+      "statement": "Find the second-largest distinct value in an integer array. Repeated copies of the largest value do not count as the second-largest value. If fewer than two distinct values exist, print -1.",
       "inputFormat": "n followed by n integers",
       "outputFormat": "The second-largest distinct integer, or -1.",
       "exampleInput": "6\n12 35 1 10 34 1",
@@ -49,29 +71,51 @@
         {
           "case": 1,
           "input": "6\n12 35 1 10 34 1",
-          "output": "34"
+          "output": "34",
+          "explanation": "35 is the largest value; the next largest distinct value is 34."
         },
         {
           "case": 2,
           "input": "5\n5 5 4 4 3",
-          "output": "4"
+          "output": "4",
+          "explanation": "The distinct values in descending order are 5, 4 and 3. The answer is 4."
         },
         {
           "case": 3,
           "input": "2\n1 2",
-          "output": "1"
+          "output": "1",
+          "explanation": "The two distinct values are 2 and 1, so the answer is 1."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Second Largest",
-      "referenceUrl": "https://www.geeksforgeeks.org/problems/second-largest3735/1"
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/second-largest3735/1",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Conceptually sort the different numeric values from largest to smallest. The value in second position is the answer. For example, [8, 8, 6, 6, 2] has distinct values 8, 6 and 2, so the answer is 6."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Ignore duplicate copies of the maximum.",
+            "Negative values are valid. If every value is equal, print -1."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "-1000000000 ≤ nums[i] ≤ 1000000000"
+      ]
     },
     {
       "id": 3,
       "title": "Find All Numbers Appearing Twice in an Array",
       "topic": "Arrays",
-      "statement": "Print each distinct value that occurs exactly twice, in ascending order. If none, print -1.",
+      "statement": "Print every distinct array value that occurs exactly twice. Sort the qualifying values in ascending order. Values occurring once or three or more times must not be printed.",
       "inputFormat": "n followed by n integers",
       "outputFormat": "Duplicate values in ascending order, space-separated; otherwise -1.",
       "exampleInput": "8\n4 3 2 7 8 2 3 1",
@@ -81,29 +125,51 @@
         {
           "case": 1,
           "input": "8\n4 3 2 7 8 2 3 1",
-          "output": "2 3"
+          "output": "2 3",
+          "explanation": "Only 2 and 3 occur exactly twice, so print 2 3."
         },
         {
           "case": 2,
           "input": "6\n1 1 2 2 3 3",
-          "output": "1 2 3"
+          "output": "1 2 3",
+          "explanation": "Each of 1, 2 and 3 appears exactly twice, so all three are included."
         },
         {
           "case": 3,
           "input": "5\n1 2 3 4 5",
-          "output": "-1"
+          "output": "-1",
+          "explanation": "Every value occurs once; no value qualifies, so the output is -1."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Find All Duplicates in an Array",
-      "referenceUrl": "https://leetcode.com/problems/find-all-duplicates-in-an-array/"
+      "referenceUrl": "https://leetcode.com/problems/find-all-duplicates-in-an-array/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Count the frequency of every value in the complete array. Include a value only when its frequency is exactly 2; this is stricter than printing every duplicated value."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Print each qualifying value once, not twice.",
+            "Sort qualifying values numerically. Print -1 if none qualify."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "-1000000000 ≤ nums[i] ≤ 1000000000"
+      ]
     },
     {
       "id": 4,
       "title": "Rotate Array",
       "topic": "Arrays",
-      "statement": "Rotate the array to the right by k positions. k may exceed n.",
+      "statement": "Rotate an array to the right by k positions. Elements passing the last index continue from the beginning. The array length and element values must remain unchanged.",
       "inputFormat": "n k followed by n integers",
       "outputFormat": "The rotated array, space-separated.",
       "exampleInput": "7 3\n1 2 3 4 5 6 7",
@@ -113,29 +179,52 @@
         {
           "case": 1,
           "input": "7 3\n1 2 3 4 5 6 7",
-          "output": "5 6 7 1 2 3 4"
+          "output": "5 6 7 1 2 3 4",
+          "explanation": "The last three values, 5, 6 and 7, move to the beginning."
         },
         {
           "case": 2,
           "input": "5 7\n1 2 3 4 5",
-          "output": "4 5 1 2 3"
+          "output": "4 5 1 2 3",
+          "explanation": "A right rotation by 7 on length 5 is equivalent to a shift by 2."
         },
         {
           "case": 3,
           "input": "4 0\n1 2 3 4",
-          "output": "1 2 3 4"
+          "output": "1 2 3 4",
+          "explanation": "A shift of zero leaves the input unchanged."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Rotate Array",
-      "referenceUrl": "https://leetcode.com/problems/rotate-array/"
+      "referenceUrl": "https://leetcode.com/problems/rotate-array/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "A right rotation by one moves the last element to index 0 and shifts all other elements right. A rotation by n positions returns the original array, so only the effective shift after reducing k modulo n matters."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "This is a right rotation, not a left rotation.",
+            "k may be larger than n; a rotation by zero leaves the array unchanged."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "-1000000000 ≤ k ≤ 1000000000",
+        "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 5,
       "title": "Find First Unique Character in a Given String",
       "topic": "Strings",
-      "statement": "Print the first character that occurs exactly once. Print -1 if no such character exists.",
+      "statement": "Find the first character in a string whose total frequency is exactly one. 'First' refers to its position in the original string from left to right. Print -1 if no character is unique.",
       "inputFormat": "One whitespace-free string",
       "outputFormat": "The first non-repeating character or -1.",
       "exampleInput": "leetcode",
@@ -145,29 +234,51 @@
         {
           "case": 1,
           "input": "leetcode",
-          "output": "l"
+          "output": "l",
+          "explanation": "The first character 'l' occurs once, so it is the answer."
         },
         {
           "case": 2,
           "input": "loveleetcode",
-          "output": "v"
+          "output": "v",
+          "explanation": "The first 'l' and 'o' repeat. The first character occurring once is 'v'."
         },
         {
           "case": 3,
           "input": "aabb",
-          "output": "-1"
+          "output": "-1",
+          "explanation": "Both 'a' and 'b' occur twice, so no unique character exists."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "First Unique Character in a String",
-      "referenceUrl": "https://leetcode.com/problems/first-unique-character-in-a-string/"
+      "referenceUrl": "https://leetcode.com/problems/first-unique-character-in-a-string/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "A character is unique only when it occurs exactly once in the entire string. Count all characters first, then scan the original string from left to right and select the first one with frequency 1."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Do not sort the string; original order determines the answer.",
+            "Uppercase and lowercase are different characters. Print -1 if every character repeats."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ length of s ≤ 1000000",
+        "The input contains non-whitespace ASCII characters."
+      ]
     },
     {
       "id": 6,
       "title": "Count Vowels and Consonants",
       "topic": "Strings",
-      "statement": "Count English vowels and consonants. Ignore non-letters. Treat vowels case-insensitively.",
+      "statement": "Count the English vowels and consonants in a line of text. Count only letters A-Z and a-z, treating uppercase and lowercase equally. Ignore spaces, digits and punctuation.",
       "inputFormat": "One string",
       "outputFormat": "Print vowel count and consonant count separated by a space.",
       "exampleInput": "Hello World",
@@ -177,27 +288,49 @@
         {
           "case": 1,
           "input": "Hello World",
-          "output": "3 7"
+          "output": "3 7",
+          "explanation": "Hello World has three vowels (e, o, o) and seven consonants."
         },
         {
           "case": 2,
           "input": "AEIOUxyz",
-          "output": "5 3"
+          "output": "5 3",
+          "explanation": "A, E, I, O, U are five vowels; x, y and z are three consonants."
         },
         {
           "case": 3,
           "input": "rhythm",
-          "output": "0 6"
+          "output": "0 6",
+          "explanation": "All six letters in rhythm are consonants under this definition."
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "The vowels are a, e, i, o and u. Every other English alphabet letter is a consonant. Convert each letter to a common case before classifying it; non-letters do not contribute."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "The letter y is treated as a consonant.",
+            "Print vowel count first and consonant count second; no letters means 0 0."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ line length ≤ 1000000",
+        "Only ASCII English letters are counted."
+      ]
     },
     {
       "id": 7,
       "title": "Valid Palindrome",
       "topic": "Strings",
-      "statement": "Check whether the string is a palindrome after removing non-alphanumeric characters and ignoring case.",
+      "statement": "Check whether a line of text is a palindrome after removing every character that is not an ASCII English letter or digit and ignoring letter case.",
       "inputFormat": "One line of text",
       "outputFormat": "true or false",
       "exampleInput": "A man, a plan, a canal: Panama",
@@ -207,29 +340,51 @@
         {
           "case": 1,
           "input": "A man, a plan, a canal: Panama",
-          "output": "true"
+          "output": "true",
+          "explanation": "After filtering punctuation and spaces and ignoring case, the remaining sequence is identical in both directions."
         },
         {
           "case": 2,
           "input": "race a car",
-          "output": "false"
+          "output": "false",
+          "explanation": "The normalized text differs from its reverse, so the answer is false."
         },
         {
           "case": 3,
           "input": "Madam",
-          "output": "true"
+          "output": "true",
+          "explanation": "'Madam' becomes 'madam', which is a palindrome."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Valid Palindrome",
-      "referenceUrl": "https://leetcode.com/problems/valid-palindrome/"
+      "referenceUrl": "https://leetcode.com/problems/valid-palindrome/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Normalize the text by ignoring spaces and punctuation and treating uppercase and lowercase forms of a letter as equal. Digits remain. The remaining sequence must read the same forwards and backwards."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Do not remove valid digits or letters.",
+            "If normalization removes every character, the empty sequence is a palindrome."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ line length ≤ 1000000",
+        "The comparison uses ASCII letters and digits only."
+      ]
     },
     {
       "id": 8,
       "title": "Substring of Size 3 with Distinct Characters",
       "topic": "Strings",
-      "statement": "Count contiguous substrings of length exactly 3 whose characters are all distinct.",
+      "statement": "Count contiguous substrings of length exactly 3 in which all three characters are pairwise different. Each substring must use three consecutive positions from the original string.",
       "inputFormat": "One string",
       "outputFormat": "The count as an integer.",
       "exampleInput": "xyzzaz",
@@ -239,29 +394,51 @@
         {
           "case": 1,
           "input": "xyzzaz",
-          "output": "1"
+          "output": "1",
+          "explanation": "Among the windows, only 'xyz' has three different characters."
         },
         {
           "case": 2,
           "input": "aababcabc",
-          "output": "4"
+          "output": "4",
+          "explanation": "The valid windows are 'aba', 'bab', 'abc' and 'bca'."
         },
         {
           "case": 3,
           "input": "abcabc",
-          "output": "4"
+          "output": "4",
+          "explanation": "Every length-three window contains a repeated character, so the answer is 0."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Substrings of Size Three with Distinct Characters",
-      "referenceUrl": "https://leetcode.com/problems/substrings-of-size-three-with-distinct-characters/"
+      "referenceUrl": "https://leetcode.com/problems/substrings-of-size-three-with-distinct-characters/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Examine every window of three neighbouring characters: indices 0-2, 1-3, 2-4, and so on. A window contributes one only when all three characters differ."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "A window such as 'aba' is invalid because 'a' repeats.",
+            "Overlapping windows count independently. Strings shorter than 3 have answer 0."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ length of s ≤ 1000000",
+        "The input contains non-whitespace characters."
+      ]
     },
     {
       "id": 9,
       "title": "Add Digits",
       "topic": "Recursion",
-      "statement": "Repeatedly add decimal digits until one digit remains. Input is a non-negative integer.",
+      "statement": "Repeatedly add the decimal digits of a non-negative integer until the result contains exactly one digit. Print that final digit; more than one round may be required.",
       "inputFormat": "One non-negative integer",
       "outputFormat": "The resulting single digit.",
       "exampleInput": "38",
@@ -271,29 +448,50 @@
         {
           "case": 1,
           "input": "38",
-          "output": "2"
+          "output": "2",
+          "explanation": "For 38, the first digit sum is 3 + 8 = 11. The next sum is 1 + 1 = 2, which is the final single digit."
         },
         {
           "case": 2,
           "input": "0",
-          "output": "0"
+          "output": "0",
+          "explanation": "Zero is already a single digit, so the answer is 0."
         },
         {
           "case": 3,
           "input": "9",
-          "output": "9"
+          "output": "9",
+          "explanation": "The input is already one digit, so it remains 9."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Add Digits",
-      "referenceUrl": "https://leetcode.com/problems/add-digits/"
+      "referenceUrl": "https://leetcode.com/problems/add-digits/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "In one round, add every decimal digit of the current number. If the sum is still at least 10, use that sum as the next number and repeat. For example, 987 becomes 24 and then 6."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "A single-digit input is already the answer.",
+            "Zero produces zero."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 9000000000000000000"
+      ]
     },
     {
       "id": 10,
       "title": "Factorial Using Recursion",
       "topic": "Recursion",
-      "statement": "Compute n factorial recursively. Input satisfies 0 <= n <= 20.",
+      "statement": "Given an integer n, calculate its factorial and print the exact result. The factorial n! is the product of every positive integer from 1 through n. Factorial is written n!, and by mathematical convention 0! = 1. The supported input range also ensures the result fits in an unsigned 64-bit integer.",
       "inputFormat": "One integer n",
       "outputFormat": "n! as an integer.",
       "exampleInput": "5",
@@ -303,27 +501,49 @@
         {
           "case": 1,
           "input": "5",
-          "output": "120"
+          "output": "120",
+          "explanation": "For n = 5, multiply 5 × 4 × 3 × 2 × 1. The product is 120, so print 120."
         },
         {
           "case": 2,
           "input": "0",
-          "output": "1"
+          "output": "1",
+          "explanation": "For n = 0, the special factorial definition gives 0! = 1."
         },
         {
           "case": 3,
           "input": "1",
-          "output": "1"
+          "output": "1",
+          "explanation": "For n = 1, the product contains only the factor 1, so the result is 1."
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "For positive n, n! = n × (n - 1) × ... × 2 × 1. The recursive identity is n! = n × (n - 1)!, with 0! and 1! both equal to 1."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Do not treat 0! as zero.",
+            "Use a 64-bit integer type because 20! exceeds the 32-bit signed range."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 20",
+        "The result fits in an unsigned 64-bit integer."
+      ]
     },
     {
       "id": 11,
       "title": "Power of 3 Using Recursion",
       "topic": "Recursion",
-      "statement": "Determine whether the given integer is an exact power of three (3^k for k >= 0).",
+      "statement": "Determine whether a signed integer is an exact power of three. A valid number must equal 3 raised to an integer exponent k where k is non-negative.",
       "inputFormat": "One integer",
       "outputFormat": "true or false",
       "exampleInput": "81",
@@ -333,29 +553,51 @@
         {
           "case": 1,
           "input": "81",
-          "output": "true"
+          "output": "true",
+          "explanation": "81 = 3^4, so the answer is true."
         },
         {
           "case": 2,
           "input": "45",
-          "output": "false"
+          "output": "false",
+          "explanation": "45 cannot be divided by 3 repeatedly until it reaches exactly 1."
         },
         {
           "case": 3,
           "input": "1",
-          "output": "true"
+          "output": "true",
+          "explanation": "1 is 3 raised to the power zero, so it is valid."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Power of Three",
-      "referenceUrl": "https://leetcode.com/problems/power-of-three/"
+      "referenceUrl": "https://leetcode.com/problems/power-of-three/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "The valid sequence begins 1, 3, 9, 27, 81 and continues by multiplying by 3. Equivalently, divide a positive value by 3 repeatedly; it is valid only if every division is exact and the process reaches 1."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "1 is valid because 3^0 = 1.",
+            "Zero and all negative values are invalid."
+          ]
+        }
+      ],
+      "constraints": [
+        "-2^63 ≤ n ≤ 2^63 - 1",
+        "The exponent k may be zero."
+      ]
     },
     {
       "id": 12,
       "title": "Array Sorted or Not (Normal / Recursive Approach)",
       "topic": "Recursion",
-      "statement": "Determine whether the array is non-decreasing. Solve using either iteration or recursion.",
+      "statement": "Determine whether an integer array is sorted in non-decreasing order. Every element must be less than or equal to the next element. Equal neighbouring values are allowed.",
       "inputFormat": "n followed by n integers",
       "outputFormat": "true or false",
       "exampleInput": "5\n1 2 2 4 5",
@@ -365,29 +607,51 @@
         {
           "case": 1,
           "input": "5\n1 2 2 4 5",
-          "output": "true"
+          "output": "true",
+          "explanation": "Every adjacent pair satisfies the condition, including the repeated 2."
         },
         {
           "case": 2,
           "input": "4\n1 3 2 4",
-          "output": "false"
+          "output": "false",
+          "explanation": "The pair 3, 2 decreases, so the array is not sorted."
         },
         {
           "case": 3,
           "input": "1\n5",
-          "output": "true"
+          "output": "true",
+          "explanation": "A one-element array has no adjacent pair that can violate the rule."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Check if an Array is Sorted",
-      "referenceUrl": "https://www.geeksforgeeks.org/dsa/program-check-array-sorted-not-iterative-recursive/"
+      "referenceUrl": "https://www.geeksforgeeks.org/dsa/program-check-array-sorted-not-iterative-recursive/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "For every adjacent pair, nums[i] must be ≤ nums[i + 1]. One pair with nums[i] > nums[i + 1] makes the whole array unsorted. The array need not be strictly increasing."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "[1, 2, 2, 4] is non-decreasing because equality is allowed.",
+            "Empty and one-element arrays are sorted. The recursive reference solutions use the stated small input limit."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 1000",
+        "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 13,
       "title": "Reverse Vowels",
       "topic": "Recursion",
-      "statement": "Reverse only the vowels in the input string; preserve all other character positions.",
+      "statement": "Reverse the order of the vowels in a string while leaving every consonant, digit, space and punctuation character in its original position. Vowels are a, e, i, o and u in either case.",
       "inputFormat": "One line of text",
       "outputFormat": "The transformed string.",
       "exampleInput": "hello",
@@ -397,29 +661,51 @@
         {
           "case": 1,
           "input": "hello",
-          "output": "holle"
+          "output": "holle",
+          "explanation": "The vowels e and o exchange positions; other characters remain fixed."
         },
         {
           "case": 2,
           "input": "leetcode",
-          "output": "leotcede"
+          "output": "leotcede",
+          "explanation": "The vowel sequence of 'leetcode' is reversed, producing 'leotcede'."
         },
         {
           "case": 3,
           "input": "aA",
-          "output": "Aa"
+          "output": "Aa",
+          "explanation": "The lowercase a and uppercase A exchange positions, preserving case."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Reverse Vowels of a String",
-      "referenceUrl": "https://leetcode.com/problems/reverse-vowels-of-a-string/"
+      "referenceUrl": "https://leetcode.com/problems/reverse-vowels-of-a-string/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Take the vowels in the order in which they appear and place them back into the original vowel positions in reverse order. Every non-vowel stays at its exact position. A vowel's case travels with that character."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Uppercase vowels are included; y is not a vowel here.",
+            "A string with zero or one vowel remains unchanged."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ line length ≤ 1000000",
+        "Only a, e, i, o, u and their uppercase forms are vowels."
+      ]
     },
     {
       "id": 14,
       "title": "Backspace String Compare",
       "topic": "Stack",
-      "statement": "Compare two strings after applying # as a backspace that removes the previous character if present.",
+      "statement": "You are given two strings on separate lines. In each string, # acts as a backspace and removes the most recent character that has not already been removed. Compare the two resulting strings.",
       "inputFormat": "Two strings on separate lines",
       "outputFormat": "true or false",
       "exampleInput": "ab#c\nad#c",
@@ -429,29 +715,51 @@
         {
           "case": 1,
           "input": "ab#c\nad#c",
-          "output": "true"
+          "output": "true",
+          "explanation": "The first string becomes 'ac' after removing b. The second also becomes 'ac' after removing d."
         },
         {
           "case": 2,
           "input": "ab##\nc#d#",
-          "output": "true"
+          "output": "true",
+          "explanation": "Both strings become empty after backspaces are applied, so they match."
         },
         {
           "case": 3,
           "input": "a#c\nb",
-          "output": "false"
+          "output": "false",
+          "explanation": "The first string becomes 'c' while the second remains 'b'; the results differ."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Backspace String Compare",
-      "referenceUrl": "https://leetcode.com/problems/backspace-string-compare/"
+      "referenceUrl": "https://leetcode.com/problems/backspace-string-compare/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Process each line from left to right. Add a normal character to the current result. On #, remove the last character if one exists; a backspace on an empty result does nothing. Compare the final results, not the original lines."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Each line is processed independently.",
+            "Two different input lines may become equal after backspaces are applied."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ length of either line ≤ 1000000",
+        "The character # is reserved as the backspace command."
+      ]
     },
     {
       "id": 15,
       "title": "Valid Parentheses",
       "topic": "Stack",
-      "statement": "Check whether (), [] and {} are correctly nested and matched.",
+      "statement": "Given a string containing only (, ), [, ], { and }, determine whether every opening bracket is closed by the correct type and the brackets are properly nested.",
       "inputFormat": "One string containing bracket characters",
       "outputFormat": "true or false",
       "exampleInput": "()[]{}",
@@ -461,29 +769,51 @@
         {
           "case": 1,
           "input": "()[]{}",
-          "output": "true"
+          "output": "true",
+          "explanation": "Every opening bracket is closed by the matching type in the correct order."
         },
         {
           "case": 2,
           "input": "(]",
-          "output": "false"
+          "output": "false",
+          "explanation": "A round opening bracket is followed by a square closing bracket, so the types do not match."
         },
         {
           "case": 3,
           "input": "([])",
-          "output": "true"
+          "output": "true",
+          "explanation": "The inner square brackets close before the outer round brackets, so nesting is valid."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Valid Parentheses",
-      "referenceUrl": "https://leetcode.com/problems/valid-parentheses/"
+      "referenceUrl": "https://leetcode.com/problems/valid-parentheses/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Every opening bracket needs a matching closing bracket of the same type. Brackets close in last-opened, first-closed order; matching counts alone do not guarantee correct nesting."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "( matches ), [ matches ], and { matches }.",
+            "Reject premature or mismatched closing brackets and leftover opening brackets."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ length of s ≤ 1000000",
+        "Only the six bracket characters are present."
+      ]
     },
     {
       "id": 16,
       "title": "Adjacent Duplicate Characters",
       "topic": "Stack",
-      "statement": "Repeatedly remove adjacent equal-character pairs until no such pair remains.",
+      "statement": "Repeatedly remove any pair of equal adjacent characters. Continue until no adjacent equal pair remains. Print the final string, or the exact word Empty when every character has been removed.",
       "inputFormat": "One string",
       "outputFormat": "The remaining string, or Empty if nothing remains.",
       "exampleInput": "abbaca",
@@ -493,29 +823,51 @@
         {
           "case": 1,
           "input": "abbaca",
-          "output": "ca"
+          "output": "ca",
+          "explanation": "Removing bb gives aaca. Removing the new adjacent aa leaves ca."
         },
         {
           "case": 2,
           "input": "azxxzy",
-          "output": "ay"
+          "output": "ay",
+          "explanation": "Removing xx brings zz together; removing zz leaves ay."
         },
         {
           "case": 3,
           "input": "s",
-          "output": "s"
+          "output": "s",
+          "explanation": "The pairs aa, bb and cc all cancel, so the result is Empty."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Remove All Adjacent Duplicates in String",
-      "referenceUrl": "https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/"
+      "referenceUrl": "https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "When two neighbouring characters match, delete both. This may bring two other equal characters together, creating another pair to delete. The final string contains no equal adjacent characters."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Only adjacent equal characters are deleted.",
+            "A single unmatched character remains. Print Empty when all characters cancel."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ length of s ≤ 1000000",
+        "The input contains no whitespace."
+      ]
     },
     {
       "id": 17,
       "title": "Baseball Game",
       "topic": "Stack",
-      "statement": "Process n operations: integer scores are added, C removes the previous score, D adds double the previous score, and + adds the sum of the previous two scores. Print the sum of the remaining scores.",
+      "statement": "Process a sequence of baseball scoring operations and calculate the sum of scores remaining after all operations. Each token records a score or derives a new score from previous valid scores.",
       "inputFormat": "n followed by n operation tokens",
       "outputFormat": "The sum of all valid scores.",
       "exampleInput": "5\n5 2 C D +",
@@ -525,29 +877,52 @@
         {
           "case": 1,
           "input": "5\n5 2 C D +",
-          "output": "30"
+          "output": "30",
+          "explanation": "After all operations, the remaining score record sums to 30."
         },
         {
           "case": 2,
           "input": "4\n5 -2 4 C",
-          "output": "3"
+          "output": "3",
+          "explanation": "C removes the last score 4. The remaining values 5 and -2 sum to 3."
         },
         {
           "case": 3,
           "input": "1\n10",
-          "output": "10"
+          "output": "10",
+          "explanation": "Only 10 is recorded, so the final sum is 10."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Baseball Game",
-      "referenceUrl": "https://leetcode.com/problems/baseball-game/"
+      "referenceUrl": "https://leetcode.com/problems/baseball-game/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "An integer token records that score. C removes the most recent score. D records twice the most recent score. + records the sum of the previous two scores. Apply all operations in the exact input order."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "C removes a score; it does not add one.",
+            "D and + create a new score while keeping earlier scores. The input guarantees enough previous scores for each command."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "Every operation is valid when processed.",
+        "All intermediate scores and the final sum fit in a signed 64-bit integer."
+      ]
     },
     {
       "id": 18,
       "title": "Maximum Depth of Parentheses",
       "topic": "Stack",
-      "statement": "Find the maximum nesting depth of '(' and ')'. Ignore all non-parenthesis characters. The input is a balanced expression.",
+      "statement": "Given a balanced arithmetic expression, find the maximum nesting depth of its round parentheses. Ignore every character other than ( and ).",
       "inputFormat": "One balanced expression; other characters may appear.",
       "outputFormat": "Maximum depth.",
       "exampleInput": "(1+(2*3)+((8)/4))+1",
@@ -557,29 +932,51 @@
         {
           "case": 1,
           "input": "(1+(2*3)+((8)/4))+1",
-          "output": "3"
+          "output": "3",
+          "explanation": "The deepest section has three opening round parentheses active at once, so the maximum is 3."
         },
         {
           "case": 2,
           "input": "(1)+((2))+(((3)))",
-          "output": "3"
+          "output": "3",
+          "explanation": "The three groups have depths 1, 2 and 3 respectively; the maximum is 3."
         },
         {
           "case": 3,
           "input": "1+(2*3)/(2-1)",
-          "output": "1"
+          "output": "1",
+          "explanation": "Only one pair of round parentheses is open at a time, so the maximum is 1."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Maximum Nesting Depth of the Parentheses",
-      "referenceUrl": "https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/"
+      "referenceUrl": "https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Depth is the number of currently open round parentheses at a position in the expression. The answer is the largest depth reached anywhere. For example, ((x)) reaches depth 2, while (a)+(b) reaches only depth 1."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Only round parentheses affect the depth; digits, operators, spaces, square brackets and braces are ignored.",
+            "The expression is guaranteed to have balanced round parentheses."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ expression length ≤ 1000000",
+        "All round parentheses in the expression are balanced."
+      ]
     },
     {
       "id": 19,
       "title": "Daily Temperatures",
       "topic": "Monotonic Stack",
-      "statement": "For each day, print how many days must pass until a warmer temperature. Print 0 if none.",
+      "statement": "For every day in a list of temperatures, determine how many days must pass until a strictly warmer temperature occurs. If no later day is warmer, the answer for that day is 0.",
       "inputFormat": "n followed by n temperatures",
       "outputFormat": "n integers separated by spaces.",
       "exampleInput": "8\n73 74 75 71 69 72 76 73",
@@ -589,29 +986,51 @@
         {
           "case": 1,
           "input": "8\n73 74 75 71 69 72 76 73",
-          "output": "1 1 4 2 1 1 0 0"
+          "output": "1 1 4 2 1 1 0 0",
+          "explanation": "For 73, the next warmer day is 74 one day later. For 75, 76 arrives four days later."
         },
         {
           "case": 2,
           "input": "4\n30 40 50 60",
-          "output": "1 1 1 0"
+          "output": "1 1 1 0",
+          "explanation": "Each of the first three days is followed immediately by a warmer day; the final day has no later day."
         },
         {
           "case": 3,
           "input": "3\n30 60 90",
-          "output": "1 1 0"
+          "output": "1 1 0",
+          "explanation": "The first two days wait one day each. The last day has no warmer future temperature."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Daily Temperatures",
-      "referenceUrl": "https://leetcode.com/problems/daily-temperatures/"
+      "referenceUrl": "https://leetcode.com/problems/daily-temperatures/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "For day i, find the smallest later index j where temperature[j] is strictly greater than temperature[i]. The waiting time is j - i. Equal temperatures do not satisfy the warmer condition."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Print 0 if no warmer day exists later.",
+            "The answer is a number of days, not the warmer temperature. The last day always has answer 0."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "-1000000000 ≤ temperature[i] ≤ 1000000000"
+      ]
     },
     {
       "id": 20,
       "title": "Next Greater Element",
       "topic": "Monotonic Stack",
-      "statement": "For each array element, print the first strictly greater element to its right, or -1 if none.",
+      "statement": "For each array element, find the first strictly greater value appearing to its right. If no greater value exists later in the array, write -1.",
       "inputFormat": "n followed by n integers",
       "outputFormat": "n answers separated by spaces.",
       "exampleInput": "4\n4 5 2 25",
@@ -621,29 +1040,51 @@
         {
           "case": 1,
           "input": "4\n4 5 2 25",
-          "output": "5 25 25 -1"
+          "output": "5 25 25 -1",
+          "explanation": "For 4, the first greater value is 5. For 5, it is 25. No value exceeds 25 to its right."
         },
         {
           "case": 2,
           "input": "5\n13 7 6 12 10",
-          "output": "-1 12 12 -1 -1"
+          "output": "-1 12 12 -1 -1",
+          "explanation": "13 has no greater value after it. For 7, the first greater value encountered is 12."
         },
         {
           "case": 3,
           "input": "1\n5",
-          "output": "-1"
+          "output": "-1",
+          "explanation": "There is no element to the right of the only array element, so the answer is -1."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Next Greater Element",
-      "referenceUrl": "https://www.geeksforgeeks.org/problems/next-larger-element-1587115620/1"
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/next-larger-element-1587115620/1",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "For each index i, inspect only indices after i. The answer is the first value encountered that exceeds nums[i], not necessarily the largest value in the suffix."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "The comparison is strict; equal values do not qualify.",
+            "If there is no qualifying value to the right, print -1. The last element always has answer -1."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 21,
       "title": "Next Smaller Element",
       "topic": "Monotonic Stack",
-      "statement": "For each array element, print the first strictly smaller element to its right, or -1 if none.",
+      "statement": "For each array element, find the first strictly smaller value appearing to its right. If no smaller value exists later in the array, write -1.",
       "inputFormat": "n followed by n integers",
       "outputFormat": "n answers separated by spaces.",
       "exampleInput": "4\n4 8 5 2",
@@ -653,29 +1094,51 @@
         {
           "case": 1,
           "input": "4\n4 8 5 2",
-          "output": "2 5 2 -1"
+          "output": "2 5 2 -1",
+          "explanation": "For 4, the first smaller value to its right is 2. For 8, it is 5."
         },
         {
           "case": 2,
           "input": "4\n1 3 2 4",
-          "output": "-1 2 -1 -1"
+          "output": "-1 2 -1 -1",
+          "explanation": "There is no value smaller than 1 to its right. For 3, the next smaller value is 2."
         },
         {
           "case": 3,
           "input": "1\n5",
-          "output": "-1"
+          "output": "-1",
+          "explanation": "The array is increasing, so every answer is -1."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Next Smaller Element",
-      "referenceUrl": "https://www.geeksforgeeks.org/problems/immediate-smaller-element1142/1"
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/immediate-smaller-element1142/1",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "For each index i, inspect later positions from nearest to farthest. The answer is the first value strictly less than nums[i], not necessarily the minimum value in the suffix."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Equal values do not qualify.",
+            "If no later value is smaller, print -1. The final element always has answer -1."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 22,
       "title": "Maximum Sum of Subarray of Size K",
       "topic": "Sliding Window",
-      "statement": "Find the maximum sum among all contiguous subarrays of length k. Assume 1 <= k <= n.",
+      "statement": "Given an integer array and a window length k, find the largest sum among all contiguous subarrays containing exactly k elements. Each candidate window must contain adjacent elements.",
       "inputFormat": "n k followed by n integers",
       "outputFormat": "The maximum sum.",
       "exampleInput": "6 3\n2 1 5 1 3 2",
@@ -685,29 +1148,51 @@
         {
           "case": 1,
           "input": "6 3\n2 1 5 1 3 2",
-          "output": "9"
+          "output": "9",
+          "explanation": "The length-three window sums are 8, 7, 9 and 6. The maximum is 9."
         },
         {
           "case": 2,
           "input": "5 2\n-1 -2 -3 -4 -5",
-          "output": "-3"
+          "output": "-3",
+          "explanation": "The two-element window sums are -3, -5, -7 and -9. The maximum is -3."
         },
         {
           "case": 3,
           "input": "3 1\n5 -1 4",
-          "output": "5"
+          "output": "5",
+          "explanation": "For k = 1, each element is its own window; the maximum is 5."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Max Sum Subarray of Size K",
-      "referenceUrl": "https://www.geeksforgeeks.org/problems/max-sum-subarray-of-size-k5313/1"
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/max-sum-subarray-of-size-k5313/1",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "The first candidate window contains indices 0 through k - 1. Move its start one position at a time until every possible window has been considered, then choose the greatest sum."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "The window length is exactly k; windows do not wrap around.",
+            "Values may all be negative, so the answer may be negative. Use a 64-bit sum."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ k ≤ n ≤ 100000",
+        "-1000000000 ≤ nums[i] ≤ 1000000000"
+      ]
     },
     {
       "id": 23,
       "title": "Distinct Numbers in a Sliding Window",
       "topic": "Sliding Window",
-      "statement": "For every contiguous window of size k, print the number of distinct values in that window.",
+      "statement": "For every contiguous window of size k in an integer array, count the number of distinct values inside that window. Print the counts in the order the windows appear.",
       "inputFormat": "n k followed by n integers",
       "outputFormat": "One distinct-count per window.",
       "exampleInput": "7 4\n1 2 1 3 4 2 3",
@@ -717,29 +1202,51 @@
         {
           "case": 1,
           "input": "7 4\n1 2 1 3 4 2 3",
-          "output": "3 4 4 3"
+          "output": "3 4 4 3",
+          "explanation": "The four windows have 3, 4, 4 and 3 distinct values respectively."
         },
         {
           "case": 2,
           "input": "5 3\n1 1 1 1 1",
-          "output": "1 1 1"
+          "output": "1 1 1",
+          "explanation": "Each window contains only 1, so each distinct count is 1."
         },
         {
           "case": 3,
           "input": "3 1\n5 5 2",
-          "output": "1 1 1"
+          "output": "1 1 1",
+          "explanation": "Each window has one element and therefore one distinct value."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Count Distinct Elements in Every Window",
-      "referenceUrl": "https://www.geeksforgeeks.org/problems/count-distinct-elements-in-every-window/1"
+      "referenceUrl": "https://www.geeksforgeeks.org/problems/count-distinct-elements-in-every-window/1",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "A value contributes one to a window's distinct count regardless of how many times it appears. Slide the window one position right each time: one value leaves and one enters."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "There are exactly n - k + 1 windows.",
+            "A value stops counting only when its frequency in the window reaches zero. When k = 1, every count is 1."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ k ≤ n ≤ 100000",
+        "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 24,
       "title": "Container With Most Water",
       "topic": "Two Pointers",
-      "statement": "Given non-negative heights, find the maximum water area formed by two vertical lines and the x-axis.",
+      "statement": "Given non-negative heights, select two different positions to form vertical lines. Together with the horizontal axis, the lines hold water. Find the maximum possible area between any pair.",
       "inputFormat": "n followed by n non-negative integers",
       "outputFormat": "The maximum area.",
       "exampleInput": "9\n1 8 6 2 5 4 8 3 7",
@@ -749,29 +1256,51 @@
         {
           "case": 1,
           "input": "9\n1 8 6 2 5 4 8 3 7",
-          "output": "49"
+          "output": "49",
+          "explanation": "The best pair has heights 8 and 7 separated by width 7, giving 7 × 7 = 49."
         },
         {
           "case": 2,
           "input": "2\n1 1",
-          "output": "1"
+          "output": "1",
+          "explanation": "There is one pair; its limiting height and width are both 1, so area is 1."
         },
         {
           "case": 3,
           "input": "4\n1 1 1 1",
-          "output": "3"
+          "output": "3",
+          "explanation": "The first and last lines give width 3 and limiting height 1, so area is 3."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Container With Most Water",
-      "referenceUrl": "https://leetcode.com/problems/container-with-most-water/"
+      "referenceUrl": "https://leetcode.com/problems/container-with-most-water/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "For indices i and j, width is j - i and water height is limited by the shorter line. The area is min(height[i], height[j]) × (j - i). Choose the pair with the largest area."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "The two indices must be different.",
+            "The shorter line determines the water level. Use 64-bit arithmetic for the area."
+          ]
+        }
+      ],
+      "constraints": [
+        "2 ≤ n ≤ 100000",
+        "0 ≤ height[i] ≤ 1000000000"
+      ]
     },
     {
       "id": 25,
       "title": "Two Sum",
       "topic": "Two Pointers",
-      "statement": "Find two distinct zero-based indices whose values sum to target. Print the first pair found by scanning i then j; print -1 -1 if absent.",
+      "statement": "Given an integer array and a target, find two different indices i and j where i < j and nums[i] + nums[j] equals target. If several pairs exist, choose the first pair in nested left-to-right scan order: increasing i first, then increasing j.",
       "inputFormat": "n target followed by n integers",
       "outputFormat": "Two zero-based indices, or -1 -1.",
       "exampleInput": "4 9\n2 7 11 15",
@@ -781,29 +1310,51 @@
         {
           "case": 1,
           "input": "4 9\n2 7 11 15",
-          "output": "0 1"
+          "output": "0 1",
+          "explanation": "nums[0] + nums[1] = 2 + 7 = 9, so the first pair is 0 1."
         },
         {
           "case": 2,
           "input": "3 6\n3 2 4",
-          "output": "1 2"
+          "output": "1 2",
+          "explanation": "The first pair in nested scan order is indices 1 and 2, containing 2 and 4."
         },
         {
           "case": 3,
           "input": "2 6\n3 3",
-          "output": "0 1"
+          "output": "0 1",
+          "explanation": "The values 3 and 3 at different indices sum to 6, so the answer is 0 1."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Two Sum",
-      "referenceUrl": "https://leetcode.com/problems/two-sum/"
+      "referenceUrl": "https://leetcode.com/problems/two-sum/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "The answer is a pair of zero-based positions, not the values. For each i, test j values from i + 1 in increasing order and stop at the first match. This exact scan-order requirement is part of the problem."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Negative values and duplicates are allowed.",
+            "Do not reuse one index. Do not return an arbitrary valid pair because it may violate the required scan order."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 5000",
+        "-1000000000 ≤ nums[i], target ≤ 1000000000"
+      ]
     },
     {
       "id": 26,
       "title": "Search Insert Position",
       "topic": "Binary Search",
-      "statement": "In a sorted array, print the index where target is found, or where it should be inserted to keep the array sorted.",
+      "statement": "Given a sorted array and a target, find the index where the target is located. If it is absent, print the index where it should be inserted to keep the array sorted.",
       "inputFormat": "n target followed by n sorted integers",
       "outputFormat": "The zero-based index.",
       "exampleInput": "4 5\n1 3 5 6",
@@ -813,29 +1364,52 @@
         {
           "case": 1,
           "input": "4 5\n1 3 5 6",
-          "output": "2"
+          "output": "2",
+          "explanation": "The value 5 is found at zero-based index 2, so the insertion/search position is 2."
         },
         {
           "case": 2,
           "input": "4 2\n1 3 5 6",
-          "output": "1"
+          "output": "1",
+          "explanation": "The target 2 belongs between 1 and 3, which is index 1."
         },
         {
           "case": 3,
           "input": "4 7\n1 3 5 6",
-          "output": "4"
+          "output": "4",
+          "explanation": "Every value is smaller than 7, so insert it after the four elements at index 4."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Search Insert Position",
-      "referenceUrl": "https://leetcode.com/problems/search-insert-position/"
+      "referenceUrl": "https://leetcode.com/problems/search-insert-position/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "The required position is the first index whose value is greater than or equal to target. If the target exists, this is its first occurrence. If every value is smaller, the insertion position is n."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "A target smaller than the first value belongs at index 0.",
+            "A target greater than every value belongs at index n. An empty array has position 0."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 100000",
+        "-2^31 ≤ nums[i], target ≤ 2^31 - 1",
+        "The array is sorted in non-decreasing order."
+      ]
     },
     {
       "id": 27,
       "title": "Find First and Last Position of an Element in a Sorted Array",
       "topic": "Binary Search",
-      "statement": "Find the first and last zero-based indices of target in a sorted array. Print -1 -1 if absent.",
+      "statement": "Given a sorted array and a target, find the first and last zero-based indices where the target occurs. If it does not occur, report that it is absent.",
       "inputFormat": "n target followed by n sorted integers",
       "outputFormat": "First and last indices.",
       "exampleInput": "6 8\n5 7 7 8 8 10",
@@ -845,29 +1419,52 @@
         {
           "case": 1,
           "input": "6 8\n5 7 7 8 8 10",
-          "output": "3 4"
+          "output": "3 4",
+          "explanation": "8 occurs at indices 3 and 4, so the inclusive range is 3 4."
         },
         {
           "case": 2,
           "input": "6 6\n5 7 7 8 8 10",
-          "output": "-1 -1"
+          "output": "-1 -1",
+          "explanation": "The value 6 is absent, so print -1 -1."
         },
         {
           "case": 3,
           "input": "0 0\n",
-          "output": "-1 -1"
+          "output": "-1 -1",
+          "explanation": "The array is empty, so the target cannot occur."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Find First and Last Position of Element in Sorted Array",
-      "referenceUrl": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
+      "referenceUrl": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "All occurrences of one value are adjacent in a sorted array. Return the inclusive range from the first occurrence to the last; for one occurrence, both indices are equal."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Indices are zero-based.",
+            "Print -1 -1 for an empty array or an absent target. Do not print the target value itself."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 100000",
+        "-2^31 ≤ nums[i], target ≤ 2^31 - 1",
+        "The array is sorted in non-decreasing order."
+      ]
     },
     {
       "id": 28,
       "title": "Kth Missing Positive Number",
       "topic": "Binary Search",
-      "statement": "Given a strictly increasing array of positive integers, find the kth missing positive integer.",
+      "statement": "A strictly increasing array contains some positive integers. Find the k-th positive integer missing from the array when counting upward from 1.",
       "inputFormat": "n k followed by n integers",
       "outputFormat": "The kth missing positive integer.",
       "exampleInput": "5 5\n2 3 4 7 11",
@@ -877,29 +1474,52 @@
         {
           "case": 1,
           "input": "5 5\n2 3 4 7 11",
-          "output": "9"
+          "output": "9",
+          "explanation": "The missing values begin 1, 5, 6, 8, 9, so the fifth is 9."
         },
         {
           "case": 2,
           "input": "4 2\n1 2 3 4",
-          "output": "6"
+          "output": "6",
+          "explanation": "The first four positive integers are present; the second missing value is 6."
         },
         {
           "case": 3,
           "input": "1 1\n2",
-          "output": "1"
+          "output": "1",
+          "explanation": "Only 2 is present, so the first missing positive value is 1."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Kth Missing Positive Number",
-      "referenceUrl": "https://leetcode.com/problems/kth-missing-positive-number/"
+      "referenceUrl": "https://leetcode.com/problems/kth-missing-positive-number/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Consider 1, 2, 3, 4, ... . The missing values are the positive integers not present in the array. Count these missing values in increasing order, starting with rank 1."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Counting starts at 1, not 0.",
+            "The array contains no duplicates and is strictly increasing. The answer may exceed its last value."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 100000",
+        "1 ≤ k ≤ 1000000000",
+        "1 ≤ nums[i] ≤ 1000000000"
+      ]
     },
     {
       "id": 29,
       "title": "Delete the Head Node of a Linked List",
       "topic": "Linked List",
-      "statement": "Treat the input array as a singly linked list. Delete its head and print the remaining values.",
+      "statement": "Treat the n input values as nodes of a singly linked list in the same order. Delete the head node, which is the first node, and print the values that remain.",
       "inputFormat": "n followed by n node values",
       "outputFormat": "Remaining node values; print Empty if list becomes empty.",
       "exampleInput": "4\n1 2 3 4",
@@ -909,29 +1529,51 @@
         {
           "case": 1,
           "input": "4\n1 2 3 4",
-          "output": "2 3 4"
+          "output": "2 3 4",
+          "explanation": "The node containing 1 is removed, leaving 2, 3 and 4."
         },
         {
           "case": 2,
           "input": "1\n9",
-          "output": "Empty"
+          "output": "Empty",
+          "explanation": "The only node is deleted, so the result is Empty."
         },
         {
           "case": 3,
           "input": "2\n1 2",
-          "output": "2"
+          "output": "2",
+          "explanation": "The head node 1 is deleted, leaving 2."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Delete the First Node of a Linked List",
-      "referenceUrl": "https://www.geeksforgeeks.org/dsa/remove-first-node-of-the-linked-list/"
+      "referenceUrl": "https://www.geeksforgeeks.org/dsa/remove-first-node-of-the-linked-list/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "The head pointer identifies the first node. Deleting the head means updating head to the second node; all remaining nodes and their relative order stay unchanged."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "An empty list stays empty.",
+            "A one-node list becomes empty. Do not delete the tail or any node after the head."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 100000",
+        "-2^31 ≤ node value ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 30,
       "title": "Find the Length of a Linked List",
       "topic": "Linked List",
-      "statement": "Treat the input values as nodes of a singly linked list and print the number of nodes.",
+      "statement": "Treat the input values as nodes of a singly linked list in their given order. Traverse the list and print the total number of nodes. Stored values do not affect the count.",
       "inputFormat": "n followed by n node values",
       "outputFormat": "The length.",
       "exampleInput": "5\n10 20 30 40 50",
@@ -941,27 +1583,49 @@
         {
           "case": 1,
           "input": "5\n10 20 30 40 50",
-          "output": "5"
+          "output": "5",
+          "explanation": "Five input values create five nodes, so the length is 5."
         },
         {
           "case": 2,
           "input": "0",
-          "output": "0"
+          "output": "0",
+          "explanation": "No nodes are supplied, so the length is 0."
         },
         {
           "case": 3,
           "input": "1\n7",
-          "output": "1"
+          "output": "1",
+          "explanation": "One value creates one node, so the length is 1."
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Start at the head and follow next pointers until the end. Increase the count once for every visited node; repeated values still represent separate nodes."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "An empty list has length 0.",
+            "Do not sum node values or count only distinct values."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 100000",
+        "-2^31 ≤ node value ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 31,
       "title": "Insert a Node at the Beginning of a Linked List",
       "topic": "Linked List",
-      "statement": "Insert value x at the beginning of the list represented by the input array.",
+      "statement": "Create a new node containing x and insert it at the beginning of a singly linked list. The new node becomes the head, and existing nodes follow in their original order.",
       "inputFormat": "n x followed by n node values",
       "outputFormat": "The updated list values.",
       "exampleInput": "3 9\n1 2 3",
@@ -971,27 +1635,49 @@
         {
           "case": 1,
           "input": "3 9\n1 2 3",
-          "output": "9 1 2 3"
+          "output": "9 1 2 3",
+          "explanation": "9 is placed before the existing sequence 1, 2, 3."
         },
         {
           "case": 2,
           "input": "0 7",
-          "output": "7"
+          "output": "7",
+          "explanation": "The old list is empty, so 7 becomes the whole list."
         },
         {
           "case": 3,
           "input": "1 5\n9",
-          "output": "5 9"
+          "output": "5 9",
+          "explanation": "The new head is 5, followed by the original node 9."
         }
       ],
       "testCaseCount": 10,
-      "visibleTestCount": 3
+      "visibleTestCount": 3,
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "The inserted node points to the old head. Then update head to the new node. This is insertion at the beginning, not at the tail or an arbitrary position."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Do not reorder the existing nodes.",
+            "The updated list has n + 1 nodes. With an empty original list, the new node is the whole list."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 100000",
+        "-2^31 ≤ x, node value ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 32,
       "title": "Linked List Cycle Detection",
       "topic": "Linked List",
-      "statement": "Model a linked list by n values and a zero-based index pos where the tail connects; pos=-1 means no cycle. Print whether a cycle exists.",
+      "statement": "A singly linked list is described by n node values and a position pos. If pos is -1, the tail points to null. Otherwise, the tail's next pointer connects to the node at zero-based index pos. Determine whether this creates a cycle.",
       "inputFormat": "n pos followed by n node values",
       "outputFormat": "true or false",
       "exampleInput": "4 1\n3 2 0 -4",
@@ -1001,29 +1687,52 @@
         {
           "case": 1,
           "input": "4 1\n3 2 0 -4",
-          "output": "true"
+          "output": "true",
+          "explanation": "The tail connects to index 1, so traversal eventually revisits a node."
         },
         {
           "case": 2,
           "input": "3 -1\n1 2 3",
-          "output": "false"
+          "output": "false",
+          "explanation": "The tail points to null because pos is -1; there is no cycle."
         },
         {
           "case": 3,
           "input": "1 0\n5",
-          "output": "true"
+          "output": "true",
+          "explanation": "The only node connects back to itself at index 0, creating a cycle."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Linked List Cycle",
-      "referenceUrl": "https://leetcode.com/problems/linked-list-cycle/"
+      "referenceUrl": "https://leetcode.com/problems/linked-list-cycle/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "First connect nodes in normal order. If pos is valid, connect the tail back to that indexed node. A cycle exists when following next pointers revisits a node instead of reaching null."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "pos = -1 means no cycle is introduced.",
+            "pos = 0 connects the tail to the head. Cycle detection depends on node identity, not repeated numeric values."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 100000",
+        "pos = -1 or 0 ≤ pos < n",
+        "-2^31 ≤ node value ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 33,
       "title": "Reverse Linked List",
       "topic": "Linked List",
-      "statement": "Reverse the linked list represented by the input array.",
+      "statement": "Treat the input values as nodes of a singly linked list. Reverse the list so the original tail becomes the new head and every next link points to the previous node.",
       "inputFormat": "n followed by n node values",
       "outputFormat": "Reversed values.",
       "exampleInput": "5\n1 2 3 4 5",
@@ -1033,29 +1742,51 @@
         {
           "case": 1,
           "input": "5\n1 2 3 4 5",
-          "output": "5 4 3 2 1"
+          "output": "5 4 3 2 1",
+          "explanation": "The original order 1, 2, 3, 4, 5 becomes 5, 4, 3, 2, 1."
         },
         {
           "case": 2,
           "input": "0\n",
-          "output": "Empty"
+          "output": "Empty",
+          "explanation": "There are no nodes to reverse, so print Empty."
         },
         {
           "case": 3,
           "input": "1\n7",
-          "output": "7"
+          "output": "7",
+          "explanation": "A single node has no other node to reorder, so reversing it leaves 7 in place."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "Reverse Linked List",
-      "referenceUrl": "https://leetcode.com/problems/reverse-linked-list/"
+      "referenceUrl": "https://leetcode.com/problems/reverse-linked-list/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Reversing the list changes the direction of each next pointer. Node objects and stored values stay the same; only their traversal order is reversed."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "The original tail becomes the new head.",
+            "The original head becomes the tail and points to null. Empty and one-node lists are handled naturally."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 100000",
+        "-2^31 ≤ node value ≤ 2^31 - 1"
+      ]
     },
     {
       "id": 34,
       "title": "Double Reverse Number",
       "topic": "Maths / Number Problems",
-      "statement": "A non-negative integer is double-reversible if reversing its decimal digits twice (dropping leading zeroes each time) returns the original integer.",
+      "statement": "A non-negative integer is double-reversible if reversing its decimal digits twice returns the same numeric value. Leading zeroes created during either reversal are discarded.",
       "inputFormat": "One non-negative integer",
       "outputFormat": "true or false",
       "exampleInput": "526",
@@ -1065,29 +1796,51 @@
         {
           "case": 1,
           "input": "526",
-          "output": "true"
+          "output": "true",
+          "explanation": "526 does not end in zero, so both reversals preserve its significant digits."
         },
         {
           "case": 2,
           "input": "1800",
-          "output": "false"
+          "output": "false",
+          "explanation": "1800 reverses to 81 after leading zeroes are discarded, then to 18; it does not recover 1800."
         },
         {
           "case": 3,
           "input": "0",
-          "output": "true"
+          "output": "true",
+          "explanation": "Reversing zero twice still produces zero."
         }
       ],
       "testCaseCount": 10,
       "visibleTestCount": 3,
       "referenceTitle": "A Number After a Double Reversal",
-      "referenceUrl": "https://leetcode.com/problems/a-number-after-a-double-reversal/"
+      "referenceUrl": "https://leetcode.com/problems/a-number-after-a-double-reversal/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Reverse the digits once and remove leading zeroes from that reversed representation. Reverse the normalized result a second time, normalize again, then compare it with the original value after removing leading zeroes."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Zero is double-reversible.",
+            "A non-zero number ending in zero loses that trailing zero during the first reversal and cannot recover the original value."
+          ]
+        }
+      ],
+      "constraints": [
+        "The input contains 1 to 1000000 decimal digits.",
+        "The input represents a non-negative integer."
+      ]
     },
     {
       "id": 35,
       "title": "Delete the Nth Node from a Linked List",
       "topic": "Linked List",
-      "statement": "Given a singly linked list and a 1-based position k, delete the node at position k from the beginning. If k is outside the list, leave the list unchanged.",
+      "statement": "Given a singly linked list and a 1-based position k, delete the node at that position from the beginning. If k is below 1 or greater than the list length, leave the list unchanged.",
       "inputFormat": "n k followed by n node values",
       "outputFormat": "Remaining node values separated by spaces; print Empty if the list is empty.",
       "difficulty": "Medium",
@@ -1098,25 +1851,48 @@
         {
           "case": 1,
           "input": "5 3\n10 20 30 40 50",
-          "output": "10 20 40 50"
+          "output": "10 20 40 50",
+          "explanation": "The third node, containing 30, is removed. The remaining list is 10, 20, 40, 50."
         },
         {
           "case": 2,
           "input": "1 1\n9",
-          "output": "Empty"
+          "output": "Empty",
+          "explanation": "The only node is at position 1. Removing it leaves Empty."
         },
         {
           "case": 3,
           "input": "4 1\n1 2 3 4",
-          "output": "2 3 4"
+          "output": "2 3 4",
+          "explanation": "Position 1 is the head containing 1, so the remaining list is 2, 3, 4."
         }
+      ],
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "The first node has position 1. Deleting position 1 changes the head pointer; deleting a later node requires the previous node to skip over it."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "k = 1 removes the head; k = n removes the tail.",
+            "Out-of-range positions do not modify the list. Deleting the only node produces Empty."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 100000",
+        "A valid deletion has 1 ≤ k ≤ n; out-of-range k leaves the list unchanged.",
+        "-2^31 ≤ node value ≤ 2^31 - 1"
       ]
     },
     {
       "id": 36,
       "title": "Longest Substring Without Repeating Characters",
       "topic": "Sliding Window",
-      "statement": "Given an ASCII string containing lowercase English letters, find the length of its longest contiguous substring that contains no repeated character. The string may be empty.",
+      "statement": "Given a string of lowercase English letters, find the length of its longest contiguous substring that contains no repeated character. The substring must use consecutive positions.",
       "inputFormat": "One line containing zero or more lowercase English letters (ASCII only).",
       "outputFormat": "Maximum length as an integer.",
       "difficulty": "Expert",
@@ -1128,25 +1904,47 @@
         {
           "case": 1,
           "input": "abcabcbb",
-          "output": "3"
+          "output": "3",
+          "explanation": "Substrings such as 'abc', 'bca' and 'cab' have length 3 and no repeats."
         },
         {
           "case": 2,
           "input": "bbbbb",
-          "output": "1"
+          "output": "1",
+          "explanation": "Every character is b, so a valid substring can contain only one character."
         },
         {
           "case": 3,
           "input": "pwwkew",
-          "output": "3"
+          "output": "3",
+          "explanation": "'wke' is contiguous and contains three distinct characters."
         }
+      ],
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "A substring is contiguous, so characters cannot be skipped. Every character inside the chosen substring must be different. Find the maximum possible length, not the substring itself."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "The whole string is valid when every character is distinct.",
+            "A repeated character moves the left boundary past its previous occurrence if that occurrence is inside the current window. Empty input has answer 0."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ length of s ≤ 1000000",
+        "s contains only lowercase English letters a-z; the empty string is allowed."
       ]
     },
     {
       "id": 37,
       "title": "Missing Number",
       "topic": "Arrays",
-      "statement": "An array contains n-1 distinct numbers chosen from the range 0 through n-1. Find and print the one number from that range that is missing.",
+      "statement": "An array contains exactly n - 1 distinct integers selected from the inclusive range 0 through n - 1. Exactly one value from that range is missing. Find and print it.",
       "inputFormat": "n followed by n-1 distinct integers",
       "outputFormat": "The missing integer.",
       "difficulty": "Easy",
@@ -1158,25 +1956,49 @@
         {
           "case": 1,
           "input": "5\n0 1 3 4",
-          "output": "2"
+          "output": "2",
+          "explanation": "The expected set is 0, 1, 2, 3, 4. The missing value is 2."
         },
         {
           "case": 2,
           "input": "3\n0 1",
-          "output": "2"
+          "output": "2",
+          "explanation": "The set is 0, 1, 2. The input contains 0 and 1, so 2 is missing."
         },
         {
           "case": 3,
           "input": "1\n",
-          "output": "0"
+          "output": "0",
+          "explanation": "When n = 1, the range contains only 0 and the input has no elements."
         }
+      ],
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "The expected set is {0, 1, 2, ..., n - 1}. The input contains every member except one; the values may appear in any order and the missing value may be at either end."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "There are n possible values but only n - 1 input values.",
+            "The input has no duplicates and every supplied value is in the stated range.",
+            "The expected sum from 0 through n - 1 is n × (n - 1) / 2."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 1000000",
+        "0 ≤ nums[i] ≤ n - 1",
+        "All supplied values are distinct."
       ]
     },
     {
       "id": 38,
       "title": "Move Negative Numbers to the Beginning",
       "topic": "Arrays",
-      "statement": "Rearrange the array so all negative numbers appear before non-negative numbers. Preserve the original relative order within both groups.",
+      "statement": "Rearrange an integer array so every negative number appears before every non-negative number. Preserve the relative order inside both groups.",
       "inputFormat": "n followed by n integers",
       "outputFormat": "Rearranged array separated by spaces.",
       "difficulty": "Easy",
@@ -1186,25 +2008,47 @@
         {
           "case": 1,
           "input": "7\n-1 2 -3 4 5 -6 7",
-          "output": "-1 -3 -6 2 4 5 7"
+          "output": "-1 -3 -6 2 4 5 7",
+          "explanation": "The negatives -1, -3 and -6 keep their order, followed by 2, 4, 5 and 7."
         },
         {
           "case": 2,
           "input": "4\n1 -2 3 -4",
-          "output": "-2 -4 1 3"
+          "output": "-2 -4 1 3",
+          "explanation": "The negatives -2 and -4 move before the non-negative values 1 and 3."
         },
         {
           "case": 3,
           "input": "3\n-5 -1 -9",
-          "output": "-5 -1 -9"
+          "output": "-5 -1 -9",
+          "explanation": "All values are negative, so the original order is already valid."
         }
+      ],
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Split the input into two stable groups: values less than zero, followed by values greater than or equal to zero. Concatenate the groups without sorting either group."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Zero is non-negative and belongs in the second group.",
+            "Every input value must appear exactly once. If all values belong to one group, the input order stays unchanged."
+          ]
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 100000",
+        "-2^31 ≤ nums[i] ≤ 2^31 - 1"
       ]
     },
     {
       "id": 39,
       "title": "Remove Adjacent Duplicates",
       "topic": "Stack",
-      "statement": "Repeatedly remove pairs of equal adjacent characters until no adjacent equal pair remains. Print Empty if every character is removed.",
+      "statement": "Repeatedly remove pairs of equal adjacent characters until no adjacent equal pair remains. Print the final reduced string, or Empty if every character has been removed.",
       "inputFormat": "One string containing no whitespace",
       "outputFormat": "Resulting string, or Empty if empty.",
       "difficulty": "Medium",
@@ -1216,25 +2060,47 @@
         {
           "case": 1,
           "input": "abbaca",
-          "output": "ca"
+          "output": "ca",
+          "explanation": "Removing bb from abbaca gives aaca. Removing the new adjacent aa leaves ca."
         },
         {
           "case": 2,
           "input": "azxxzy",
-          "output": "ay"
+          "output": "ay",
+          "explanation": "Removing xx brings zz together; removing zz leaves ay."
         },
         {
           "case": 3,
           "input": "aabbcc",
-          "output": "Empty"
+          "output": "Empty",
+          "explanation": "The pairs aa, bb and cc all cancel, so the result is Empty."
         }
+      ],
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "When two neighbouring characters match, delete both. This can bring two other equal characters together, creating another pair to delete. Continue until no such pair remains."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "Only adjacent equal characters are removed.",
+            "A single unmatched character remains. Print the exact word Empty when no characters remain."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ length of s ≤ 1000000",
+        "The input contains non-whitespace characters."
       ]
     },
     {
       "id": 40,
       "title": "Palindrome Partition Count",
       "topic": "Dynamic Programming",
-      "statement": "Given a lowercase string S, find the minimum number of cuts required to split it into non-empty contiguous substrings such that every substring is a palindrome. A string that is already a palindrome needs zero cuts.",
+      "statement": "Given a lowercase string, split it into non-empty contiguous substrings so each piece is a palindrome. Find the minimum number of cuts required.",
       "inputFormat": "One line containing the string S (1 ≤ |S| ≤ 1000).",
       "outputFormat": "Print the minimum number of cuts required.",
       "exampleInput": "ababbbabbababa",
@@ -1246,26 +2112,49 @@
         {
           "case": 1,
           "input": "nitin",
-          "output": "0"
+          "output": "0",
+          "explanation": "nitin is already a palindrome, so it needs zero cuts."
         },
         {
           "case": 2,
           "input": "ababbbabbababa",
-          "output": "3"
+          "output": "3",
+          "explanation": "This string can be split into four palindrome pieces using three cuts."
         },
         {
           "case": 3,
           "input": "aab",
-          "output": "1"
+          "output": "1",
+          "explanation": "Split aab into aa and b. Both pieces are palindromes, so one cut is enough."
         }
       ],
-      "referenceTitle": "Palindrome Partition Count (minimum cuts)"
+      "referenceTitle": "Palindrome Partition Count (minimum cuts)",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "A palindrome reads the same forwards and backwards. If a partition contains m non-empty palindrome pieces, it uses m - 1 cuts. Minimize that number, not merely find any valid partition."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "The pieces must be contiguous and together cover the entire string.",
+            "The whole string may be one piece if it is already a palindrome.",
+            "For 'aab', the partition 'aa' | 'b' uses one cut."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ length of S ≤ 1000",
+        "S contains only lowercase English letters a-z."
+      ]
     },
     {
       "id": 41,
       "title": "Maximum Average Subarray I",
       "topic": "Sliding Window",
-      "statement": "Given an integer array nums and an integer k, find the maximum average value among all contiguous subarrays of exactly k elements.",
+      "statement": "Given an integer array nums and an integer k, consider every contiguous subarray containing exactly k elements. Calculate each average and print the maximum average.",
       "inputFormat": "The first line contains n and k (1 ≤ k ≤ n ≤ 100000). The second line contains n integers, each in the range -10000 to 10000.",
       "outputFormat": "Print the maximum average with exactly 5 digits after the decimal point.",
       "exampleInput": "6 4\n1 12 -5 -6 50 3",
@@ -1277,21 +2166,44 @@
         {
           "case": 1,
           "input": "6 4\n1 12 -5 -6 50 3",
-          "output": "12.75000"
+          "output": "12.75000",
+          "explanation": "The maximum-sum window is [12, -5, -6, 50]. Its sum is 51 and 51 / 4 = 12.75000."
         },
         {
           "case": 2,
           "input": "1 1\n5",
-          "output": "5.00000"
+          "output": "5.00000",
+          "explanation": "There is only one length-one window, containing 5, so the average is 5.00000."
         },
         {
           "case": 3,
           "input": "5 1\n0 4 0 3 2",
-          "output": "4.00000"
+          "output": "4.00000",
+          "explanation": "For k = 1, each element is a candidate. The maximum average is 4.00000."
         }
       ],
       "referenceTitle": "Maximum Average Subarray I",
-      "referenceUrl": "https://leetcode.com/problems/maximum-average-subarray-i/"
+      "referenceUrl": "https://leetcode.com/problems/maximum-average-subarray-i/",
+      "descriptionSections": [
+        {
+          "heading": "Task details",
+          "paragraphs": [
+            "Every candidate contains exactly k consecutive elements. Since all windows have the same length, maximizing the average is equivalent to maximizing the sum, then dividing by k."
+          ]
+        },
+        {
+          "heading": "Rules and edge cases",
+          "points": [
+            "The window must contain exactly k values.",
+            "Negative values are allowed, and the maximum average may be negative.",
+            "Print exactly five digits after the decimal point, including trailing zeroes."
+          ]
+        }
+      ],
+      "constraints": [
+        "1 ≤ k ≤ n ≤ 100000",
+        "-10000 ≤ nums[i] ≤ 10000"
+      ]
     }
   ]
 }

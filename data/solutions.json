@@ -8,7 +8,7 @@
   "solutions": [
     {
       "id": 1,
-      "hint": "Non-zero elements ko ek pointer se left side pack karo. Baaki positions ko zero se fill kar do.",
+      "hint": "Observation: Non-zero values must keep their relative order, so sorting is not allowed.\n\nPlan: Keep a write position for the next non-zero value. Scan left to right, copy each non-zero value to that position, then advance it. Fill the remaining positions with zero.\n\nCheck: The zero count must remain the same, and the non-zero sequence in the output must match the input's non-zero sequence.",
       "approach": "Stable two-pointer compaction",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {
@@ -19,7 +19,7 @@
     },
     {
       "id": 2,
-      "hint": "Ek hi pass mein largest aur second-largest distinct value maintain karo. Duplicate maximum ko second largest mat maan-na.",
+      "hint": "Observation: Duplicate copies of the maximum do not count as a second distinct value.\n\nPlan: Track the largest and second-largest distinct values. A new maximum pushes the old maximum into second place. Otherwise, update second place only when the new value is strictly smaller than the maximum and larger than the current second value.\n\nCheck: Test all-equal arrays, repeated maximum values, negative values and arrays with exactly two distinct values.",
       "approach": "Two distinct maxima",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {
@@ -30,7 +30,7 @@
     },
     {
       "id": 3,
-      "hint": "Har value ki frequency count karo. Sirf frequency exactly 2 wale values print karo; sorted order ke liye sort ya ordered map use karo.",
+      "hint": "Observation: Only values with frequency exactly 2 qualify. A value occurring three times must be excluded.\n\nPlan: Count each value's frequency. Select entries whose count equals 2, then sort those selected values in ascending order before printing.\n\nCheck: Print each selected value once. If the selected collection is empty, print -1.",
       "approach": "Frequency counting + sorting",
       "complexity": "Time O(n log n), Space O(n)",
       "solutions": {
@@ -41,7 +41,7 @@
     },
     {
       "id": 4,
-      "hint": "k ko n se modulo karo. Array ke last k elements pehle aayenge; baaki elements unke baad.",
+      "hint": "Observation: Rotating right by n positions changes nothing, so reduce k modulo n.\n\nPlan: Compute the effective shift. Each element at index i moves to (i + shift) modulo n. Equivalently, place the last shift elements before the remaining prefix.\n\nCheck: Try k = 0, k = n, k greater than n and negative k. Every element must appear exactly once.",
       "approach": "Right rotation using split/reversal",
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
@@ -52,7 +52,7 @@
     },
     {
       "id": 5,
-      "hint": "Pehle poori string ki character frequency count karo. Phir original order mein pehla character jiska count 1 ho, wahi answer hai.",
+      "hint": "Observation: A character is not known to be unique until the complete string has been counted.\n\nPlan: Build a frequency table for all characters. Then scan the original string from left to right and stop at the first character with frequency exactly 1.\n\nCheck: Preserve original order. Uppercase and lowercase characters are different. Print -1 if no frequency is 1.",
       "approach": "Frequency array + second scan",
       "complexity": "Time O(n), Space O(1) for ASCII",
       "solutions": {
@@ -63,29 +63,29 @@
     },
     {
       "id": 6,
-      "hint": "Sirf alphabet characters consider karo. a, e, i, o, u vowels hain; baaki English letters consonants hain. Spaces/digits ignore karo.",
+      "hint": "Observation: Only English alphabet letters contribute. Spaces, digits and punctuation must not change either count.\n\nPlan: Traverse the full line. For each ASCII letter, convert it to lowercase. Add to the vowel count for a, e, i, o or u; otherwise add to the consonant count.\n\nCheck: y is a consonant here. Print vowels first and consonants second.",
       "approach": "Single string scan",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {
-        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine();\n        int vowels = 0, consonants = 0;\n        for (char ch : s.toCharArray()) {\n            if (Character.isLetter(ch)) {\n                char c = Character.toLowerCase(ch);\n                if (\"aeiou\".indexOf(c) >= 0) vowels++;\n                else consonants++;\n            }\n        }\n        System.out.println(vowels + \" \" + consonants);\n    }\n}",
+        "java": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        String text = scanner.nextLine();\n        int vowels = 0;\n        int consonants = 0;\n\n        for (int i = 0; i < text.length(); i++) {\n            char ch = text.charAt(i);\n            if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {\n                char lower = Character.toLowerCase(ch);\n                if (\"aeiou\".indexOf(lower) >= 0) {\n                    vowels++;\n                } else {\n                    consonants++;\n                }\n            }\n        }\n\n        System.out.println(vowels + \" \" + consonants);\n    }\n}",
         "python": "s = input()\nvowels = consonants = 0\nfor ch in s:\n    if ch.isascii() and ch.isalpha():\n        if ch.lower() in \"aeiou\":\n            vowels += 1\n        else:\n            consonants += 1\nprint(vowels, consonants)",
         "c": "#include <stdio.h>\n#include <ctype.h>\nint main(void) {\n    char s[1000005];\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    int vowels = 0, consonants = 0;\n    for (int i = 0; s[i]; i++) {\n        unsigned char ch = (unsigned char)s[i];\n        if (isalpha(ch)) {\n            ch = (unsigned char)tolower(ch);\n            if (ch=='a'||ch=='e'||ch=='i'||ch=='o'||ch=='u') vowels++;\n            else consonants++;\n        }\n    }\n    printf(\"%d %d\\n\", vowels, consonants);\n    return 0;\n}"
       }
     },
     {
       "id": 7,
-      "hint": "Dono ends se pointers chalao. Non-alphanumeric characters skip karo aur compare karne se pehle lowercase use karo.",
+      "hint": "Observation: Ignore spaces and punctuation, and compare letters without case differences.\n\nPlan: Use two pointers at the beginning and end. Move them inward past non-alphanumeric characters. Compare the remaining characters case-insensitively.\n\nCheck: A mismatch means false. If no alphanumeric characters remain, the empty normalized string is a palindrome.",
       "approach": "Two pointers",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {
-        "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine();\n        int l = 0, r = s.length() - 1;\n        boolean ok = true;\n        while (l < r) {\n            while (l < r && !Character.isLetterOrDigit(s.charAt(l))) l++;\n            while (l < r && !Character.isLetterOrDigit(s.charAt(r))) r--;\n            if (Character.toLowerCase(s.charAt(l)) != Character.toLowerCase(s.charAt(r))) {\n                ok = false;\n                break;\n            }\n            l++; r--;\n        }\n        System.out.println(ok ? \"true\" : \"false\");\n    }\n}",
+        "java": "import java.io.BufferedReader;\nimport java.io.IOException;\nimport java.io.InputStreamReader;\n\npublic class Main {\n    static boolean isAsciiLetterOrDigit(char ch) {\n        return (ch >= 'a' && ch <= 'z')\n            || (ch >= 'A' && ch <= 'Z')\n            || (ch >= '0' && ch <= '9');\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));\n        String text = reader.readLine();\n        if (text == null) {\n            text = \"\";\n        }\n\n        int left = 0;\n        int right = text.length() - 1;\n        boolean palindrome = true;\n\n        while (left < right) {\n            while (left < right && !isAsciiLetterOrDigit(text.charAt(left))) {\n                left++;\n            }\n            while (left < right && !isAsciiLetterOrDigit(text.charAt(right))) {\n                right--;\n            }\n\n            char a = Character.toLowerCase(text.charAt(left));\n            char b = Character.toLowerCase(text.charAt(right));\n            if (a != b) {\n                palindrome = false;\n                break;\n            }\n\n            left++;\n            right--;\n        }\n\n        System.out.println(palindrome ? \"true\" : \"false\");\n    }\n}",
         "python": "import re\ns = re.sub(r\"[^A-Za-z0-9]\", \"\", input().lower())\nprint(\"true\" if s == s[::-1] else \"false\")",
-        "c": "#include <stdio.h>\n#include <ctype.h>\n#include <string.h>\nint main(void) {\n    char s[1000005];\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    int l = 0, r = (int)strlen(s) - 1, ok = 1;\n    while (l < r) {\n        while (l < r && !isalnum((unsigned char)s[l])) l++;\n        while (l < r && !isalnum((unsigned char)s[r])) r--;\n        if (tolower((unsigned char)s[l]) != tolower((unsigned char)s[r])) { ok = 0; break; }\n        l++; r--;\n    }\n    printf(\"%s\\n\", ok ? \"true\" : \"false\");\n    return 0;\n}"
+        "c": "#include <stdio.h>\n#include <string.h>\n\nint isAsciiLetterOrDigit(unsigned char ch) {\n    return (ch >= 'a' && ch <= 'z') ||\n           (ch >= 'A' && ch <= 'Z') ||\n           (ch >= '0' && ch <= '9');\n}\n\nint main(void) {\n    char text[1000005];\n    if (fgets(text, sizeof(text), stdin) == NULL) {\n        puts(\"true\");\n        return 0;\n    }\n\n    int left = 0;\n    int right = (int)strcspn(text, \"\\r\\n\") - 1;\n    int palindrome = 1;\n\n    while (left < right) {\n        while (left < right && !isAsciiLetterOrDigit((unsigned char)text[left])) {\n            left++;\n        }\n        while (left < right && !isAsciiLetterOrDigit((unsigned char)text[right])) {\n            right--;\n        }\n\n        unsigned char a = (unsigned char)text[left];\n        unsigned char b = (unsigned char)text[right];\n        if (a >= 'A' && a <= 'Z') a = (unsigned char)(a - 'A' + 'a');\n        if (b >= 'A' && b <= 'Z') b = (unsigned char)(b - 'A' + 'a');\n\n        if (a != b) {\n            palindrome = 0;\n            break;\n        }\n\n        left++;\n        right--;\n    }\n\n    puts(palindrome ? \"true\" : \"false\");\n    return 0;\n}"
       }
     },
     {
       "id": 8,
-      "hint": "Har index par next 3-character window check karo. Window valid tabhi hai jab teeno characters pairwise different hon.",
+      "hint": "Observation: Every candidate is exactly three consecutive characters. Check each possible starting index.\n\nPlan: Slide a window of length 3. It is valid only when all three pairwise character comparisons are different.\n\nCheck: Overlapping windows count independently. A string shorter than 3 has answer 0.",
       "approach": "Fixed-size sliding window",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {
@@ -96,7 +96,7 @@
     },
     {
       "id": 9,
-      "hint": "Digits ka sum recursively calculate karo. Jab number single digit ho jaye, wahi return karo. 0 ka answer 0 hai.",
+      "hint": "Observation: The first digit sum may still contain multiple digits, so more than one round can be needed.\n\nPlan: Add the decimal digits. If the sum is at least 10, repeat the same operation on that sum. Stop only when the value is below 10.\n\nCheck: Zero remains zero. Every one-digit input is already its own answer.",
       "approach": "Recursive digit sum",
       "complexity": "Time O(log n), Space O(log n) recursion",
       "solutions": {
@@ -107,7 +107,7 @@
     },
     {
       "id": 10,
-      "hint": "Base case n=0 ya n=1 ke liye 1 return karo. Warna n * factorial(n-1) calculate karo.",
+      "hint": "Observation: Factorial reduces to the factorial of the previous integer.\n\nPlan: Use n! = n × (n - 1)!. Stop at n = 0 or n = 1 and return 1 for either base case. The limit n ≤ 20 means the result needs a 64-bit integer.\n\nCheck: 0! must be 1. For 5, multiply 5 × 4 × 3 × 2 × 1 rather than omitting the final factor.",
       "approach": "Recursive factorial",
       "complexity": "Time O(n), Space O(n) recursion; n <= 20",
       "solutions": {
@@ -118,7 +118,7 @@
     },
     {
       "id": 11,
-      "hint": "Agar n 1 hai to true. Agar n positive nahi hai ya 3 se divisible nahi hai to false; warna n/3 par recursion chalao.",
+      "hint": "Observation: A positive power of three can be divided by 3 repeatedly without a remainder until it reaches 1.\n\nPlan: Return true at 1. Return false for zero, negative values or values not divisible by 3. Otherwise continue with n / 3.\n\nCheck: 1 is valid because 3^0 = 1. Values such as 0, -3 and 45 are invalid.",
       "approach": "Recursive division by 3",
       "complexity": "Time O(log3 n), Space O(log n)",
       "solutions": {
@@ -129,7 +129,7 @@
     },
     {
       "id": 12,
-      "hint": "Har adjacent pair check karo: agar a[i] > a[i+1] mila to sorted nahi hai. Recursive check mein index aage badhao.",
+      "hint": "Observation: A non-decreasing array never has an adjacent pair where the left value is greater than the right value. Equality is allowed.\n\nPlan: Compare nums[i] with nums[i + 1]. If nums[i] > nums[i + 1], return false immediately. If every pair passes, return true.\n\nCheck: Empty and one-element arrays are sorted. Keep the stated n limit for recursive reference solutions.",
       "approach": "Recursive adjacent comparison",
       "complexity": "Time O(n), Space O(n) recursion",
       "solutions": {
@@ -140,7 +140,7 @@
     },
     {
       "id": 13,
-      "hint": "Left pointer ko next vowel tak aur right pointer ko previous vowel tak move karo. Dono vowels swap karke pointers andar lao.",
+      "hint": "Observation: Non-vowel characters never move. Only characters at vowel positions are reversed.\n\nPlan: Put one pointer at each end. Move the left pointer to a vowel and the right pointer to a vowel, swap, then move both inward.\n\nCheck: Include uppercase vowels. Preserve vowel case and leave all other characters at their original positions.",
       "approach": "Two pointers over vowel positions",
       "complexity": "Time O(n), Space O(n) for mutable string",
       "solutions": {
@@ -151,7 +151,7 @@
     },
     {
       "id": 14,
-      "hint": "Har string ko stack se process karo. '#' aaye to stack ka last character remove karo, agar present ho.",
+      "hint": "Observation: # removes the most recently added character that has not already been erased. On an empty result, backspace does nothing.\n\nPlan: Process each line with its own stack. Push ordinary characters. On #, pop only if the stack is non-empty. Compare the final stack contents.\n\nCheck: Compare processed strings, not original lines. Two empty final strings are equal.",
       "approach": "Stack-based backspace simulation",
       "complexity": "Time O(n + m), Space O(n + m)",
       "solutions": {
@@ -162,7 +162,7 @@
     },
     {
       "id": 15,
-      "hint": "Opening bracket stack mein push karo. Closing bracket ke liye top opening bracket exact matching hona chahiye.",
+      "hint": "Observation: The most recently opened bracket must be the first one closed. This is a last-in, first-out rule.\n\nPlan: Push each opening bracket. For a closing bracket, the stack must be non-empty and the top must be its matching opener. Pop only after a successful match.\n\nCheck: A valid string ends with an empty stack. Reject premature closers, mismatched types and leftover openers.",
       "approach": "Stack with matching bracket map",
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
@@ -173,7 +173,7 @@
     },
     {
       "id": 16,
-      "hint": "Stack use karo: current character top ke equal ho to pop, warna push. End mein stack hi final string hai.",
+      "hint": "Observation: Removing a pair can make two previously separated characters adjacent, so cancellation can cascade.\n\nPlan: Build a stack-like result from left to right. If the current character equals the top, remove the top; otherwise append the current character.\n\nCheck: The remaining stack is the fully reduced string. Print Empty when its length is zero.",
       "approach": "Character stack",
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
@@ -184,7 +184,7 @@
     },
     {
       "id": 17,
-      "hint": "Score stack maintain karo. C = pop, D = top*2 push, + = top two ka sum push, integer = push.",
+      "hint": "Observation: Operations use only scores currently recorded. A removed score must not be included in the final total.\n\nPlan: Keep a score stack. An integer pushes itself; C removes the top; D pushes twice the top; + pushes the sum of the top two without removing them.\n\nCheck: Apply operations in order. The input guarantees each command has enough previous scores and all values fit in 64 bits.",
       "approach": "Stack simulation of operations",
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
@@ -195,7 +195,7 @@
     },
     {
       "id": 18,
-      "hint": "Opening parenthesis par depth increase karo aur maximum update karo. Closing parenthesis par depth decrease karo.",
+      "hint": "Observation: Depth is the number of opening parentheses that have not yet been closed. The answer is the greatest depth reached.\n\nPlan: Scan once. Increase depth on '(' and update the maximum. Decrease depth on ')'. Ignore all other characters.\n\nCheck: Count simultaneous nesting, not the total number of pairs. The input guarantees balanced parentheses.",
       "approach": "Single-pass depth counter",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {
@@ -206,7 +206,7 @@
     },
     {
       "id": 19,
-      "hint": "Indices ka decreasing-temperature stack rakho. Jab current temperature stack ke top se warmer ho, us index ka waiting time currentIndex - oldIndex hai.",
+      "hint": "Observation: Each day needs the first later day with a strictly greater temperature.\n\nPlan: Keep unresolved day indices in a stack. When today's temperature exceeds the temperature at the top index, pop that index and record today's index minus the old index.\n\nCheck: Equal temperatures do not resolve a day. Any index remaining in the stack has answer 0.",
       "approach": "Monotonic decreasing stack of indices",
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
@@ -217,7 +217,7 @@
     },
     {
       "id": 20,
-      "hint": "Right-to-left scan karo. Stack mein sirf woh values rakho jo current element se strictly greater hain; chhote/equal values pop karo.",
+      "hint": "Observation: The search is restricted to values on the right, and greater means strictly greater.\n\nPlan: Scan right to left with a stack of candidate values. Remove candidates less than or equal to the current value. The remaining top, if any, is the nearest greater candidate.\n\nCheck: If the stack becomes empty, write -1. Equal values must be removed.",
       "approach": "Monotonic decreasing stack",
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
@@ -228,7 +228,7 @@
     },
     {
       "id": 21,
-      "hint": "Right-to-left scan mein current element se greater ya equal stack values hatao. Top par nearest strictly smaller candidate bachega.",
+      "hint": "Observation: The next value must be both to the right and strictly smaller than the current element.\n\nPlan: Scan right to left. Remove stack values greater than or equal to the current value because they cannot be the answer. The remaining top is the nearest smaller candidate.\n\nCheck: Write -1 when no candidate remains. Equal values are not valid answers.",
       "approach": "Monotonic increasing stack",
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
@@ -239,7 +239,7 @@
     },
     {
       "id": 22,
-      "hint": "Pehle k elements ka sum nikalo. Har step par ek purana element subtract aur ek naya add karke maximum update karo.",
+      "hint": "Observation: Every candidate has the same length k, and neighbouring windows overlap in k - 1 positions.\n\nPlan: Calculate the first k-element sum. For each next window, subtract the outgoing value and add the incoming value. Track the greatest sum.\n\nCheck: Initialize the maximum with the first window sum, not zero, because all values may be negative. Use a 64-bit sum.",
       "approach": "Fixed-size sliding window",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {
@@ -250,7 +250,7 @@
     },
     {
       "id": 23,
-      "hint": "Window ke andar frequency map maintain karo. Entering value add aur leaving value remove karo; distinct count map ke keys ka count hai.",
+      "hint": "Observation: A value contributes to the distinct count while its frequency in the current window is positive.\n\nPlan: Build a frequency map for the first k elements. On each slide, decrement the outgoing value and remove its key when frequency reaches zero; then increment the incoming value. Record the number of keys.\n\nCheck: Print exactly n - k + 1 results. Repetitions of one value count as one distinct value.",
       "approach": "Sliding window + frequency map",
       "complexity": "Time O(n) average, Space O(k)",
       "solutions": {
@@ -261,7 +261,7 @@
     },
     {
       "id": 24,
-      "hint": "Dono ends par pointers rakho. Har step par shorter wall ko move karo, kyunki wahi area ko limit karti hai.",
+      "hint": "Observation: The shorter of two lines limits the water height. Area equals that height multiplied by the distance between indices.\n\nPlan: Start with pointers at both ends. Evaluate the pair, then move the pointer at the shorter line inward; moving the taller line cannot improve the limiting height for a narrower width.\n\nCheck: Indices must be different. Use a 64-bit result because height times width can exceed 32-bit range.",
       "approach": "Two pointers",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {
@@ -272,7 +272,7 @@
     },
     {
       "id": 25,
-      "hint": "Har i ke liye uske baad ke j values order mein check karo. Pehla matching pair return karo, kyunki statement lexicographically first scan-pair maangta hai.",
+      "hint": "Observation: The task specifies which valid pair to return: the first in nested i-then-j scan order.\n\nPlan: For each i from left to right, check each j greater than i in increasing order. Stop at the first pair whose values sum to target.\n\nCheck: Do not reuse an index. Do not return an arbitrary hash-map pair, because it may not match the required scan order.",
       "approach": "Nested pair scan (matches specified first pair)",
       "complexity": "Time O(n²), Space O(1)",
       "solutions": {
@@ -283,7 +283,7 @@
     },
     {
       "id": 26,
-      "hint": "Lower-bound binary search use karo. First index jahan a[index] >= target ho, wahi search/insert position hai.",
+      "hint": "Observation: The answer is the first index whose value is greater than or equal to target. That is also where a missing target belongs.\n\nPlan: Binary-search the half-open range [0, n). If nums[mid] is smaller than target, move left past mid; otherwise keep the left half including mid.\n\nCheck: If all values are smaller, the answer is n. Duplicates return the first occurrence.",
       "approach": "Lower bound binary search",
       "complexity": "Time O(log n), Space O(1)",
       "solutions": {
@@ -294,7 +294,7 @@
     },
     {
       "id": 27,
-      "hint": "Do binary searches: lower bound target ka first index deta hai; upper bound ke just pehle wala index last occurrence hota hai.",
+      "hint": "Observation: The first and last occurrences are the boundaries around all values equal to target in the sorted array.\n\nPlan: Find the lower bound, the first position with value >= target. If it is not target, print -1 -1. Otherwise find the upper bound, the first position with value > target; the last occurrence is one index before it.\n\nCheck: Handle empty arrays and absent values. For one occurrence, both indices are equal.",
       "approach": "Lower bound + upper bound",
       "complexity": "Time O(log n), Space O(1)",
       "solutions": {
@@ -305,7 +305,7 @@
     },
     {
       "id": 28,
-      "hint": "Index i tak missing positive numbers = a[i] - (i+1). Binary search karo first index jahan missing count >= k ho; answer j+k hai.",
+      "hint": "Observation: At index i, the number of missing positive integers up to nums[i] is nums[i] - (i + 1). This missing-count value never decreases.\n\nPlan: Binary-search for the first index where the missing count is at least k. If that boundary is l, the k-th missing number is l + k.\n\nCheck: Counting starts at positive integer 1. The answer may be beyond the final array element.",
       "approach": "Binary search on missing-count function",
       "complexity": "Time O(log n), Space O(1)",
       "solutions": {
@@ -316,7 +316,7 @@
     },
     {
       "id": 29,
-      "hint": "Linked list ka head pointer next node par set karo. Agar original list empty ya single-node thi, result Empty hoga.",
+      "hint": "Observation: The head is the pointer to the first node. Deleting the head means moving that pointer to the second node.\n\nPlan: If the list is non-empty, set head = head.next. Traverse from the new head to print the remaining nodes.\n\nCheck: An empty list stays empty. A one-node list becomes empty. Print Empty when the new head is null.",
       "approach": "Head pointer deletion",
       "complexity": "Time O(n) to build/print, Space O(n)",
       "solutions": {
@@ -332,7 +332,7 @@
     },
     {
       "id": 30,
-      "hint": "List ko traverse karke har node par count increment karo. Empty list ka length 0 hota hai.",
+      "hint": "Observation: Each node counts once, even when its stored value repeats elsewhere.\n\nPlan: Start at head with count 0. While current is not null, increment count and move to current.next.\n\nCheck: An empty list has length 0. Do not sum node values or count distinct values.",
       "approach": "Linked-list traversal",
       "complexity": "Time O(n), Space O(n) for list creation",
       "solutions": {
@@ -348,7 +348,7 @@
     },
     {
       "id": 31,
-      "hint": "Naya node banao, uska next current head rakho, phir head ko naye node par update karo.",
+      "hint": "Observation: The inserted node must become first, and the old head must follow it.\n\nPlan: Create a node containing x. Set its next pointer to the current head, then update head to the new node.\n\nCheck: The result contains n + 1 nodes. With an empty original list, the new node is both head and tail.",
       "approach": "Head insertion",
       "complexity": "Time O(n) for list creation/output, O(1) insertion; Space O(n)",
       "solutions": {
@@ -364,7 +364,7 @@
     },
     {
       "id": 32,
-      "hint": "Tail ko pos index wale node se connect karke cycle create karo. Floyd slow-fast pointers agar kabhi mil jaayein to cycle present hai.",
+      "hint": "Observation: A cycle means revisiting the same node, not merely seeing the same numeric value twice.\n\nPlan: Build normal next links, then connect the tail to index pos when pos is not -1. Run slow and fast pointers: slow moves one link, fast moves two.\n\nCheck: If the pointers meet, a cycle exists. If fast reaches null or fast.next is null, there is no cycle.",
       "approach": "Floyd's tortoise-and-hare",
       "complexity": "Time O(n), Space O(n) for list nodes",
       "solutions": {
@@ -380,7 +380,7 @@
     },
     {
       "id": 33,
-      "hint": "Previous pointer maintain karo. Har node ka next reverse current previous par point karega; end par previous new head hai.",
+      "hint": "Observation: Save the original next node before changing the current node's next pointer.\n\nPlan: Maintain previous and current pointers. Save current.next, point current.next to previous, then advance both. At the end, previous is the new head.\n\nCheck: The original head becomes the tail. Empty lists print Empty; one-node lists remain unchanged.",
       "approach": "Iterative pointer reversal",
       "complexity": "Time O(n), Space O(n) for list creation",
       "solutions": {
@@ -396,7 +396,7 @@
     },
     {
       "id": 34,
-      "hint": "Reverse karne par original number ke trailing zeroes leading zeroes ban kar drop ho jaate hain. Isliye 0 true hai; non-zero number ka last digit 0 ho to false, warna true.",
+      "hint": "Observation: Reversing twice loses information only when the first reversal removes leading zeroes created from trailing zeroes in the original value.\n\nPlan: Normalize the input by removing leading zeroes. Reverse the digits, remove leading zeroes, reverse again and normalize once more. Compare with the normalized original.\n\nCheck: Zero is true. A non-zero value ending in zero is false; a non-zero value not ending in zero is true.",
       "approach": "Digit-reversal property",
       "complexity": "Time O(d), Space O(d) for string implementation",
       "solutions": {
@@ -407,7 +407,7 @@
     },
     {
       "id": 35,
-      "hint": "1-based position k ke liye head deletion alag handle karo. Baaki cases mein k-1 node tak jaakar next pointer skip kara do.",
+      "hint": "Observation: k is a 1-based position. Removing the head is special because the head pointer itself must change.\n\nPlan: If k is 1, move head to head.next. Otherwise, reach position k - 1 and make that node skip position k.\n\nCheck: If k is outside 1..n, leave the list unchanged. Deleting the only node produces Empty.",
       "approach": "Singly linked-list pointer update",
       "complexity": "Time O(n), Space O(1)",
       "functionSolutions": {
@@ -423,7 +423,7 @@
     },
     {
       "id": 36,
-      "hint": "Sliding window mein unique characters rakho. Duplicate mile to left pointer ko last seen index ke aage le jao.",
+      "hint": "Observation: A valid substring is contiguous and contains no repeated character. A repeat only forces the window's left edge forward when the earlier occurrence is inside the current window.\n\nPlan: Maintain a sliding window [left, right] and a map of each character's last-seen index. If the current character was seen at or after left, move left to lastSeen + 1. Update the maximum window length.\n\nCheck: Use max(left, lastSeen + 1) so left never moves backwards. Empty input has answer 0.",
       "approach": "Sliding window + last-seen index map",
       "complexity": "Time O(n), Space O(character set)",
       "solutions": {
@@ -434,7 +434,7 @@
     },
     {
       "id": 37,
-      "hint": "0 se n tak ka expected sum n(n+1)/2 hota hai. Actual array sum subtract karo.",
+      "hint": "Observation: The expected range is 0 through n - 1, whose sum is n × (n - 1) / 2.\n\nPlan: Sum the n - 1 supplied values and subtract that total from the expected range sum. The difference is the only missing value.\n\nCheck: Values are distinct and inside the stated range. Use a 64-bit sum to avoid overflow.",
       "approach": "Arithmetic-series sum",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {
@@ -445,7 +445,7 @@
     },
     {
       "id": 38,
-      "hint": "Stable partition: pehle negative values, phir zero aur positive values. Dono groups ka original order same rakho.",
+      "hint": "Observation: Stability is required in both groups. Negative values keep their order, and non-negative values keep theirs.\n\nPlan: Collect values less than zero in input order. Then collect values greater than or equal to zero in input order. Concatenate the two groups.\n\nCheck: Zero belongs to the non-negative group. Do not sort either group or change any value.",
       "approach": "Stable partition",
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
@@ -456,7 +456,7 @@
     },
     {
       "id": 39,
-      "hint": "Stack ki tarah output build karo. Naya character top ke equal ho to dono remove karo; warna character add karo.",
+      "hint": "Observation: Removing a pair can bring two equal characters together, so reductions can cascade.\n\nPlan: Scan left to right with a stack. If the current character equals the stack top, pop; otherwise push. This simulates repeated adjacent-pair removals.\n\nCheck: When scanning ends, no equal adjacent pair remains. Print Empty when the stack is empty.",
       "approach": "Stack-based adjacent pair cancellation",
       "complexity": "Time O(n), Space O(n)",
       "solutions": {
@@ -467,7 +467,7 @@
     },
     {
       "id": 40,
-      "hint": "Har possible palindrome ko odd aur even center se expand karo. dp[i] prefix S[0..i-1] ke minimum cuts rakhega; palindrome S[l..r] mile to dp[r+1] ko dp[l] + 1 se update karo.",
+      "hint": "Observation: A palindrome may have an odd-length centre (one character) or an even-length centre (a gap between two characters).\n\nPlan: Expand around every odd and even centre. Whenever S[left..right] is a palindrome, update the best partition for the prefix ending at right using the best prefix before left.\n\nCheck: A whole-string palindrome needs 0 cuts. The length limit is 1000 because centre expansion can take O(n²) time.",
       "approach": "Center expansion + dynamic programming",
       "complexity": "Time O(n²), Space O(n)",
       "solutions": {
@@ -478,7 +478,7 @@
     },
     {
       "id": 41,
-      "hint": "Pehle k elements ka sum nikalo. Har next window mein naya element add aur pichhla element subtract karo. Maximum sum ko k se divide karo.",
+      "hint": "Observation: Every candidate window has exactly k values. Since k is fixed, maximizing the average is the same as maximizing the sum.\n\nPlan: Sum the first k values. Slide by adding the next value and subtracting the one that leaves. Track the maximum sum, then divide by k.\n\nCheck: Negative values are allowed. Print exactly five digits after the decimal point, including trailing zeroes.",
       "approach": "Fixed-size sliding window",
       "complexity": "Time O(n), Space O(1)",
       "solutions": {

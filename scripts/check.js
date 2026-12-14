@@ -14,11 +14,25 @@ const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json
 const problems = bank.problems;
 
 if (!Array.isArray(problems) || problems.length !== 41) throw new Error("Expected exactly 41 problem specifications.");
+for (const problem of problems) {
+  if (typeof problem.statement !== "string" || problem.statement.length < 100 ||
+      !Array.isArray(problem.descriptionSections) || problem.descriptionSections.length < 2 ||
+      !Array.isArray(problem.constraints) || problem.constraints.length < 1 ||
+      !Array.isArray(problem.samples) || problem.samples.length !== 3 ||
+      problem.samples.some(sample => typeof sample.explanation !== "string" || sample.explanation.length < 30)) {
+    throw new Error("Q" + problem.id + " has incomplete statement details, constraints or worked examples.");
+  }
+}
 const q18 = problems.find(problem => problem.id === 18);
 if (!q18?.statement?.includes("Ignore all non-parenthesis characters") || !q18.inputFormat?.includes("balanced expression")) {
   throw new Error("Q18 statement and input format must match expression-based parenthesis-depth testcases.");
 }
 if (!Array.isArray(study.solutions) || study.solutions.length !== 41) throw new Error("Expected hints and solutions for all 41 questions.");
+for (const item of study.solutions) {
+  if (typeof item.hint !== "string" || item.hint.length < 250 || !item.hint.includes("\\n\\n")) {
+    throw new Error("Q" + item.id + " must have a detailed multi-step hint.");
+  }
+}
 for (const item of study.solutions) {
   for (const language of ["java", "python", "c"]) {
     const source = item.solutions?.[language];

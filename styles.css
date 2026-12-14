@@ -1945,3 +1945,16 @@ html[data-theme="dark"] .difficulty-badge.expert{background:#3b1d58;color:#e9d5f
 @keyframes pyq-stage-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 html[data-theme="dark"] .pyq-hub{background:linear-gradient(135deg,var(--surface),#111f34)}
 @media(max-width:680px){.pyq-hub{padding:16px}.pyq-shift-picker{grid-template-columns:1fr}.pyq-hub-heading h2{font-size:22px}}
+
+
+/* Expanded question descriptions and worked examples */
+.description-section{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.description-section h4{margin:0 0 8px;color:var(--text);font-size:14px;font-weight:800;letter-spacing:-.1px}
+.description-section p{margin:0 0 9px;color:var(--text-soft);font-size:14px;line-height:1.75}
+.description-points,.constraint-list{margin:8px 0 0;padding-left:21px;color:var(--text-soft);font-size:13.5px;line-height:1.75}
+.description-points li,.constraint-list li{padding-left:3px;margin:4px 0}
+.constraints-section{margin-top:18px}
+.constraint-list{display:grid;gap:3px}
+.sample-explanation{margin:0;padding:0 12px 13px;color:var(--text-soft);font-size:13px;line-height:1.7}
+.sample-explanation b{display:block;margin-bottom:3px;color:var(--text);font-size:11px;text-transform:uppercase;letter-spacing:.35px}
+.study-hint{white-space:pre-line;line-height:1.8}
