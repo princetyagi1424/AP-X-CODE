@@ -29,7 +29,7 @@ if (!q18?.statement?.includes("Ignore all non-parenthesis characters") || !q18.i
 }
 if (!Array.isArray(study.solutions) || study.solutions.length !== 41) throw new Error("Expected hints and solutions for all 41 questions.");
 for (const item of study.solutions) {
-  if (typeof item.hint !== "string" || item.hint.length < 250 || !item.hint.includes("\\n\\n")) {
+  if (typeof item.hint !== "string" || item.hint.length < 250 || !item.hint.includes("\n\n")) {
     throw new Error("Q" + item.id + " must have a detailed multi-step hint.");
   }
 }
