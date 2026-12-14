@@ -1013,7 +1013,7 @@ function triggerSpideyCelebration(){
  anchor.className="apx-spidey-anchor";
  const image=document.createElement("img");
  image.className="apx-spidey-image";
- image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-06";
+ image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-07";
  image.alt="";
  image.draggable=false;
  image.addEventListener("error",()=>{
@@ -1699,3 +1699,55 @@ window.addEventListener("popstate",handleAppPopState);
 configureSupabase();
 initializeEditor();
 initializeAppRoute();
+
+/* Lightweight motion helpers: no tracking, no external animation dependency. */
+function initializeMicroInteractions(){
+ const bar=document.createElement("div");
+ bar.className="apx-scroll-progress";
+ bar.setAttribute("aria-hidden","true");
+ document.body.appendChild(bar);
+ let scrollFrame=0;
+ const updateScrollProgress=()=>{
+  scrollFrame=0;
+  const root=document.documentElement;
+  const max=Math.max(1,root.scrollHeight-window.innerHeight);
+  const ratio=Math.min(1,Math.max(0,window.scrollY/max));
+  bar.style.transform="scaleX("+ratio+")";
+ };
+ window.addEventListener("scroll",()=>{
+  if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScrollProgress);
+ },{passive:true});
+ window.addEventListener("resize",updateScrollProgress,{passive:true});
+ updateScrollProgress();
+
+ const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+ const revealSelector=".stat-card,.topic-card,.page-hero,.leader-row:not(.leader-head),.topic-progress-card,.submission-toolbar,.submission-list,.submission-retention-note";
+ if(reduceMotion||!("IntersectionObserver" in window)){
+  document.querySelectorAll(revealSelector).forEach(element=>element.classList.add("apx-visible"));
+  return;
+ }
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(!entry.isIntersecting)return;
+   entry.target.classList.add("apx-visible");
+   observer.unobserve(entry.target);
+  });
+ },{threshold:.08,rootMargin:"0px 0px -24px 0px"});
+ const observeReveal=(root=document)=>{
+  root.querySelectorAll?.(revealSelector).forEach((element,index)=>{
+   if(element.classList.contains("apx-reveal"))return;
+   element.classList.add("apx-reveal");
+   if(index%4===1)element.classList.add("apx-delay-1");
+   else if(index%4===2)element.classList.add("apx-delay-2");
+   else if(index%4===3)element.classList.add("apx-delay-3");
+   observer.observe(element);
+  });
+ };
+ observeReveal();
+ for(const id of ["topicList","leaderRows","progressTopics"]){
+  const root=document.getElementById(id);
+  if(!root)continue;
+  new MutationObserver(()=>observeReveal(root)).observe(root,{childList:true,subtree:true});
+ }
+}
+initializeMicroInteractions();
