@@ -109,6 +109,11 @@ for (const [index, problem] of problems.entries()) {
   if (typeof c !== "string" || !c.includes("int main(void)")) throw new Error("Complete C solution missing for question " + id);
 }
 if (problems[7].samples[1].output !== "4") throw new Error("Q8 sample 2 must count four distinct length-3 windows.");
+const q8 = problems.find(problem => problem.id === 8);
+if (!q8.samples[1].explanation.includes("abc, bca, cab and abc") ||
+    !q8.samples[2].explanation.includes("count is 4")) {
+  throw new Error("Q8 worked examples must list the actual distinct length-3 windows.");
+}
 if (problems[16].samples[0].output !== "30") throw new Error("Q17 Baseball Game sample 1 must total 30.");
 if (!app.includes('action:"profile"') || !app.includes("avatarDataUrl")) throw new Error("Profile editor integration is missing.");
 if (!app.includes("solutionBankReady") || !app.includes('setStudyPanel("hint")') || !app.includes('setStudyPanel("solution")')) throw new Error("Hint/solution UI wiring is missing.");

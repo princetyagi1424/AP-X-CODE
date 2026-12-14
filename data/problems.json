@@ -401,13 +401,13 @@
           "case": 2,
           "input": "aababcabc",
           "output": "4",
-          "explanation": "The valid windows are 'aba', 'bab', 'abc' and 'bca'."
+          "explanation": "The valid windows are abc, bca, cab and abc. The windows aba and bab contain repeated characters, so the total is 4."
         },
         {
           "case": 3,
           "input": "abcabc",
           "output": "4",
-          "explanation": "Every length-three window contains a repeated character, so the answer is 0."
+          "explanation": "The four windows are abc, bca, cab and abc. Each has three distinct characters, so the count is 4."
         }
       ],
       "testCaseCount": 10,
