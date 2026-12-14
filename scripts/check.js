@@ -82,8 +82,19 @@ if (!app.includes("const questionStarterTemplatesReady=fetch") || !app.includes(
 if (app.includes("baseCaseEditableOffsets") || app.includes("Locked code cannot be edited") || app.includes("isBaseCaseEditor") || app.includes("restoreRejectedEditorEdit") || app.includes("baseCaseTemplatesReady") || html.includes('id="baseCaseHelp"') || css.includes(".base-case-help{") || css.includes(".locked-code-line{")) {
   throw new Error("The Base Case-only editor restriction must be fully removed.");
 }
-if (!app.includes('id="useStudySolution"') || !app.includes("Complete standalone program, including input reading and output.")) {
-  throw new Error("Complete solution loading must be available in the normal editor.");
+if (!app.includes('id="useStudySolution"') || !app.includes("Complete standalone program, including input reading and output.") || !app.includes("changes only the marked area")) {
+  throw new Error("Complete-program and function-only solution loading must be available in the editor.");
+}
+if (!app.includes("function buildFunctionSolutionCode(") || !app.includes("function focusFunctionBodyArea()") || !app.includes('current?.topic==="Linked List"')) {
+  throw new Error("Linked-list solutions must load only inside the marked learner code area.");
+}
+for (const id of ["29","30","31","32","33"]) {
+  const material = study.solutions.find(item => item.id === Number(id));
+  for (const language of ["java","python","c"]) {
+    if (typeof material?.functionSolutions?.[language] !== "string" || !material.functionSolutions[language].trim()) {
+      throw new Error("Linked-list function solution missing: Q" + id + " / " + language);
+    }
+  }
 }
 
 if (!app.includes('autoClosingBrackets:"languageDefined"') || !app.includes('autoClosingQuotes:"languageDefined"') || !app.includes('autoSurround:"languageDefined"') || !app.includes('autoIndent:"advanced"') || !app.includes('trimAutoWhitespace:false')) throw new Error("Monaco must keep standard bracket pairing and normal language-aware Enter indentation without changing whitespace recovery.");

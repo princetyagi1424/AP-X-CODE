@@ -750,6 +750,34 @@ function restoreCurrentDraft(){
  const viewState=editorViewStates.get(nextKey);
  if(viewState)editor.restoreViewState(viewState);
 }
+function buildFunctionSolutionCode(template,body){
+ if(typeof template!=="string"||typeof body!=="string")return null;
+ const lines=template.replace(/\r\n/g,"\n").split("\n");
+ const startLine=lines.findIndex(line=>line.includes("WRITE YOUR CODE BELOW THIS LINE"));
+ const endLine=lines.findIndex((line,index)=>index>startLine&&line.includes("WRITE YOUR CODE ABOVE THIS LINE"));
+ if(startLine<0||endLine<=startLine)return null;
+ const indentation=lines[startLine].match(/^\s*/)?.[0]||"";
+ const bodyLines=body.replace(/\r\n/g,"\n").replace(/^\n+|\n+$/g,"").split("\n");
+ const inserted=bodyLines.map(line=>line.trim()?indentation+line:"");
+ return [...lines.slice(0,startLine+1),...inserted,...lines.slice(endLine)].join("\n");
+}
+function focusFunctionBodyArea(){
+ if(!editor)return;
+ const model=editor.getModel();
+ if(!model)return;
+ let startLine=0,endLine=0;
+ for(let line=1;line<=model.getLineCount();line++){
+  const content=model.getLineContent(line);
+  if(!startLine&&content.includes("WRITE YOUR CODE BELOW THIS LINE"))startLine=line;
+  else if(startLine&&content.includes("WRITE YOUR CODE ABOVE THIS LINE")){endLine=line;break}
+ }
+ if(!startLine||!endLine)return;
+ let targetLine=startLine+1;
+ while(targetLine<endLine&&!model.getLineContent(targetLine).trim())targetLine++;
+ const indentation=model.getLineContent(targetLine).match(/^\s*/)?.[0].length||0;
+ editor.setPosition({lineNumber:targetLine,column:indentation+1});
+ editor.revealLineInCenter(targetLine);
+}
 function renderStudyPanel(){
  const panel=$("#studyPanel"),descriptionView=$("#descriptionPanel");
  const showStudy=activeStudyPanel==="hint"||activeStudyPanel==="solution";
@@ -762,10 +790,16 @@ function renderStudyPanel(){
   panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">HINT</span><b>Think about the approach</b></div></div><p class="study-hint">'+escapeHtml(item.hint)+'</p><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div>';
  }else{
   const language=$("#languageSelect").value;
-  const code=item.solutions?.[language];
+  const guidedSolution=current?.topic==="Linked List"&&typeof item.functionSolutions?.[language]==="string";
+  const code=guidedSolution?item.functionSolutions[language]:item.solutions?.[language];
   if(typeof code!=="string"||!code.trim()){panel.innerHTML='<div class="study-error">The selected language solution is unavailable.</div>';panel.classList.remove("hidden");return}
   const languageLabel={java:"Java",python:"Python 3",c:"C (GCC)"}[language]||language;
-  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">COMPLETE SOLUTION</span><b>'+languageLabel+' · Full program</b></div><div class="study-tools"><select id="studyLanguageSelect" class="study-language-select" aria-label="Solution language"><option value="java"'+(language==="java"?" selected":"")+'>Java</option><option value="python"'+(language==="python"?" selected":"")+'>Python 3</option><option value="c"'+(language==="c"?" selected":"")+'>C (GCC)</option></select><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button><button type="button" id="useStudySolution" class="study-tool-btn primary">Load in editor</button></div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">Complete standalone program, including input reading and output. Loading it replaces the current editor contents.</p>';
+  const solutionHeading=guidedSolution?"FUNCTION SOLUTION":"COMPLETE SOLUTION";
+  const solutionSubheading=guidedSolution?languageLabel+" · Function body only":languageLabel+" · Full program";
+  const solutionNote=guidedSolution
+   ?"This is the code for the marked function area only. The Node structure, function signature, input handling and output are already provided in your editor. Load changes only the marked area."
+   :"Complete standalone program, including input reading and output. Loading it replaces the current editor contents.";
+  panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">'+solutionHeading+'</span><b>'+solutionSubheading+'</b></div><div class="study-tools"><select id="studyLanguageSelect" class="study-language-select" aria-label="Solution language"><option value="java"'+(language==="java"?" selected":"")+'>Java</option><option value="python"'+(language==="python"?" selected":"")+'>Python 3</option><option value="c"'+(language==="c"?" selected":"")+'>C (GCC)</option></select><button type="button" id="copyStudySolution" class="study-tool-btn">Copy code</button><button type="button" id="useStudySolution" class="study-tool-btn primary">'+(guidedSolution?"Load function":"Load in editor")+'</button></div></div><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div><pre class="study-code"><code>'+escapeHtml(code)+'</code></pre><p class="study-footnote">'+escapeHtml(solutionNote)+'</p>';
   const languageControl=$("#studyLanguageSelect");
   if(languageControl)languageControl.onchange=()=>{
    $("#languageSelect").value=languageControl.value;
@@ -779,11 +813,19 @@ function renderStudyPanel(){
   const useButton=$("#useStudySolution");
   if(useButton)useButton.onclick=()=>{
    if(!editor){useButton.textContent="Editor not ready";return}
-   setEditorValue(code);saveCurrentDraft();
+   if(guidedSolution){
+    const mergedCode=buildFunctionSolutionCode(editor.getValue(),code);
+    if(mergedCode===null){useButton.textContent="Reset template first";return}
+    setEditorValue(mergedCode);
+    focusFunctionBodyArea();
+   }else{
+    setEditorValue(code);
+   }
+   saveCurrentDraft();
    setResultSummary("Solution loaded","Run the visible samples to check the solution.","neutral");
    setResultConsole("");
    $("#runStatus").textContent="READY";
-   useButton.textContent="Loaded";
+   useButton.textContent=guidedSolution?"Function loaded":"Loaded";
   };
  }
  panel.classList.remove("hidden");

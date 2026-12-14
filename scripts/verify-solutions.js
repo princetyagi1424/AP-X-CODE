@@ -69,6 +69,75 @@ try {
       sampleRuns++;
     }
   }
+  const starterBank = JSON.parse(fs.readFileSync(path.join(root, "data", "question-starters.json"), "utf8")).questions;
+  const guidedCompiled = { java: 0, python: 0, c: 0 };
+  let guidedSampleRuns = 0;
+
+  function insertFunctionBody(template, body, label) {
+    const newline = String.fromCharCode(10);
+    const lines = template.split(newline);
+    const start = lines.findIndex(line => line.includes("WRITE YOUR CODE BELOW THIS LINE"));
+    const end = lines.findIndex((line, index) => index > start && line.includes("WRITE YOUR CODE ABOVE THIS LINE"));
+    if (start < 0 || end <= start) throw new Error(label + ": function markers are missing.");
+    const indentation = lines[start].match(/^\\s*/)?.[0] || "";
+    const bodyLines = body.split(newline);
+    while (bodyLines.length && !bodyLines[0].trim()) bodyLines.shift();
+    while (bodyLines.length && !bodyLines[bodyLines.length - 1].trim()) bodyLines.pop();
+    const inserted = bodyLines.map(line => line.trim() ? indentation + line : "");
+    return [...lines.slice(0, start + 1), ...inserted, ...lines.slice(end)].join(newline);
+  }
+
+  for (const id of [29, 30, 31, 32, 33]) {
+    const problem = bank.problems.find(item => item.id === id);
+    const material = study.solutions.find(item => item.id === id);
+    const dir = path.join(tempRoot, "guided-q" + id);
+    fs.mkdirSync(dir, { recursive: true });
+
+    for (const language of ["java", "python", "c"]) {
+      const template = starterBank[String(id)]?.[language];
+      const body = material.functionSolutions?.[language];
+      if (typeof template !== "string" || typeof body !== "string") {
+        throw new Error("Q" + id + " " + language + ": function-only solution or starter template is missing.");
+      }
+      const source = insertFunctionBody(template, body, "Q" + id + " " + language);
+      const languageDir = path.join(dir, language);
+      fs.mkdirSync(languageDir, { recursive: true });
+
+      if (language === "java") {
+        const file = path.join(languageDir, "Main.java");
+        fs.writeFileSync(file, source);
+        run("javac", ["-encoding", "UTF-8", "-d", languageDir, file], "", "Q" + id + " guided Java compilation");
+        guidedCompiled.java++;
+        for (const sample of problem.samples) {
+          const actual = run("java", ["-cp", languageDir, "Main"], sample.input, "Q" + id + " guided Java sample " + sample.case);
+          verifyOutput(actual, sample.output, "Q" + id + " guided Java sample " + sample.case);
+          guidedSampleRuns++;
+        }
+      } else if (language === "python") {
+        const file = path.join(languageDir, "main.py");
+        fs.writeFileSync(file, source);
+        guidedCompiled.python++;
+        for (const sample of problem.samples) {
+          const actual = run("python3", [file], sample.input, "Q" + id + " guided Python sample " + sample.case);
+          verifyOutput(actual, sample.output, "Q" + id + " guided Python sample " + sample.case);
+          guidedSampleRuns++;
+        }
+      } else {
+        const file = path.join(languageDir, "main.c");
+        const binary = path.join(languageDir, "solution-c");
+        fs.writeFileSync(file, source);
+        run("gcc", ["-std=c11", "-O2", "-Wall", "-Wextra", file, "-o", binary], "", "Q" + id + " guided C compilation");
+        guidedCompiled.c++;
+        for (const sample of problem.samples) {
+          const actual = run(binary, [], sample.input, "Q" + id + " guided C sample " + sample.case);
+          verifyOutput(actual, sample.output, "Q" + id + " guided C sample " + sample.case);
+          guidedSampleRuns++;
+        }
+      }
+    }
+  }
+
+  console.log("Guided linked-list verification passed: " + guidedCompiled.java + " Java, " + guidedCompiled.python + " Python and " + guidedCompiled.c + " C function solutions; " + guidedSampleRuns + " visible sample executions.");
   console.log("Solution verification passed: " + compiled.java + " Java, " + compiled.python + " Python and " + compiled.c + " C reference programs; " + sampleRuns + " visible sample executions.");
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
