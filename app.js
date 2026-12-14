@@ -854,6 +854,14 @@ function showView(view){
   loadSubmissions(true);
  }
  if(editor&&view==="workspace")setTimeout(()=>editor.layout(),80);
+ const activeView=$("#"+view+"View");
+ if(activeView){
+  activeView.classList.remove("apx-view-enter");
+  void activeView.offsetWidth;
+  activeView.classList.add("apx-view-enter");
+  window.setTimeout(()=>activeView.classList.remove("apx-view-enter"),620);
+ }
+ if(typeof window.apxRefreshMotion==="function")window.apxRefreshMotion(view);
 }
 function openQuestionSubmissions(options={}){
  if(!current)return;
@@ -999,36 +1007,83 @@ function playVerdictSound(kind){
 function triggerSpideyCelebration(){
  const previous=$("#apxSpideyCelebration");
  if(previous)previous.remove();
+ const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
+ if(reduceMotion)return;
+
  const overlay=document.createElement("div");
  overlay.id="apxSpideyCelebration";
  overlay.className="apx-spidey-overlay";
  overlay.setAttribute("aria-hidden","true");
 
- // The web and character share one rig so the tether can never drift away.
- const rig=document.createElement("div");
- rig.className="apx-spidey-rig";
- const web=document.createElement("span");
- web.className="apx-spidey-web";
+ const sparks=document.createElement("div");
+ sparks.className="apx-spidey-sparks";
+ for(let i=0;i<18;i++){
+  const spark=document.createElement("span");
+  spark.className="apx-spidey-spark";
+  spark.style.setProperty("--spark-angle",(i*20)+"deg");
+  spark.style.setProperty("--spark-distance",(26+(i%4)*13)+"px");
+  spark.style.setProperty("--spark-delay",(i%6)*.035+"s");
+  sparks.appendChild(spark);
+ }
+
  const anchor=document.createElement("span");
  anchor.className="apx-spidey-anchor";
+ const badge=document.createElement("div");
+ badge.className="apx-spidey-badge";
+ badge.innerHTML='<span class="apx-spidey-badge-mark">✦</span><span>PERFECT SUBMISSION</span><b>10 / 10</b>';
+
+ // The tether, motion echoes and character all live on one rig.
+ const rig=document.createElement("div");
+ rig.className="apx-spidey-rig";
+ const webGlow=document.createElement("span");
+ webGlow.className="apx-spidey-web-glow";
+ const web=document.createElement("span");
+ web.className="apx-spidey-web";
  const image=document.createElement("img");
  image.className="apx-spidey-image";
- image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-09";
+ image.src="/assets/spider-hang.webp?v=verdict-effects-20261214-10";
  image.alt="";
  image.draggable=false;
+ image.decoding="async";
  image.addEventListener("error",()=>{
   console.warn("Spider-Man celebration image could not be loaded.");
   overlay.remove();
  },{once:true});
 
- rig.append(web,image);
- overlay.append(anchor,rig);
+ const trailA=image.cloneNode(false);
+ trailA.className="apx-spidey-trail apx-spidey-trail-a";
+ trailA.setAttribute("aria-hidden","true");
+ trailA.alt="";
+ const trailB=image.cloneNode(false);
+ trailB.className="apx-spidey-trail apx-spidey-trail-b";
+ trailB.setAttribute("aria-hidden","true");
+ trailB.alt="";
+
+ rig.append(webGlow,web,trailA,trailB,image);
+ overlay.append(sparks,anchor,rig,badge);
  document.body.appendChild(overlay);
+ requestAnimationFrame(()=>overlay.classList.add("is-ready"));
+
+ const fireConfetti=(particleCount,origin,spread=72,startVelocity=36)=>{
+  if(typeof window.confetti!=="function")return;
+  window.confetti({
+   particleCount,spread,startVelocity,gravity:.9,ticks:190,
+   origin,colors:["#60a5fa","#22d3ee","#34d399","#f8fafc","#a78bfa","#fbbf24"],
+   scalar:.92,zIndex:13001
+  });
+ };
+ window.setTimeout(()=>fireConfetti(105,{x:.5,y:.68},78,42),420);
+ window.setTimeout(()=>{
+  fireConfetti(38,{x:.27,y:.5},58,30);
+  fireConfetti(38,{x:.73,y:.5},58,30);
+ },2450);
+ window.setTimeout(()=>fireConfetti(72,{x:.5,y:.36},105,38),4380);
+
  window.setTimeout(()=>{
   if(!overlay.isConnected)return;
   overlay.classList.add("is-leaving");
-  window.setTimeout(()=>overlay.remove(),420);
- },4350);
+  window.setTimeout(()=>overlay.remove(),520);
+ },5850);
 }
 
 async function runCode(submit=false,customInput=null){
@@ -1702,6 +1757,7 @@ initializeAppRoute();
 
 /* Lightweight motion helpers: no tracking, no external animation dependency. */
 function initializeMicroInteractions(){
+ const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
  const bar=document.createElement("div");
  bar.className="apx-scroll-progress";
  bar.setAttribute("aria-hidden","true");
@@ -1711,8 +1767,7 @@ function initializeMicroInteractions(){
   scrollFrame=0;
   const root=document.documentElement;
   const max=Math.max(1,root.scrollHeight-window.innerHeight);
-  const ratio=Math.min(1,Math.max(0,window.scrollY/max));
-  bar.style.transform="scaleX("+ratio+")";
+  bar.style.transform="scaleX("+Math.min(1,Math.max(0,window.scrollY/max))+")";
  };
  window.addEventListener("scroll",()=>{
   if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScrollProgress);
@@ -1720,34 +1775,84 @@ function initializeMicroInteractions(){
  window.addEventListener("resize",updateScrollProgress,{passive:true});
  updateScrollProgress();
 
- const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
- const revealSelector=".stat-card,.topic-card,.page-hero,.leader-row:not(.leader-head),.topic-progress-card,.submission-toolbar,.submission-list,.submission-retention-note";
- if(reduceMotion||!("IntersectionObserver" in window)){
-  document.querySelectorAll(revealSelector).forEach(element=>element.classList.add("apx-visible"));
-  return;
+ const revealSelector=".hero-copy,.hero-stat,.stats-row,.stat-card,.section-head,.library-summary-row,.topic-card,.problem-row,.page-hero,.leader-row:not(.leader-head),.leader-table,.topic-progress-card,.workspace-head,.problem-panel,.editor-panel,.submission-toolbar,.submission-list,.submission-card,.submission-retention-note,.sample-card,.format-card,.test-result-card";
+ let observer=null;
+ if(!reduceMotion&&"IntersectionObserver" in window){
+  observer=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    entry.target.classList.add("apx-visible");
+    observer.unobserve(entry.target);
+   });
+  },{threshold:.075,rootMargin:"0px 0px -22px 0px"});
  }
- const observer=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-   if(!entry.isIntersecting)return;
-   entry.target.classList.add("apx-visible");
-   observer.unobserve(entry.target);
-  });
- },{threshold:.08,rootMargin:"0px 0px -24px 0px"});
  const observeReveal=(root=document)=>{
-  root.querySelectorAll?.(revealSelector).forEach((element,index)=>{
-   if(element.classList.contains("apx-reveal"))return;
-   element.classList.add("apx-reveal");
-   if(index%4===1)element.classList.add("apx-delay-1");
-   else if(index%4===2)element.classList.add("apx-delay-2");
-   else if(index%4===3)element.classList.add("apx-delay-3");
+  if(!root)return;
+  const elements=[];
+  if(root.matches?.(revealSelector))elements.push(root);
+  root.querySelectorAll?.(revealSelector).forEach(element=>elements.push(element));
+  elements.forEach((element,index)=>{
+   if(reduceMotion||!observer){
+    element.classList.add("apx-visible");
+    return;
+   }
+   if(!element.classList.contains("apx-reveal")){
+    element.classList.add("apx-reveal");
+    const delay=index%4;
+    if(delay)element.classList.add("apx-delay-"+delay);
+   }
+   if(element.closest(".hidden")||element.classList.contains("apx-visible"))return;
    observer.observe(element);
   });
  };
- observeReveal();
- for(const id of ["topicList","leaderRows","progressTopics"]){
+ window.apxRefreshMotion=view=>{
+  const root=typeof view==="string"?document.getElementById(view+"View"):view||document;
+  requestAnimationFrame(()=>observeReveal(root||document));
+ };
+ observeReveal(document);
+
+ ["problems","workspace","leaderboard","progress","submissions"].forEach(name=>{
+  const view=document.getElementById(name+"View");
+  if(!view)return;
+  new MutationObserver(()=>{
+   if(!view.classList.contains("hidden"))observeReveal(view);
+  }).observe(view,{attributes:true,attributeFilter:["class"]});
+ });
+ for(const id of ["topicList","leaderRows","progressTopics","testRows","submissionList","submissionRows"]){
   const root=document.getElementById(id);
-  if(!root)continue;
-  new MutationObserver(()=>observeReveal(root)).observe(root,{childList:true,subtree:true});
+  if(root)new MutationObserver(()=>observeReveal(root)).observe(root,{childList:true,subtree:true});
+ }
+
+ const finePointer=window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches===true;
+ if(!reduceMotion&&finePointer){
+  const cardSelector=".stat-card,.topic-card,.topic-progress-card,.leader-table,.submission-card,.sample-card";
+  document.addEventListener("pointermove",event=>{
+   const card=event.target.closest?.(cardSelector);
+   if(!card||card.closest(".workspace-mode .editor-panel"))return;
+   const rect=card.getBoundingClientRect();
+   if(!rect.width||!rect.height)return;
+   const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+   const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+   card.classList.add("apx-motion-card");
+   card.style.setProperty("--apx-tilt-x",((.5-y)*3.4).toFixed(2)+"deg");
+   card.style.setProperty("--apx-tilt-y",((x-.5)*3.8).toFixed(2)+"deg");
+  },{passive:true});
+  document.addEventListener("pointerout",event=>{
+   const card=event.target.closest?.(cardSelector);
+   if(!card||card.contains(event.relatedTarget))return;
+   card.style.setProperty("--apx-tilt-x","0deg");
+   card.style.setProperty("--apx-tilt-y","0deg");
+  },{passive:true});
+ }
+ if(!reduceMotion){
+  document.addEventListener("pointerdown",event=>{
+   const button=event.target.closest?.("button");
+   if(!button||button.disabled||button.closest(".monaco-editor")||button.classList.contains("pane-splitter"))return;
+   button.classList.remove("apx-tapped");
+   void button.offsetWidth;
+   button.classList.add("apx-tapped");
+   window.setTimeout(()=>button.classList.remove("apx-tapped"),420);
+  },{passive:true});
  }
 }
 initializeMicroInteractions();
