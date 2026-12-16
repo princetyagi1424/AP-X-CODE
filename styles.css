@@ -1958,3 +1958,23 @@ html[data-theme="dark"] .pyq-hub{background:linear-gradient(135deg,var(--surface
 .sample-explanation{margin:0;padding:0 12px 13px;color:var(--text-soft);font-size:13px;line-height:1.7}
 .sample-explanation b{display:block;margin-bottom:3px;color:var(--text);font-size:11px;text-transform:uppercase;letter-spacing:.35px}
 .study-hint{white-space:pre-line;line-height:1.8}
+
+/* Run/Submit verdict sound mute control */
+.sound-toggle{
+ width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;
+ padding:0;border:1px solid var(--line-strong);border-radius:8px;
+ background:var(--surface);color:var(--text-soft);cursor:pointer;
+ transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.sound-toggle:hover{background:var(--surface-muted);border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
+.sound-toggle:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 30%,transparent);outline-offset:2px}
+.sound-icon{width:19px;height:19px;display:block}
+.sound-icon-off{display:none}
+.sound-toggle[aria-pressed="false"] .sound-icon-on{display:none}
+.sound-toggle[aria-pressed="false"] .sound-icon-off{display:block}
+body.workspace-mode .workspace-head .sound-toggle{width:36px;height:36px;flex-basis:36px;border-color:#d1d5db;background:#fff;color:#374151}
+body.workspace-mode .workspace-head .sound-toggle:hover{background:#f9fafb;border-color:#9ca3af;color:#111827}
+@media(max-width:560px){
+ body.workspace-mode .workspace-head .sound-toggle{width:30px;height:30px;flex-basis:30px}
+ .sound-icon{width:17px;height:17px}
+}

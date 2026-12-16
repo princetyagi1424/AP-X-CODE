@@ -31,6 +31,12 @@ function displayQuestionNumber(questionId){
 let questions=[];
 const $=s=>document.querySelector(s);
 const THEME_STORAGE_KEY="apx-theme";
+const SOUND_STORAGE_KEY="apx-sound-enabled";
+function readSoundPreference(){
+ try{return localStorage.getItem(SOUND_STORAGE_KEY)!=="off"}
+ catch(error){console.warn("Sound preference storage unavailable:",error);return true}
+}
+let soundEnabled=readSoundPreference();
 const PROBLEM_SCROLL_KEY="apx-problem-list-scroll";
 function readThemePreference(){
  try{return localStorage.getItem(THEME_STORAGE_KEY)==="dark"?"dark":"light"}
@@ -1157,9 +1163,31 @@ function getVerdictAudio(kind){
   const audio=new Audio(source);
   audio.preload="auto";
   audio.volume=.84;
+  audio.muted=!soundEnabled;
   verdictAudioPlayers.set(kind,audio);
  }
  return verdictAudioPlayers.get(kind);
+}
+function updateVerdictSoundToggle(){
+ const button=$("#soundToggle");
+ if(!button)return;
+ button.setAttribute("aria-pressed",String(soundEnabled));
+ button.setAttribute("aria-label",soundEnabled?"Mute Run and Submit sounds":"Unmute Run and Submit sounds");
+ button.title=soundEnabled?"Mute Run and Submit sounds":"Unmute Run and Submit sounds";
+}
+function setVerdictSoundsEnabled(enabled){
+ soundEnabled=Boolean(enabled);
+ try{localStorage.setItem(SOUND_STORAGE_KEY,soundEnabled?"on":"off")}
+ catch(error){console.warn("Could not save sound preference:",error)}
+ if(!soundEnabled){
+  for(const player of verdictAudioPlayers.values()){
+   player.pause();
+   player.loop=false;
+   player.muted=true;
+   try{player.currentTime=0}catch{}
+  }
+ }
+ updateVerdictSoundToggle();
 }
 function warmVerdictAudio(){
  ["failed","success"].forEach(kind=>{
@@ -1177,6 +1205,7 @@ function warmVerdictAudio(){
  });
 }
 function playVerdictSound(kind){
+ if(!soundEnabled)return;
  for(const [playerKind,player] of verdictAudioPlayers){
   if(playerKind===kind)continue;
   player.pause();
@@ -1923,6 +1952,8 @@ $("#increaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize+1);
 updateEditorFontSizeControls();
 initializeWorkspaceResizers();
 $("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft();focusStarterCodeArea()}};
+$("#soundToggle").onclick=()=>setVerdictSoundsEnabled(!soundEnabled);
+updateVerdictSoundToggle();
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 $("#formatCode").onclick=formatCurrentCode;
