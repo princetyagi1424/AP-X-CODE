@@ -46,11 +46,11 @@ for (const item of study.solutions) {
   }
 }
 const expectedQuestionIdConstraint = "question_id integer not null check (question_id between 1 and 41)";
-if (databaseSchema.split(expectedQuestionIdConstraint).length - 1 !== 2 ||
+if (databaseSchema.split(expectedQuestionIdConstraint).length - 1 !== 3 ||
     !questionIdMigration.includes("submissions_question_id_check") ||
     !questionIdMigration.includes("submission_history_question_id_check") ||
     (questionIdMigration.match(/between 1 and 41/g) || []).length !== 2) {
-  throw new Error("Both submission tables and their migration must allow question IDs 1 through 41.");
+  throw new Error("Both submission tables and the hidden judge table must allow question IDs 1 through 41; the submission migration must cover both existing tables.");
 }
 
 const judgeMatch = edge.match(/const visibleTestBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
