@@ -184,153 +184,159 @@ function unavailableExecution(status: string, expected: string, error: string) {
   };
 }
 
-async function executeOne(language: string, code: string, input: string, expected: string) {
-  const endpoint = "https://ce.judge0.com/submissions/?base64_encoded=false&wait=false";
-  let submission: any = null;
+const JUDGE0_HOSTS = ["https://api.judge0.com", "https://ce.judge0.com"];
+const judgeStatusLabels: Record<number, string> = {
+  1: "In Queue", 2: "Processing", 3: "Accepted", 4: "Wrong Answer",
+  5: "Time Limit Exceeded", 6: "Compilation Error", 7: "Runtime Error (SIGSEGV)",
+  8: "Runtime Error (SIGXFSZ)", 9: "Runtime Error (SIGFPE)", 10: "Runtime Error (SIGABRT)",
+  11: "Runtime Error (NZEC)", 12: "Runtime Error (Other)", 13: "Internal Error", 14: "Exec Format Error"
+};
 
-  // The public CE runner can briefly reject work when its queue is busy.
-  // Retry transient responses instead of immediately failing the whole Run/Submit.
-  for (let attempt = 0; attempt < 6; attempt++) {
-    let response: Response;
+async function executeBatch(language: string, code: string, tests: Pair[]) {
+  const submissions = tests.map(([input, expected]) => ({
+    language_id: langIds[language],
+    source_code: code,
+    stdin: input,
+    expected_output: expected,
+    cpu_time_limit: 2,
+    cpu_extra_time: 1,
+    wall_time_limit: 4,
+    memory_limit: 128000,
+    stack_limit: 64000,
+    max_file_size: 1024
+  }));
+
+  let host = "";
+  let tokens: string[] = [];
+  let lastFailure = "No public execution host accepted the batch.";
+
+  // Use the official public API first, then the CE host as a fallback.
+  // One batch request replaces N separate POST requests and avoids serial queue delays.
+  for (const candidate of JUDGE0_HOSTS) {
     try {
-      response = await fetch(endpoint, {
+      const response = await fetch(candidate + "/submissions/batch?base64_encoded=false", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          language_id: langIds[language], source_code: code, stdin: input,
-          cpu_time_limit: 2, cpu_extra_time: 1, wall_time_limit: 4,
-          memory_limit: 128000, stack_limit: 64000, max_file_size: 1024
-        }),
-        signal: AbortSignal.timeout(15000)
+        body: JSON.stringify({ submissions }),
+        signal: AbortSignal.timeout(10000)
       });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      console.warn("[judge0] submission request failed", { language, attempt: attempt + 1, message });
-      if (attempt < 5) {
-        const retryDelay = Math.min(8000, 900 * (2 ** attempt));
-        await wait(Math.round(retryDelay * (0.85 + Math.random() * 0.3)));
+
+      if (!response.ok) {
+        const responseBody = (await response.text().catch(() => "")).slice(0, 240);
+        lastFailure = "HTTP " + response.status;
+        console.warn("[judge0] batch submission rejected", {
+          host: candidate, httpStatus: response.status, response: responseBody
+        });
         continue;
       }
-      return unavailableExecution("Runner connection failed", expected, "The execution provider could not be reached. Please retry.");
-    }
 
-    if (response.ok) {
-      submission = await response.json();
+      const created = await response.json();
+      const rows = Array.isArray(created) ? created : created?.submissions;
+      if (!Array.isArray(rows) || rows.length !== tests.length ||
+          rows.some((item: any) => typeof item?.token !== "string" || !item.token)) {
+        lastFailure = "The provider did not return a valid token for every testcase.";
+        console.warn("[judge0] batch token response was incomplete", { host: candidate, expected: tests.length });
+        continue;
+      }
+
+      host = candidate;
+      tokens = rows.map((item: any) => item.token);
       break;
+    } catch (error) {
+      lastFailure = error instanceof Error ? error.message : String(error);
+      console.warn("[judge0] batch submission request failed", { host: candidate, message: lastFailure });
     }
+  }
 
-    const responseBody = (await response.text().catch(() => "")).slice(0, 240);
-    console.warn("[judge0] submission rejected", {
-      httpStatus: response.status, language, attempt: attempt + 1, response: responseBody
-    });
+  if (!host || tokens.length !== tests.length) {
+    const error = "The public code execution services are temporarily unavailable (" + lastFailure + "). No verdict was recorded; please retry shortly.";
+    return [unavailableExecution("Runner unavailable", tests[0]?.[1] || "", error)];
+  }
 
-    if (transientRunnerStatuses.has(response.status) && attempt < 5) {
-      const retryAfterHeader = response.headers.get("retry-after");
-      const retryAfterSeconds = retryAfterHeader ? Number(retryAfterHeader) : NaN;
-      const retryAfterDate = retryAfterHeader && !Number.isFinite(retryAfterSeconds)
-        ? Date.parse(retryAfterHeader) - Date.now()
-        : NaN;
-      const retryAfterMs = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
-        ? retryAfterSeconds * 1000
-        : retryAfterDate > 0 ? retryAfterDate : 0;
-      const exponentialDelay = Math.min(8000, 900 * (2 ** attempt));
-      const retryDelay = retryAfterMs > 0
-        ? Math.min(10000, retryAfterMs)
-        : Math.round(exponentialDelay * (0.85 + Math.random() * 0.3));
-      console.warn("[judge0] retrying transient submission response", {
-        httpStatus: response.status, language, attempt: attempt + 1, retryDelayMs: retryDelay
-      });
-      await wait(retryDelay);
+  const completedByToken = new Map<string, any>();
+  const deadline = Date.now() + (tests.length >= 10 ? 45000 : 25000);
+  let pollDelay = 700;
+
+  while (Date.now() < deadline) {
+    await wait(pollDelay);
+    let poll: Response;
+    try {
+      const tokenQuery = tokens.map(token => encodeURIComponent(token)).join(",");
+      const fields = "token,stdout,stderr,compile_output,message,status_id,time,memory";
+      poll = await fetch(
+        host + "/submissions/batch?tokens=" + tokenQuery +
+          "&base64_encoded=false&fields=" + fields,
+        { signal: AbortSignal.timeout(7000) }
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn("[judge0] batch status poll failed", { host, message });
+      pollDelay = Math.min(1600, Math.round(pollDelay * 1.35));
       continue;
     }
 
-    const message = response.status === 429
-      ? "The free execution provider rate limit was reached. Wait a few seconds and retry."
-      : response.status === 503
-        ? "The free execution runner queue is currently full. Wait a few seconds and retry."
-        : "The execution provider rejected the request (HTTP " + response.status + "). Please retry.";
-    return unavailableExecution("Runner HTTP " + response.status, expected, message);
-  }
-
-  if (!submission) {
-    return unavailableExecution("Runner unavailable", expected, "The execution provider did not accept the request. Please retry.");
-  }
-
-  let result: any = submission;
-  if (result.token && (result.status?.id === 1 || result.status?.id === 2)) {
-    // Poll by token; never depend on Judge0's synchronous wait=true mode.
-    const deadline = Date.now() + 18000;
-    let pollDelay = 500;
-
-    while (Date.now() < deadline && (result.status?.id === 1 || result.status?.id === 2)) {
-      await wait(pollDelay);
-      let poll: Response;
-      try {
-        poll = await fetch(
-          "https://ce.judge0.com/submissions/" + encodeURIComponent(result.token) + "?base64_encoded=false",
-          { signal: AbortSignal.timeout(8000) }
-        );
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        console.warn("[judge0] status poll failed", { language, message });
-        pollDelay = Math.min(1400, Math.round(pollDelay * 1.4));
+    if (!poll.ok) {
+      const responseBody = (await poll.text().catch(() => "")).slice(0, 200);
+      console.warn("[judge0] batch status poll rejected", {
+        host, httpStatus: poll.status, response: responseBody
+      });
+      if (transientRunnerStatuses.has(poll.status)) {
+        pollDelay = Math.min(1600, Math.round(pollDelay * 1.35));
         continue;
       }
-
-      if (!poll.ok) {
-        const responseBody = (await poll.text().catch(() => "")).slice(0, 200);
-        console.warn("[judge0] status poll rejected", {
-          httpStatus: poll.status, language, response: responseBody
-        });
-        if (transientRunnerStatuses.has(poll.status)) {
-          pollDelay = Math.min(1400, Math.round(pollDelay * 1.4));
-          continue;
-        }
-        return unavailableExecution("Runner poll HTTP " + poll.status, expected, "The execution provider could not return the result. Please retry.");
-      }
-
-      result = await poll.json();
-      pollDelay = Math.min(1200, Math.round(pollDelay * 1.25));
+      return [unavailableExecution(
+        "Runner poll HTTP " + poll.status,
+        tests[0]?.[1] || "",
+        "The execution provider could not return testcase results. No verdict was recorded; please retry."
+      )];
     }
+
+    const payload = await poll.json().catch(() => null);
+    const rows = Array.isArray(payload?.submissions) ? payload.submissions : [];
+    for (const row of rows) {
+      if (typeof row?.token === "string") completedByToken.set(row.token, row);
+    }
+
+    const allFinished = tokens.every(token => {
+      const row = completedByToken.get(token);
+      const statusId = Number(row?.status_id ?? row?.status?.id);
+      return Number.isFinite(statusId) && statusId !== 1 && statusId !== 2;
+    });
+
+    if (allFinished) {
+      return tokens.map((token, index) => {
+        const row = completedByToken.get(token) || {};
+        const statusId = Number(row.status_id ?? row.status?.id);
+        const status = judgeStatusLabels[statusId] || row.status?.description ||
+          (Number.isFinite(statusId) ? "Finished (status " + statusId + ")" : "Unknown");
+        const actual = typeof row.stdout === "string" ? row.stdout : "";
+        const expected = tests[index][1];
+        const timeSeconds = row.time == null ? null : Number(row.time);
+        const memoryKb = row.memory == null ? null : Number(row.memory);
+        return {
+          unavailable: false,
+          passed: statusId === 3 && normalize(actual) === normalize(expected),
+          status,
+          actual,
+          expected,
+          runtimeMs: Number.isFinite(timeSeconds) ? Math.max(0, Math.round(timeSeconds * 1000)) : null,
+          memoryMb: Number.isFinite(memoryKb) ? Math.round(memoryKb / 1024 * 10) / 10 : null,
+          compileOutput: row.compile_output || "",
+          stderr: row.stderr || "",
+          error: null
+        };
+      });
+    }
+
+    pollDelay = Math.min(1400, Math.round(pollDelay * 1.2));
   }
 
-  if (!result.status || result.status.id === 1 || result.status.id === 2) {
-    return unavailableExecution(
-      "Execution pending", expected,
-      "The free execution runner is taking longer than expected. No verdict was recorded; please retry."
-    );
-  }
-
-  const actual = result.stdout || "";
-  const passed = result.status.id === 3 && normalize(actual) === normalize(expected);
-  const timeSeconds = result.time == null ? null : Number(result.time);
-  const memoryKb = result.memory == null ? null : Number(result.memory);
-  return {
-    unavailable: false, passed,
-    status: result.status.description || "Finished",
-    actual, expected,
-    runtimeMs: Number.isFinite(timeSeconds) ? Math.max(0, Math.round(timeSeconds * 1000)) : null,
-    memoryMb: Number.isFinite(memoryKb) ? Math.round(memoryKb / 1024 * 10) / 10 : null,
-    compileOutput: result.compile_output || "",
-    stderr: result.stderr || "",
-    error: null
-  };
+  return [unavailableExecution(
+    "Execution pending",
+    tests[0]?.[1] || "",
+    "The execution provider accepted the batch but did not finish every testcase in time. No verdict was recorded; please retry."
+  )];
 }
-
-async function executeBatch(language: string, code: string, tests: Pair[]) {
-  const results: any[] = [];
-  // The public Judge0 trial host is currently returning intermittent 5xx responses.
-  // Serialize submissions to avoid adding parallel bursts to its shared queue.
-  for (let index = 0; index < tests.length; index++) {
-    const [input, expected] = tests[index];
-    const result = await executeOne(language, code, input, expected);
-    results.push(result);
-    // Stop immediately when the upstream runner is unavailable; never create a verdict from partial tests.
-    if (result.unavailable) break;
-  }
-  return results;
-}
-
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (!allowedOrigin(origin)) return reply(req, { error: "Origin not allowed." }, 403);
