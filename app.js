@@ -330,10 +330,10 @@ function renderProblems(){
    return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+status+'</button>';
   }).join("");
   const isOpen=!collapsedTopics.has(topic);
-  const topicIcons={"Arrays":"▦","Strings":"Aa","Recursion":"↻","Stack":"▤","Monotonic Stack":"↗","Sliding Window":"▱","Two Pointers":"⇄","Binary Search":"⌕","Linked List":"⛓","Maths / Number Problems":"∑"};
+  const topicIcons={"Arrays":"▦","Strings":"Aa","Recursion":"↻","Stack":"▤","Monotonic Stack":"↗","Sliding Window":"▱","Two Pointers":"⇄","Binary Search":"⌕","Linked List":"⛓","Maths / Number Problems":"∑","Dynamic Programming":"◫"};
   return '<details class="topic-card" data-topic="'+escapeHtml(topic)+'"'+(isOpen?' open':'')+'><summary class="topic-head"><span class="topic-heading-copy"><span class="topic-title-line"><span class="topic-icon" aria-hidden="true">'+(topicIcons[topic]||"◇")+'</span><b class="topic-name">'+escapeHtml(topic)+'</b></span><small>'+items.length+' question'+(items.length===1?'':'s')+'</small></span><span class="topic-head-progress"><span class="topic-completion">'+completed+' / '+items.length+' solved</span><span class="topic-progress"><i style="width:'+percent+'%"></i></span></span><span class="topic-chevron" aria-hidden="true">⌄</span></summary><div class="topic-problems">'+rows+'</div></details>';
  }).filter(Boolean);
- list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 39 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
+ list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 41 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
  const summary=$("#librarySummary");
  if(summary)summary.textContent=visibleCount+" questions · "+visibleTopics+" topics · "+solved.size+" solved";
  const clear=$("#clearProblemFilters");
