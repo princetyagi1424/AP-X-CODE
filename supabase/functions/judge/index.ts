@@ -185,12 +185,12 @@ function unavailableExecution(status: string, expected: string, error: string) {
 }
 
 async function executeOne(language: string, code: string, input: string, expected: string) {
-  const endpoint = "https://ce.judge0.com/submissions?base64_encoded=false&wait=false";
+  const endpoint = "https://ce.judge0.com/submissions/?base64_encoded=false&wait=false";
   let submission: any = null;
 
   // The public CE runner can briefly reject work when its queue is busy.
   // Retry transient responses instead of immediately failing the whole Run/Submit.
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     let response: Response;
     try {
       response = await fetch(endpoint, {
@@ -201,7 +201,7 @@ async function executeOne(language: string, code: string, input: string, expecte
           cpu_time_limit: 2, cpu_extra_time: 1, wall_time_limit: 4,
           memory_limit: 128000, stack_limit: 64000, max_file_size: 1024
         }),
-        signal: AbortSignal.timeout(10000)
+        signal: AbortSignal.timeout(15000)
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -223,11 +223,22 @@ async function executeOne(language: string, code: string, input: string, expecte
       httpStatus: response.status, language, attempt: attempt + 1, response: responseBody
     });
 
-    if (transientRunnerStatuses.has(response.status) && attempt < 3) {
-      const retryAfterHeader = Number(response.headers.get("retry-after"));
-      const retryDelay = Number.isFinite(retryAfterHeader) && retryAfterHeader > 0
-        ? Math.min(2500, retryAfterHeader * 1000)
-        : Math.min(1800, 400 * (2 ** attempt));
+    if (transientRunnerStatuses.has(response.status) && attempt < 5) {
+      const retryAfterHeader = response.headers.get("retry-after");
+      const retryAfterSeconds = retryAfterHeader ? Number(retryAfterHeader) : NaN;
+      const retryAfterDate = retryAfterHeader && !Number.isFinite(retryAfterSeconds)
+        ? Date.parse(retryAfterHeader) - Date.now()
+        : NaN;
+      const retryAfterMs = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+        ? retryAfterSeconds * 1000
+        : retryAfterDate > 0 ? retryAfterDate : 0;
+      const exponentialDelay = Math.min(8000, 900 * (2 ** attempt));
+      const retryDelay = retryAfterMs > 0
+        ? Math.min(10000, retryAfterMs)
+        : Math.round(exponentialDelay * (0.85 + Math.random() * 0.3));
+      console.warn("[judge0] retrying transient submission response", {
+        httpStatus: response.status, language, attempt: attempt + 1, retryDelayMs: retryDelay
+      });
       await wait(retryDelay);
       continue;
     }
@@ -247,8 +258,8 @@ async function executeOne(language: string, code: string, input: string, expecte
   let result: any = submission;
   if (result.token && (result.status?.id === 1 || result.status?.id === 2)) {
     // Poll by token; never depend on Judge0's synchronous wait=true mode.
-    const deadline = Date.now() + 12000;
-    let pollDelay = 350;
+    const deadline = Date.now() + 18000;
+    let pollDelay = 500;
 
     while (Date.now() < deadline && (result.status?.id === 1 || result.status?.id === 2)) {
       await wait(pollDelay);
@@ -256,12 +267,12 @@ async function executeOne(language: string, code: string, input: string, expecte
       try {
         poll = await fetch(
           "https://ce.judge0.com/submissions/" + encodeURIComponent(result.token) + "?base64_encoded=false",
-          { signal: AbortSignal.timeout(5000) }
+          { signal: AbortSignal.timeout(8000) }
         );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         console.warn("[judge0] status poll failed", { language, message });
-        pollDelay = Math.min(1000, Math.round(pollDelay * 1.35));
+        pollDelay = Math.min(1400, Math.round(pollDelay * 1.4));
         continue;
       }
 
@@ -278,7 +289,7 @@ async function executeOne(language: string, code: string, input: string, expecte
       }
 
       result = await poll.json();
-      pollDelay = Math.min(900, Math.round(pollDelay * 1.25));
+      pollDelay = Math.min(1200, Math.round(pollDelay * 1.25));
     }
   }
 
@@ -307,13 +318,14 @@ async function executeOne(language: string, code: string, input: string, expecte
 
 async function executeBatch(language: string, code: string, tests: Pair[]) {
   const results: any[] = [];
-  // Two-at-a-time keeps bursts gentler on the shared public execution queue.
-  for (let index = 0; index < tests.length; index += 2) {
-    const batch = tests.slice(index, index + 2);
-    const completed = await Promise.all(batch.map(([input, expected]) => executeOne(language, code, input, expected)));
-    results.push(...completed);
-    // Stop sending work once the upstream runner is unavailable.
-    if (completed.some(result => result.unavailable)) break;
+  // The public Judge0 trial host is currently returning intermittent 5xx responses.
+  // Serialize submissions to avoid adding parallel bursts to its shared queue.
+  for (let index = 0; index < tests.length; index++) {
+    const [input, expected] = tests[index];
+    const result = await executeOne(language, code, input, expected);
+    results.push(result);
+    // Stop immediately when the upstream runner is unavailable; never create a verdict from partial tests.
+    if (result.unavailable) break;
   }
   return results;
 }
