@@ -2081,24 +2081,4 @@ function initializeMicroInteractions(){
  }
 }
 
-// Enforce a 16px minimum across visible interface text, including dynamically rendered content.
-function enforceMinimumUiFontSize(root=document){
- const candidates=[];
- if(root.nodeType===1)candidates.push(root);
- if(root.querySelectorAll)candidates.push(...root.querySelectorAll("*"));
- for(const element of candidates){
-  if(!(element instanceof HTMLElement)||element.closest(".monaco-editor"))continue;
-  if(!element.textContent?.trim()&&!element.matches("input,textarea,select,button"))continue;
-  const size=parseFloat(getComputedStyle(element).fontSize);
-  if(Number.isFinite(size)&&size<16)element.style.setProperty("font-size","16px","important");
- }
-}
-enforceMinimumUiFontSize();
-const uiFontObserver=new MutationObserver(records=>{
- for(const record of records)for(const node of record.addedNodes){
-  if(node.nodeType===1)enforceMinimumUiFontSize(node);
- }
-});
-uiFontObserver.observe(document.documentElement,{childList:true,subtree:true});
-
 initializeMicroInteractions();
