@@ -111,10 +111,25 @@ function updateEditorFontSizeControls(){
  if(decrease)decrease.disabled=editorFontSize<=MIN_EDITOR_FONT_SIZE;
  if(increase)increase.disabled=editorFontSize>=MAX_EDITOR_FONT_SIZE;
 }
+function refreshEditorFontMetrics(targetEditor=editor){
+ if(!targetEditor||targetEditor!==editor)return;
+ const monacoEditorApi=window.monaco?.editor;
+ if(typeof monacoEditorApi?.remeasureFonts==="function")monacoEditorApi.remeasureFonts();
+ targetEditor.layout();
+}
 function setEditorFontSize(nextSize){
  const size=Math.max(MIN_EDITOR_FONT_SIZE,Math.min(MAX_EDITOR_FONT_SIZE,Math.round(Number(nextSize)||DEFAULT_EDITOR_FONT_SIZE)));
  editorFontSize=size;
- if(editor)editor.updateOptions({fontSize:size,lineHeight:Math.round(size*1.55)});
+ if(editor){
+  const targetEditor=editor;
+  targetEditor.updateOptions({fontSize:size,lineHeight:Math.round(size*1.55)});
+  requestAnimationFrame(()=>refreshEditorFontMetrics(targetEditor));
+  if(document.fonts?.load){
+   document.fonts.load(size+'px "JetBrains Mono"')
+    .then(()=>refreshEditorFontMetrics(targetEditor))
+    .catch(error=>console.warn("Could not refresh editor font metrics:",error));
+  }
+ }
  updateEditorFontSizeControls();
 }
 
@@ -1870,6 +1885,13 @@ function initializeEditor(){
    if(editorQuestionLoading)editor.updateOptions({readOnly:true});
    updateJudgeActionAvailability();
    updateEditorFontSizeControls();
+   const initializedEditor=editor;
+   requestAnimationFrame(()=>refreshEditorFontMetrics(initializedEditor));
+   if(document.fonts?.load){
+    document.fonts.load(editorFontSize+'px "JetBrains Mono"')
+     .then(()=>refreshEditorFontMetrics(initializedEditor))
+     .catch(error=>console.warn("Could not measure the editor font after loading:",error));
+   }
    setTimeout(()=>editor?.layout(),80);
   }catch(error){console.error("Editor initialization failed:",error);showEditorError(error.message||"Editor initialization failed.")}
  },error=>{console.error("Monaco loader failed:",error);showEditorError("The editor service is unreachable. Check your connection and retry.")});
