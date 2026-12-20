@@ -14,7 +14,7 @@ A self-contained DSA practice platform for Java, Python 3 and C.
 - Every completed Submit attempt is saved to a private per-user submission history, including source code, language, verdict, passed-test count and timestamp. Users can review older code from the My Submissions view after signing in.
 - The history endpoint verifies Firebase Google ID tokens and filters every query by the linked user's internal account ID. Source code history is not publicly readable through the Data API.
 - Only a full 10/10 pass records accepted progress in the existing submissions table. Repeated attempts remain in history without inflating leaderboard points.
-- Java 62, Python 71 and C 50 execute through OnlineCompiler.io's Judge0-compatible batch API. The free plan includes 100,000 runs/month with no card; configure ONLINECOMPILER_API_KEY as a Supabase Edge Function secret. Visible and hidden testcases are sent as bounded batches.
+- Java 62, Python 71 and C 50 execute through the public Judge0 API, with Judge0 CE as a fallback. No separate compiler API key is required. Visible and hidden testcases are sent as bounded batch submissions to avoid serial per-case delays.
 
 ## Account and progress
 - Firebase Google Authentication, editable display name and profile photo, per-user accepted progress, and a public leaderboard served through a sanitized Edge Function.
