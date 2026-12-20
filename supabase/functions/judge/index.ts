@@ -299,9 +299,6 @@ async function executeBatch(language: string, code: string, tests: Pair[]) {
 
   tokens.push(...entries.map((item: any) => item.token));
   const host = ONLINECOMPILER_JUDGE0_BASE;
-  const deadline = Date.now() + (tests.length >= 10 ? 45000 : 25000);
-  let pollDelay = 650;
-
   const completedByToken = new Map<string, any>();
   const deadline = Date.now() + (tests.length >= 10 ? 45000 : 25000);
   let pollDelay = 700;
