@@ -9,7 +9,7 @@ A self-contained DSA practice platform for Java, Python 3 and C.
 - No external problem-platform link is required to read the hint or solution. Use the in-page Copy code or Load in editor actions.
 
 ## Judge and submissions
-- 10 server-side test cases per question: 3 visible and 7 hidden. Hidden input and expected output are not sent to the browser.
+- 10 server-side test cases per question: 3 visible and 7 hidden. Hidden inputs and expected outputs are stored in an RLS-protected Supabase table and are not embedded in the public repository or sent to the browser.
 - Run checks the visible examples. Run Custom executes one user-provided stdin input without changing solved status or score. Submit checks the complete server-side test set.
 - Every completed Submit attempt is saved to a private per-user submission history, including source code, language, verdict, passed-test count and timestamp. Users can review older code from the My Submissions view after signing in.
 - The history endpoint verifies Firebase Google ID tokens and filters every query by the linked user's internal account ID. Source code history is not publicly readable through the Data API.
