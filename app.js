@@ -96,7 +96,7 @@ let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submis
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 const DEFAULT_EDITOR_FONT_SIZE=16;
-const MIN_EDITOR_FONT_SIZE=12;
+const MIN_EDITOR_FONT_SIZE=16;
 const MAX_EDITOR_FONT_SIZE=24;
 function readEditorFontSize(){
  try{
@@ -2080,4 +2080,25 @@ function initializeMicroInteractions(){
   },{passive:true});
  }
 }
+
+// Enforce a 16px minimum across visible interface text, including dynamically rendered content.
+function enforceMinimumUiFontSize(root=document){
+ const candidates=[];
+ if(root.nodeType===1)candidates.push(root);
+ if(root.querySelectorAll)candidates.push(...root.querySelectorAll("*"));
+ for(const element of candidates){
+  if(!(element instanceof HTMLElement)||element.closest(".monaco-editor"))continue;
+  if(!element.textContent?.trim()&&!element.matches("input,textarea,select,button"))continue;
+  const size=parseFloat(getComputedStyle(element).fontSize);
+  if(Number.isFinite(size)&&size<16)element.style.setProperty("font-size","16px","important");
+ }
+}
+enforceMinimumUiFontSize();
+const uiFontObserver=new MutationObserver(records=>{
+ for(const record of records)for(const node of record.addedNodes){
+  if(node.nodeType===1)enforceMinimumUiFontSize(node);
+ }
+});
+uiFontObserver.observe(document.documentElement,{childList:true,subtree:true});
+
 initializeMicroInteractions();
