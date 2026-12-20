@@ -7,6 +7,7 @@ const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 const databaseSchema = fs.readFileSync(path.join(root, "supabase", "schema.sql"), "utf8");
 const questionIdMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261214172759_allow_question_ids_35_to_41.sql"), "utf8");
+const hiddenJudgeMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261220135402_secure_hidden_judge_cases.sql"), "utf8");
 const edge = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
 const starters = JSON.parse(fs.readFileSync(path.join(root, "data", "question-starters.json"), "utf8")).questions;
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
@@ -52,9 +53,9 @@ if (databaseSchema.split(expectedQuestionIdConstraint).length - 1 !== 2 ||
   throw new Error("Both submission tables and their migration must allow question IDs 1 through 41.");
 }
 
-const judgeMatch = edge.match(/const testBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
+const judgeMatch = edge.match(/const visibleTestBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
 if (!judgeMatch) throw new Error("Judge test bank JSON could not be parsed.");
-const judgeBank = JSON.parse(JSON.parse(judgeMatch[1]));
+const visibleTestBank = JSON.parse(JSON.parse(judgeMatch[1]));
 const groupMatch = app.match(/const groups=(\[[\s\S]*?\]);/);
 if (!groupMatch) throw new Error("Question topic groups are missing.");
 const topicGroups = JSON.parse(groupMatch[1]);
@@ -74,10 +75,10 @@ const pyqMarkup = pyqViewStart >= 0 ? html.slice(pyqViewStart, submissionsViewSt
 if (!html.includes('data-view="pyq"') || !progressMarkup || progressMarkup.includes('id="pyqHub"') || !pyqMarkup.includes('id="pyqHub"') || !app.includes('if(view==="pyq")renderPyqHub()') || !app.includes('["leaderboard","progress","pyq"].includes(view)')) throw new Error("PYQ must be a separate top-level navigation page, outside My Progress.");
 if (!app.includes('data-pyq-stage="dates"') || !app.includes('data-pyq-stage="shifts"') || !app.includes('data-pyq-stage="questions"')) throw new Error("PYQ navigation must follow date, shift, then question stages.");
 for (const problem of problems) {
-  const tests = judgeBank[String(problem.id)];
-  if (!Array.isArray(tests) || tests.length !== 10) throw new Error("Question " + problem.id + " must have exactly 10 judge cases.");
+  const tests = visibleTestBank[String(problem.id)];
+  if (!Array.isArray(tests) || tests.length !== 3) throw new Error("Question " + problem.id + " must expose exactly 3 visible judge cases.");
   const samples = problem.samples.map(sample => [sample.input, sample.output]);
-  if (JSON.stringify(tests.slice(0, 3)) !== JSON.stringify(samples)) throw new Error("Question " + problem.id + " visible samples do not match its judge cases.");
+  if (JSON.stringify(tests) !== JSON.stringify(samples)) throw new Error("Question " + problem.id + " visible samples do not match its public judge cases.");
 }
 if (!html.includes("<strong>41</strong>") || !html.includes("11 <i>collections</i>") || !html.includes("<option>Dynamic Programming</option>")) throw new Error("Homepage question/topic totals or Dynamic Programming filter are incorrect.");
 if (!html.includes("41 curated questions<br>11 topic collections")) throw new Error("Sidebar totals must match the 41-question, 11-topic catalogue.");
@@ -141,6 +142,22 @@ if (!css.includes(".leader-row-current{") || !css.includes("@media(max-width:680
 
 const schema = fs.readFileSync(path.join(root, "supabase", "schema.sql"), "utf8");
 if (!schema.includes("create table if not exists public.submission_history") || !schema.includes("source_code text not null") || !schema.includes("revoke all on table public.submission_history from public, anon, authenticated")) throw new Error("Private submission history schema or permissions are missing.");
+if (!schema.includes("create table if not exists public.hidden_judge_cases") ||
+    !schema.includes("case_number integer not null check (case_number between 4 and 10)") ||
+    !schema.includes('revoke all on table public.hidden_judge_cases from public, anon, authenticated') ||
+    !schema.includes('Hidden judge cases are server-only') ||
+    !hiddenJudgeMigration.includes("hidden_judge_cases") ||
+    !hiddenJudgeMigration.includes("using (false) with check (false)")) {
+  throw new Error("Hidden test cases must live in a private RLS-protected Supabase table.");
+}
+if (!edge.includes("const visibleTestBank =") || edge.includes("const testBank = JSON.parse(") ||
+    !edge.includes('.from("hidden_judge_cases")') ||
+    !edge.includes('.order("case_number", { ascending: true })') ||
+    !edge.includes("hiddenRows.length !== 7") ||
+    !edge.includes("fullTestSuite = [") ||
+    !edge.includes('action === "run" ? tests : fullTestSuite')) {
+  throw new Error("Judge Submit must load its seven hidden cases from private Supabase storage; hidden data must not be embedded in source.");
+}
 if (!schema.includes('revoke all on table public.leaderboard_stats from public, anon, authenticated') || !schema.includes('Direct leaderboard stats access blocked') || !schema.includes('using (false) with check (false)')) throw new Error("Raw leaderboard statistics must remain private to the trusted Edge Function.");
 if (!schema.includes('revoke all on table public.submissions from public, anon, authenticated') || !schema.includes('grant select, insert on table public.submissions to authenticated')) throw new Error("Submission table permissions are not least-privilege.");
 if (!schema.includes('Direct profile access blocked') || !schema.includes('Direct submission history access blocked')) throw new Error("Private profile and source-code history tables require explicit deny policies.");
@@ -193,7 +210,7 @@ if (!html.includes('id="topicFilter"') || !html.includes('id="statusFilter"') ||
 if (!html.includes('id="testcaseTab"') || !html.includes('id="testResultTab"') || !html.includes('id="customInput"') || !html.includes('id="runCustomBtn"') || !html.includes('id="sampleInputSelect"')) throw new Error("Custom testcase input and result tabs are missing.");
 if (!app.includes("function setOutputTab(tab)") || !app.includes("function restoreCustomInputDraft()") || !app.includes('$("#runCustomBtn").onclick=()=>runCode(false,$("#customInput").value)') || !app.includes("const sameQuestion=current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey")) throw new Error("Custom testcase flow or async judge navigation protection is missing.");
 if (!edge.includes("const hasCustomInput = Object.prototype.hasOwnProperty.call(body, \"customInput\")") || !edge.includes("body.customInput.length > 10000") || !edge.includes('mode: "custom-run"') || !edge.includes("const selectedTests: Pair[]")) throw new Error("Server-side custom input validation and isolated execution response are missing.");
-if (!edge.includes("const selectedTests: Pair[]") || !edge.includes("action === \"submit\" ? tests :") && !edge.includes("action === \"run\" ? tests.slice(0, 3) : tests")) throw new Error("Custom run must keep official sample and hidden submission test paths separate.");
+if (!edge.includes("const selectedTests: Pair[]") || !edge.includes("action === \"run\" ? tests : fullTestSuite") || !edge.includes("body.customInput as string")) throw new Error("Run and custom input must stay separate from the private 10-case Submit path.");
 if (!html.includes('id="clearCustomInput"') || !app.includes('window.confirm("Reset your code to the starter template? Your current edits will be lost.")')) throw new Error("Destructive code reset must be confirmed and custom input must be clearable.");
 
 if (!html.includes('id="workspaceGrid"') || !html.includes('id="problemEditorSplitter"') || !html.includes('id="testResultsSplitter"')) throw new Error("Resizable problem, editor, and test-result splitter controls are missing.");
