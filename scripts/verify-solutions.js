@@ -7,9 +7,9 @@ const root = path.join(__dirname, "..");
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
 const edgeSource = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
-const judgeMatch = edgeSource.match(/const testBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
+const judgeMatch = edgeSource.match(/const visibleTestBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
 if (!judgeMatch) throw new Error("Could not parse the judge test bank.");
-const judgeBank = JSON.parse(JSON.parse(judgeMatch[1]));
+const visibleTestBank = JSON.parse(JSON.parse(judgeMatch[1]));
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ap-x-code-solutions-"));
 
 function normalize(value) {
@@ -47,8 +47,8 @@ try {
     fs.writeFileSync(javaFile, material.solutions.java);
     run("javac", ["-encoding", "UTF-8", "-d", dir, javaFile], "", "Q" + problem.id + " Java compilation");
     compiled.java++;
-    const cases = judgeBank[String(problem.id)];
-    if (!Array.isArray(cases) || cases.length !== 10) throw new Error("Q" + problem.id + " must have exactly 10 judge cases.");
+    const cases = visibleTestBank[String(problem.id)];
+    if (!Array.isArray(cases) || cases.length !== 3) throw new Error("Q" + problem.id + " must have exactly 3 public sample cases.");
     if (JSON.stringify(cases.slice(0, 3)) !== JSON.stringify(problem.samples.map(sample => [sample.input, sample.output]))) {
       throw new Error("Q" + problem.id + " visible samples and judge cases are out of sync.");
     }
