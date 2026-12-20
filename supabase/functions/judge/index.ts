@@ -184,7 +184,7 @@ function unavailableExecution(status: string, expected: string, error: string) {
   };
 }
 
-const ONLINECOMPILER_JUDGE0_BASE = "https://api.onlinecompiler.io/api/judge0";
+const JUDGE0_HOSTS = ["https://api.judge0.com", "https://ce.judge0.com"];
 const judgeStatusLabels: Record<number, string> = {
   1: "In Queue", 2: "Processing", 3: "Accepted", 4: "Wrong Answer",
   5: "Time Limit Exceeded", 6: "Compilation Error", 7: "Runtime Error (SIGSEGV)",
@@ -193,15 +193,6 @@ const judgeStatusLabels: Record<number, string> = {
 };
 
 async function executeBatch(language: string, code: string, tests: Pair[]) {
-  const apiKey = Deno.env.get("ONLINECOMPILER_API_KEY");
-  if (!apiKey) {
-    return [unavailableExecution(
-      "Runner setup required",
-      tests[0]?.[1] || "",
-      "The code execution provider is not configured yet. Add ONLINECOMPILER_API_KEY to Supabase Edge Function Secrets, then retry."
-    )];
-  }
-
   const submissions = tests.map(([input, expected]) => ({
     language_id: langIds[language],
     source_code: code,
@@ -215,90 +206,53 @@ async function executeBatch(language: string, code: string, tests: Pair[]) {
     max_file_size: 1024
   }));
 
-  const tokens: string[] = [];
-  const maxCreateAttempts = 3;
-  let createResponse: Response | null = null;
-  let lastFailure = "The execution provider did not accept the batch.";
+  let host = "";
+  let tokens: string[] = [];
+  let lastFailure = "No public execution host accepted the batch.";
 
-  for (let attempt = 0; attempt < maxCreateAttempts; attempt++) {
+  // Use the official public API first, then the CE host as a fallback.
+  // One batch request replaces N separate POST requests and avoids serial queue delays.
+  for (const candidate of JUDGE0_HOSTS) {
     try {
-      const response = await fetch(ONLINECOMPILER_JUDGE0_BASE + "/submissions/batch?base64_encoded=false", {
+      const response = await fetch(candidate + "/submissions/batch?base64_encoded=false", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "X-Auth-Token": apiKey
-        },
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({ submissions }),
-        signal: AbortSignal.timeout(12000)
+        signal: AbortSignal.timeout(10000)
       });
 
-      if (response.ok) {
-        createResponse = response;
-        break;
+      if (!response.ok) {
+        const responseBody = (await response.text().catch(() => "")).slice(0, 240);
+        lastFailure = "HTTP " + response.status;
+        console.warn("[judge0] batch submission rejected", {
+          host: candidate, httpStatus: response.status, response: responseBody
+        });
+        continue;
       }
 
-      const responseBody = (await response.text().catch(() => "")).slice(0, 240);
-      lastFailure = "HTTP " + response.status;
-      console.warn("[onlinecompiler] batch submission rejected", {
-        httpStatus: response.status, attempt: attempt + 1, response: responseBody
-      });
-
-      if (response.status === 401 || response.status === 403) {
-        return [unavailableExecution(
-          "Runner authentication failed",
-          tests[0]?.[1] || "",
-          "The OnlineCompiler API key was rejected. Check ONLINECOMPILER_API_KEY in Supabase Edge Function Secrets."
-        )];
+      const created = await response.json();
+      const rows = Array.isArray(created) ? created : created?.submissions;
+      if (!Array.isArray(rows) || rows.length !== tests.length ||
+          rows.some((item: any) => typeof item?.token !== "string" || !item.token)) {
+        lastFailure = "The provider did not return a valid token for every testcase.";
+        console.warn("[judge0] batch token response was incomplete", { host: candidate, expected: tests.length });
+        continue;
       }
 
-      if (![408, 425, 429, 500, 502, 503, 504].includes(response.status) || attempt === maxCreateAttempts - 1) {
-        return [unavailableExecution(
-          "Runner HTTP " + response.status,
-          tests[0]?.[1] || "",
-          "OnlineCompiler could not accept the execution batch (HTTP " + response.status + "). No verdict was recorded."
-        )];
-      }
-
-      const retryHeader = response.headers.get("retry-after");
-      const retrySeconds = retryHeader ? Number(retryHeader) : NaN;
-      const retryDelay = Number.isFinite(retrySeconds) && retrySeconds > 0
-        ? Math.min(5000, retrySeconds * 1000)
-        : Math.min(3000, 700 * (2 ** attempt));
-      await wait(retryDelay);
+      host = candidate;
+      tokens = rows.map((item: any) => item.token);
+      break;
     } catch (error) {
       lastFailure = error instanceof Error ? error.message : String(error);
-      console.warn("[onlinecompiler] batch request failed", { attempt: attempt + 1, message: lastFailure });
-      if (attempt < maxCreateAttempts - 1) {
-        await wait(700 * (2 ** attempt));
-      }
+      console.warn("[judge0] batch submission request failed", { host: candidate, message: lastFailure });
     }
   }
 
-  if (!createResponse) {
-    return [unavailableExecution(
-      "Runner unavailable",
-      tests[0]?.[1] || "",
-      "OnlineCompiler could not be reached (" + lastFailure + "). No verdict was recorded; please retry."
-    )];
+  if (!host || tokens.length !== tests.length) {
+    const error = "The public code execution services are temporarily unavailable (" + lastFailure + "). No verdict was recorded; please retry shortly.";
+    return [unavailableExecution("Runner unavailable", tests[0]?.[1] || "", error)];
   }
 
-  const created = await createResponse.json().catch(() => null);
-  const entries = Array.isArray(created) ? created : created?.submissions;
-  if (!Array.isArray(entries) || entries.length !== tests.length ||
-      entries.some((item: any) => typeof item?.token !== "string" || !item.token)) {
-    console.warn("[onlinecompiler] batch response did not include all tokens", {
-      expected: tests.length, received: Array.isArray(entries) ? entries.length : 0
-    });
-    return [unavailableExecution(
-      "Invalid batch response",
-      tests[0]?.[1] || "",
-      "OnlineCompiler returned an incomplete batch response. No verdict was recorded."
-    )];
-  }
-
-  tokens.push(...entries.map((item: any) => item.token));
-  const host = ONLINECOMPILER_JUDGE0_BASE;
   const completedByToken = new Map<string, any>();
   const deadline = Date.now() + (tests.length >= 10 ? 45000 : 25000);
   let pollDelay = 700;
@@ -312,7 +266,7 @@ async function executeBatch(language: string, code: string, tests: Pair[]) {
       poll = await fetch(
         host + "/submissions/batch?tokens=" + tokenQuery +
           "&base64_encoded=false&fields=" + fields,
-        { headers: { "X-Auth-Token": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(7000) }
+        { signal: AbortSignal.timeout(7000) }
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -326,7 +280,7 @@ async function executeBatch(language: string, code: string, tests: Pair[]) {
       console.warn("[judge0] batch status poll rejected", {
         host, httpStatus: poll.status, response: responseBody
       });
-      if ([408, 425, 429, 500, 502, 503, 504].includes(poll.status)) {
+      if (transientRunnerStatuses.has(poll.status)) {
         pollDelay = Math.min(1600, Math.round(pollDelay * 1.35));
         continue;
       }
