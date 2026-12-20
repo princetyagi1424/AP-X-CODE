@@ -95,14 +95,13 @@ let editorFormatProviders=[];
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submissionsQuestionId=null;
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
 const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
-const DEFAULT_EDITOR_FONT_SIZE=16;
+const DEFAULT_EDITOR_FONT_SIZE=17;
 const MIN_EDITOR_FONT_SIZE=16;
 const MAX_EDITOR_FONT_SIZE=24;
 function readEditorFontSize(){
- try{
-  const saved=Number(localStorage.getItem("apx-editor-font-size"));
-  if(Number.isFinite(saved)&&saved>=MIN_EDITOR_FONT_SIZE&&saved<=MAX_EDITOR_FONT_SIZE)return Math.round(saved);
- }catch(error){console.warn("Editor preference storage unavailable:",error)}
+ // Start a fresh page session at the default size; old saved preferences are intentionally ignored.
+ try{localStorage.removeItem("apx-editor-font-size")}
+ catch(error){console.warn("Editor preference storage unavailable:",error)}
  return DEFAULT_EDITOR_FONT_SIZE;
 }
 let editorFontSize=readEditorFontSize();
@@ -115,8 +114,6 @@ function updateEditorFontSizeControls(){
 function setEditorFontSize(nextSize){
  const size=Math.max(MIN_EDITOR_FONT_SIZE,Math.min(MAX_EDITOR_FONT_SIZE,Math.round(Number(nextSize)||DEFAULT_EDITOR_FONT_SIZE)));
  editorFontSize=size;
- try{localStorage.setItem("apx-editor-font-size",String(size))}
- catch(error){console.warn("Could not save editor font size:",error)}
  if(editor)editor.updateOptions({fontSize:size,lineHeight:Math.round(size*1.55)});
  updateEditorFontSizeControls();
 }
