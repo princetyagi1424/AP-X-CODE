@@ -206,8 +206,9 @@ async function executeOne(language: string, code: string, input: string, expecte
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.warn("[judge0] submission request failed", { language, attempt: attempt + 1, message });
-      if (attempt < 3) {
-        await wait(400 * (attempt + 1));
+      if (attempt < 5) {
+        const retryDelay = Math.min(8000, 900 * (2 ** attempt));
+        await wait(Math.round(retryDelay * (0.85 + Math.random() * 0.3)));
         continue;
       }
       return unavailableExecution("Runner connection failed", expected, "The execution provider could not be reached. Please retry.");
@@ -282,7 +283,7 @@ async function executeOne(language: string, code: string, input: string, expecte
           httpStatus: poll.status, language, response: responseBody
         });
         if (transientRunnerStatuses.has(poll.status)) {
-          pollDelay = Math.min(1000, Math.round(pollDelay * 1.35));
+          pollDelay = Math.min(1400, Math.round(pollDelay * 1.4));
           continue;
         }
         return unavailableExecution("Runner poll HTTP " + poll.status, expected, "The execution provider could not return the result. Please retry.");
