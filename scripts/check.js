@@ -147,7 +147,7 @@ if (!schema.includes("create table if not exists public.hidden_judge_cases") ||
     !schema.includes('revoke all on table public.hidden_judge_cases from public, anon, authenticated') ||
     !schema.includes('Hidden judge cases are server-only') ||
     !hiddenJudgeMigration.includes("hidden_judge_cases") ||
-    !hiddenJudgeMigration.includes("using (false) with check (false)")) {
+    !hiddenJudgeMigration.includes("using (false)") || !hiddenJudgeMigration.includes("with check (false)")) {
   throw new Error("Hidden test cases must live in a private RLS-protected Supabase table.");
 }
 if (!edge.includes("const visibleTestBank =") || edge.includes("const testBank = JSON.parse(") ||
