@@ -3,7 +3,7 @@
 A self-contained DSA practice platform for Java, Python 3 and C.
 
 ## Study material
-- 34 questions across 10 topic collections.
+- 41 questions across 11 topic collections.
 - Every question includes a problem statement, input/output contract, 3 visible examples, a focused hint, an approach summary, complexity, and a complete start-to-finish solution in Java, Python 3 and C.
 - The supplied DSA end-term PDF provided question titles only. The standalone statements, I/O formats, hints, sample data and worked solutions are platform-authored study material, not official university wording.
 - No external problem-platform link is required to read the hint or solution. Use the in-page Copy code or Load in editor actions.
