@@ -174,29 +174,121 @@ async function buildLeaderboardPayload(admin: any, currentUserId: string | null)
     error: null
   };
 }
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+const transientRunnerStatuses = new Set([408, 425, 429, 500, 502, 503, 504]);
+
+function unavailableExecution(status: string, expected: string, error: string) {
+  return {
+    unavailable: true, passed: false, status, actual: "", expected,
+    compileOutput: "", stderr: "", error
+  };
+}
+
 async function executeOne(language: string, code: string, input: string, expected: string) {
-  const response = await fetch("https://ce.judge0.com/submissions?base64_encoded=false&wait=true", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify({
-      language_id: langIds[language], source_code: code, stdin: input,
-      cpu_time_limit: 2, cpu_extra_time: 1, wall_time_limit: 4,
-      memory_limit: 128000, stack_limit: 64000, max_file_size: 1024
-    }),
-    signal: AbortSignal.timeout(15000)
-  });
-  if (!response.ok) return { unavailable: true, passed: false, status: "Runner unavailable", actual: "", expected, compileOutput: "", stderr: "", error: response.status === 429 ? "Execution provider rate limit reached. Retry shortly." : "Execution provider is temporarily unavailable." };
-  let result = await response.json();
+  const endpoint = "https://ce.judge0.com/submissions?base64_encoded=false&wait=false";
+  let submission: any = null;
+
+  // The public CE runner can briefly reject work when its queue is busy.
+  // Retry transient responses instead of immediately failing the whole Run/Submit.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let response: Response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          language_id: langIds[language], source_code: code, stdin: input,
+          cpu_time_limit: 2, cpu_extra_time: 1, wall_time_limit: 4,
+          memory_limit: 128000, stack_limit: 64000, max_file_size: 1024
+        }),
+        signal: AbortSignal.timeout(10000)
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn("[judge0] submission request failed", { language, attempt: attempt + 1, message });
+      if (attempt < 3) {
+        await wait(400 * (attempt + 1));
+        continue;
+      }
+      return unavailableExecution("Runner connection failed", expected, "The execution provider could not be reached. Please retry.");
+    }
+
+    if (response.ok) {
+      submission = await response.json();
+      break;
+    }
+
+    const responseBody = (await response.text().catch(() => "")).slice(0, 240);
+    console.warn("[judge0] submission rejected", {
+      httpStatus: response.status, language, attempt: attempt + 1, response: responseBody
+    });
+
+    if (transientRunnerStatuses.has(response.status) && attempt < 3) {
+      const retryAfterHeader = Number(response.headers.get("retry-after"));
+      const retryDelay = Number.isFinite(retryAfterHeader) && retryAfterHeader > 0
+        ? Math.min(2500, retryAfterHeader * 1000)
+        : Math.min(1800, 400 * (2 ** attempt));
+      await wait(retryDelay);
+      continue;
+    }
+
+    const message = response.status === 429
+      ? "The free execution provider rate limit was reached. Wait a few seconds and retry."
+      : response.status === 503
+        ? "The free execution runner queue is currently full. Wait a few seconds and retry."
+        : "The execution provider rejected the request (HTTP " + response.status + "). Please retry.";
+    return unavailableExecution("Runner HTTP " + response.status, expected, message);
+  }
+
+  if (!submission) {
+    return unavailableExecution("Runner unavailable", expected, "The execution provider did not accept the request. Please retry.");
+  }
+
+  let result: any = submission;
   if (result.token && (result.status?.id === 1 || result.status?.id === 2)) {
-    for (let attempt = 0; attempt < 12 && (result.status?.id === 1 || result.status?.id === 2); attempt++) {
-      await new Promise(resolve => setTimeout(resolve, 350));
-      const poll = await fetch("https://ce.judge0.com/submissions/" + encodeURIComponent(result.token) + "?base64_encoded=false", { signal: AbortSignal.timeout(5000) });
-      if (poll.ok) result = await poll.json();
+    // Poll by token; never depend on Judge0's synchronous wait=true mode.
+    const deadline = Date.now() + 12000;
+    let pollDelay = 350;
+
+    while (Date.now() < deadline && (result.status?.id === 1 || result.status?.id === 2)) {
+      await wait(pollDelay);
+      let poll: Response;
+      try {
+        poll = await fetch(
+          "https://ce.judge0.com/submissions/" + encodeURIComponent(result.token) + "?base64_encoded=false",
+          { signal: AbortSignal.timeout(5000) }
+        );
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.warn("[judge0] status poll failed", { language, message });
+        pollDelay = Math.min(1000, Math.round(pollDelay * 1.35));
+        continue;
+      }
+
+      if (!poll.ok) {
+        const responseBody = (await poll.text().catch(() => "")).slice(0, 200);
+        console.warn("[judge0] status poll rejected", {
+          httpStatus: poll.status, language, response: responseBody
+        });
+        if (transientRunnerStatuses.has(poll.status)) {
+          pollDelay = Math.min(1000, Math.round(pollDelay * 1.35));
+          continue;
+        }
+        return unavailableExecution("Runner poll HTTP " + poll.status, expected, "The execution provider could not return the result. Please retry.");
+      }
+
+      result = await poll.json();
+      pollDelay = Math.min(900, Math.round(pollDelay * 1.25));
     }
   }
+
   if (!result.status || result.status.id === 1 || result.status.id === 2) {
-    return { unavailable: true, passed: false, status: "Execution pending", actual: result.stdout || "", expected, compileOutput: result.compile_output || "", stderr: result.stderr || "", error: "The execution provider did not finish in time." };
+    return unavailableExecution(
+      "Execution pending", expected,
+      "The free execution runner is taking longer than expected. No verdict was recorded; please retry."
+    );
   }
+
   const actual = result.stdout || "";
   const passed = result.status.id === 3 && normalize(actual) === normalize(expected);
   const timeSeconds = result.time == null ? null : Number(result.time);
@@ -212,15 +304,20 @@ async function executeOne(language: string, code: string, input: string, expecte
     error: null
   };
 }
+
 async function executeBatch(language: string, code: string, tests: Pair[]) {
   const results: any[] = [];
-  for (let index = 0; index < tests.length; index += 3) {
-    const batch = tests.slice(index, index + 3);
+  // Two-at-a-time keeps bursts gentler on the shared public execution queue.
+  for (let index = 0; index < tests.length; index += 2) {
+    const batch = tests.slice(index, index + 2);
     const completed = await Promise.all(batch.map(([input, expected]) => executeOne(language, code, input, expected)));
     results.push(...completed);
+    // Stop sending work once the upstream runner is unavailable.
+    if (completed.some(result => result.unavailable)) break;
   }
   return results;
 }
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (!allowedOrigin(origin)) return reply(req, { error: "Origin not allowed." }, 403);
@@ -487,7 +584,15 @@ Deno.serve(async (req: Request) => {
   } catch {
     return reply(req, { error: "Execution service connection failed. Please retry." }, 502);
   }
-  if (results.some(result => result.unavailable)) return reply(req, { error: "Execution service did not finish all requested cases. No verdict was recorded; please retry." }, 503);
+  const unavailableResult = results.find(result => result.unavailable);
+  if (unavailableResult) {
+    console.warn("[judge] execution batch unavailable", {
+      questionId: q, language, status: unavailableResult.status, reason: unavailableResult.error
+    });
+    return reply(req, {
+      error: unavailableResult.error || "The execution provider is temporarily unavailable. No verdict was recorded; please retry."
+    }, 503);
+  }
   const passed = results.filter(result => result.passed).length;
   const runtimeValues = results.map(result => result.runtimeMs).filter((value: any) => Number.isFinite(value));
   const memoryValues = results.map(result => result.memoryMb).filter((value: any) => Number.isFinite(value));
