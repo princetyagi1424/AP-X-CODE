@@ -1361,7 +1361,7 @@ async function runCode(submit=false,customInput=null){
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,"apikey":SUPABASE_KEY},
    body:JSON.stringify(payload),
-   signal:AbortSignal.timeout(submit?90000:30000)
+   signal:AbortSignal.timeout(submit?120000:60000)
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Judge service returned an unexpected response.");
