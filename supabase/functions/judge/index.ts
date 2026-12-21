@@ -192,14 +192,14 @@ const judgeStatusLabels: Record<number, string> = {
   11: "Runtime Error (NZEC)", 12: "Runtime Error (Other)", 13: "Internal Error", 14: "Exec Format Error"
 };
 
-async function executeOne(language: string, code: string, input: string, expected: string) {
+async function executeJudge0(language: string, code: string, input: string, expected: string) {
   // Keep the original no-key Judge0 CE single-submission flow. The public batch
   // endpoint is currently returning 502, and api.judge0.com no longer resolves.
   const endpoint = JUDGE0_BASE + "/submissions/?base64_encoded=false&wait=false";
   let submission: any = null;
   let lastFailure = "The public execution runner did not accept the request.";
 
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     let response: Response;
     try {
       response = await fetch(endpoint, {
@@ -223,7 +223,7 @@ async function executeOne(language: string, code: string, input: string, expecte
       console.warn("[judge0] single submission request failed", {
         language, attempt: attempt + 1, message: lastFailure
       });
-      if (attempt < 3) {
+      if (attempt < 1) {
         await wait(450 * (attempt + 1));
         continue;
       }
@@ -241,7 +241,7 @@ async function executeOne(language: string, code: string, input: string, expecte
       }
       lastFailure = "The runner returned an incomplete submission response.";
       console.warn("[judge0] single submission response was incomplete", { language });
-      if (attempt < 3) {
+      if (attempt < 1) {
         await wait(450 * (attempt + 1));
         continue;
       }
@@ -254,7 +254,7 @@ async function executeOne(language: string, code: string, input: string, expecte
       httpStatus: response.status, language, attempt: attempt + 1, response: responseBody
     });
 
-    if (transientRunnerStatuses.has(response.status) && attempt < 3) {
+    if (response.status !== 502 && transientRunnerStatuses.has(response.status) && attempt < 1) {
       const retryHeader = response.headers.get("retry-after");
       const retrySeconds = retryHeader ? Number(retryHeader) : NaN;
       const retryDate = retryHeader && !Number.isFinite(retrySeconds)
@@ -347,6 +347,147 @@ async function executeOne(language: string, code: string, input: string, expecte
     stderr: result.stderr || "",
     error: null
   };
+}
+
+const TIO_RUN_URL = "https://tio.run/cgi-bin/run/api/no-cache/";
+const tioLanguageIds: Record<string, string> = {
+  java: "java-jdk",
+  python: "python3",
+  c: "c-gcc"
+};
+
+async function deflateRawBytes(input: Uint8Array): Promise<Uint8Array> {
+  const stream = new Blob([input as unknown as BlobPart]).stream()
+    .pipeThrough(new CompressionStream("deflate-raw"));
+  const compressed = await new Response(stream).arrayBuffer();
+  return new Uint8Array(compressed);
+}
+
+async function executeTio(language: string, code: string, input: string, expected: string) {
+  const tioLanguage = tioLanguageIds[language];
+  if (!tioLanguage) {
+    return unavailableExecution("TIO language unavailable", expected, "The backup runner does not support this language.");
+  }
+
+  try {
+    const encoder = new TextEncoder();
+    const codeBytes = encoder.encode(code);
+    const inputBytes = encoder.encode(input);
+    const requestText =
+      "Vlang\x001\x00" + tioLanguage + "\x00" +
+      "F.code.tio\x00" + codeBytes.byteLength + "\x00" + code +
+      "F.input.tio\x00" + inputBytes.byteLength + "\x00" + input +
+      "Vargs\x000\x00R";
+    const payload = await deflateRawBytes(encoder.encode(requestText));
+    const response = await fetch(TIO_RUN_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8",
+        "Accept": "*/*"
+      },
+      body: payload,
+      signal: AbortSignal.timeout(25000)
+    });
+
+    const responseBytes = new Uint8Array(await response.arrayBuffer());
+    if (!response.ok) {
+      const detail = new TextDecoder().decode(responseBytes).slice(0, 240);
+      return unavailableExecution(
+        "TIO HTTP " + response.status,
+        expected,
+        "The backup execution runner rejected the request (HTTP " + response.status + "). " + detail
+      );
+    }
+
+    // TIO prefixes stdout and stderr with the same 16-byte random separator.
+    if (responseBytes.length <= 16) {
+      return unavailableExecution(
+        "TIO empty response",
+        expected,
+        "The backup runner returned an incomplete response. No verdict was recorded."
+      );
+    }
+
+    const decoder = new TextDecoder();
+    const separator = decoder.decode(responseBytes.subarray(0, 16));
+    const responseText = decoder.decode(responseBytes);
+    const fields = responseText.slice(16).split(separator);
+    const actual = fields[0] || "";
+    const diagnostics = fields.slice(1).join("\n");
+    const exitMatch = diagnostics.match(/Exit code:\s*(-?\d+)/i);
+    if (!exitMatch) {
+      console.warn("[tio] response had no exit code", {
+        language, responseBytes: responseBytes.length,
+        diagnosticLength: diagnostics.length
+      });
+      return unavailableExecution(
+        "TIO incomplete result",
+        expected,
+        "The backup runner did not return a process exit code. No verdict was recorded."
+      );
+    }
+
+    const exitCode = Number(exitMatch[1]);
+    if (!Number.isInteger(exitCode)) {
+      return unavailableExecution(
+        "TIO invalid exit code",
+        expected,
+        "The backup runner returned an invalid process status. No verdict was recorded."
+      );
+    }
+
+    const passed = exitCode === 0 && normalize(actual) === normalize(expected);
+    const compileError = exitCode !== 0 &&
+      /(?:\berror:|\bfatal error:|\bSyntaxError\b|\bIndentationError\b|\bCompilation failed\b|\bcannot find symbol\b|\bunresolved reference\b|\bdoes not exist\b)/i.test(diagnostics);
+    const status = exitCode === 124
+      ? "Time Limit Exceeded"
+      : exitCode === 0
+        ? (passed ? "Accepted" : "Wrong Answer")
+        : compileError ? "Compilation Error" : "Runtime Error";
+    const timeMatch = diagnostics.match(/Real time:\s*([\d.]+)\s*s/i);
+    const seconds = timeMatch ? Number(timeMatch[1]) : NaN;
+
+    return {
+      unavailable: false,
+      passed,
+      status,
+      actual,
+      expected,
+      runtimeMs: Number.isFinite(seconds) ? Math.max(0, Math.round(seconds * 1000)) : null,
+      memoryMb: null,
+      compileOutput: compileError ? diagnostics.slice(0, 12000) : "",
+      stderr: exitCode !== 0 && !compileError ? diagnostics.slice(0, 12000) : "",
+      error: null
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn("[tio] execution request failed", { language, message });
+    return unavailableExecution(
+      "TIO connection failed",
+      expected,
+      "The backup execution runner could not be reached. No verdict was recorded."
+    );
+  }
+}
+
+async function executeOne(language: string, code: string, input: string, expected: string) {
+  const primary = await executeJudge0(language, code, input, expected);
+  if (!primary.unavailable) return primary;
+
+  console.warn("[judge] primary runner unavailable; switching to TIO", {
+    language, status: primary.status
+  });
+  const backup = await executeTio(language, code, input, expected);
+  if (!backup.unavailable) return backup;
+
+  console.error("[judge] both execution providers unavailable", {
+    language, primaryStatus: primary.status, backupStatus: backup.status
+  });
+  return unavailableExecution(
+    "All runners unavailable",
+    expected,
+    "The primary and backup code execution services are temporarily unavailable. No verdict was recorded; please retry."
+  );
 }
 
 async function executeBatch(language: string, code: string, tests: Pair[]) {
