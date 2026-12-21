@@ -86,7 +86,9 @@ const problem = problemBank.problems.find((item) => item.id === 1);
 const solution = solutionBank.solutions.find((item) => item.id === 1);
 if (!problem || !solution) throw new Error("Question 1 integration fixtures are missing.");
 
-async function runJudge(language, code) {
+async function runJudge(language, code, customInput) {
+  const payload = { action: "run", questionId: 1, language, code };
+  if (customInput !== undefined) payload.customInput = customInput;
   const response = await fetch(supabaseUrl + "/functions/v1/judge", {
     method: "POST",
     headers: {
@@ -94,12 +96,7 @@ async function runJudge(language, code) {
       "Authorization": "Bearer " + supabaseKey,
       "apikey": supabaseKey
     },
-    body: JSON.stringify({
-      action: "run",
-      questionId: 1,
-      language,
-      code
-    }),
+    body: JSON.stringify(payload),
     signal: AbortSignal.timeout(60000)
   });
   const raw = await response.text();
@@ -107,6 +104,12 @@ async function runJudge(language, code) {
   try { data = JSON.parse(raw); }
   catch { throw new Error(language + ": judge returned non-JSON HTTP " + response.status + ": " + raw.slice(0, 300)); }
   if (!response.ok) throw new Error(language + ": judge HTTP " + response.status + ": " + String(data.error || raw).slice(0, 600));
+  if (customInput !== undefined) {
+    if (data.mode !== "custom-run" || !data.result || typeof data.result !== "object") {
+      throw new Error(language + ": incomplete custom-run payload " + JSON.stringify(data).slice(0, 800));
+    }
+    return data;
+  }
   if (data.mode !== "run" || data.total !== 3 || !Array.isArray(data.results) || data.results.length !== 3) {
     throw new Error(language + ": incomplete judge payload " + JSON.stringify(data).slice(0, 800));
   }
@@ -136,3 +139,36 @@ if (wrongAnswer.passed !== 0 || wrongAnswer.results.some((item) => item.passed =
 console.log("[PASS] AP X CODE live judge wrong-answer classification: 0/3");
 
 console.log("AP X CODE live judge integration passed for Java, Python, C and Wrong Answer classification.");
+
+const compileFailure = await runJudge(
+  "java",
+  "public class Main { public static void main(String[] args) { System.out.println( ; } }"
+);
+if (compileFailure.passed !== 0 ||
+    compileFailure.results.some((item) => item.status !== "Compilation Error")) {
+  throw new Error("The live judge did not classify invalid Java source as Compilation Error.");
+}
+console.log("[PASS] AP X CODE live judge compilation-error classification");
+
+const runtimeFailure = await runJudge(
+  "java",
+  'public class Main { public static void main(String[] args) { throw new RuntimeException("smoke"); } }'
+);
+if (runtimeFailure.passed !== 0 ||
+    runtimeFailure.results.some((item) => item.status !== "Runtime Error")) {
+  throw new Error("The live judge did not classify a Java exception as Runtime Error.");
+}
+console.log("[PASS] AP X CODE live judge runtime-error classification");
+
+const customRun = await runJudge(
+  "java",
+  'import java.util.Scanner; public class Main { public static void main(String[] args) { System.out.println(new Scanner(System.in).nextLine().toUpperCase()); } }',
+  "ap_x_custom"
+);
+if (customRun.result.status !== "Executed" || normalize(customRun.result.actual) !== "AP_X_CUSTOM") {
+  throw new Error("The live custom-stdin run did not return the expected output: " + JSON.stringify(customRun.result));
+}
+console.log("[PASS] AP X CODE custom stdin: AP_X_CUSTOM");
+
+console.log("Extended live judge integration passed: success, wrong answer, compilation error, runtime error and custom stdin.");
+
