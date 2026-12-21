@@ -209,7 +209,7 @@ async function handleExecution(body) {
       compilation = await runCommand(
         runner,
         "gcc",
-        ["-std=c11", "-O2", "-pipe", "-Wall", "-Wextra", "-fstack-protector-strong", "main.c", "-o", "main"],
+        ["-std=c11", "-O2", "-pipe", "-Wall", "-Wextra", "-fstack-protector-strong", "main.c", "-lm", "-o", "main"],
         "",
         20000
       );
