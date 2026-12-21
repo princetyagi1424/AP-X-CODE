@@ -8,13 +8,14 @@ A self-contained DSA practice platform for Java, Python 3 and C.
 - The supplied DSA end-term PDF provided question titles only. The standalone statements, I/O formats, hints, sample data and worked solutions are platform-authored study material, not official university wording.
 - No external problem-platform link is required to read the hint or solution. Use the in-page Copy code or Load in editor actions.
 
-## Judge and submissions
-- 10 server-side test cases per question: 3 visible and 7 hidden. Hidden inputs and expected outputs are stored in an RLS-protected Supabase table and are not embedded in the public repository or sent to the browser.
-- Run checks the visible examples. Run Custom executes one user-provided stdin input without changing solved status or score. Submit checks the complete server-side test set.
-- Every completed Submit attempt is saved to a private per-user submission history, including source code, language, verdict, passed-test count and timestamp. Users can review older code from the My Submissions view after signing in.
-- The history endpoint verifies Firebase Google ID tokens and filters every query by the linked user's internal account ID. Source code history is not publicly readable through the Data API.
-- Only a full 10/10 pass records accepted progress in the existing submissions table. Repeated attempts remain in history without inflating leaderboard points.
-- Java, Python 3 and C execute through the public Judge0 CE runner first, then the no-key TIO sandbox if Judge0 is unavailable. The fallback is server-to-server, uses no external API key, and compares each output against the same expected test data. Run checks the 3 visible cases; Submit checks all 10 cases (3 visible + 7 private hidden cases).
+## AP X CODE Native Judge
+- AP X CODE owns the execution flow. User source is compiled and executed in a fresh, disposable Vercel Sandbox microVM for each Run or Submit request. There is no Judge0, TIO, JDoodle, Piston or external code-execution API in the judge path.
+- The compiler image is prebuilt in a private snapshot and contains OpenJDK 25 (Java 21-compatible compilation), Python 3.14 and GCC 15. The compiler binaries are infrastructure packages; the judge does not download a compiler for every test.
+- User code runs as a separate unprivileged Linux user inside the microVM. Outbound network access is disabled. Source size, stdin, stdout/stderr, command duration and process memory are bounded; the microVM is stopped after the test batch.
+- The source is executed, not text-matched against a reference solution. AP X CODE compares actual program output with the stored expected output after whitespace normalization.
+- Run checks 3 visible examples. Run Custom executes a single user-provided stdin value without changing solved status or score. Submit checks all 10 cases (3 visible + 7 private hidden cases).
+- Hidden inputs and expected outputs remain in the private, RLS-protected Supabase table. The browser never receives the hidden expected outputs. Submit requires a verified Google Firebase ID token, and only a complete 10/10 pass records Accepted progress.
+- Every completed Submit attempt is saved to a private per-user submission history. Existing Firebase account linking, profiles and leaderboard logic remain in the trusted Supabase Edge Function.
 
 ## Account and progress
 - Firebase Google Authentication, editable display name and profile photo, per-user accepted progress, and a public leaderboard served through a sanitized Edge Function.
@@ -23,14 +24,14 @@ A self-contained DSA practice platform for Java, Python 3 and C.
 
 ## Local development
 ```bash
+npm install
 npm run dev
 npm run check
 ```
 
-For a fresh Supabase project, apply `supabase/schema.sql` before deploying the Edge Function. The production project also has its schema and RLS policies configured.
+For a fresh Supabase project, apply `supabase/schema.sql` before deploying the Edge Function. The production project also has its schema and RLS policies configured. Native execution additionally requires the Vercel Sandbox project setting `APX_RUNNER_SNAPSHOT_ID` to point at a valid compiler snapshot in region `bom1`.
 
 ## Free-tier limitations
-- The current setup uses free-tier services and does not intentionally provision paid infrastructure. Review provider usage and billing settings periodically; free plans have quotas.
-- Judge0 CE and TIO are public third-party execution services, with no uptime or unlimited-use guarantee. The judge automatically falls back to TIO when Judge0 is unavailable; either service may still be temporarily unavailable or rate-limit traffic.
+- The execution environment is self-managed by AP X CODE, but it is hosted on Vercel Sandbox. It is not independent of the hosting provider. Vercel Hobby includes monthly sandbox quotas; after those quotas are exhausted, new sandbox creation is paused until the next cycle. This means the platform can be used without a paid compiler API or API key, but it is not unlimited compute. See the [Vercel Sandbox pricing and quotas](https://vercel.com/docs/sandbox/pricing).
 - Supabase and Vercel free tiers have quotas and can restrict service after allowances. Free does not mean unlimited execution or guaranteed uptime.
-- The judge's in-memory rate limiter is best-effort per runtime instance, not a globally coordinated abuse-prevention system.
+- The rate limiter is best-effort per serverless instance. The isolated microVM boundary, outbound network denial and short runtime limits are additional protections, not a claim that arbitrary code execution is risk-free.
