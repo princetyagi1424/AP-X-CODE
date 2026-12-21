@@ -2,8 +2,12 @@
   "name": "ap-x-code",
   "version": "1.0.0",
   "private": true,
+  "dependencies": {
+    "@vercel/sandbox": "5.4.1",
+    "jose": "5.9.6"
+  },
   "scripts": {
     "dev": "npx vercel dev",
-    "check": "node --check app.js && node scripts/check.js && node scripts/verify-solutions.js"
+    "check": "node --check app.js && node --check api/execute.js && node scripts/check.js && node scripts/verify-solutions.js"
   }
 }
