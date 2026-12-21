@@ -1,4 +1,4 @@
-name: No-key Judge Provider Smoke
+name: TIO No-key Judge Provider Smoke
 
 on:
   push:
@@ -32,5 +32,5 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Test no-key Java, Python and C execution
+      - name: Test no-key TIO Java, Python and C execution
         run: node scripts/smoke-no-key-codecompiler.js
