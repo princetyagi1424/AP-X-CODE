@@ -183,7 +183,7 @@ if (!judgeSource.includes('const JUDGE0_BASE = "https://ce.judge0.com";') ||
     !judgeSource.includes("async function executeBatch(") ||
     !judgeSource.includes("index += 2") ||
     judgeSource.includes("https://api.judge0.com") ||
-    judgeSource.includes("Deno.env.get(\\"ONLINECOMPILER_API_KEY\\")") ||
+    judgeSource.includes('Deno.env.get("ONLINECOMPILER_API_KEY")') ||
     !app.includes("AbortSignal.timeout(submit?120000:60000)")) {
   throw new Error("Judge must use no-key Judge0 with an independently tested TIO fallback, bounded timeouts, and both hidden-test security and submit timeouts preserved.");
 }
