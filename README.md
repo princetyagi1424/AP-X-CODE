@@ -14,7 +14,7 @@ A self-contained DSA practice platform for Java, Python 3 and C.
 - Every completed Submit attempt is saved to a private per-user submission history, including source code, language, verdict, passed-test count and timestamp. Users can review older code from the My Submissions view after signing in.
 - The history endpoint verifies Firebase Google ID tokens and filters every query by the linked user's internal account ID. Source code history is not publicly readable through the Data API.
 - Only a full 10/10 pass records accepted progress in the existing submissions table. Repeated attempts remain in history without inflating leaderboard points.
-- Java 62, Python 71 and C 50 execute through the public Judge0 API, with Judge0 CE as a fallback. No separate compiler API key is required. Visible and hidden testcases are sent as bounded batch submissions to avoid serial per-case delays.
+- Java, Python 3 and C execute through the public Judge0 CE runner first, then the no-key TIO sandbox if Judge0 is unavailable. The fallback is server-to-server, uses no external API key, and compares each output against the same expected test data. Run checks the 3 visible cases; Submit checks all 10 cases (3 visible + 7 private hidden cases).
 
 ## Account and progress
 - Firebase Google Authentication, editable display name and profile photo, per-user accepted progress, and a public leaderboard served through a sanitized Edge Function.
@@ -31,6 +31,6 @@ For a fresh Supabase project, apply `supabase/schema.sql` before deploying the E
 
 ## Free-tier limitations
 - The current setup uses free-tier services and does not intentionally provision paid infrastructure. Review provider usage and billing settings periodically; free plans have quotas.
-- Judge0 CE's public hosted endpoint is third-party infrastructure, has no uptime or unlimited-use guarantee, and may rate-limit or become unavailable.
+- Judge0 CE and TIO are public third-party execution services, with no uptime or unlimited-use guarantee. The judge automatically falls back to TIO when Judge0 is unavailable; either service may still be temporarily unavailable or rate-limit traffic.
 - Supabase and Vercel free tiers have quotas and can restrict service after allowances. Free does not mean unlimited execution or guaranteed uptime.
 - The judge's in-memory rate limiter is best-effort per runtime instance, not a globally coordinated abuse-prevention system.
