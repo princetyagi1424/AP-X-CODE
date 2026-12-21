@@ -163,30 +163,35 @@ if (!schema.includes('revoke all on table public.submissions from public, anon, 
 if (!schema.includes('Direct profile access blocked') || !schema.includes('Direct submission history access blocked')) throw new Error("Private profile and source-code history tables require explicit deny policies.");
 if (/\.from\(["'](?:profiles|submissions|submission_history|leaderboard_stats)["']\)/.test(app)) throw new Error("Private database tables must only be accessed through the trusted Edge Function.");
 if (!judgeSource.includes("const MAX_REQUEST_BYTES = 160 * 1024;") || !judgeSource.includes("async function readJsonBody(") || !judgeSource.includes("await readJsonBody(req)") || !judgeSource.includes("Request body is too large.")) throw new Error("Judge request body size limit is missing.");
-if (!judgeSource.includes('const JUDGE0_BASE = "https://ce.judge0.com";') ||
-    !judgeSource.includes("async function executeJudge0(") ||
-    !judgeSource.includes("/submissions/?base64_encoded=false&wait=false") ||
-    !judgeSource.includes('JUDGE0_BASE + "/submissions/" + encodeURIComponent(result.token)') ||
-    !judgeSource.includes("attempt < 2") ||
-    !judgeSource.includes("Date.now() + 14000") ||
-    !judgeSource.includes('const TIO_RUN_URL = "https://tio.run/cgi-bin/run/api/no-cache/";') ||
-    !judgeSource.includes("async function executeTio(") ||
-    !judgeSource.includes('new CompressionStream("deflate-raw")') ||
-    !judgeSource.includes("Vlang") ||
-    !judgeSource.includes("F.code.tio") ||
-    !judgeSource.includes("F.input.tio") ||
-    !judgeSource.includes('java: "java-jdk"') ||
-    !judgeSource.includes('python: "python3"') ||
-    !judgeSource.includes('c: "c-gcc"') ||
-    !judgeSource.includes("async function executeOne(") ||
-    !judgeSource.includes("primary runner unavailable; switching to TIO") ||
+const nativeRunner = fs.readFileSync(path.join(root, "api", "execute.js"), "utf8");
+if (!judgeSource.includes('const APX_EXECUTOR_URL = "https://ap-x-code.vercel.app/api/execute";') ||
     !judgeSource.includes("async function executeBatch(") ||
-    !judgeSource.includes("index += 2") ||
-    judgeSource.includes("https://api.judge0.com") ||
-    judgeSource.includes('Deno.env.get("ONLINECOMPILER_API_KEY")') ||
+    !judgeSource.includes("executorAction") ||
+    judgeSource.includes("ce.judge0.com") ||
+    judgeSource.includes("tio.run") ||
+    judgeSource.includes("JUDGE0_BASE") ||
+    judgeSource.includes("TIO_RUN_URL") ||
     !app.includes("AbortSignal.timeout(submit?120000:60000)")) {
-  throw new Error("Judge must use no-key Judge0 with an independently tested TIO fallback, bounded timeouts, and both hidden-test security and submit timeouts preserved.");
+  throw new Error("All Run, Custom and Submit actions must use the AP X CODE-owned native runner, not external code-execution providers.");
 }
+if (!nativeRunner.includes('import("@vercel/sandbox")') ||
+    !nativeRunner.includes('process.env.APX_RUNNER_SNAPSHOT_ID') ||
+    !nativeRunner.includes('networkPolicy: "deny-all"') ||
+    !nativeRunner.includes('sandbox.createUser("apxrunner")') ||
+    !nativeRunner.includes('["--release", "21"') ||
+    !nativeRunner.includes('"python3"') ||
+    !nativeRunner.includes('"gcc"') ||
+    !nativeRunner.includes("MAX_OUTPUT_BYTES") ||
+    !nativeRunner.includes("COMMAND_TIMEOUT_MS") ||
+    !nativeRunner.includes('verifyFirebaseToken(req)')) {
+  throw new Error("Native runner must use an isolated, network-disabled microVM with Java, Python, GCC, bounded output/time and authenticated Submit.");
+}
+if (!fs.existsSync(path.join(root, "package.json")) ||
+    !fs.readFileSync(path.join(root, "package.json"), "utf8").includes('"@vercel/sandbox": "5.4.1"') ||
+    !fs.readFileSync(path.join(root, "package.json"), "utf8").includes('"jose": "5.9.6"')) {
+  throw new Error("Pinned Vercel Sandbox and Firebase JWT verification dependencies are missing.");
+}
+
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A server-only Supabase secret appears in frontend JavaScript.");
 
 
@@ -274,7 +279,7 @@ if (!css.includes('repeat(3,minmax(0,1fr))') || !css.includes(':root[data-theme=
 
 if (!html.includes('id="submissionSuccessModal"') || !html.includes('id="successRuntime"') || !html.includes('id="successMemory"') || !html.includes("canvas-confetti@1.9.3")) throw new Error("Accepted submission dialog, metrics or confetti library is missing.");
 if (!app.includes("function openSubmissionSuccess(") || !app.includes("if(data.accepted)openSubmissionSuccess(data,requestQuestionId)") || !app.includes('typeof window.confetti==="function"')) throw new Error("Success confetti must only fire after an accepted judge verdict.");
-if (!edge.includes("runtimeMs: Number.isFinite(timeSeconds)") || !edge.includes("memoryMb: Number.isFinite(memoryKb)") || !edge.includes("runtimeMs, memoryMb,")) throw new Error("Execution metrics must originate from Judge0 results.");
+if (!edge.includes("runtimeMs: Number.isFinite(Number(result.runtimeMs))") || !edge.includes("memoryMb: Number.isFinite(Number(result.memoryMb))") || !edge.includes("runtimeMs, memoryMb,")) throw new Error("Execution metrics must originate from AP X CODE Native Runner results.");
 if (!html.includes('id="formatCode"') || !app.includes("function registerEditorFormatProviders()") || !app.includes('$("#formatCode").onclick=formatCurrentCode')) throw new Error("Language-aware editor formatting is missing.");
 if (!app.includes('editor.addCommand(window.monaco.KeyMod.CtrlCmd|window.monaco.KeyMod.Shift|window.monaco.KeyCode.Enter,()=>runCode(true))') || !html.includes("Ctrl + Shift + Enter")) throw new Error("Ctrl+Shift+Enter submit shortcut is missing.");
 if (!app.includes("function parseCompilerDiagnostics(output)") || !app.includes("function setEditorDiagnostics(output)") || !app.includes("setEditorDiagnostics(diagnosticText)") || !app.includes('window.monaco.editor.setModelMarkers(model,"apx-code-judge",markers)')) throw new Error("Compiler diagnostics must set and clear Monaco line markers.");
@@ -316,6 +321,6 @@ for (const id of ["29","30","31","32","33","35"]) {
 if (!app.includes("function focusStarterCodeArea()") || !app.includes("legacyLinkedListStarterHashes") || !app.includes("focusStarterCodeArea();")) {
   throw new Error("Linked-list starter cursor positioning or safe draft migration is missing.");
 }
-console.log("AP X CODE checks passed: 41 questions, 123 solutions, private profile/history/leaderboard data, least-privilege submission access, bounded judge requests, official brand icon and PWA manifest, and no service-role key in frontend.");
+console.log("AP X CODE checks passed: 41 questions, 123 solutions, AP X CODE Native Judge, private 3+7 test suite, isolated Java/Python/C runtime, profile/history/leaderboard privacy, and no service-role key in frontend.");
 
 if (!css.includes(".test-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:14px") || !css.includes("font-size:13px;line-height:1.45") || !css.includes(".test-row .case-status{font-size:12px") || !css.includes("font:13px/1.7") || !css.includes(".workspace-mode .test-row{font-size:12px")) throw new Error("Judge test result and output typography must remain readable on desktop and mobile.");
