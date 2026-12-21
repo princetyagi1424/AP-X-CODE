@@ -442,7 +442,7 @@ async function executeTio(language: string, code: string, input: string, expecte
     const status = exitCode === 124
       ? "Time Limit Exceeded"
       : exitCode === 0
-        ? (passed ? "Accepted" : "Wrong Answer")
+        ? (expected.length === 0 ? "Executed" : passed ? "Accepted" : "Wrong Answer")
         : compileError ? "Compilation Error" : "Runtime Error";
     const timeMatch = diagnostics.match(/Real time:\s*([\d.]+)\s*s/i);
     const seconds = timeMatch ? Number(timeMatch[1]) : NaN;
