@@ -1,4 +1,4 @@
-const fs = require("node:fs");
+import { readFileSync } from "node:fs";
 const endpoint = "https://tio.run/cgi-bin/run/api/no-cache/";
 const smokeInput = "AP_X_CODE_SMOKE";
 const timeoutMs = 45000;
@@ -76,12 +76,12 @@ console.log("TIO no-key smoke test passed for Java, Python 3 and C (GCC).");
 
 // Live integration: invoke the deployed Supabase judge through its existing
 // public app key. This exercises the real Judge0 -> TIO failover path.
-const appSource = fs.readFileSync("app.js", "utf8");
+const appSource = readFileSync("app.js", "utf8");
 const configMatch = appSource.match(/const SUPABASE_URL="([^"]+)";const SUPABASE_KEY="([^"]+)"/);
 if (!configMatch) throw new Error("Could not read the existing AP X CODE Supabase public configuration.");
 const [, supabaseUrl, supabaseKey] = configMatch;
-const problemBank = JSON.parse(fs.readFileSync("data/problems.json", "utf8"));
-const solutionBank = JSON.parse(fs.readFileSync("data/solutions.json", "utf8"));
+const problemBank = JSON.parse(readFileSync("data/problems.json", "utf8"));
+const solutionBank = JSON.parse(readFileSync("data/solutions.json", "utf8"));
 const problem = problemBank.problems.find((item) => item.id === 1);
 const solution = solutionBank.solutions.find((item) => item.id === 1);
 if (!problem || !solution) throw new Error("Question 1 integration fixtures are missing.");
