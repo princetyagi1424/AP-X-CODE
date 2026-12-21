@@ -164,17 +164,28 @@ if (!schema.includes('Direct profile access blocked') || !schema.includes('Direc
 if (/\.from\(["'](?:profiles|submissions|submission_history|leaderboard_stats)["']\)/.test(app)) throw new Error("Private database tables must only be accessed through the trusted Edge Function.");
 if (!judgeSource.includes("const MAX_REQUEST_BYTES = 160 * 1024;") || !judgeSource.includes("async function readJsonBody(") || !judgeSource.includes("await readJsonBody(req)") || !judgeSource.includes("Request body is too large.")) throw new Error("Judge request body size limit is missing.");
 if (!judgeSource.includes('const JUDGE0_BASE = "https://ce.judge0.com";') ||
-    !judgeSource.includes("async function executeOne(") ||
+    !judgeSource.includes("async function executeJudge0(") ||
     !judgeSource.includes("/submissions/?base64_encoded=false&wait=false") ||
     !judgeSource.includes('JUDGE0_BASE + "/submissions/" + encodeURIComponent(result.token)') ||
-    !judgeSource.includes("attempt < 4") ||
+    !judgeSource.includes("attempt < 2") ||
     !judgeSource.includes("Date.now() + 14000") ||
+    !judgeSource.includes('const TIO_RUN_URL = "https://tio.run/cgi-bin/run/api/no-cache/";') ||
+    !judgeSource.includes("async function executeTio(") ||
+    !judgeSource.includes('new CompressionStream("deflate-raw")') ||
+    !judgeSource.includes("Vlang\\\\x001\\\\x00") ||
+    !judgeSource.includes('F.code.tio\\\\x00') ||
+    !judgeSource.includes('F.input.tio\\\\x00') ||
+    !judgeSource.includes('java: "java-jdk"') ||
+    !judgeSource.includes('python: "python3"') ||
+    !judgeSource.includes('c: "c-gcc"') ||
+    !judgeSource.includes("async function executeOne(") ||
+    !judgeSource.includes("primary runner unavailable; switching to TIO") ||
     !judgeSource.includes("async function executeBatch(") ||
     !judgeSource.includes("index += 2") ||
     judgeSource.includes("https://api.judge0.com") ||
-    judgeSource.includes("Deno.env.get(\"ONLINECOMPILER_API_KEY\")") ||
+    judgeSource.includes("Deno.env.get(\\"ONLINECOMPILER_API_KEY\\")") ||
     !app.includes("AbortSignal.timeout(submit?120000:60000)")) {
-  throw new Error("Judge must use the public no-key Judge0 single-submission API with bounded retries, polling and request timeouts.");
+  throw new Error("Judge must use no-key Judge0 with an independently tested TIO fallback, bounded timeouts, and both hidden-test security and submit timeouts preserved.");
 }
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A server-only Supabase secret appears in frontend JavaScript.");
 
