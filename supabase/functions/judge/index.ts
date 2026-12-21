@@ -218,8 +218,8 @@ async function executeBatch(
     status: String(result.status || "Execution Error"),
     actual: typeof result.actual === "string" ? result.actual : "",
     expected: tests[index][1],
-    runtimeMs: Number.isFinite(Number(result.runtimeMs)) ? Number(result.runtimeMs) : null,
-    memoryMb: Number.isFinite(Number(result.memoryMb)) ? Number(result.memoryMb) : null,
+    runtimeMs: result.runtimeMs == null ? null : Number.isFinite(Number(result.runtimeMs)) ? Number(result.runtimeMs) : null,
+    memoryMb: result.memoryMb == null ? null : Number.isFinite(Number(result.memoryMb)) ? Number(result.memoryMb) : null,
     compileOutput: typeof result.compileOutput === "string" ? result.compileOutput : "",
     stderr: typeof result.stderr === "string" ? result.stderr : "",
     error: null
