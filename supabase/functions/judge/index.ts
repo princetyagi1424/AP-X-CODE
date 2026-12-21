@@ -4,7 +4,7 @@ import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
 
 type Pair = [string, string];
 const visibleTestBank = JSON.parse("{\"1\":[[\"5\\n0 1 0 3 12\",\"1 3 12 0 0\"],[\"6\\n0 0 1 0 2 0\",\"1 2 0 0 0 0\"],[\"4\\n1 0 2 0\",\"1 2 0 0\"]],\"2\":[[\"6\\n12 35 1 10 34 1\",\"34\"],[\"5\\n5 5 4 4 3\",\"4\"],[\"2\\n1 2\",\"1\"]],\"3\":[[\"8\\n4 3 2 7 8 2 3 1\",\"2 3\"],[\"6\\n1 1 2 2 3 3\",\"1 2 3\"],[\"5\\n1 2 3 4 5\",\"-1\"]],\"4\":[[\"7 3\\n1 2 3 4 5 6 7\",\"5 6 7 1 2 3 4\"],[\"5 7\\n1 2 3 4 5\",\"4 5 1 2 3\"],[\"4 0\\n1 2 3 4\",\"1 2 3 4\"]],\"5\":[[\"leetcode\",\"l\"],[\"loveleetcode\",\"v\"],[\"aabb\",\"-1\"]],\"6\":[[\"Hello World\",\"3 7\"],[\"AEIOUxyz\",\"5 3\"],[\"rhythm\",\"0 6\"]],\"7\":[[\"A man, a plan, a canal: Panama\",\"true\"],[\"race a car\",\"false\"],[\"Madam\",\"true\"]],\"8\":[[\"xyzzaz\",\"1\"],[\"aababcabc\",\"4\"],[\"abcabc\",\"4\"]],\"9\":[[\"38\",\"2\"],[\"0\",\"0\"],[\"9\",\"9\"]],\"10\":[[\"5\",\"120\"],[\"0\",\"1\"],[\"1\",\"1\"]],\"11\":[[\"81\",\"true\"],[\"45\",\"false\"],[\"1\",\"true\"]],\"12\":[[\"5\\n1 2 2 4 5\",\"true\"],[\"4\\n1 3 2 4\",\"false\"],[\"1\\n5\",\"true\"]],\"13\":[[\"hello\",\"holle\"],[\"leetcode\",\"leotcede\"],[\"aA\",\"Aa\"]],\"14\":[[\"ab#c\\nad#c\",\"true\"],[\"ab##\\nc#d#\",\"true\"],[\"a#c\\nb\",\"false\"]],\"15\":[[\"()[]{}\",\"true\"],[\"(]\",\"false\"],[\"([])\",\"true\"]],\"16\":[[\"abbaca\",\"ca\"],[\"azxxzy\",\"ay\"],[\"s\",\"s\"]],\"17\":[[\"5\\n5 2 C D +\",\"30\"],[\"4\\n5 -2 4 C\",\"3\"],[\"1\\n10\",\"10\"]],\"18\":[[\"(1+(2*3)+((8)/4))+1\",\"3\"],[\"(1)+((2))+(((3)))\",\"3\"],[\"1+(2*3)/(2-1)\",\"1\"]],\"19\":[[\"8\\n73 74 75 71 69 72 76 73\",\"1 1 4 2 1 1 0 0\"],[\"4\\n30 40 50 60\",\"1 1 1 0\"],[\"3\\n30 60 90\",\"1 1 0\"]],\"20\":[[\"4\\n4 5 2 25\",\"5 25 25 -1\"],[\"5\\n13 7 6 12 10\",\"-1 12 12 -1 -1\"],[\"1\\n5\",\"-1\"]],\"21\":[[\"4\\n4 8 5 2\",\"2 5 2 -1\"],[\"4\\n1 3 2 4\",\"-1 2 -1 -1\"],[\"1\\n5\",\"-1\"]],\"22\":[[\"6 3\\n2 1 5 1 3 2\",\"9\"],[\"5 2\\n-1 -2 -3 -4 -5\",\"-3\"],[\"3 1\\n5 -1 4\",\"5\"]],\"23\":[[\"7 4\\n1 2 1 3 4 2 3\",\"3 4 4 3\"],[\"5 3\\n1 1 1 1 1\",\"1 1 1\"],[\"3 1\\n5 5 2\",\"1 1 1\"]],\"24\":[[\"9\\n1 8 6 2 5 4 8 3 7\",\"49\"],[\"2\\n1 1\",\"1\"],[\"4\\n1 1 1 1\",\"3\"]],\"25\":[[\"4 9\\n2 7 11 15\",\"0 1\"],[\"3 6\\n3 2 4\",\"1 2\"],[\"2 6\\n3 3\",\"0 1\"]],\"26\":[[\"4 5\\n1 3 5 6\",\"2\"],[\"4 2\\n1 3 5 6\",\"1\"],[\"4 7\\n1 3 5 6\",\"4\"]],\"27\":[[\"6 8\\n5 7 7 8 8 10\",\"3 4\"],[\"6 6\\n5 7 7 8 8 10\",\"-1 -1\"],[\"0 0\\n\",\"-1 -1\"]],\"28\":[[\"5 5\\n2 3 4 7 11\",\"9\"],[\"4 2\\n1 2 3 4\",\"6\"],[\"1 1\\n2\",\"1\"]],\"29\":[[\"4\\n1 2 3 4\",\"2 3 4\"],[\"1\\n9\",\"Empty\"],[\"2\\n1 2\",\"2\"]],\"30\":[[\"5\\n10 20 30 40 50\",\"5\"],[\"0\",\"0\"],[\"1\\n7\",\"1\"]],\"31\":[[\"3 9\\n1 2 3\",\"9 1 2 3\"],[\"0 7\",\"7\"],[\"1 5\\n9\",\"5 9\"]],\"32\":[[\"4 1\\n3 2 0 -4\",\"true\"],[\"3 -1\\n1 2 3\",\"false\"],[\"1 0\\n5\",\"true\"]],\"33\":[[\"5\\n1 2 3 4 5\",\"5 4 3 2 1\"],[\"0\\n\",\"Empty\"],[\"1\\n7\",\"7\"]],\"34\":[[\"526\",\"true\"],[\"1800\",\"false\"],[\"0\",\"true\"]],\"35\":[[\"5 3\\n10 20 30 40 50\",\"10 20 40 50\"],[\"1 1\\n9\",\"Empty\"],[\"4 1\\n1 2 3 4\",\"2 3 4\"]],\"36\":[[\"abcabcbb\",\"3\"],[\"bbbbb\",\"1\"],[\"pwwkew\",\"3\"]],\"37\":[[\"5\\n0 1 3 4\",\"2\"],[\"3\\n0 1\",\"2\"],[\"1\\n\",\"0\"]],\"38\":[[\"7\\n-1 2 -3 4 5 -6 7\",\"-1 -3 -6 2 4 5 7\"],[\"4\\n1 -2 3 -4\",\"-2 -4 1 3\"],[\"3\\n-5 -1 -9\",\"-5 -1 -9\"]],\"39\":[[\"abbaca\",\"ca\"],[\"azxxzy\",\"ay\"],[\"aabbcc\",\"Empty\"]],\"40\":[[\"nitin\",\"0\"],[\"ababbbabbababa\",\"3\"],[\"aab\",\"1\"]],\"41\":[[\"6 4\\n1 12 -5 -6 50 3\",\"12.75000\"],[\"1 1\\n5\",\"5.00000\"],[\"5 1\\n0 4 0 3 2\",\"4.00000\"]]}") as Record<string, Pair[]>;
-const langIds: Record<string, number> = { java: 62, python: 71, c: 50 };
+const supportedLanguages = new Set(["java", "python", "c"]);
 const normalize = (value: string) => value.trim().split(/\s+/).filter(Boolean).join(" ");
 const firebaseKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 const recent = new Map<string, { start: number; count: number }>();
@@ -174,335 +174,56 @@ async function buildLeaderboardPayload(admin: any, currentUserId: string | null)
     error: null
   };
 }
-const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const transientRunnerStatuses = new Set([408, 425, 429, 500, 502, 503, 504]);
+const APX_EXECUTOR_URL = "https://ap-x-code.vercel.app/api/execute";
 
-function unavailableExecution(status: string, expected: string, error: string) {
-  return {
-    unavailable: true, passed: false, status, actual: "", expected,
-    compileOutput: "", stderr: "", error
-  };
-}
+async function executeBatch(
+  language: string,
+  code: string,
+  tests: Pair[],
+  action: "run" | "submit" | "custom",
+  authorization: string,
+  clientIp: string
+) {
+  const response = await fetch(APX_EXECUTOR_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(action === "submit" && authorization ? { "Authorization": authorization } : {}),
+      "x-apx-client-ip": clientIp.slice(0, 80)
+    },
+    body: JSON.stringify({
+      action,
+      language,
+      code,
+      cases: tests.map(([input, expected]) => ({ input, expected }))
+    }),
+    signal: AbortSignal.timeout(180000)
+  });
 
-const JUDGE0_BASE = "https://ce.judge0.com";
-const judgeStatusLabels: Record<number, string> = {
-  1: "In Queue", 2: "Processing", 3: "Accepted", 4: "Wrong Answer",
-  5: "Time Limit Exceeded", 6: "Compilation Error", 7: "Runtime Error (SIGSEGV)",
-  8: "Runtime Error (SIGXFSZ)", 9: "Runtime Error (SIGFPE)", 10: "Runtime Error (SIGABRT)",
-  11: "Runtime Error (NZEC)", 12: "Runtime Error (Other)", 13: "Internal Error", 14: "Exec Format Error"
-};
-
-async function executeJudge0(language: string, code: string, input: string, expected: string) {
-  // Keep the original no-key Judge0 CE single-submission flow. The public batch
-  // endpoint is currently returning 502, and api.judge0.com no longer resolves.
-  const endpoint = JUDGE0_BASE + "/submissions/?base64_encoded=false&wait=false";
-  let submission: any = null;
-  let lastFailure = "The public execution runner did not accept the request.";
-
-  for (let attempt = 0; attempt < 2; attempt++) {
-    let response: Response;
-    try {
-      response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          language_id: langIds[language],
-          source_code: code,
-          stdin: input,
-          cpu_time_limit: 2,
-          cpu_extra_time: 1,
-          wall_time_limit: 4,
-          memory_limit: 128000,
-          stack_limit: 64000,
-          max_file_size: 1024
-        }),
-        signal: AbortSignal.timeout(8000)
-      });
-    } catch (error) {
-      lastFailure = error instanceof Error ? error.message : String(error);
-      console.warn("[judge0] single submission request failed", {
-        language, attempt: attempt + 1, message: lastFailure
-      });
-      if (attempt < 1) {
-        await wait(450 * (attempt + 1));
-        continue;
-      }
-      return unavailableExecution(
-        "Runner connection failed", expected,
-        "The free execution runner could not be reached. No verdict was recorded; please retry."
-      );
-    }
-
-    if (response.ok) {
-      submission = await response.json().catch(() => null);
-      if (submission && typeof submission === "object" &&
-          (typeof submission.token === "string" || submission.status?.id >= 3)) {
-        break;
-      }
-      lastFailure = "The runner returned an incomplete submission response.";
-      console.warn("[judge0] single submission response was incomplete", { language });
-      if (attempt < 1) {
-        await wait(450 * (attempt + 1));
-        continue;
-      }
-      return unavailableExecution("Invalid runner response", expected, lastFailure);
-    }
-
-    const responseBody = (await response.text().catch(() => "")).slice(0, 240);
-    lastFailure = "HTTP " + response.status;
-    console.warn("[judge0] single submission rejected", {
-      httpStatus: response.status, language, attempt: attempt + 1, response: responseBody
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload || !Array.isArray(payload.results) || payload.results.length !== tests.length) {
+    const reason = String(payload?.error || "AP X CODE Native Runner returned an incomplete result.");
+    console.warn("[judge] native execution endpoint rejected the batch", {
+      status: response.status,
+      language,
+      action,
+      reason: reason.slice(0, 300)
     });
-
-    if (response.status !== 502 && transientRunnerStatuses.has(response.status) && attempt < 1) {
-      const retryHeader = response.headers.get("retry-after");
-      const retrySeconds = retryHeader ? Number(retryHeader) : NaN;
-      const retryDate = retryHeader && !Number.isFinite(retrySeconds)
-        ? Date.parse(retryHeader) - Date.now()
-        : NaN;
-      const retryAfter = Number.isFinite(retrySeconds) && retrySeconds > 0
-        ? retrySeconds * 1000
-        : retryDate > 0 ? retryDate : 0;
-      const delay = retryAfter > 0
-        ? Math.min(3000, retryAfter)
-        : Math.min(2200, 500 * (2 ** attempt));
-      await wait(delay);
-      continue;
-    }
-
-    const message = response.status === 429
-      ? "The free execution runner rate limit was reached. Wait a few seconds and retry."
-      : response.status === 503
-        ? "The free execution runner queue is currently full. Wait a few seconds and retry."
-        : "The execution runner rejected the request (" + lastFailure + "). Please retry.";
-    return unavailableExecution("Runner HTTP " + response.status, expected, message);
+    throw new Error(reason);
   }
 
-  if (!submission) {
-    return unavailableExecution("Runner unavailable", expected, lastFailure);
-  }
-
-  let result: any = submission;
-  if (result.token && (result.status?.id === 1 || result.status?.id === 2)) {
-    const deadline = Date.now() + 14000;
-    let pollDelay = 400;
-
-    while (Date.now() < deadline &&
-           (result.status?.id === 1 || result.status?.id === 2)) {
-      await wait(pollDelay);
-      let poll: Response;
-      try {
-        poll = await fetch(
-          JUDGE0_BASE + "/submissions/" + encodeURIComponent(result.token) + "?base64_encoded=false",
-          { signal: AbortSignal.timeout(5000) }
-        );
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        console.warn("[judge0] single status poll failed", { language, message });
-        pollDelay = Math.min(1100, Math.round(pollDelay * 1.35));
-        continue;
-      }
-
-      if (!poll.ok) {
-        const responseBody = (await poll.text().catch(() => "")).slice(0, 200);
-        console.warn("[judge0] single status poll rejected", {
-          httpStatus: poll.status, language, response: responseBody
-        });
-        if (transientRunnerStatuses.has(poll.status)) {
-          pollDelay = Math.min(1100, Math.round(pollDelay * 1.35));
-          continue;
-        }
-        return unavailableExecution(
-          "Runner poll HTTP " + poll.status, expected,
-          "The execution runner could not return the result. No verdict was recorded; please retry."
-        );
-      }
-
-      const polled = await poll.json().catch(() => null);
-      if (polled?.status) result = polled;
-      pollDelay = Math.min(1000, Math.round(pollDelay * 1.25));
-    }
-  }
-
-  const statusId = Number(result.status?.id);
-  if (!Number.isFinite(statusId) || statusId === 1 || statusId === 2) {
-    return unavailableExecution(
-      "Execution pending", expected,
-      "The free execution runner is taking longer than expected. No verdict was recorded; please retry."
-    );
-  }
-
-  const actual = typeof result.stdout === "string" ? result.stdout : "";
-  const timeSeconds = result.time == null ? null : Number(result.time);
-  const memoryKb = result.memory == null ? null : Number(result.memory);
-  return {
+  return payload.results.map((result: any, index: number) => ({
     unavailable: false,
-    passed: statusId === 3 && normalize(actual) === normalize(expected),
-    status: judgeStatusLabels[statusId] || result.status?.description || "Finished",
-    actual,
-    expected,
-    runtimeMs: Number.isFinite(timeSeconds) ? Math.max(0, Math.round(timeSeconds * 1000)) : null,
-    memoryMb: Number.isFinite(memoryKb) ? Math.round(memoryKb / 1024 * 10) / 10 : null,
-    compileOutput: result.compile_output || "",
-    stderr: result.stderr || "",
+    passed: result.passed === true,
+    status: String(result.status || "Execution Error"),
+    actual: typeof result.actual === "string" ? result.actual : "",
+    expected: tests[index][1],
+    runtimeMs: Number.isFinite(Number(result.runtimeMs)) ? Number(result.runtimeMs) : null,
+    memoryMb: Number.isFinite(Number(result.memoryMb)) ? Number(result.memoryMb) : null,
+    compileOutput: typeof result.compileOutput === "string" ? result.compileOutput : "",
+    stderr: typeof result.stderr === "string" ? result.stderr : "",
     error: null
-  };
-}
-
-const TIO_RUN_URL = "https://tio.run/cgi-bin/run/api/no-cache/";
-const tioLanguageIds: Record<string, string> = {
-  java: "java-jdk",
-  python: "python3",
-  c: "c-gcc"
-};
-
-async function deflateRawBytes(input: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([input as unknown as BlobPart]).stream()
-    .pipeThrough(new CompressionStream("deflate-raw"));
-  const compressed = await new Response(stream).arrayBuffer();
-  return new Uint8Array(compressed);
-}
-
-async function executeTio(language: string, code: string, input: string, expected: string) {
-  const tioLanguage = tioLanguageIds[language];
-  if (!tioLanguage) {
-    return unavailableExecution("TIO language unavailable", expected, "The backup runner does not support this language.");
-  }
-
-  try {
-    const encoder = new TextEncoder();
-    const codeBytes = encoder.encode(code);
-    const inputBytes = encoder.encode(input);
-    const requestText =
-      "Vlang\x001\x00" + tioLanguage + "\x00" +
-      "F.code.tio\x00" + codeBytes.byteLength + "\x00" + code +
-      "F.input.tio\x00" + inputBytes.byteLength + "\x00" + input +
-      "Vargs\x000\x00R";
-    const payload = await deflateRawBytes(encoder.encode(requestText));
-    const response = await fetch(TIO_RUN_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8",
-        "Accept": "*/*"
-      },
-      body: payload,
-      signal: AbortSignal.timeout(25000)
-    });
-
-    const responseBytes = new Uint8Array(await response.arrayBuffer());
-    if (!response.ok) {
-      const detail = new TextDecoder().decode(responseBytes).slice(0, 240);
-      return unavailableExecution(
-        "TIO HTTP " + response.status,
-        expected,
-        "The backup execution runner rejected the request (HTTP " + response.status + "). " + detail
-      );
-    }
-
-    // TIO prefixes stdout and stderr with the same 16-byte random separator.
-    if (responseBytes.length <= 16) {
-      return unavailableExecution(
-        "TIO empty response",
-        expected,
-        "The backup runner returned an incomplete response. No verdict was recorded."
-      );
-    }
-
-    const decoder = new TextDecoder();
-    const separator = decoder.decode(responseBytes.subarray(0, 16));
-    const responseText = decoder.decode(responseBytes);
-    const fields = responseText.slice(16).split(separator);
-    const actual = fields[0] || "";
-    const diagnostics = fields.slice(1).join("\n");
-    const exitMatch = diagnostics.match(/Exit code:\s*(-?\d+)/i);
-    if (!exitMatch) {
-      console.warn("[tio] response had no exit code", {
-        language, responseBytes: responseBytes.length,
-        diagnosticLength: diagnostics.length
-      });
-      return unavailableExecution(
-        "TIO incomplete result",
-        expected,
-        "The backup runner did not return a process exit code. No verdict was recorded."
-      );
-    }
-
-    const exitCode = Number(exitMatch[1]);
-    if (!Number.isInteger(exitCode)) {
-      return unavailableExecution(
-        "TIO invalid exit code",
-        expected,
-        "The backup runner returned an invalid process status. No verdict was recorded."
-      );
-    }
-
-    const passed = exitCode === 0 && normalize(actual) === normalize(expected);
-    const compileError = exitCode !== 0 &&
-      /(?:\berror:|\bfatal error:|\bSyntaxError\b|\bIndentationError\b|\bCompilation failed\b|\bcannot find symbol\b|\bunresolved reference\b|\bdoes not exist\b)/i.test(diagnostics);
-    const status = exitCode === 124
-      ? "Time Limit Exceeded"
-      : exitCode === 0
-        ? (expected.length === 0 ? "Executed" : passed ? "Accepted" : "Wrong Answer")
-        : compileError ? "Compilation Error" : "Runtime Error";
-    const timeMatch = diagnostics.match(/Real time:\s*([\d.]+)\s*s/i);
-    const seconds = timeMatch ? Number(timeMatch[1]) : NaN;
-
-    return {
-      unavailable: false,
-      passed,
-      status,
-      actual,
-      expected,
-      runtimeMs: Number.isFinite(seconds) ? Math.max(0, Math.round(seconds * 1000)) : null,
-      memoryMb: null,
-      compileOutput: compileError ? diagnostics.slice(0, 12000) : "",
-      stderr: exitCode !== 0 && !compileError ? diagnostics.slice(0, 12000) : "",
-      error: null
-    };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.warn("[tio] execution request failed", { language, message });
-    return unavailableExecution(
-      "TIO connection failed",
-      expected,
-      "The backup execution runner could not be reached. No verdict was recorded."
-    );
-  }
-}
-
-async function executeOne(language: string, code: string, input: string, expected: string) {
-  const primary = await executeJudge0(language, code, input, expected);
-  if (!primary.unavailable) return primary;
-
-  console.warn("[judge] primary runner unavailable; switching to TIO", {
-    language, status: primary.status
-  });
-  const backup = await executeTio(language, code, input, expected);
-  if (!backup.unavailable) return backup;
-
-  console.error("[judge] both execution providers unavailable", {
-    language, primaryStatus: primary.status, backupStatus: backup.status
-  });
-  return unavailableExecution(
-    "All runners unavailable",
-    expected,
-    "The primary and backup code execution services are temporarily unavailable. No verdict was recorded; please retry."
-  );
-}
-
-async function executeBatch(language: string, code: string, tests: Pair[]) {
-  const results: any[] = [];
-  // Run only two cases together to avoid overwhelming the shared free CE queue.
-  // Stop immediately on an upstream failure; a partial suite is never a verdict.
-  for (let index = 0; index < tests.length; index += 2) {
-    const batch = tests.slice(index, index + 2);
-    const completed = await Promise.all(
-      batch.map(([input, expected]) => executeOne(language, code, input, expected))
-    );
-    results.push(...completed);
-    if (completed.some(result => result.unavailable)) break;
-  }
-  return results;
+  }));
 }
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
@@ -722,7 +443,7 @@ Deno.serve(async (req: Request) => {
   const language = String(body.language || "");
   const code = body.code;
   const tests = visibleTestBank[String(q)];
-  if (!tests || tests.length !== 3 || !langIds[language] || typeof code !== "string" || !code.trim() || code.length > 20000) {
+  if (!tests || tests.length !== 3 || !supportedLanguages.has(language) || typeof code !== "string" || !code.trim() || code.length > 20000) {
     return reply(req, { error: "Invalid question, language, or source code." }, 400);
   }
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
@@ -790,9 +511,19 @@ Deno.serve(async (req: Request) => {
     : action === "run" ? tests : fullTestSuite;
   let results: any[];
   try {
-    results = await executeBatch(language, code, selectedTests);
-  } catch {
-    return reply(req, { error: "Execution service connection failed. Please retry." }, 502);
+    const authorization = req.headers.get("Authorization") || "";
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
+    const executorAction = isCustomRun ? "custom" : action as "run" | "submit";
+    results = await executeBatch(language, code, selectedTests, executorAction, authorization, clientIp);
+  } catch (error) {
+    console.error("[judge] AP X CODE Native Runner failed", {
+      questionId: q,
+      language,
+      reason: error instanceof Error ? error.message.slice(0, 400) : String(error).slice(0, 400)
+    });
+    return reply(req, {
+      error: "AP X CODE Native Runner is temporarily unavailable. No verdict was recorded; please retry."
+    }, 503);
   }
   const unavailableResult = results.find(result => result.unavailable);
   if (unavailableResult) {

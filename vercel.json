@@ -56,5 +56,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/execute.js": {
+      "maxDuration": 180
+    }
+  }
 }
