@@ -90,6 +90,37 @@ if (custom.results[0]?.status !== "Executed" || normalize(custom.results[0]?.act
 }
 console.log("[PASS] Native custom stdin execution");
 
+const timeoutCode = `while True:
+    pass`;
+const timedOut = await callNative({
+  action: "custom",
+  language: "python",
+  code: timeoutCode,
+  cases: [{ input: "", expected: "" }]
+});
+if (timedOut.results[0]?.status !== "Time Limit Exceeded") {
+  throw new Error("Native runner did not enforce its wall-clock time limit.");
+}
+console.log("[PASS] Native time-limit enforcement");
+
+const unauthorizedSubmit = await fetch(endpoint, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "submit",
+    language: "python",
+    code: "print(1)",
+    cases: Array.from({ length: 10 }, () => ({ input: "", expected: "1" }))
+  }),
+  signal: AbortSignal.timeout(15000)
+});
+if (unauthorizedSubmit.status !== 401) {
+  throw new Error("Native Submit must reject requests without a verified Firebase Google token.");
+}
+console.log("[PASS] Native Submit rejects unauthenticated requests");
+
+
+if (process.env.APX_NATIVE_ONLY !== "1") {
 async function callSupabase(language, code) {
   const response = await fetch(supabaseUrl + "/functions/v1/judge", {
     method: "POST",
@@ -120,4 +151,6 @@ for (const language of ["java", "python", "c"]) {
   console.log("[PASS] Supabase -> AP X CODE Native Runner " + language + ": 3/3");
 }
 
-console.log("AP X CODE Native Judge integration passed for Java, Python 3 and C, plus wrong-answer, compile-error, runtime-error and custom-input paths.");
+console.log("AP X CODE Native Judge integration passed for Java, Python 3 and C, plus wrong-answer, compile-error, runtime-error, custom-input, timeout and auth paths.");
+}
+
