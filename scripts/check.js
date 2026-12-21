@@ -171,7 +171,7 @@ if (!judgeSource.includes('const JUDGE0_BASE = "https://ce.judge0.com";') ||
     !judgeSource.includes("Date.now() + 14000") ||
     !judgeSource.includes("async function executeBatch(") ||
     !judgeSource.includes("index += 2") ||
-    /https:\\/\\/api\\.judge0\\.com/.test(judgeSource) ||
+    judgeSource.includes("https://api.judge0.com") ||
     judgeSource.includes("Deno.env.get(\"ONLINECOMPILER_API_KEY\")") ||
     !app.includes("AbortSignal.timeout(submit?120000:60000)")) {
   throw new Error("Judge must use the public no-key Judge0 single-submission API with bounded retries, polling and request timeouts.");
