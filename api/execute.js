@@ -8,8 +8,7 @@ const MAX_SOURCE_LENGTH = 20000;
 const MAX_INPUT_LENGTH = 10000;
 const MAX_EXPECTED_LENGTH = 10000;
 const MAX_OUTPUT_BYTES = 32 * 1024;
-const TEST_TIMEOUT_MS = 2600;
-const COMMAND_TIMEOUT_MS = 4200;
+const COMMAND_TIMEOUT_MS = 4000;
 const rateWindows = new Map();
 
 let firebaseModulesPromise;
@@ -238,8 +237,8 @@ async function handleExecution(body) {
       if (language === "java") {
         command = await runCommand(
           runner,
-          "/usr/bin/timeout",
-          ["--signal=KILL", "2.5s", "java", "-Xms16m", "-Xmx192m", "-XX:MaxMetaspaceSize=96m", "-XX:ReservedCodeCacheSize=48m", "-XX:ActiveProcessorCount=1", "Main"],
+          "/bin/bash",
+          ["-lc", "ulimit -f 1024; ulimit -u 64; ulimit -c 0; exec /usr/bin/timeout --signal=KILL 2.5s /usr/bin/java -Xms16m -Xmx192m -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC Main"],
           test.input,
           COMMAND_TIMEOUT_MS
         );
@@ -247,7 +246,7 @@ async function handleExecution(body) {
         command = await runCommand(
           runner,
           "/bin/bash",
-          ["-lc", "ulimit -v 524288; exec /usr/bin/timeout --signal=KILL 2.5s ./main"],
+          ["-lc", "ulimit -v 524288; ulimit -f 1024; ulimit -u 64; ulimit -c 0; exec /usr/bin/timeout --signal=KILL 2.5s ./main"],
           test.input,
           COMMAND_TIMEOUT_MS
         );
@@ -255,7 +254,7 @@ async function handleExecution(body) {
         command = await runCommand(
           runner,
           "/bin/bash",
-          ["-lc", "ulimit -v 524288; exec /usr/bin/timeout --signal=KILL 2.5s python3 -I Main.py"],
+          ["-lc", "ulimit -v 524288; ulimit -f 1024; ulimit -u 64; ulimit -c 0; exec /usr/bin/timeout --signal=KILL 2.5s /usr/bin/python3 -I Main.py"],
           test.input,
           COMMAND_TIMEOUT_MS
         );
