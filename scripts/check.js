@@ -163,7 +163,19 @@ if (!schema.includes('revoke all on table public.submissions from public, anon, 
 if (!schema.includes('Direct profile access blocked') || !schema.includes('Direct submission history access blocked')) throw new Error("Private profile and source-code history tables require explicit deny policies.");
 if (/\.from\(["'](?:profiles|submissions|submission_history|leaderboard_stats)["']\)/.test(app)) throw new Error("Private database tables must only be accessed through the trusted Edge Function.");
 if (!judgeSource.includes("const MAX_REQUEST_BYTES = 160 * 1024;") || !judgeSource.includes("async function readJsonBody(") || !judgeSource.includes("await readJsonBody(req)") || !judgeSource.includes("Request body is too large.")) throw new Error("Judge request body size limit is missing.");
-if (!judgeSource.includes('const JUDGE0_HOSTS = ["https://api.judge0.com", "https://ce.judge0.com"]') || !judgeSource.includes("async function executeBatch(") || !judgeSource.includes("/submissions/batch?base64_encoded=false") || !judgeSource.includes("/submissions/batch?tokens=") || !judgeSource.includes("Date.now() + (tests.length >= 10 ? 45000 : 25000)") || judgeSource.includes("Deno.env.get(\"ONLINECOMPILER_API_KEY\")") || judgeSource.includes("async function executeOne(") || !app.includes("AbortSignal.timeout(submit?120000:60000)")) throw new Error("Judge must use the public no-key Judge0 batch API with bounded polling and request timeouts.");
+if (!judgeSource.includes('const JUDGE0_BASE = "https://ce.judge0.com";') ||
+    !judgeSource.includes("async function executeOne(") ||
+    !judgeSource.includes("/submissions/?base64_encoded=false&wait=false") ||
+    !judgeSource.includes('JUDGE0_BASE + "/submissions/" + encodeURIComponent(result.token)') ||
+    !judgeSource.includes("attempt < 4") ||
+    !judgeSource.includes("Date.now() + 14000") ||
+    !judgeSource.includes("async function executeBatch(") ||
+    !judgeSource.includes("index += 2") ||
+    /https:\\/\\/api\\.judge0\\.com/.test(judgeSource) ||
+    judgeSource.includes("Deno.env.get(\"ONLINECOMPILER_API_KEY\")") ||
+    !app.includes("AbortSignal.timeout(submit?120000:60000)")) {
+  throw new Error("Judge must use the public no-key Judge0 single-submission API with bounded retries, polling and request timeouts.");
+}
 if (/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(app)) throw new Error("A server-only Supabase secret appears in frontend JavaScript.");
 
 
