@@ -18,7 +18,7 @@ const checks = [
 ];
 
 const encoder = new TextEncoder();
-const normalize = (value) => String(value ?? "").trim().split(/\\s+/).filter(Boolean).join(" ");
+const normalize = (value) => String(value ?? "").trim().split(/\s+/).filter(Boolean).join(" ");
 
 async function deflateRaw(inputBytes) {
   const stream = new Blob([inputBytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
@@ -29,10 +29,10 @@ async function execute(language, code, input) {
   const codeBytes = encoder.encode(code);
   const inputBytes = encoder.encode(input);
   const requestText =
-    "Vlang\\x001\\x00" + language + "\\x00" +
-    "F.code.tio\\x00" + codeBytes.byteLength + "\\x00" + code +
-    "F.input.tio\\x00" + inputBytes.byteLength + "\\x00" + input +
-    "Vargs\\x000\\x00R";
+    "Vlang\x001\x00" + language + "\x00" +
+    "F.code.tio\x00" + codeBytes.byteLength + "\x00" + code +
+    "F.input.tio\x00" + inputBytes.byteLength + "\x00" + input +
+    "Vargs\x000\x00R";
   const payload = await deflateRaw(encoder.encode(requestText));
 
   const response = await fetch(endpoint, {
@@ -54,7 +54,7 @@ async function execute(language, code, input) {
   const separator = new TextDecoder().decode(bytes.slice(0, 16));
   const responseText = new TextDecoder().decode(bytes);
   const fields = responseText.slice(16).split(separator);
-  return { stdout: fields[0] ?? "", diagnostics: fields.slice(1).join("\\n"), rawBytes: bytes.length };
+  return { stdout: fields[0] ?? "", diagnostics: fields.slice(1).join("\n"), rawBytes: bytes.length };
 }
 
 for (const item of checks) {
@@ -62,7 +62,7 @@ for (const item of checks) {
   if (normalize(result.stdout) !== smokeInput) {
     throw new Error(item.language + ": output mismatch. " + JSON.stringify(result));
   }
-  const nonZeroExit = result.diagnostics.match(/Exit code:\\s*(-?\\d+)/i);
+  const nonZeroExit = result.diagnostics.match(/Exit code:\s*(-?\d+)/i);
   if (nonZeroExit && Number(nonZeroExit[1]) !== 0) {
     throw new Error(item.language + ": non-zero exit code. " + result.diagnostics.slice(0, 500));
   }
