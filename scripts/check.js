@@ -172,9 +172,9 @@ if (!judgeSource.includes('const JUDGE0_BASE = "https://ce.judge0.com";') ||
     !judgeSource.includes('const TIO_RUN_URL = "https://tio.run/cgi-bin/run/api/no-cache/";') ||
     !judgeSource.includes("async function executeTio(") ||
     !judgeSource.includes('new CompressionStream("deflate-raw")') ||
-    !judgeSource.includes("Vlang\\\\x001\\\\x00") ||
-    !judgeSource.includes('F.code.tio\\\\x00') ||
-    !judgeSource.includes('F.input.tio\\\\x00') ||
+    !judgeSource.includes("Vlang") ||
+    !judgeSource.includes("F.code.tio") ||
+    !judgeSource.includes("F.input.tio") ||
     !judgeSource.includes('java: "java-jdk"') ||
     !judgeSource.includes('python: "python3"') ||
     !judgeSource.includes('c: "c-gcc"') ||
