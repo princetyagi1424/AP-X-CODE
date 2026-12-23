@@ -20,7 +20,7 @@ function json(req: Request, body: unknown, status = 200) {
     "X-Content-Type-Options": "nosniff",
     "Vary": "Origin"
   });
-  if (!origin || /^https:\/\/ap-x-code(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin) || /^http:\/\/localhost(?::\d+)?$/i.test(origin)) {
+  if (!origin || /^https:\/\/ap-x-code(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin) || /^https:\/\/(?:[a-z0-9-]+\.)?ap-x-code\.pages\.dev$/i.test(origin) || /^http:\/\/localhost(?::\d+)?$/i.test(origin)) {
     if (origin) headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "authorization, content-type, apikey, x-client-info");
