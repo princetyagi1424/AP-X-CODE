@@ -1,6 +1,7 @@
 import json
 import re
 import sqlite3
+import subprocess
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -8,6 +9,10 @@ ROOT = Path(__file__).resolve().parent.parent
 BANK = json.loads((ROOT / "data/sql-problems.json").read_text(encoding="utf-8"))
 SHARED = json.loads((ROOT / "data/problems.json").read_text(encoding="utf-8"))
 STUDY = json.loads((ROOT / "data/solutions.json").read_text(encoding="utf-8"))
+EXECUTOR_SOURCE = (ROOT / "api/execute.js").read_text(encoding="utf-8")
+RUNNER_MATCH = re.search(r'const SQL_RUNNER_SCRIPT = ("(?:\\\\.|[^"\\\\])*");', EXECUTOR_SOURCE)
+assert RUNNER_MATCH, "Native SQL runner source is missing from api/execute.js"
+NATIVE_SQL_RUNNER = json.loads(RUNNER_MATCH.group(1))
 
 EXPECTED = [
     "Recyclable and Low Fat Products",
@@ -142,13 +147,36 @@ def run_problem(problem):
         else:
             assert problem["solution"].lstrip().upper().startswith(("SELECT", "WITH"))
             cursor = connection.execute(problem["solution"])
-            ignore_order = not bool(re.search(r"\\bORDER\\s+BY\\b", problem["solution"], re.I))
+            ignore_order = not bool(re.search(r"\bORDER\s+BY\b", problem["solution"], re.I))
         assert cursor.description is not None, f'Q{problem["id"]} query returned no result set'
         actual = [[cell_text(v) for v in row] for row in cursor.fetchall()]
         expected = parse_expected(sample["output"])
         assert rows_equal(actual, expected, ignore_order=ignore_order), (
             f'Q{problem["id"]} {problem["title"]} failed its single sample testcase.\\n'
             f'Expected: {sample["output"]!r}\\nActual: {actual!r}\\nSQL: {problem["solution"]}'
+        )
+        native_payload = {
+            "query": problem["solution"],
+            "referenceSolution": problem["solution"],
+            "cases": [{"input": problem["schema"] + "\\n" + sample["input"]}],
+            "judgeMode": problem.get("judgeMode", "select"),
+            "postQuery": problem.get("postQuery", "SELECT 1;"),
+        }
+        native = subprocess.run(
+            ["python3", "-I", "-c", NATIVE_SQL_RUNNER],
+            input=json.dumps(native_payload),
+            text=True,
+            capture_output=True,
+            timeout=8,
+            check=False,
+        )
+        assert native.returncode == 0, (
+            f'Q{problem["id"]} native SQL runner exited {native.returncode}: '
+            f'{native.stderr or native.stdout[:1000]}'
+        )
+        native_result = json.loads(native.stdout)
+        assert len(native_result.get("results", [])) == 1 and native_result["results"][0]["passed"] is True, (
+            f'Q{problem["id"]} failed the actual API SQL runner: {json.dumps(native_result)[:1200]}'
         )
     finally:
         connection.close()
@@ -161,4 +189,4 @@ assert all(len(q["samples"]) == 3 and q["testCaseCount"] == 10 and q["visibleTes
            for q in SHARED["problems"][:41]), "Original DSA 3+7 tests must remain unchanged"
 assert all(len(q["samples"]) == 1 and q["testCaseCount"] == 1 and q["visibleTestCount"] == 1
            for q in SHARED["problems"][41:]), "Each SQL question must have exactly one testcase"
-print("SQL 50 validation passed: 50 exact questions, 7 sections, all 50 SQLite samples executed once; original 41 DSA problems still retain 3+7 tests.")
+print("SQL 50 validation passed: 50 exact questions, 7 sections, all 50 native SQL runner tests passed; original 41 DSA problems still retain 3+7 tests.")
