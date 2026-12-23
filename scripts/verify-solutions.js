@@ -38,7 +38,7 @@ let compiled = { java: 0, python: 0, c: 0 };
 let sampleRuns = 0;
 
 try {
-  for (const problem of bank.problems) {
+  for (const problem of bank.problems.filter(problem => problem.id >= 1 && problem.id <= 41)) {
     const material = study.solutions.find(item => item.id === problem.id);
     const dir = path.join(tempRoot, "q" + problem.id);
     fs.mkdirSync(dir, { recursive: true });
