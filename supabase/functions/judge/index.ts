@@ -245,7 +245,7 @@ Deno.serve(async (req: Request) => {
       const [
         { count: followersCount }, { count: followingCount }, { data: solvedRows }, { count: submissionsCount },
         { count: acceptedAttempts }, { data: activityRows }, { data: recentRows },
-        { count: javaCount }, { count: pythonCount }, { count: cCount }
+        { count: javaCount }, { count: pythonCount }, { count: cCount }, { data: sqlSolvedRows, error: sqlProgressError }
       ] = await Promise.all([
         admin.from("profile_connections").select("follower_id", { count: "exact", head: true }).eq("following_id", profile.id),
         admin.from("profile_connections").select("following_id", { count: "exact", head: true }).eq("follower_id", profile.id),
@@ -256,8 +256,11 @@ Deno.serve(async (req: Request) => {
         admin.from("submission_history").select("question_id,language,verdict,passed_tests,total_tests,created_at").eq("user_id", profile.id).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(12),
         admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "java"),
         admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "python"),
-        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "c")
+        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "c"),
+        admin.from("sql_problem_progress").select("question_id").eq("user_id", profile.id)
       ]);
+      if (sqlProgressError) return reply(req, { error: "Could not load SQL 50 profile progress." }, 500);
+      const publicSqlSolvedIds = [...new Set((sqlSolvedRows || []).map((row: any) => Number(row.question_id)))];
       const activityCounts = new Map<string, number>();
       for (const row of activityRows || []) {
         const date = new Date(row.created_at).toISOString().slice(0, 10);
@@ -296,7 +299,10 @@ Deno.serve(async (req: Request) => {
         totalQuestions: 41, submissionsCount: Number(submissionsCount) || 0,
         acceptedAttempts: Number(acceptedAttempts) || 0, activity,
         languageCounts: { java: Number(javaCount) || 0, python: Number(pythonCount) || 0, c: Number(cCount) || 0 },
-        recentSubmissions, isFollowing, isMe
+        recentSubmissions, isFollowing, isMe,
+        sqlSolvedQuestionIds: publicSqlSolvedIds,
+        sqlSolvedCount: publicSqlSolvedIds.length,
+        hasSql50Badge: publicSqlSolvedIds.length === 50
       } });
     }
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -315,6 +321,11 @@ Deno.serve(async (req: Request) => {
     if (account.error) return reply(req, { error: account.error }, 500);
     const { data, error } = await admin.from("submissions").select("question_id").eq("user_id", account.userId).eq("status", "accepted");
     if (error) return reply(req, { error: "Could not load saved progress." }, 500);
+    const { data: sqlSolvedRows, error: sqlProgressError } = await admin.from("sql_problem_progress")
+      .select("question_id")
+      .eq("user_id", account.userId);
+    if (sqlProgressError) return reply(req, { error: "Could not load SQL 50 progress." }, 500);
+    const sqlSolvedQuestionIds = [...new Set((sqlSolvedRows || []).map((row: any) => Number(row.question_id)))];
     const { data: profile, error: profileError } = await admin.from("profiles").select("display_name,avatar_url,hide_ranking,username,bio,location,website_url,github_url,linkedin_url").eq("id", account.userId).maybeSingle();
     if (profileError) return reply(req, { error: "Could not load your profile." }, 500);
     const url = new URL(req.url);
@@ -387,6 +398,9 @@ Deno.serve(async (req: Request) => {
     if (leaderboardError || !leaderboard) return reply(req, { error: leaderboardError || "Could not load your rank." }, 500);
     return reply(req, {
       solved: solvedIds,
+      sqlSolvedQuestionIds,
+      sqlSolvedCount: sqlSolvedQuestionIds.length,
+      hasSql50Badge: sqlSolvedQuestionIds.length === 50,
       displayName,
       avatarUrl: profile?.avatar_url || null,
       username: username || null,
