@@ -1008,6 +1008,17 @@ async function openQuestion(id,options={}){
   $("#editorStatus").textContent="Question data unavailable";
   return;
  }
+ const isSqlQuestion=isSqlQuestionId(id);
+ const languageSelect=$("#languageSelect");
+ languageSelect.innerHTML=isSqlQuestion?'<option value="sql">SQL (SQLite 3)</option>':'<option value="java">Java</option><option value="python">Python 3</option><option value="c">C (GCC)</option>';
+ languageSelect.value=isSqlQuestion?"sql":"java";
+ editorLanguage=languageSelect.value;
+ $("#editorModeHint").textContent=isSqlQuestion?"Write one SQL query":"Write your solution";
+ $("#formatCode").classList.toggle("hidden",isSqlQuestion);
+ document.querySelectorAll('[data-sample-case="2"],[data-sample-case="3"],[data-sample-case="custom"]').forEach(button=>button.classList.toggle("hidden",isSqlQuestion));
+ document.querySelector(".custom-testcase-toolbar label").textContent=isSqlQuestion?"Database setup for the sample":"Input (stdin)";
+ document.querySelector(".custom-testcase-actions").classList.toggle("hidden",isSqlQuestion);
+ $("#customInput").readOnly=isSqlQuestion;
  const sampleList=Array.isArray(spec.samples)?spec.samples:[];
  const sectionsHtml=(Array.isArray(spec.descriptionSections)?spec.descriptionSections:[]).map(section=>{
   const paragraphs=(Array.isArray(section.paragraphs)?section.paragraphs:[]).map(text=>'<p>'+escapeHtml(text)+'</p>').join("");
@@ -1015,13 +1026,14 @@ async function openQuestion(id,options={}){
   return '<section class="description-section"><h4>'+escapeHtml(section.heading||"Details")+'</h4>'+paragraphs+points+'</section>';
  }).join("");
  const constraintsHtml=Array.isArray(spec.constraints)?'<ul class="constraint-list">'+spec.constraints.map(item=>'<li>'+escapeHtml(item)+'</li>').join("")+'</ul>':"";
- const samplesHtml=sampleList.map((sample,i)=>'<article class="sample-card"><div class="sample-card-head"><b>Example '+(i+1)+'</b><span>Visible sample</span></div><div class="sample-io"><div><label>Input</label><pre>'+escapeHtml(sample.input)+'</pre></div><div><label>Output</label><pre>'+escapeHtml(sample.output)+'</pre></div></div><p class="sample-explanation"><b>Explanation</b>'+escapeHtml(sample.explanation||"This output follows the rules described above.")+'</p></article>').join("");
- $("#description").innerHTML='<section class="statement-block"><h3>Problem statement</h3><p>'+escapeHtml(spec.statement)+'</p>'+sectionsHtml+'<section class="description-section constraints-section"><h4>Constraints</h4>'+constraintsHtml+'</section><div class="statement-formats"><div class="format-card"><b>Input format</b><span>'+escapeHtml(spec.inputFormat)+'</span></div><div class="format-card"><b>Output format</b><span>'+escapeHtml(spec.outputFormat)+'</span></div></div></section><section class="samples-section"><div class="samples-heading"><h3>Examples</h3><span>All 3 visible test cases</span></div><div class="sample-list">'+samplesHtml+'</div></section><p class="problem-note">These standalone input/output conventions are authored for AP X CODE. Run checks the 3 visible examples; Run Custom tests your own input; Submit checks all 10 cases.</p>';
+ const sqlSchemaHtml=isSqlQuestion&&spec.schema?'<section class="description-section"><h4>Database schema · SQLite 3</h4><pre class="study-code"><code>'+escapeHtml(spec.schema)+'</code></pre></section>':"";
+ const samplesHtml=sampleList.map((sample,i)=>'<article class="sample-card"><div class="sample-card-head"><b>Example '+(i+1)+'</b><span>Sample testcase</span></div><div class="sample-io"><div><label>'+(isSqlQuestion?"Database setup":"Input")+'</label><pre>'+escapeHtml(sample.input)+'</pre></div><div><label>Output</label><pre>'+escapeHtml(sample.output)+'</pre></div></div><p class="sample-explanation"><b>Explanation</b>'+escapeHtml(sample.explanation||"This output follows the rules described above.")+'</p></article>').join("");
+ $("#description").innerHTML='<section class="statement-block"><h3>Problem statement</h3><p>'+escapeHtml(spec.statement)+'</p>'+sqlSchemaHtml+sectionsHtml+'<section class="description-section constraints-section"><h4>Constraints</h4>'+constraintsHtml+'</section><div class="statement-formats"><div class="format-card"><b>Input format</b><span>'+escapeHtml(spec.inputFormat)+'</span></div><div class="format-card"><b>Output format</b><span>'+escapeHtml(spec.outputFormat)+'</span></div></div></section><section class="samples-section"><div class="samples-heading"><h3>Example</h3><span>'+(isSqlQuestion?"1 testcase only":"All 3 visible test cases")+'</span></div><div class="sample-list">'+samplesHtml+'</div></section><p class="problem-note">'+(isSqlQuestion?"This SQL problem has exactly one testcase. Run and Submit both evaluate this single sample in an isolated SQLite database.":"These standalone input/output conventions are authored for AP X CODE. Run checks the 3 visible examples; Run Custom tests your own input; Submit checks all 10 cases.")+'</p>';
  renderTestRows();
  restoreCustomInputDraft();
  renderTestRows();
  $("#runStatus").textContent="IDLE";
- $("#editorStatus").textContent=current.topic==="Linked List"?"Ready · Write code between the marked lines":"Ready";
+ $("#editorStatus").textContent=current.topic==="Linked List"?"Ready · Write code between the marked lines":isSqlQuestion?"Ready · SQL query":"Ready";
  if(editor){
   restoreCurrentDraft();
   focusStarterCodeArea();
