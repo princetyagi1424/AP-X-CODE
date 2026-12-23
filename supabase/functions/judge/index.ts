@@ -316,7 +316,7 @@ Deno.serve(async (req: Request) => {
       totalSubmissions: Number(totalSubmissions) || 0,
       acceptedAttempts: Number(acceptedAttempts) || 0,
       activity,
-      activeDays: activityDays.size,
+      activeDays: activity.filter((day: any) => day.count > 0).length,
       recentSubmissions: (activityRows || []).slice(0, 8).map((row: any) => ({
         id: row.id, questionId: Number(row.question_id), language: row.language,
         verdict: row.verdict, passedTests: Number(row.passed_tests) || 0,
@@ -405,7 +405,7 @@ Deno.serve(async (req: Request) => {
     });
   }
   if (action === "privacy") {
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in to update privacy settings." }, 401);
     let claims: any;
     try {
