@@ -2015,3 +2015,8 @@ html[data-theme="dark"] .profile-heat-cell.level-1,html[data-theme="dark"] .prof
 .profile-language-list{display:grid;gap:9px}.profile-language-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:12px}.profile-language-row span{color:var(--muted);font-size:11px}.profile-field textarea{width:100%;resize:vertical;min-height:66px;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:11px 12px;color:var(--text);font:inherit;font-size:13px}.profile-field textarea:focus{outline:2px solid var(--primary-soft);border-color:var(--primary)}
 
 .profile-activity-tabs{display:flex;gap:7px;margin:4px 0 12px}.profile-activity-tabs button{border:1px solid var(--line);border-radius:7px;background:var(--surface-soft);color:var(--muted);padding:7px 11px;font-size:11px;font-weight:700}.profile-activity-tabs button.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+
+.sql-plan-progress-card{padding:0;overflow:hidden;border-color:var(--line-strong)}
+.sql-plan-progress-link{display:block;padding:16px;color:inherit;text-decoration:none}
+.sql-plan-progress-link:focus-visible{outline:2px solid var(--primary);outline-offset:-3px;border-radius:13px}
+.sql-plan-progress-card .topic-progress-icon{font-size:10px;background:var(--surface-soft)}
