@@ -2244,7 +2244,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Products (product_id INTEGER, low_fats TEXT, recyclable TEXT);"
     },
     {
       "id": 43,
@@ -2285,7 +2286,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Customer (id INTEGER, name TEXT, referee_id INTEGER);"
     },
     {
       "id": 44,
@@ -2326,7 +2328,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE World (name TEXT, continent TEXT, area INTEGER, population INTEGER, gdp INTEGER);"
     },
     {
       "id": 45,
@@ -2367,7 +2370,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Views (article_id INTEGER, author_id INTEGER, viewer_id INTEGER, view_date TEXT);"
     },
     {
       "id": 46,
@@ -2408,7 +2412,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Tweets (tweet_id INTEGER, content TEXT);"
     },
     {
       "id": 47,
@@ -2449,7 +2454,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Employees (id INTEGER, name TEXT);\nCREATE TABLE EmployeeUNI (id INTEGER, unique_id INTEGER);"
     },
     {
       "id": 48,
@@ -2490,7 +2496,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Sales (sale_id INTEGER, product_id INTEGER, year INTEGER, quantity INTEGER, price INTEGER);\nCREATE TABLE Product (product_id INTEGER, product_name TEXT);"
     },
     {
       "id": 49,
@@ -2531,7 +2538,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Visits (visit_id INTEGER, customer_id INTEGER);\nCREATE TABLE Transactions (transaction_id INTEGER, visit_id INTEGER, amount INTEGER);"
     },
     {
       "id": 50,
@@ -2572,7 +2580,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Weather (id INTEGER, recordDate TEXT, temperature INTEGER);"
     },
     {
       "id": 51,
@@ -2613,7 +2622,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Activity (machine_id INTEGER, process_id INTEGER, activity_type TEXT, timestamp REAL);"
     },
     {
       "id": 52,
@@ -2654,7 +2664,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Employee (empId INTEGER, name TEXT, supervisor INTEGER, salary INTEGER);\nCREATE TABLE Bonus (empId INTEGER, bonus INTEGER);"
     },
     {
       "id": 53,
@@ -2695,7 +2706,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Students (student_id INTEGER, student_name TEXT);\nCREATE TABLE Subjects (subject_name TEXT);\nCREATE TABLE Examinations (student_id INTEGER, subject_name TEXT);"
     },
     {
       "id": 54,
@@ -2736,7 +2748,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Employee (id INTEGER, name TEXT, department TEXT, managerId INTEGER);"
     },
     {
       "id": 55,
@@ -2777,7 +2790,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Signups (user_id INTEGER, time_stamp TEXT);\nCREATE TABLE Confirmations (user_id INTEGER, time_stamp TEXT, action TEXT);"
     },
     {
       "id": 56,
@@ -2818,7 +2832,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Cinema (id INTEGER, movie TEXT, description TEXT, rating REAL);"
     },
     {
       "id": 57,
@@ -2859,7 +2874,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Prices (product_id INTEGER, start_date TEXT, end_date TEXT, price INTEGER);\nCREATE TABLE UnitsSold (product_id INTEGER, purchase_date TEXT, units INTEGER);"
     },
     {
       "id": 58,
@@ -2900,7 +2916,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Project (project_id INTEGER, employee_id INTEGER);\nCREATE TABLE Employee (employee_id INTEGER, name TEXT, experience_years INTEGER);"
     },
     {
       "id": 59,
@@ -2941,7 +2958,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Users (user_id INTEGER, user_name TEXT);\nCREATE TABLE Register (contest_id INTEGER, user_id INTEGER);"
     },
     {
       "id": 60,
@@ -2982,7 +3000,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Queries (query_name TEXT, result TEXT, position INTEGER, rating INTEGER);"
     },
     {
       "id": 61,
@@ -3023,7 +3042,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Transactions (id INTEGER, country TEXT, state TEXT, amount INTEGER, trans_date TEXT);"
     },
     {
       "id": 62,
@@ -3064,7 +3084,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Delivery (delivery_id INTEGER, customer_id INTEGER, order_date TEXT, customer_pref_delivery_date TEXT);"
     },
     {
       "id": 63,
@@ -3105,7 +3126,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Activity (player_id INTEGER, device_id INTEGER, event_date TEXT, games_played INTEGER);"
     },
     {
       "id": 64,
@@ -3146,7 +3168,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Teacher (teacher_id INTEGER, subject_id INTEGER, dept_id INTEGER);"
     },
     {
       "id": 65,
@@ -3187,7 +3210,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Activity (user_id INTEGER, session_id INTEGER, activity_date TEXT, activity_type TEXT);"
     },
     {
       "id": 66,
@@ -3228,7 +3252,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Sales (sale_id INTEGER, product_id INTEGER, year INTEGER, quantity INTEGER, price INTEGER);\nCREATE TABLE Product (product_id INTEGER, product_name TEXT);"
     },
     {
       "id": 67,
@@ -3269,7 +3294,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Courses (student TEXT, class TEXT);"
     },
     {
       "id": 68,
@@ -3310,7 +3336,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Followers (user_id INTEGER, follower_id INTEGER);"
     },
     {
       "id": 69,
@@ -3351,7 +3378,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE MyNumbers (num INTEGER);"
     },
     {
       "id": 70,
@@ -3392,7 +3420,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Customer (customer_id INTEGER, product_key INTEGER);\nCREATE TABLE Product (product_key INTEGER);"
     },
     {
       "id": 71,
@@ -3433,7 +3462,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Employees (employee_id INTEGER, name TEXT, reports_to INTEGER, age INTEGER);"
     },
     {
       "id": 72,
@@ -3474,7 +3504,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Employee (employee_id INTEGER, department_id INTEGER, primary_flag TEXT);"
     },
     {
       "id": 73,
@@ -3515,7 +3546,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Triangle (x INTEGER, y INTEGER, z INTEGER);"
     },
     {
       "id": 74,
@@ -3556,7 +3588,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Logs (id INTEGER, num TEXT);"
     },
     {
       "id": 75,
@@ -3597,7 +3630,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Products (product_id INTEGER, new_price INTEGER, change_date TEXT);"
     },
     {
       "id": 76,
@@ -3638,7 +3672,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Queue (person_id INTEGER, person_name TEXT, weight INTEGER, turn INTEGER);"
     },
     {
       "id": 77,
@@ -3679,7 +3714,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Accounts (account_id INTEGER, income INTEGER);"
     },
     {
       "id": 78,
@@ -3720,7 +3756,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Employees (employee_id INTEGER, name TEXT, manager_id INTEGER, salary INTEGER);"
     },
     {
       "id": 79,
@@ -3761,7 +3798,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Seat (id INTEGER, student TEXT);"
     },
     {
       "id": 80,
@@ -3802,7 +3840,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Movies (movie_id INTEGER, title TEXT);\nCREATE TABLE Users (user_id INTEGER, name TEXT);\nCREATE TABLE MovieRating (movie_id INTEGER, user_id INTEGER, rating INTEGER, created_at TEXT);"
     },
     {
       "id": 81,
@@ -3843,7 +3882,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Customer (customer_id INTEGER, name TEXT, visited_on TEXT, amount INTEGER);"
     },
     {
       "id": 82,
@@ -3884,7 +3924,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE RequestAccepted (requester_id INTEGER, accepter_id INTEGER, accept_date TEXT);"
     },
     {
       "id": 83,
@@ -3925,7 +3966,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Insurance (pid INTEGER, tiv_2015 REAL, tiv_2016 REAL, lat REAL, lon REAL);"
     },
     {
       "id": 84,
@@ -3966,7 +4008,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Employee (id INTEGER, name TEXT, salary INTEGER, departmentId INTEGER);\nCREATE TABLE Department (id INTEGER, name TEXT);"
     },
     {
       "id": 85,
@@ -4007,7 +4050,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Users (user_id INTEGER, name TEXT);"
     },
     {
       "id": 86,
@@ -4048,7 +4092,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Patients (patient_id INTEGER, patient_name TEXT, conditions TEXT);"
     },
     {
       "id": 87,
@@ -4089,7 +4134,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Person (id INTEGER, email TEXT);"
     },
     {
       "id": 88,
@@ -4130,7 +4176,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Employee (id INTEGER, salary INTEGER);"
     },
     {
       "id": 89,
@@ -4171,7 +4218,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Activities (sell_date TEXT, product TEXT);"
     },
     {
       "id": 90,
@@ -4212,7 +4260,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Products (product_id INTEGER, product_name TEXT, product_category TEXT);\nCREATE TABLE Orders (product_id INTEGER, order_date TEXT, unit INTEGER);"
     },
     {
       "id": 91,
@@ -4253,7 +4302,8 @@
       "constraints": [
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
-      ]
+      ],
+      "schema": "CREATE TABLE Users (user_id INTEGER, name TEXT, mail TEXT);"
     }
   ]
 }
