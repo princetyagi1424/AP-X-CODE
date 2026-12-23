@@ -10,8 +10,24 @@ BANK = json.loads((ROOT / "data/sql-problems.json").read_text(encoding="utf-8"))
 SHARED = json.loads((ROOT / "data/problems.json").read_text(encoding="utf-8"))
 STUDY = json.loads((ROOT / "data/solutions.json").read_text(encoding="utf-8"))
 EXECUTOR_SOURCE = (ROOT / "api/execute.js").read_text(encoding="utf-8")
-RUNNER_MATCH = re.search(r'const SQL_RUNNER_SCRIPT = ("(?:\.|[^"\])*");', EXECUTOR_SOURCE)
-assert RUNNER_MATCH, "Native SQL runner source is missing from api/execute.js"
+RUNNER_PREFIX = "const SQL_RUNNER_SCRIPT = "
+RUNNER_START = EXECUTOR_SOURCE.find(RUNNER_PREFIX)
+assert RUNNER_START >= 0, "Native SQL runner source is missing from api/execute.js"
+RUNNER_QUOTE_START = RUNNER_START + len(RUNNER_PREFIX)
+RUNNER_END = RUNNER_QUOTE_START
+RUNNER_ESCAPED = False
+while RUNNER_END < len(EXECUTOR_SOURCE):
+    current_char = EXECUTOR_SOURCE[RUNNER_END]
+    if RUNNER_ESCAPED:
+        RUNNER_ESCAPED = False
+    elif current_char == "\\\\":
+        RUNNER_ESCAPED = True
+    elif current_char == '"' and EXECUTOR_SOURCE[RUNNER_END + 1:RUNNER_END + 2] == ";":
+        break
+    RUNNER_END += 1
+assert RUNNER_END < len(EXECUTOR_SOURCE), "Native SQL runner source string is unterminated"
+RUNNER_LITERAL = EXECUTOR_SOURCE[RUNNER_QUOTE_START - 1:RUNNER_END + 1]
+NATIVE_SQL_RUNNER = json.loads(RUNNER_LITERAL)
 NATIVE_SQL_RUNNER = json.loads(RUNNER_MATCH.group(1))
 
 EXPECTED = [
