@@ -10,7 +10,7 @@ BANK = json.loads((ROOT / "data/sql-problems.json").read_text(encoding="utf-8"))
 SHARED = json.loads((ROOT / "data/problems.json").read_text(encoding="utf-8"))
 STUDY = json.loads((ROOT / "data/solutions.json").read_text(encoding="utf-8"))
 EXECUTOR_SOURCE = (ROOT / "api/execute.js").read_text(encoding="utf-8")
-RUNNER_MATCH = re.search(r'const SQL_RUNNER_SCRIPT = ("(?:\\\\.|[^"\\\\])*");', EXECUTOR_SOURCE)
+RUNNER_MATCH = re.search(r'const SQL_RUNNER_SCRIPT = ("(?:\.|[^"\])*");', EXECUTOR_SOURCE)
 assert RUNNER_MATCH, "Native SQL runner source is missing from api/execute.js"
 NATIVE_SQL_RUNNER = json.loads(RUNNER_MATCH.group(1))
 
@@ -158,7 +158,7 @@ def run_problem(problem):
         native_payload = {
             "query": problem["solution"],
             "referenceSolution": problem["solution"],
-            "cases": [{"input": problem["schema"] + "\\n" + sample["input"]}],
+            "cases": [{"input": problem["schema"] + "\n" + sample["input"]}],
             "judgeMode": problem.get("judgeMode", "select"),
             "postQuery": problem.get("postQuery", "SELECT 1;"),
         }
