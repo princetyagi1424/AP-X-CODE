@@ -46,7 +46,7 @@ assert(sqlJudge.includes("results.length === 10 && passed === 10"), "SQL Accepte
 assert(sqlJudge.includes("sql_problem_progress") && sqlJudge.includes("sql_submission_history"), "SQL verified progress must be server-side");
 assert(sqlJudge.includes("hasSql50Badge: solvedIds.length === 50"), "SQL 50 badge must unlock only at 50 verified solves");
 assert(sqlExecutor.includes("const SQL_RUNNER_SCRIPT") && sqlExecutor.includes("SQLITE_DENY") && sqlExecutor.includes("SQLITE_ATTACH") && sqlExecutor.includes("SQLITE_PRAGMA"), "SQL runner must use read-only SQLite authorizer controls");
-assert(sqlExecutor.includes('if (language === "sql") return handleSqlExecution') && sqlExecutor.includes("referenceSolution"), "SQL native executor route is missing");
+assert(sqlExecutor.includes('if (language === "sql") return await handleSqlExecution') && sqlExecutor.includes("referenceSolution"), "SQL native executor route is missing");
 assert(sqlPage.includes("/functions/v1/sql-judge") && sqlPage.includes("Run · 3 cases") && sqlPage.includes("Submit · 10 cases"), "SQL Study Plan must use server-side 3+7 judge actions");
 assert(sqlPage.includes("Description") && sqlPage.includes("Hint") && sqlPage.includes("Solution"), "SQL Study Plan tabs are missing");
 assert(!sqlPage.includes("sql.js") && !sqlPage.includes("apxSqlSolved"), "SQL solved progress must not be trusted to browser-only localStorage");
