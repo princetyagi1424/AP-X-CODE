@@ -607,6 +607,7 @@ function restoreCustomInputDraft(){
  try{saved=localStorage.getItem(customInputStorageKey(current.id))}
  catch(error){console.warn("Custom input storage unavailable:",error)}
  const spec=problemBank.find(problem=>problem.id===current.id);
+ if(isSqlQuestionId(current.id)){input.value=String(spec?.samples?.[0]?.input??"");activateSampleTab("1");if(sampleSelect)sampleSelect.value="";return;}
  if(saved===null){
   input.value=String(spec?.samples?.[0]?.input??"");
   activateSampleTab("1");
@@ -1181,7 +1182,7 @@ function renderProfileDashboard(){
   root.innerHTML='<div class="profile-empty-card"><h2>Profile statistics unavailable</h2><p>Your account is signed in, but the dashboard could not sync. Retry to load your private progress.</p><button type="button" class="google-btn" id="retryProfileDashboard">Retry</button></div>';
   $("#retryProfileDashboard")?.addEventListener("click",()=>updateUser(session,++authRevision));return;
  }
- const d=profileDashboardSnapshot,solvedCount=solved.size,totalQuestions=questions.length||91,total=Number(d.totalSubmissions)||0,accepted=Number(d.acceptedAttempts)||0,rate=total?Math.round(accepted/total*100):0,current=Number(d.currentStreakDays)||0,best=Number(d.bestStreakDays)||0,rank=Number(d.leaderboard?.rank)||0,name=profileDisplayName||session.displayName||session.email||"Coder",avatar=profileAvatarUrl||session.photoURL||"",days=Array.isArray(d.activity)?d.activity:[],active=Number(d.activeDays)||days.filter(x=>Number(x.count)>0).length,activityTotal=days.reduce((n,x)=>n+(Number(x.count)||0),0);
+ const d=profileDashboardSnapshot,solvedCount=solved.size,totalQuestions=Number(d.totalQuestions)||41,total=Number(d.totalSubmissions)||0,accepted=Number(d.acceptedAttempts)||0,rate=total?Math.round(accepted/total*100):0,current=Number(d.currentStreakDays)||0,best=Number(d.bestStreakDays)||0,rank=Number(d.leaderboard?.rank)||0,name=profileDisplayName||session.displayName||session.email||"Coder",avatar=profileAvatarUrl||session.photoURL||"",days=Array.isArray(d.activity)?d.activity:[],active=Number(d.activeDays)||days.filter(x=>Number(x.count)>0).length,activityTotal=days.reduce((n,x)=>n+(Number(x.count)||0),0);
  const sqlSolvedCount=Math.max(0,Math.min(50,Number(d.sqlSolvedCount)||0)),sqlBadgeUnlocked=d.hasSql50Badge===true;
  const sqlBadgeCard='<a class="profile-medal '+(sqlBadgeUnlocked?"unlocked":"locked")+' royal" href="#problems" title="SQL 50 — '+(sqlBadgeUnlocked?"Unlocked":"Locked")+'"><div class="profile-medal-ribbons"><i></i><i></i></div><div class="profile-medal-face"><span>🗄️</span>'+(sqlBadgeUnlocked?'<b>✓</b>':'<em>🔒</em>')+'</div><strong>SQL 50</strong><small>'+sqlSolvedCount+' / 50 accepted · Open plan</small></a>';
  const activityByDate=new Map(days.map(day=>[String(day.date),Number(day.count)||0]));
