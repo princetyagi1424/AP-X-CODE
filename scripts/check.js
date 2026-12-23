@@ -59,11 +59,11 @@ for(let i=0;i<50;i++){
  assert(p.examples?.length===1&&shared.samples?.length===1, "SQL testcase count must be 1 at id "+p.id);
  assert(p.statement&&p.hint&&p.explanation&&p.solution&&p.dialect==="SQLite 3", "SQL metadata incomplete at id "+p.id);
  assert(study.solutions.sql===p.solution&&study.hint, "SQL solution/hint mismatch at id "+p.id);
- if(p.judgeMode==="mutation")assert(p.id===87&&/^DELETE\\s+FROM/i.test(p.solution)&&/^SELECT/i.test(p.postQuery),"Only Q46 may use safe mutation verification.");
- else assert(/^\\s*(SELECT|WITH)\\b/i.test(p.solution),"Read-only SQL reference query missing at id "+p.id);
+ if(p.judgeMode==="mutation")assert(p.id===87&&/^DELETE\s+FROM/i.test(p.solution)&&/^SELECT/i.test(p.postQuery),"Only Q46 may use safe mutation verification.");
+ else assert(/^\s*(SELECT|WITH)\b/i.test(p.solution),"Read-only SQL reference query missing at id "+p.id);
 }
 
-const edgeBankMatch=sqlEdge.match(/const BANK: any = ([\\s\\S]*?);\\nconst BANK_BY_ID/);
+const edgeBankMatch=sqlEdge.match(/const BANK: any = ([\s\S]*?);\nconst BANK_BY_ID/);
 assert(edgeBankMatch,"Embedded SQL judge bank is missing.");
 const edgeBank=JSON.parse(edgeBankMatch[1]);
 assert(edgeBank.problems.length===50&&edgeBank.problems.map(p=>p.title).join("|")===titles.join("|"),"Embedded SQL judge bank is not the exact 50.");
@@ -73,7 +73,7 @@ assert(sqlEdge.includes("total: 1,")&&sqlEdge.includes("total_tests: 1,"),"SQL j
 assert(sqlEdge.includes("sql50_problem_progress_v3"),"SQL badge progress must use the clean official-bank version table.");
 assert(sqlEdge.includes("problem.judgeMode || \"select\""),"SQL mutation problem metadata must reach the native judge.");
 
-const runnerMatch=executor.match(/const SQL_RUNNER_SCRIPT = ("(?:\\\\.|[^"\\\\])*");/);
+const runnerMatch=executor.match(/const SQL_RUNNER_SCRIPT = ("(?:\\.|[^"\\])*");/);
 assert(runnerMatch,"SQL native runner script is missing.");
 const runner=JSON.parse(runnerMatch[1]);
 assert(runner.includes("len(cases) != 1"),"Native SQL runner must accept exactly one testcase.");
@@ -82,7 +82,7 @@ assert(runner.includes("This problem accepts only a DELETE FROM statement."),"SQ
 assert(executor.includes("judgeMode: body.judgeMode")&&executor.includes("postQuery: body.postQuery"),"SQL mutation judge metadata is not passed into the isolated runner.");
 assert(executor.includes('if (language === "sql") return await handleSqlExecution'),"Native SQL execution route is missing.");
 
-const dsaMatch=dsaEdge.match(/const visibleTestBank = JSON\\.parse\\(("(?:\\\\.|[^"\\\\])*")\\) as Record<string, Pair\\[]>;/);
+const dsaMatch=dsaEdge.match(/const visibleTestBank = JSON\.parse\(("(?:\\.|[^"\\])*")\) as Record<string, Pair\[]>;/);
 assert(dsaMatch,"Original DSA public test bank is missing.");
 const dsaCases=JSON.parse(JSON.parse(dsaMatch[1]));
 assert(Object.keys(dsaCases).length===41&&Object.values(dsaCases).every(cases=>cases.length===3),"Original DSA sample testcases were altered.");
