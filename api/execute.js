@@ -200,6 +200,30 @@ async function runCasesWithConcurrency(cases, concurrency, runCase) {
   return results;
 }
 
+const SQL_RUNNER_SCRIPT = "import json, sys, sqlite3, time, re\n\npayload = json.load(sys.stdin)\nquery = str(payload.get(\"query\") or \"\").strip()\nreference = str(payload.get(\"referenceSolution\") or \"\").strip()\ncases = payload.get(\"cases\") or []\nDENY = sqlite3.SQLITE_DENY\nOK = sqlite3.SQLITE_OK\n\nblocked = {\n    getattr(sqlite3, name) for name in (\n        \"SQLITE_INSERT\", \"SQLITE_UPDATE\", \"SQLITE_DELETE\",\n        \"SQLITE_CREATE_INDEX\", \"SQLITE_CREATE_TABLE\", \"SQLITE_CREATE_TEMP_INDEX\",\n        \"SQLITE_CREATE_TEMP_TABLE\", \"SQLITE_CREATE_TEMP_TRIGGER\", \"SQLITE_CREATE_TEMP_VIEW\",\n        \"SQLITE_CREATE_TRIGGER\", \"SQLITE_CREATE_VIEW\", \"SQLITE_DROP_INDEX\",\n        \"SQLITE_DROP_TABLE\", \"SQLITE_DROP_TEMP_INDEX\", \"SQLITE_DROP_TEMP_TABLE\",\n        \"SQLITE_DROP_TEMP_TRIGGER\", \"SQLITE_DROP_TEMP_VIEW\", \"SQLITE_DROP_TRIGGER\",\n        \"SQLITE_DROP_VIEW\", \"SQLITE_ALTER_TABLE\", \"SQLITE_ATTACH\", \"SQLITE_DETACH\",\n        \"SQLITE_PRAGMA\", \"SQLITE_TRANSACTION\", \"SQLITE_SAVEPOINT\", \"SQLITE_REINDEX\",\n        \"SQLITE_ANALYZE\"\n    ) if hasattr(sqlite3, name)\n}\n\ndef authorizer(action, arg1, arg2, database, trigger):\n    if action in blocked:\n        return DENY\n    if action == getattr(sqlite3, \"SQLITE_FUNCTION\", -1):\n        fn = str(arg2 or arg1 or \"\").lower()\n        if fn in (\"load_extension\", \"writefile\", \"readfile\"):\n            return DENY\n    return OK\n\ndef cell_text(value):\n    if value is None:\n        return \"NULL\"\n    if isinstance(value, float):\n        if value != value or value in (float(\"inf\"), float(\"-inf\")):\n            return str(value)\n        return format(value, \".12g\")\n    if isinstance(value, bytes):\n        return value.hex()\n    return str(value)\n\ndef run_query(setup, sql):\n    sql = str(sql or \"\").strip()\n    if not re.match(r\"^(SELECT|WITH)\\b\", sql, re.I):\n        raise ValueError(\"Only read-only SELECT queries and CTEs are allowed.\")\n    connection = sqlite3.connect(\":memory:\")\n    try:\n        connection.executescript(str(setup or \"\"))\n        connection.set_authorizer(authorizer)\n        started = time.perf_counter()\n        steps = [0]\n        def progress():\n            steps[0] += 1000\n            return 1 if (time.perf_counter() - started) > 0.25 or steps[0] > 300000 else 0\n        connection.set_progress_handler(progress, 1000)\n        cursor = connection.execute(sql)\n        if cursor.description is None:\n            raise ValueError(\"Your query must return a result set.\")\n        column_count = len(cursor.description)\n        if column_count > 50:\n            raise RuntimeError(\"OUTPUT_LIMIT\")\n        rows = cursor.fetchmany(5001)\n        elapsed = (time.perf_counter() - started) * 1000\n        if len(rows) > 5000:\n            raise RuntimeError(\"OUTPUT_LIMIT\")\n        normalized = [[cell_text(value) for value in row] for row in rows]\n        return normalized, elapsed, sql\n    finally:\n        connection.close()\n\ndef show(rows):\n    if not rows:\n        return \"Empty\"\n    return \"\\n\".join(\"|\".join(row) for row in rows)\n\ndef main():\n    if not query or len(query) > 20000 or not reference or len(reference) > 20000:\n        raise ValueError(\"SQL source or reference solution is invalid.\")\n    if len(cases) not in (3, 10):\n        raise ValueError(\"SQL judge requires exactly 3 or 10 test cases.\")\n    results = []\n    for index, test in enumerate(cases):\n        setup = str(test.get(\"input\") or \"\")\n        try:\n            expected_rows, _, _ = run_query(setup, reference)\n            actual_rows, elapsed, _ = run_query(setup, query)\n            if not re.search(r\"\\bORDER\\s+BY\\b\", query, re.I) and not re.search(r\"\\bORDER\\s+BY\\b\", reference, re.I):\n                expected_rows = sorted(expected_rows)\n                actual_rows = sorted(actual_rows)\n            passed = actual_rows == expected_rows\n            results.append({\n                \"case\": index + 1,\n                \"passed\": passed,\n                \"status\": \"Accepted\" if passed else \"Wrong Answer\",\n                \"actual\": show(actual_rows),\n                \"expected\": show(expected_rows),\n                \"runtimeMs\": round(elapsed, 3),\n                \"memoryMb\": None,\n                \"stderr\": \"\",\n                \"compileOutput\": \"\",\n                \"unavailable\": False,\n                \"error\": None\n            })\n        except Exception as error:\n            message = str(error)\n            status = \"Output Limit Exceeded\" if message == \"OUTPUT_LIMIT\" else (\n                \"Time Limit Exceeded\" if \"interrupted\" in message.lower() else \"SQL Error\"\n            )\n            if \"interrupted\" in message.lower():\n                message = \"Query exceeded the SQL execution budget.\"\n            if status == \"SQL Error\":\n                message = message[:1200]\n            results.append({\n                \"case\": index + 1,\n                \"passed\": False,\n                \"status\": status,\n                \"actual\": \"\",\n                \"expected\": \"\",\n                \"runtimeMs\": None,\n                \"memoryMb\": None,\n                \"stderr\": message,\n                \"compileOutput\": \"\",\n                \"unavailable\": False,\n                \"error\": None\n            })\n    print(json.dumps({\"results\": results}, separators=(\",\", \":\")))\n\ntry:\n    main()\nexcept Exception as error:\n    print(json.dumps({\"error\": str(error)[:1000], \"results\": []}, separators=(\",\", \":\")))\n    sys.exit(2)\n";
+
+async function handleSqlExecution(runner, body) {
+  await runner.writeFiles([{ path: "sql_judge.py", content: Buffer.from(SQL_RUNNER_SCRIPT, "utf8") }]);
+  const input = JSON.stringify({ query: body.code, referenceSolution: body.referenceSolution, cases: body.cases });
+  const command = await runCommand(runner, "python3", ["-I", "sql_judge.py"], input, 12000);
+  if (command.exitCode !== 0 || command.stdoutTruncated) {
+    throw new Error(command.stderr || "SQL runner could not complete the test batch.");
+  }
+  let payload;
+  try { payload = JSON.parse(command.stdout.trim()); }
+  catch { throw new Error("SQL runner returned an invalid result payload."); }
+  if (payload.error || !Array.isArray(payload.results) || payload.results.length !== body.cases.length) {
+    throw new Error(payload.error || "SQL runner returned an incomplete result batch.");
+  }
+  return payload.results.map((result, index) => ({
+    ...formatResult(result.status, result.actual, result.runtimeMs, "", result.stderr, false),
+    passed: result.passed === true,
+    expected: result.expected,
+    memoryMb: null,
+    case: index + 1
+  }));
+}
+
 async function handleExecution(body) {
   const { Sandbox } = await import("@vercel/sandbox");
   const snapshotId = String(process.env.APX_RUNNER_SNAPSHOT_ID || "");
@@ -221,6 +245,7 @@ async function handleExecution(body) {
     const runner = await sandbox.createUser("apxrunner");
     const language = body.language;
     const source = body.code;
+    if (language === "sql") return await handleSqlExecution(runner, body);
 
     const files = language === "java"
       ? [{ path: "Main.java", content: Buffer.from(source, "utf8") }]
@@ -334,12 +359,16 @@ module.exports = async function handler(req, res) {
   const code = body.code;
   const cases = body.cases;
   const expectedCount = action === "run" ? 3 : action === "custom" ? 1 : action === "submit" ? 10 : 0;
-  if (!expectedCount || !["java", "python", "c"].includes(language) ||
+  const isSql = language === "sql";
+  if (!expectedCount || (!isSql && !["java", "python", "c"].includes(language)) ||
       typeof code !== "string" || !code.trim() || code.length > MAX_SOURCE_LENGTH ||
       !Array.isArray(cases) || cases.length !== expectedCount ||
       cases.some(test => !test || typeof test.input !== "string" ||
-        typeof test.expected !== "string" ||
-        test.input.length > MAX_INPUT_LENGTH || test.expected.length > MAX_EXPECTED_LENGTH)) {
+        (!isSql && typeof test.expected !== "string") ||
+        (isSql && test.expected !== undefined && typeof test.expected !== "string") ||
+        test.input.length > MAX_INPUT_LENGTH || (typeof test.expected === "string" && test.expected.length > MAX_EXPECTED_LENGTH)) ||
+      (isSql && (action === "custom" || typeof body.referenceSolution !== "string" ||
+        !body.referenceSolution.trim() || body.referenceSolution.length > MAX_SOURCE_LENGTH))) {
     return send(res, 400, { error: "Invalid language, source code or testcase batch." });
   }
 
