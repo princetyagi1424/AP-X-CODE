@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "source": "DSA_End_Term_Questions_Topic_Wise (1).pdf",
   "note": "The source PDF supplies titles only. The following standalone stdin/stdout specifications and examples are platform-authored conventions, not source-provided university statements. Five PYQ titles were transcribed from the user's exam screenshot; full statements and input/output conventions are platform-authored where not visible in the screenshot.",
   "problems": [
@@ -2203,6 +2203,2056 @@
       "constraints": [
         "1 ≤ k ≤ n ≤ 100000",
         "-10000 ≤ nums[i] ≤ 10000"
+      ]
+    },
+    {
+      "id": 42,
+      "title": "Recyclable and Low Fat Products",
+      "topic": "Select",
+      "statement": "Select the product identifiers for items that satisfy both the low-fat and recyclable flags.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Products (product_id, low_fats, recyclable) VALUES\n(0, 'Y', 'N'),\n(1, 'Y', 'Y'),\n(2, 'N', 'Y'),\n(3, 'Y', 'Y'),\n(4, 'N', 'N');",
+      "exampleOutput": "1\n3",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Products (product_id, low_fats, recyclable) VALUES\n(0, 'Y', 'N'),\n(1, 'Y', 'Y'),\n(2, 'N', 'Y'),\n(3, 'Y', 'Y'),\n(4, 'N', 'N');",
+          "output": "1\n3",
+          "explanation": "Only rows with both flags set to Y are included."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Recyclable and Low Fat Products",
+      "referenceUrl": "https://leetcode.com/problems/recyclable-and-low-fat-products/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Products(product_id, low_fats, recyclable)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Only rows with both flags set to Y are included."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 43,
+      "title": "Find Customer Referee",
+      "topic": "Select",
+      "statement": "Return customers whose referee is not customer 2, including customers with no referee recorded.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Customer (id, name, referee_id) VALUES\n(1, 'Will', NULL),\n(2, 'Jane', NULL),\n(3, 'Alex', 2),\n(4, 'Bill', NULL),\n(5, 'Zack', 1),\n(6, 'Mark', 2);",
+      "exampleOutput": "Will\nJane\nBill\nZack",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Customer (id, name, referee_id) VALUES\n(1, 'Will', NULL),\n(2, 'Jane', NULL),\n(3, 'Alex', 2),\n(4, 'Bill', NULL),\n(5, 'Zack', 1),\n(6, 'Mark', 2);",
+          "output": "Will\nJane\nBill\nZack",
+          "explanation": "Rows with referee 2 and rows with another non-NULL referee are excluded; NULL referee values remain."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Find Customer Referee",
+      "referenceUrl": "https://leetcode.com/problems/find-customer-referee/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Customer(id, name, referee_id)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Rows with referee 2 and rows with another non-NULL referee are excluded; NULL referee values remain."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 44,
+      "title": "Big Countries",
+      "topic": "Select",
+      "statement": "List countries that qualify as large by either land area or population.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO World (name, continent, area, population, gdp) VALUES\n('Afghanistan', 'Asia', 652230, 25500100, 20343000000),\n('Albania', 'Europe', 28748, 2831741, 12960000000),\n('Algeria', 'Africa', 2381741, 37100000, 188681000000),\n('Andorra', 'Europe', 468, 78115, 3712000000),\n('Angola', 'Africa', 1246700, 20609294, 100990000000);",
+      "exampleOutput": "Afghanistan|25500100|652230\nAlgeria|37100000|2381741",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO World (name, continent, area, population, gdp) VALUES\n('Afghanistan', 'Asia', 652230, 25500100, 20343000000),\n('Albania', 'Europe', 28748, 2831741, 12960000000),\n('Algeria', 'Africa', 2381741, 37100000, 188681000000),\n('Andorra', 'Europe', 468, 78115, 3712000000),\n('Angola', 'Africa', 1246700, 20609294, 100990000000);",
+          "output": "Afghanistan|25500100|652230\nAlgeria|37100000|2381741",
+          "explanation": "A row is included if either its area or its population reaches the stated threshold."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Big Countries",
+      "referenceUrl": "https://leetcode.com/problems/big-countries/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "World(name, continent, area, population, gdp)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "A row is included if either its area or its population reaches the stated threshold."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 45,
+      "title": "Article Views I",
+      "topic": "Select",
+      "statement": "Find authors who have viewed at least one of their own articles; return each author once.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Views (article_id, author_id, viewer_id, view_date) VALUES\n(1, 3, 5, '2019-08-01'),\n(1, 3, 6, '2019-08-02'),\n(2, 7, 7, '2019-08-01'),\n(2, 7, 6, '2019-08-02'),\n(4, 7, 1, '2019-07-22'),\n(3, 4, 4, '2019-07-21'),\n(3, 4, 4, '2019-07-21');",
+      "exampleOutput": "4\n7",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Views (article_id, author_id, viewer_id, view_date) VALUES\n(1, 3, 5, '2019-08-01'),\n(1, 3, 6, '2019-08-02'),\n(2, 7, 7, '2019-08-01'),\n(2, 7, 6, '2019-08-02'),\n(4, 7, 1, '2019-07-22'),\n(3, 4, 4, '2019-07-21'),\n(3, 4, 4, '2019-07-21');",
+          "output": "4\n7",
+          "explanation": "DISTINCT prevents an author who viewed several of their articles from appearing more than once."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Article Views I",
+      "referenceUrl": "https://leetcode.com/problems/article-views-i/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Views(article_id, author_id, viewer_id, view_date)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "DISTINCT prevents an author who viewed several of their articles from appearing more than once."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 46,
+      "title": "Invalid Tweets",
+      "topic": "Select",
+      "statement": "Find tweet identifiers where the content length exceeds the allowed limit of 15 characters.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Tweets (tweet_id, content) VALUES\n(1, 'Vote for Biden'),\n(2, 'Let us make America great again!');",
+      "exampleOutput": "2",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Tweets (tweet_id, content) VALUES\n(1, 'Vote for Biden'),\n(2, 'Let us make America great again!');",
+          "output": "2",
+          "explanation": "Only tweet content longer than 15 characters is returned."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Invalid Tweets",
+      "referenceUrl": "https://leetcode.com/problems/invalid-tweets/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Tweets(tweet_id, content)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Only tweet content longer than 15 characters is returned."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 47,
+      "title": "Replace Employee ID With The Unique Identifier",
+      "topic": "Basic Joins",
+      "statement": "Return each employee's unique identifier when one exists, together with the employee name. Keep employees without a matching identifier.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Employees (id, name) VALUES\n(1, 'Alice'),\n(7, 'Bob'),\n(11, 'Meir'),\n(90, 'Winston'),\n(3, 'Jonathan');\nINSERT INTO EmployeeUNI (id, unique_id) VALUES\n(3, 1),\n(11, 2),\n(90, 3);",
+      "exampleOutput": "null|Alice\nnull|Bob\n2|Meir\n3|Winston\n1|Jonathan",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Employees (id, name) VALUES\n(1, 'Alice'),\n(7, 'Bob'),\n(11, 'Meir'),\n(90, 'Winston'),\n(3, 'Jonathan');\nINSERT INTO EmployeeUNI (id, unique_id) VALUES\n(3, 1),\n(11, 2),\n(90, 3);",
+          "output": "null|Alice\nnull|Bob\n2|Meir\n3|Winston\n1|Jonathan",
+          "explanation": "Employees without an EmployeeUNI row remain, with a NULL unique_id."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Replace Employee ID With The Unique Identifier",
+      "referenceUrl": "https://leetcode.com/problems/replace-employee-id-with-the-unique-identifier/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Employees(id, name); EmployeeUNI(id, unique_id)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Employees without an EmployeeUNI row remain, with a NULL unique_id."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 48,
+      "title": "Product Sales Analysis I",
+      "topic": "Basic Joins",
+      "statement": "Return the product name, sale year and sale price for every sale record.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Sales (sale_id, product_id, year, quantity, price) VALUES\n(1, 100, 2008, 10, 5000),\n(2, 100, 2009, 12, 5000),\n(7, 200, 2011, 15, 9000);\nINSERT INTO Product (product_id, product_name) VALUES\n(100, 'Nokia'),\n(200, 'Apple'),\n(300, 'Samsung');",
+      "exampleOutput": "Nokia|2008|5000\nNokia|2009|5000\nApple|2011|9000",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Sales (sale_id, product_id, year, quantity, price) VALUES\n(1, 100, 2008, 10, 5000),\n(2, 100, 2009, 12, 5000),\n(7, 200, 2011, 15, 9000);\nINSERT INTO Product (product_id, product_name) VALUES\n(100, 'Nokia'),\n(200, 'Apple'),\n(300, 'Samsung');",
+          "output": "Nokia|2008|5000\nNokia|2009|5000\nApple|2011|9000",
+          "explanation": "The product table supplies the readable product name for each sale."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Product Sales Analysis I",
+      "referenceUrl": "https://leetcode.com/problems/product-sales-analysis-i/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Sales(sale_id, product_id, year, quantity, price); Product(product_id, product_name)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The product table supplies the readable product name for each sale."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 49,
+      "title": "Customer Who Visited but Did Not Make Any Transactions",
+      "topic": "Basic Joins",
+      "statement": "Count visits per customer where no transaction was associated with that visit.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Visits (visit_id, customer_id) VALUES\n(1, 1),\n(2, 2),\n(3, 1),\n(4, 3);\nINSERT INTO Transactions (transaction_id, visit_id, amount) VALUES\n(1, 2, 300),\n(2, 4, 200);",
+      "exampleOutput": "1|2",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Visits (visit_id, customer_id) VALUES\n(1, 1),\n(2, 2),\n(3, 1),\n(4, 3);\nINSERT INTO Transactions (transaction_id, visit_id, amount) VALUES\n(1, 2, 300),\n(2, 4, 200);",
+          "output": "1|2",
+          "explanation": "Only visits without a matching transaction contribute to the count."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Customer Who Visited but Did Not Make Any Transactions",
+      "referenceUrl": "https://leetcode.com/problems/customer-who-visited-but-did-not-make-any-transactions/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Visits(visit_id, customer_id); Transactions(transaction_id, visit_id, amount)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Only visits without a matching transaction contribute to the count."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 50,
+      "title": "Rising Temperature",
+      "topic": "Basic Joins",
+      "statement": "Return weather record IDs whose temperature is higher than the previous calendar day's temperature.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Weather (id, recordDate, temperature) VALUES\n(1, '2015-01-01', 10),\n(2, '2015-01-02', 25),\n(3, '2015-01-03', 20),\n(4, '2015-01-04', 30);",
+      "exampleOutput": "2\n4",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Weather (id, recordDate, temperature) VALUES\n(1, '2015-01-01', 10),\n(2, '2015-01-02', 25),\n(3, '2015-01-03', 20),\n(4, '2015-01-04', 30);",
+          "output": "2\n4",
+          "explanation": "The join compares consecutive calendar dates, not simply adjacent IDs."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Rising Temperature",
+      "referenceUrl": "https://leetcode.com/problems/rising-temperature/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Weather(id, recordDate, temperature)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The join compares consecutive calendar dates, not simply adjacent IDs."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 51,
+      "title": "Average Time of Process per Machine",
+      "topic": "Basic Joins",
+      "statement": "Calculate each machine's average processing duration by pairing each process start with its end.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Activity (machine_id, process_id, activity_type, timestamp) VALUES\n(0, 0, 'start', 0.712),\n(0, 0, 'end', 1.520),\n(0, 1, 'start', 3.140),\n(0, 1, 'end', 4.120),\n(1, 0, 'start', 0.550),\n(1, 0, 'end', 1.550),\n(1, 1, 'start', 0.430),\n(1, 1, 'end', 1.420),\n(2, 0, 'start', 4.100),\n(2, 0, 'end', 4.512),\n(2, 1, 'start', 2.500),\n(2, 1, 'end', 5.000);",
+      "exampleOutput": "0|0.894\n1|0.995\n2|1.456",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Activity (machine_id, process_id, activity_type, timestamp) VALUES\n(0, 0, 'start', 0.712),\n(0, 0, 'end', 1.520),\n(0, 1, 'start', 3.140),\n(0, 1, 'end', 4.120),\n(1, 0, 'start', 0.550),\n(1, 0, 'end', 1.550),\n(1, 1, 'start', 0.430),\n(1, 1, 'end', 1.420),\n(2, 0, 'start', 4.100),\n(2, 0, 'end', 4.512),\n(2, 1, 'start', 2.500),\n(2, 1, 'end', 5.000);",
+          "output": "0|0.894\n1|0.995\n2|1.456",
+          "explanation": "Each start/end pair contributes its elapsed time to that machine's average."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Average Time of Process per Machine",
+      "referenceUrl": "https://leetcode.com/problems/average-time-of-process-per-machine/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Activity(machine_id, process_id, activity_type, timestamp)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Each start/end pair contributes its elapsed time to that machine's average."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 52,
+      "title": "Employee Bonus",
+      "topic": "Basic Joins",
+      "statement": "Return employee names and bonus values for employees whose bonus is below 1000 or is missing.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Employee (empId, name, supervisor, salary) VALUES\n(3, 'Brad', NULL, 4000),\n(1, 'John', 3, 1000),\n(2, 'Dan', 3, 2000),\n(4, 'Thomas', 3, 4000);\nINSERT INTO Bonus (empId, bonus) VALUES\n(2, 500),\n(4, 2000);",
+      "exampleOutput": "Brad|null\nJohn|null\nDan|500",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Employee (empId, name, supervisor, salary) VALUES\n(3, 'Brad', NULL, 4000),\n(1, 'John', 3, 1000),\n(2, 'Dan', 3, 2000),\n(4, 'Thomas', 3, 4000);\nINSERT INTO Bonus (empId, bonus) VALUES\n(2, 500),\n(4, 2000);",
+          "output": "Brad|null\nJohn|null\nDan|500",
+          "explanation": "Employees with no bonus are included because a missing bonus is treated separately from a numeric bonus."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Employee Bonus",
+      "referenceUrl": "https://leetcode.com/problems/employee-bonus/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Employee(empId, name, supervisor, salary); Bonus(empId, bonus)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Employees with no bonus are included because a missing bonus is treated separately from a numeric bonus."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 53,
+      "title": "Students and Examinations",
+      "topic": "Basic Joins",
+      "statement": "Produce every student-subject pair and count how many times that student attended the subject exam.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Students (student_id, student_name) VALUES\n(1, 'Alice'),\n(2, 'Bob'),\n(13, 'John'),\n(6, 'Alex');\nINSERT INTO Subjects (subject_name) VALUES\n('Math'),\n('Physics'),\n('Programming');\nINSERT INTO Examinations (student_id, subject_name) VALUES\n(1, 'Math'),\n(1, 'Physics'),\n(1, 'Programming'),\n(2, 'Programming'),\n(1, 'Physics'),\n(1, 'Math'),\n(13, 'Math'),\n(13, 'Programming'),\n(13, 'Physics'),\n(2, 'Math'),\n(1, 'Math');",
+      "exampleOutput": "1|Alice|Math|3\n1|Alice|Physics|2\n1|Alice|Programming|1\n2|Bob|Math|1\n2|Bob|Physics|0\n2|Bob|Programming|1\n6|Alex|Math|0\n6|Alex|Physics|0\n6|Alex|Programming|0\n13|John|Math|1\n13|John|Physics|1\n13|John|Programming|1",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Students (student_id, student_name) VALUES\n(1, 'Alice'),\n(2, 'Bob'),\n(13, 'John'),\n(6, 'Alex');\nINSERT INTO Subjects (subject_name) VALUES\n('Math'),\n('Physics'),\n('Programming');\nINSERT INTO Examinations (student_id, subject_name) VALUES\n(1, 'Math'),\n(1, 'Physics'),\n(1, 'Programming'),\n(2, 'Programming'),\n(1, 'Physics'),\n(1, 'Math'),\n(13, 'Math'),\n(13, 'Programming'),\n(13, 'Physics'),\n(2, 'Math'),\n(1, 'Math');",
+          "output": "1|Alice|Math|3\n1|Alice|Physics|2\n1|Alice|Programming|1\n2|Bob|Math|1\n2|Bob|Physics|0\n2|Bob|Programming|1\n6|Alex|Math|0\n6|Alex|Physics|0\n6|Alex|Programming|0\n13|John|Math|1\n13|John|Physics|1\n13|John|Programming|1",
+          "explanation": "The cross join creates every required combination; attendance count is zero when no exam row exists."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Students and Examinations",
+      "referenceUrl": "https://leetcode.com/problems/students-and-examinations/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Students(student_id, student_name); Subjects(subject_name); Examinations(student_id, subject_name)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The cross join creates every required combination; attendance count is zero when no exam row exists."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 54,
+      "title": "Managers with at Least 5 Direct Reports",
+      "topic": "Basic Joins",
+      "statement": "Return managers who have at least five direct reports.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Employee (id, name, department, managerId) VALUES\n(101, 'John', 'A', NULL),\n(102, 'Dan', 'A', 101),\n(103, 'James', 'A', 101),\n(104, 'Amy', 'A', 101),\n(105, 'Anne', 'A', 101),\n(106, 'Ron', 'B', 101);",
+      "exampleOutput": "John",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Employee (id, name, department, managerId) VALUES\n(101, 'John', 'A', NULL),\n(102, 'Dan', 'A', 101),\n(103, 'James', 'A', 101),\n(104, 'Amy', 'A', 101),\n(105, 'Anne', 'A', 101),\n(106, 'Ron', 'B', 101);",
+          "output": "John",
+          "explanation": "Counting employee rows per manager identifies managers with at least five direct reports."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Managers with at Least 5 Direct Reports",
+      "referenceUrl": "https://leetcode.com/problems/managers-with-at-least-5-direct-reports/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Employee(id, name, department, managerId)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Counting employee rows per manager identifies managers with at least five direct reports."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 55,
+      "title": "Confirmation Rate",
+      "topic": "Basic Joins",
+      "statement": "Calculate each signed-up user's confirmation rate using their confirmation actions; users with no actions have rate zero.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Signups (user_id, time_stamp) VALUES\n(3, '2020-03-21 10:16:13'),\n(7, '2020-01-04 13:57:59'),\n(2, '2020-07-29 23:09:44'),\n(6, '2020-12-09 10:39:37');\nINSERT INTO Confirmations (user_id, time_stamp, action) VALUES\n(3, '2021-01-06 03:30:46', 'timeout'),\n(3, '2021-07-14 14:00:00', 'timeout'),\n(7, '2021-06-12 11:57:29', 'confirmed'),\n(7, '2021-06-13 12:58:28', 'confirmed'),\n(7, '2021-06-14 13:59:27', 'confirmed'),\n(2, '2021-01-22 00:00:00', 'confirmed'),\n(2, '2021-02-28 23:59:59', 'timeout');",
+      "exampleOutput": "6|0.00\n3|0.00\n7|1.00\n2|0.50",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Signups (user_id, time_stamp) VALUES\n(3, '2020-03-21 10:16:13'),\n(7, '2020-01-04 13:57:59'),\n(2, '2020-07-29 23:09:44'),\n(6, '2020-12-09 10:39:37');\nINSERT INTO Confirmations (user_id, time_stamp, action) VALUES\n(3, '2021-01-06 03:30:46', 'timeout'),\n(3, '2021-07-14 14:00:00', 'timeout'),\n(7, '2021-06-12 11:57:29', 'confirmed'),\n(7, '2021-06-13 12:58:28', 'confirmed'),\n(7, '2021-06-14 13:59:27', 'confirmed'),\n(2, '2021-01-22 00:00:00', 'confirmed'),\n(2, '2021-02-28 23:59:59', 'timeout');",
+          "output": "6|0.00\n3|0.00\n7|1.00\n2|0.50",
+          "explanation": "AVG of the conditional expression gives the fraction of confirmed actions."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Confirmation Rate",
+      "referenceUrl": "https://leetcode.com/problems/confirmation-rate/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Signups(user_id, time_stamp); Confirmations(user_id, time_stamp, action)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "AVG of the conditional expression gives the fraction of confirmed actions."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 56,
+      "title": "Not Boring Movies",
+      "topic": "Basic Aggregate Functions",
+      "statement": "Return odd-numbered cinema records whose description is not boring, sorted by rating from highest to lowest.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Cinema (id, movie, description, rating) VALUES\n(1, 'War', 'great 3D', 8.9),\n(2, 'Science', 'fiction', 8.5),\n(3, 'irish', 'boring', 6.2),\n(4, 'Ice song', 'Fantacy', 8.6),\n(5, 'House card', 'Interesting', 9.1);",
+      "exampleOutput": "5|House card|Interesting|9.1\n1|War|great 3D|8.9",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Cinema (id, movie, description, rating) VALUES\n(1, 'War', 'great 3D', 8.9),\n(2, 'Science', 'fiction', 8.5),\n(3, 'irish', 'boring', 6.2),\n(4, 'Ice song', 'Fantacy', 8.6),\n(5, 'House card', 'Interesting', 9.1);",
+          "output": "5|House card|Interesting|9.1\n1|War|great 3D|8.9",
+          "explanation": "The ID parity and description conditions are applied before descending rating order."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Not Boring Movies",
+      "referenceUrl": "https://leetcode.com/problems/not-boring-movies/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Cinema(id, movie, description, rating)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The ID parity and description conditions are applied before descending rating order."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 57,
+      "title": "Average Selling Price",
+      "topic": "Basic Aggregate Functions",
+      "statement": "Calculate the unit-weighted average selling price for every product, rounded to two decimal places.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Prices (product_id, start_date, end_date, price) VALUES\n(1, '2019-02-17', '2019-02-28', 5),\n(1, '2019-03-01', '2019-03-22', 20),\n(2, '2019-02-01', '2019-02-20', 15),\n(2, '2019-02-21', '2019-03-31', 30);\nINSERT INTO UnitsSold (product_id, purchase_date, units) VALUES\n(1, '2019-02-25', 100),\n(1, '2019-03-01', 15),\n(2, '2019-02-10', 200),\n(2, '2019-03-22', 30);",
+      "exampleOutput": "1|6.96\n2|16.96",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Prices (product_id, start_date, end_date, price) VALUES\n(1, '2019-02-17', '2019-02-28', 5),\n(1, '2019-03-01', '2019-03-22', 20),\n(2, '2019-02-01', '2019-02-20', 15),\n(2, '2019-02-21', '2019-03-31', 30);\nINSERT INTO UnitsSold (product_id, purchase_date, units) VALUES\n(1, '2019-02-25', 100),\n(1, '2019-03-01', 15),\n(2, '2019-02-10', 200),\n(2, '2019-03-22', 30);",
+          "output": "1|6.96\n2|16.96",
+          "explanation": "Revenue is sum(price × units), while the denominator is the total number of units."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Average Selling Price",
+      "referenceUrl": "https://leetcode.com/problems/average-selling-price/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Prices(product_id, start_date, end_date, price); UnitsSold(product_id, purchase_date, units)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Revenue is sum(price × units), while the denominator is the total number of units."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 58,
+      "title": "Project Employees I",
+      "topic": "Basic Aggregate Functions",
+      "statement": "Return the average employee experience for each project, rounded to two decimal places.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Project (project_id, employee_id) VALUES\n(1, 1),\n(1, 2),\n(1, 3),\n(2, 1),\n(2, 4);\nINSERT INTO Employee (employee_id, name, experience_years) VALUES\n(1, 'Khaled', 3),\n(2, 'Ali', 2),\n(3, 'John', 1),\n(4, 'Doe', 2);",
+      "exampleOutput": "1|2.00\n2|2.50",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Project (project_id, employee_id) VALUES\n(1, 1),\n(1, 2),\n(1, 3),\n(2, 1),\n(2, 4);\nINSERT INTO Employee (employee_id, name, experience_years) VALUES\n(1, 'Khaled', 3),\n(2, 'Ali', 2),\n(3, 'John', 1),\n(4, 'Doe', 2);",
+          "output": "1|2.00\n2|2.50",
+          "explanation": "Each project gets one average across its participating employees."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Project Employees I",
+      "referenceUrl": "https://leetcode.com/problems/project-employees-i/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Project(project_id, employee_id); Employee(employee_id, name, experience_years)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Each project gets one average across its participating employees."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 59,
+      "title": "Percentage of Users Attended a Contest",
+      "topic": "Basic Aggregate Functions",
+      "statement": "Calculate each contest's percentage of all registered users and sort by percentage descending, then contest ID.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Users (user_id, user_name) VALUES\n(6, 'Alice'),\n(2, 'Bob'),\n(7, 'Alex');\nINSERT INTO Register (contest_id, user_id) VALUES\n(215, 6),\n(209, 2),\n(208, 2),\n(210, 6),\n(208, 6),\n(209, 7),\n(209, 6),\n(215, 7),\n(208, 7),\n(210, 2),\n(207, 2),\n(210, 7);",
+      "exampleOutput": "208|100.0\n209|100.0\n210|100.0\n215|66.67\n207|33.33",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Users (user_id, user_name) VALUES\n(6, 'Alice'),\n(2, 'Bob'),\n(7, 'Alex');\nINSERT INTO Register (contest_id, user_id) VALUES\n(215, 6),\n(209, 2),\n(208, 2),\n(210, 6),\n(208, 6),\n(209, 7),\n(209, 6),\n(215, 7),\n(208, 7),\n(210, 2),\n(207, 2),\n(210, 7);",
+          "output": "208|100.0\n209|100.0\n210|100.0\n215|66.67\n207|33.33",
+          "explanation": "The percentage denominator is the total number of platform users."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Percentage of Users Attended a Contest",
+      "referenceUrl": "https://leetcode.com/problems/percentage-of-users-attended-a-contest/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Users(user_id, user_name); Register(contest_id, user_id)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The percentage denominator is the total number of platform users."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 60,
+      "title": "Queries Quality and Percentage",
+      "topic": "Basic Aggregate Functions",
+      "statement": "For each query name, calculate average rating divided by position and the percentage of ratings below 3; round both values to two decimals.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Queries (query_name, result, position, rating) VALUES\n('Dog', 'Golden Retriever', 1, 5),\n('Dog', 'German Shepherd', 2, 5),\n('Dog', 'Mule', 200, 1),\n('Cat', 'Shirazi', 5, 2),\n('Cat', 'Siamese', 3, 3),\n('Cat', 'Sphynx', 7, 4);",
+      "exampleOutput": "Dog|2.50|33.33\nCat|0.66|33.33",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Queries (query_name, result, position, rating) VALUES\n('Dog', 'Golden Retriever', 1, 5),\n('Dog', 'German Shepherd', 2, 5),\n('Dog', 'Mule', 200, 1),\n('Cat', 'Shirazi', 5, 2),\n('Cat', 'Siamese', 3, 3),\n('Cat', 'Sphynx', 7, 4);",
+          "output": "Dog|2.50|33.33\nCat|0.66|33.33",
+          "explanation": "The query excludes NULL query names and reports both requested metrics per query."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Queries Quality and Percentage",
+      "referenceUrl": "https://leetcode.com/problems/queries-quality-and-percentage/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Queries(query_name, result, position, rating)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The query excludes NULL query names and reports both requested metrics per query."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 61,
+      "title": "Monthly Transactions I",
+      "topic": "Basic Aggregate Functions",
+      "statement": "Group transactions by month and country, returning total transactions, approved transactions, total amount and approved amount.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Transactions (id, country, state, amount, trans_date) VALUES\n(121, 'US', 'approved', 1000, '2018-12-18'),\n(122, 'US', 'declined', 2000, '2018-12-19'),\n(123, 'US', 'approved', 2000, '2019-01-01'),\n(124, 'DE', 'approved', 2000, '2019-01-07');",
+      "exampleOutput": "2018-12|US|2|1|3000|1000\n2019-01|US|1|1|2000|2000\n2019-01|DE|1|1|2000|2000",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Transactions (id, country, state, amount, trans_date) VALUES\n(121, 'US', 'approved', 1000, '2018-12-18'),\n(122, 'US', 'declined', 2000, '2018-12-19'),\n(123, 'US', 'approved', 2000, '2019-01-01'),\n(124, 'DE', 'approved', 2000, '2019-01-07');",
+          "output": "2018-12|US|2|1|3000|1000\n2019-01|US|1|1|2000|2000\n2019-01|DE|1|1|2000|2000",
+          "explanation": "Each country/month combination receives counts and sums for all and approved transactions."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Monthly Transactions I",
+      "referenceUrl": "https://leetcode.com/problems/monthly-transactions-i/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Transactions(id, country, state, amount, trans_date)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Each country/month combination receives counts and sums for all and approved transactions."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 62,
+      "title": "Immediate Food Delivery II",
+      "topic": "Basic Aggregate Functions",
+      "statement": "Calculate the percentage of each customer's first order that was scheduled for the preferred delivery date.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Delivery (delivery_id, customer_id, order_date, customer_pref_delivery_date) VALUES\n(1, 1, '2019-08-01', '2019-08-02'),\n(2, 2, '2019-08-02', '2019-08-02'),\n(3, 1, '2019-08-11', '2019-08-12'),\n(4, 3, '2019-08-24', '2019-08-24'),\n(5, 3, '2019-08-21', '2019-08-22'),\n(6, 2, '2019-08-11', '2019-08-13'),\n(7, 4, '2019-08-09', '2019-08-09');",
+      "exampleOutput": "50.00",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Delivery (delivery_id, customer_id, order_date, customer_pref_delivery_date) VALUES\n(1, 1, '2019-08-01', '2019-08-02'),\n(2, 2, '2019-08-02', '2019-08-02'),\n(3, 1, '2019-08-11', '2019-08-12'),\n(4, 3, '2019-08-24', '2019-08-24'),\n(5, 3, '2019-08-21', '2019-08-22'),\n(6, 2, '2019-08-11', '2019-08-13'),\n(7, 4, '2019-08-09', '2019-08-09');",
+          "output": "50.00",
+          "explanation": "Only each customer's first order contributes to the immediate-delivery percentage."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Immediate Food Delivery II",
+      "referenceUrl": "https://leetcode.com/problems/immediate-food-delivery-ii/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Delivery(delivery_id, customer_id, order_date, customer_pref_delivery_date)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Only each customer's first order contributes to the immediate-delivery percentage."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 63,
+      "title": "Game Play Analysis IV",
+      "topic": "Basic Aggregate Functions",
+      "statement": "Find the fraction of players who logged in again on the day immediately after their first login.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Activity (player_id, device_id, event_date, games_played) VALUES\n(1, 2, '2016-03-01', 5),\n(1, 2, '2016-03-02', 6),\n(2, 3, '2017-06-25', 1),\n(3, 1, '2016-03-02', 0),\n(3, 4, '2018-07-03', 5);",
+      "exampleOutput": "0.33",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Activity (player_id, device_id, event_date, games_played) VALUES\n(1, 2, '2016-03-01', 5),\n(1, 2, '2016-03-02', 6),\n(2, 3, '2017-06-25', 1),\n(3, 1, '2016-03-02', 0),\n(3, 4, '2018-07-03', 5);",
+          "output": "0.33",
+          "explanation": "A player contributes once if a login exists on the date immediately after their first login."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Game Play Analysis IV",
+      "referenceUrl": "https://leetcode.com/problems/game-play-analysis-iv/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Activity(player_id, device_id, event_date, games_played)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "A player contributes once if a login exists on the date immediately after their first login."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 64,
+      "title": "Number of Unique Subjects Taught by Each Teacher",
+      "topic": "Sorting and Grouping",
+      "statement": "Count the distinct subjects taught by each teacher.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Teacher (teacher_id, subject_id, dept_id) VALUES\n(1, 2, 3),\n(1, 2, 4),\n(1, 3, 3),\n(2, 1, 1),\n(2, 2, 1),\n(2, 3, 1),\n(2, 4, 1);",
+      "exampleOutput": "1|2\n2|4",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Teacher (teacher_id, subject_id, dept_id) VALUES\n(1, 2, 3),\n(1, 2, 4),\n(1, 3, 3),\n(2, 1, 1),\n(2, 2, 1),\n(2, 3, 1),\n(2, 4, 1);",
+          "output": "1|2\n2|4",
+          "explanation": "COUNT DISTINCT avoids counting a teacher's repeated subject more than once."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Number of Unique Subjects Taught by Each Teacher",
+      "referenceUrl": "https://leetcode.com/problems/number-of-unique-subjects-taught-by-each-teacher/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Teacher(teacher_id, subject_id, dept_id)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "COUNT DISTINCT avoids counting a teacher's repeated subject more than once."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 65,
+      "title": "User Activity for the Past 30 Days I",
+      "topic": "Sorting and Grouping",
+      "statement": "Count distinct active users for each activity date in the 30-day window ending 2019-07-27.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Activity (user_id, session_id, activity_date, activity_type) VALUES\n(1, 1, '2019-07-20', 'open_session'),\n(1, 1, '2019-07-20', 'scroll_down'),\n(1, 1, '2019-07-20', 'end_session'),\n(2, 4, '2019-07-20', 'open_session'),\n(2, 4, '2019-07-21', 'send_message'),\n(2, 4, '2019-07-21', 'end_session'),\n(3, 2, '2019-07-21', 'open_session'),\n(3, 2, '2019-07-21', 'send_message'),\n(3, 2, '2019-07-21', 'end_session'),\n(4, 3, '2019-06-25', 'open_session'),\n(4, 3, '2019-06-25', 'end_session');",
+      "exampleOutput": "2019-07-20|2\n2019-07-21|2",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Activity (user_id, session_id, activity_date, activity_type) VALUES\n(1, 1, '2019-07-20', 'open_session'),\n(1, 1, '2019-07-20', 'scroll_down'),\n(1, 1, '2019-07-20', 'end_session'),\n(2, 4, '2019-07-20', 'open_session'),\n(2, 4, '2019-07-21', 'send_message'),\n(2, 4, '2019-07-21', 'end_session'),\n(3, 2, '2019-07-21', 'open_session'),\n(3, 2, '2019-07-21', 'send_message'),\n(3, 2, '2019-07-21', 'end_session'),\n(4, 3, '2019-06-25', 'open_session'),\n(4, 3, '2019-06-25', 'end_session');",
+          "output": "2019-07-20|2\n2019-07-21|2",
+          "explanation": "Rows outside the requested 30-day date range are excluded."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "User Activity for the Past 30 Days I",
+      "referenceUrl": "https://leetcode.com/problems/user-activity-for-the-past-30-days-i/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Activity(user_id, session_id, activity_date, activity_type)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Rows outside the requested 30-day date range are excluded."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 66,
+      "title": "Product Sales Analysis III",
+      "topic": "Sorting and Grouping",
+      "statement": "Return each product's earliest sale year with the quantity and price from that first year.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Sales (sale_id, product_id, year, quantity, price) VALUES\n(1, 100, 2008, 10, 5000),\n(2, 100, 2009, 12, 5000),\n(7, 200, 2011, 15, 9000);\nINSERT INTO Product (product_id, product_name) VALUES\n(100, 'Nokia'),\n(200, 'Apple'),\n(300, 'Samsung');",
+      "exampleOutput": "100|2008|10|5000\n200|2011|15|9000",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Sales (sale_id, product_id, year, quantity, price) VALUES\n(1, 100, 2008, 10, 5000),\n(2, 100, 2009, 12, 5000),\n(7, 200, 2011, 15, 9000);\nINSERT INTO Product (product_id, product_name) VALUES\n(100, 'Nokia'),\n(200, 'Apple'),\n(300, 'Samsung');",
+          "output": "100|2008|10|5000\n200|2011|15|9000",
+          "explanation": "Joining back on the minimum year retrieves all first-year sale fields."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Product Sales Analysis III",
+      "referenceUrl": "https://leetcode.com/problems/product-sales-analysis-iii/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Sales(sale_id, product_id, year, quantity, price); Product(product_id, product_name)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Joining back on the minimum year retrieves all first-year sale fields."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 67,
+      "title": "Classes With at Least 5 Students",
+      "topic": "Sorting and Grouping",
+      "statement": "Return classes that have at least five enrolled students.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Courses (student, class) VALUES\n('A', 'Math'),\n('B', 'English'),\n('C', 'Math'),\n('D', 'Biology'),\n('E', 'Math'),\n('F', 'Computer'),\n('G', 'Math'),\n('H', 'Math'),\n('I', 'Math');",
+      "exampleOutput": "Math",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Courses (student, class) VALUES\n('A', 'Math'),\n('B', 'English'),\n('C', 'Math'),\n('D', 'Biology'),\n('E', 'Math'),\n('F', 'Computer'),\n('G', 'Math'),\n('H', 'Math'),\n('I', 'Math');",
+          "output": "Math",
+          "explanation": "HAVING filters completed class groups by their enrolment size."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Classes With at Least 5 Students",
+      "referenceUrl": "https://leetcode.com/problems/classes-with-at-least-5-students/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Courses(student, class)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "HAVING filters completed class groups by their enrolment size."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 68,
+      "title": "Find Followers Count",
+      "topic": "Sorting and Grouping",
+      "statement": "Return each user ID with the number of followers, sorted by user ID.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Followers (user_id, follower_id) VALUES\n(0, 1),\n(1, 0),\n(2, 0),\n(2, 1);",
+      "exampleOutput": "0|1\n1|1\n2|2",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Followers (user_id, follower_id) VALUES\n(0, 1),\n(1, 0),\n(2, 0),\n(2, 1);",
+          "output": "0|1\n1|1\n2|2",
+          "explanation": "Grouping by user_id creates one follower count per account."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Find Followers Count",
+      "referenceUrl": "https://leetcode.com/problems/find-followers-count/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Followers(user_id, follower_id)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Grouping by user_id creates one follower count per account."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 69,
+      "title": "Biggest Single Number",
+      "topic": "Sorting and Grouping",
+      "statement": "Return the largest number that appears exactly once; return NULL when no number is unique.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO MyNumbers (num) VALUES\n(8),\n(8),\n(3),\n(3),\n(1),\n(4),\n(5),\n(6);",
+      "exampleOutput": "6",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO MyNumbers (num) VALUES\n(8),\n(8),\n(3),\n(3),\n(1),\n(4),\n(5),\n(6);",
+          "output": "6",
+          "explanation": "The scalar MAX returns NULL automatically when no number appears exactly once."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Biggest Single Number",
+      "referenceUrl": "https://leetcode.com/problems/biggest-single-number/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "MyNumbers(num)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The scalar MAX returns NULL automatically when no number appears exactly once."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 70,
+      "title": "Customers Who Bought All Products",
+      "topic": "Sorting and Grouping",
+      "statement": "Return customers who have purchased every product listed in the Product table.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Customer (customer_id, product_key) VALUES\n(1, 5),\n(2, 6),\n(3, 5),\n(3, 6),\n(1, 6);\nINSERT INTO Product (product_key) VALUES\n(5),\n(6);",
+      "exampleOutput": "1\n3",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Customer (customer_id, product_key) VALUES\n(1, 5),\n(2, 6),\n(3, 5),\n(3, 6),\n(1, 6);\nINSERT INTO Product (product_key) VALUES\n(5),\n(6);",
+          "output": "1\n3",
+          "explanation": "Matching the customer's distinct purchase count to the catalogue size identifies complete buyers."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Customers Who Bought All Products",
+      "referenceUrl": "https://leetcode.com/problems/customers-who-bought-all-products/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Customer(customer_id, product_key); Product(product_key)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Matching the customer's distinct purchase count to the catalogue size identifies complete buyers."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 71,
+      "title": "The Number of Employees Which Report to Each Employee",
+      "topic": "Advanced Select and Joins",
+      "statement": "For each employee who has reports, return their report count and the rounded average age of those reports.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Employees (employee_id, name, reports_to, age) VALUES\n(9, 'Hercy', NULL, 43),\n(6, 'Alice', 9, 41),\n(4, 'Bob', 9, 36),\n(2, 'Winston', NULL, 37);",
+      "exampleOutput": "9|Hercy|2|39",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Employees (employee_id, name, reports_to, age) VALUES\n(9, 'Hercy', NULL, 43),\n(6, 'Alice', 9, 41),\n(4, 'Bob', 9, 36),\n(2, 'Winston', NULL, 37);",
+          "output": "9|Hercy|2|39",
+          "explanation": "Every result row represents a manager and the count and rounded average of their direct reports."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "The Number of Employees Which Report to Each Employee",
+      "referenceUrl": "https://leetcode.com/problems/the-number-of-employees-which-report-to-each-employee/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Employees(employee_id, name, reports_to, age)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Every result row represents a manager and the count and rounded average of their direct reports."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 72,
+      "title": "Primary Department for Each Employee",
+      "topic": "Advanced Select and Joins",
+      "statement": "Return each employee's primary department. If an employee has only one department row, that department is their primary one.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Employee (employee_id, department_id, primary_flag) VALUES\n(1, 1, 'N'),\n(2, 1, 'Y'),\n(2, 2, 'N'),\n(3, 3, 'N'),\n(4, 2, 'N'),\n(4, 3, 'Y'),\n(4, 4, 'N');",
+      "exampleOutput": "1|1\n2|1\n3|3\n4|3",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Employee (employee_id, department_id, primary_flag) VALUES\n(1, 1, 'N'),\n(2, 1, 'Y'),\n(2, 2, 'N'),\n(3, 3, 'N'),\n(4, 2, 'N'),\n(4, 3, 'Y'),\n(4, 4, 'N');",
+          "output": "1|1\n2|1\n3|3\n4|3",
+          "explanation": "Primary departments are explicitly flagged; single-department employees need no flag."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Primary Department for Each Employee",
+      "referenceUrl": "https://leetcode.com/problems/primary-department-for-each-employee/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Employee(employee_id, department_id, primary_flag)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Primary departments are explicitly flagged; single-department employees need no flag."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 73,
+      "title": "Triangle Judgement",
+      "topic": "Advanced Select and Joins",
+      "statement": "For every row, classify whether the three side lengths can form a valid triangle.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Triangle (x, y, z) VALUES\n(13, 15, 30),\n(10, 20, 15);",
+      "exampleOutput": "13|15|30|No\n10|20|15|Yes",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Triangle (x, y, z) VALUES\n(13, 15, 30),\n(10, 20, 15);",
+          "output": "13|15|30|No\n10|20|15|Yes",
+          "explanation": "A valid triangle requires all three strict pairwise sum inequalities."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Triangle Judgement",
+      "referenceUrl": "https://leetcode.com/problems/triangle-judgement/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Triangle(x, y, z)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "A valid triangle requires all three strict pairwise sum inequalities."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 74,
+      "title": "Consecutive Numbers",
+      "topic": "Advanced Select and Joins",
+      "statement": "Return values that occur at least three times consecutively in the ordered log.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Logs (id, num) VALUES\n(1, '1'),\n(2, '1'),\n(3, '1'),\n(4, '2'),\n(5, '1'),\n(6, '2'),\n(7, '2');",
+      "exampleOutput": "1",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Logs (id, num) VALUES\n(1, '1'),\n(2, '1'),\n(3, '1'),\n(4, '2'),\n(5, '1'),\n(6, '2'),\n(7, '2');",
+          "output": "1",
+          "explanation": "Both earlier values must match the current value, so a run of at least three is detected."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Consecutive Numbers",
+      "referenceUrl": "https://leetcode.com/problems/consecutive-numbers/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Logs(id, num)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Both earlier values must match the current value, so a run of at least three is detected."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 75,
+      "title": "Product Price at a Given Date",
+      "topic": "Advanced Select and Joins",
+      "statement": "Return every product's price on 2019-08-16, using 10 when no price change existed on or before that date.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Products (product_id, new_price, change_date) VALUES\n(1, 20, '2019-08-14'),\n(2, 50, '2019-08-15'),\n(1, 30, '2019-08-16'),\n(3, 40, '2019-08-17');",
+      "exampleOutput": "1|30\n2|50\n3|10",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Products (product_id, new_price, change_date) VALUES\n(1, 20, '2019-08-14'),\n(2, 50, '2019-08-15'),\n(1, 30, '2019-08-16'),\n(3, 40, '2019-08-17');",
+          "output": "1|30\n2|50\n3|10",
+          "explanation": "The correlated lookup selects the latest eligible price; a missing prior change uses the default."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Product Price at a Given Date",
+      "referenceUrl": "https://leetcode.com/problems/product-price-at-a-given-date/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Products(product_id, new_price, change_date)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The correlated lookup selects the latest eligible price; a missing prior change uses the default."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 76,
+      "title": "Last Person to Fit in the Bus",
+      "topic": "Advanced Select and Joins",
+      "statement": "Return the name of the last person who can board in turn order without taking the bus weight above 1000.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Queue (person_id, person_name, weight, turn) VALUES\n(5, 'Alice', 250, 1),\n(4, 'Bob', 175, 5),\n(3, 'Alex', 350, 2),\n(6, 'John Cena', 400, 3),\n(1, 'Winston', 500, 6),\n(2, 'Marie', 200, 4);",
+      "exampleOutput": "John Cena",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Queue (person_id, person_name, weight, turn) VALUES\n(5, 'Alice', 250, 1),\n(4, 'Bob', 175, 5),\n(3, 'Alex', 350, 2),\n(6, 'John Cena', 400, 3),\n(1, 'Winston', 500, 6),\n(2, 'Marie', 200, 4);",
+          "output": "John Cena",
+          "explanation": "The last qualifying row is the one with the greatest turn while cumulative weight remains within capacity."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Last Person to Fit in the Bus",
+      "referenceUrl": "https://leetcode.com/problems/last-person-to-fit-in-the-bus/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Queue(person_id, person_name, weight, turn)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The last qualifying row is the one with the greatest turn while cumulative weight remains within capacity."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 77,
+      "title": "Count Salary Categories",
+      "topic": "Advanced Select and Joins",
+      "statement": "Return the number of accounts in each of the low, average and high income categories, including zero-count categories.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Accounts (account_id, income) VALUES\n(3, 108939),\n(2, 12747),\n(8, 87709),\n(6, 91796);",
+      "exampleOutput": "Low Salary|1\nAverage Salary|0\nHigh Salary|3",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Accounts (account_id, income) VALUES\n(3, 108939),\n(2, 12747),\n(8, 87709),\n(6, 91796);",
+          "output": "Low Salary|1\nAverage Salary|0\nHigh Salary|3",
+          "explanation": "Each UNION branch returns a category even when its filtered count is zero."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Count Salary Categories",
+      "referenceUrl": "https://leetcode.com/problems/count-salary-categories/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Accounts(account_id, income)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Each UNION branch returns a category even when its filtered count is zero."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 78,
+      "title": "Employees Whose Manager Left the Company",
+      "topic": "Subqueries",
+      "statement": "Return employees whose manager record no longer exists, provided their salary is below 30000 and a manager ID is present.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Employees (employee_id, name, manager_id, salary) VALUES\n(3, 'Mila', 9, 60301),\n(12, 'Antonella', NULL, 31000),\n(13, 'Emery', NULL, 67084),\n(1, 'Kalel', 11, 21241),\n(9, 'Mikaela', NULL, 50937),\n(11, 'Joziah', 6, 28485);",
+      "exampleOutput": "11",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Employees (employee_id, name, manager_id, salary) VALUES\n(3, 'Mila', 9, 60301),\n(12, 'Antonella', NULL, 31000),\n(13, 'Emery', NULL, 67084),\n(1, 'Kalel', 11, 21241),\n(9, 'Mikaela', NULL, 50937),\n(11, 'Joziah', 6, 28485);",
+          "output": "11",
+          "explanation": "An employee's manager ID is present but no corresponding employee row exists."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Employees Whose Manager Left the Company",
+      "referenceUrl": "https://leetcode.com/problems/employees-whose-manager-left-the-company/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Employees(employee_id, name, manager_id, salary)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "An employee's manager ID is present but no corresponding employee row exists."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 79,
+      "title": "Exchange Seats",
+      "topic": "Subqueries",
+      "statement": "Swap the students in each adjacent pair of seat IDs; leave the final student unchanged when the row count is odd.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Seat (id, student) VALUES\n(1, 'Abbot'),\n(2, 'Doris'),\n(3, 'Emerson'),\n(4, 'Green'),\n(5, 'Jeames');",
+      "exampleOutput": "1|Doris\n2|Abbot\n3|Green\n4|Emerson\n5|Jeames",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Seat (id, student) VALUES\n(1, 'Abbot'),\n(2, 'Doris'),\n(3, 'Emerson'),\n(4, 'Green'),\n(5, 'Jeames');",
+          "output": "1|Doris\n2|Abbot\n3|Green\n4|Emerson\n5|Jeames",
+          "explanation": "Odd IDs take the next row's student; an even final row takes the previous row."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Exchange Seats",
+      "referenceUrl": "https://leetcode.com/problems/exchange-seats/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Seat(id, student)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Odd IDs take the next row's student; an even final row takes the previous row."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 80,
+      "title": "Movie Rating",
+      "topic": "Subqueries",
+      "statement": "Return the highest-rated movie in February 2020 and the user with the most ratings, each with its requested name/title.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Movies (movie_id, title) VALUES\n(1, 'Avengers'),\n(2, 'Frozen 2'),\n(3, 'Joker');\nINSERT INTO Users (user_id, name) VALUES\n(1, 'Daniel'),\n(2, 'Monica'),\n(3, 'Maria'),\n(4, 'James');\nINSERT INTO MovieRating (movie_id, user_id, rating, created_at) VALUES\n(1, 1, 3, '2020-01-12'),\n(1, 2, 4, '2020-02-11'),\n(1, 3, 2, '2020-02-12'),\n(1, 4, 1, '2020-01-01'),\n(2, 1, 5, '2020-02-17'),\n(2, 2, 2, '2020-02-01'),\n(2, 3, 2, '2020-03-01'),\n(3, 1, 3, '2020-02-22'),\n(3, 2, 4, '2020-02-25');",
+      "exampleOutput": "Daniel\nFrozen 2",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Movies (movie_id, title) VALUES\n(1, 'Avengers'),\n(2, 'Frozen 2'),\n(3, 'Joker');\nINSERT INTO Users (user_id, name) VALUES\n(1, 'Daniel'),\n(2, 'Monica'),\n(3, 'Maria'),\n(4, 'James');\nINSERT INTO MovieRating (movie_id, user_id, rating, created_at) VALUES\n(1, 1, 3, '2020-01-12'),\n(1, 2, 4, '2020-02-11'),\n(1, 3, 2, '2020-02-12'),\n(1, 4, 1, '2020-01-01'),\n(2, 1, 5, '2020-02-17'),\n(2, 2, 2, '2020-02-01'),\n(2, 3, 2, '2020-03-01'),\n(3, 1, 3, '2020-02-22'),\n(3, 2, 4, '2020-02-25');",
+          "output": "Daniel\nFrozen 2",
+          "explanation": "The first result row ranks reviewers by count; the second ranks February movies by average rating."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Movie Rating",
+      "referenceUrl": "https://leetcode.com/problems/movie-rating/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Movies(movie_id, title); Users(user_id, name); MovieRating(movie_id, user_id, rating, created_at)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The first result row ranks reviewers by count; the second ranks February movies by average rating."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 81,
+      "title": "Restaurant Growth",
+      "topic": "Subqueries",
+      "statement": "For every eligible date, return the total amount over that date and the previous six days, plus the seven-day average.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Customer (customer_id, name, visited_on, amount) VALUES\n(1, 'Jhon', '2019-01-01', 100),\n(2, 'Daniel', '2019-01-02', 110),\n(3, 'Jade', '2019-01-03', 120),\n(4, 'Khaled', '2019-01-04', 130),\n(5, 'Winston', '2019-01-05', 110),\n(6, 'Elvis', '2019-01-06', 140),\n(7, 'Anna', '2019-01-07', 150),\n(8, 'Maria', '2019-01-08', 80),\n(9, 'Jaze', '2019-01-09', 110),\n(1, 'Jhon', '2019-01-10', 130),\n(3, 'Jade', '2019-01-10', 150);",
+      "exampleOutput": "2019-01-07|860|122.86\n2019-01-08|840|120\n2019-01-09|840|120\n2019-01-10|1000|142.86",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Customer (customer_id, name, visited_on, amount) VALUES\n(1, 'Jhon', '2019-01-01', 100),\n(2, 'Daniel', '2019-01-02', 110),\n(3, 'Jade', '2019-01-03', 120),\n(4, 'Khaled', '2019-01-04', 130),\n(5, 'Winston', '2019-01-05', 110),\n(6, 'Elvis', '2019-01-06', 140),\n(7, 'Anna', '2019-01-07', 150),\n(8, 'Maria', '2019-01-08', 80),\n(9, 'Jaze', '2019-01-09', 110),\n(1, 'Jhon', '2019-01-10', 130),\n(3, 'Jade', '2019-01-10', 150);",
+          "output": "2019-01-07|860|122.86\n2019-01-08|840|120\n2019-01-09|840|120\n2019-01-10|1000|142.86",
+          "explanation": "The seven-day range is inclusive, and the query returns only windows containing all seven dates."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Restaurant Growth",
+      "referenceUrl": "https://leetcode.com/problems/restaurant-growth/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Customer(customer_id, name, visited_on, amount)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The seven-day range is inclusive, and the query returns only windows containing all seven dates."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 82,
+      "title": "Friend Requests II: Who Has the Most Friends",
+      "topic": "Subqueries",
+      "statement": "Return the user with the greatest total number of accepted friendship connections, counting sent and received requests.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO RequestAccepted (requester_id, accepter_id, accept_date) VALUES\n(1, 2, '2016/06/03'),\n(1, 3, '2016/06/08'),\n(2, 3, '2016/06/08'),\n(3, 4, '2016/06/09');",
+      "exampleOutput": "3|3",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO RequestAccepted (requester_id, accepter_id, accept_date) VALUES\n(1, 2, '2016/06/03'),\n(1, 3, '2016/06/08'),\n(2, 3, '2016/06/08'),\n(3, 4, '2016/06/09');",
+          "output": "3|3",
+          "explanation": "Both sides of each accepted relationship count as one friend connection."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Friend Requests II: Who Has the Most Friends",
+      "referenceUrl": "https://leetcode.com/problems/friend-requests-ii-who-has-the-most-friends/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "RequestAccepted(requester_id, accepter_id, accept_date)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Both sides of each accepted relationship count as one friend connection."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 83,
+      "title": "Investments in 2016",
+      "topic": "Subqueries",
+      "statement": "Sum 2016 investment values for policyholders whose 2015 investment is shared by another policyholder and whose location is unique.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Insurance (pid, tiv_2015, tiv_2016, lat, lon) VALUES\n(1, 10, 5, 10, 10),\n(2, 20, 20, 20, 20),\n(3, 10, 30, 20, 20),\n(4, 10, 40, 40, 40);",
+      "exampleOutput": "45.00",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Insurance (pid, tiv_2015, tiv_2016, lat, lon) VALUES\n(1, 10, 5, 10, 10),\n(2, 20, 20, 20, 20),\n(3, 10, 30, 20, 20),\n(4, 10, 40, 40, 40);",
+          "output": "45.00",
+          "explanation": "Only shared 2015 TIV values and unique latitude/longitude pairs qualify."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Investments in 2016",
+      "referenceUrl": "https://leetcode.com/problems/investments-in-2016/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Insurance(pid, tiv_2015, tiv_2016, lat, lon)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Only shared 2015 TIV values and unique latitude/longitude pairs qualify."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 84,
+      "title": "Department Top Three Salaries",
+      "topic": "Subqueries",
+      "statement": "Return employees whose salary ranks in the top three distinct salaries within their department.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Employee (id, name, salary, departmentId) VALUES\n(1, 'Joe', 85000, 1),\n(2, 'Henry', 80000, 2),\n(3, 'Sam', 60000, 2),\n(4, 'Max', 90000, 1),\n(5, 'Janet', 69000, 1),\n(6, 'Randy', 85000, 1),\n(7, 'Will', 70000, 1);\nINSERT INTO Department (id, name) VALUES\n(1, 'IT'),\n(2, 'Sales');",
+      "exampleOutput": "IT|Max|90000\nIT|Joe|85000\nIT|Randy|85000\nIT|Will|70000\nSales|Henry|80000\nSales|Sam|60000",
+      "difficulty": "Hard",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Employee (id, name, salary, departmentId) VALUES\n(1, 'Joe', 85000, 1),\n(2, 'Henry', 80000, 2),\n(3, 'Sam', 60000, 2),\n(4, 'Max', 90000, 1),\n(5, 'Janet', 69000, 1),\n(6, 'Randy', 85000, 1),\n(7, 'Will', 70000, 1);\nINSERT INTO Department (id, name) VALUES\n(1, 'IT'),\n(2, 'Sales');",
+          "output": "IT|Max|90000\nIT|Joe|85000\nIT|Randy|85000\nIT|Will|70000\nSales|Henry|80000\nSales|Sam|60000",
+          "explanation": "DENSE_RANK keeps all ties within the three highest distinct salary values."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Department Top Three Salaries",
+      "referenceUrl": "https://leetcode.com/problems/department-top-three-salaries/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Employee(id, name, salary, departmentId); Department(id, name)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "DENSE_RANK keeps all ties within the three highest distinct salary values."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 85,
+      "title": "Fix Names in a Table",
+      "topic": "Advanced String Functions / Regex / Clause",
+      "statement": "Return user IDs and names with the first name letter capitalized and all remaining letters lowercase.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Users (user_id, name) VALUES\n(1, 'aLice'),\n(2, 'bOB');",
+      "exampleOutput": "1|Alice\n2|Bob",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Users (user_id, name) VALUES\n(1, 'aLice'),\n(2, 'bOB');",
+          "output": "1|Alice\n2|Bob",
+          "explanation": "SQLite string functions normalize the first letter separately from the remaining letters."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Fix Names in a Table",
+      "referenceUrl": "https://leetcode.com/problems/fix-names-in-a-table/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Users(user_id, name)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "SQLite string functions normalize the first letter separately from the remaining letters."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 86,
+      "title": "Patients With a Condition",
+      "topic": "Advanced String Functions / Regex / Clause",
+      "statement": "Return patients with a condition code beginning with DIAB1 as a separate condition token.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Patients (patient_id, patient_name, conditions) VALUES\n(1, 'Daniel', 'YFEV COUGH'),\n(2, 'Alice', ''),\n(3, 'Bob', 'DIAB100 MYOP'),\n(4, 'George', 'ACNE DIAB100'),\n(5, 'Alain', 'DIAB201'),\n(6, 'Daniel', 'SADIAB100');",
+      "exampleOutput": "3|Bob|DIAB100 MYOP\n4|George|ACNE DIAB100",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Patients (patient_id, patient_name, conditions) VALUES\n(1, 'Daniel', 'YFEV COUGH'),\n(2, 'Alice', ''),\n(3, 'Bob', 'DIAB100 MYOP'),\n(4, 'George', 'ACNE DIAB100'),\n(5, 'Alain', 'DIAB201'),\n(6, 'Daniel', 'SADIAB100');",
+          "output": "3|Bob|DIAB100 MYOP\n4|George|ACNE DIAB100",
+          "explanation": "DIAB1 must start a token; matching only a middle substring would include invalid codes."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Patients With a Condition",
+      "referenceUrl": "https://leetcode.com/problems/patients-with-a-condition/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Patients(patient_id, patient_name, conditions)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "DIAB1 must start a token; matching only a middle substring would include invalid codes."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 87,
+      "title": "Delete Duplicate Emails",
+      "topic": "Advanced String Functions / Regex / Clause",
+      "statement": "Delete duplicate email records while retaining the row with the smallest ID for each email.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Person (id, email) VALUES\n(1, 'john@example.com'),\n(2, 'bob@example.com'),\n(3, 'john@example.com');",
+      "exampleOutput": "1|john@example.com\n2|bob@example.com",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Person (id, email) VALUES\n(1, 'john@example.com'),\n(2, 'bob@example.com'),\n(3, 'john@example.com');",
+          "output": "1|john@example.com\n2|bob@example.com",
+          "explanation": "The minimum ID is preserved for every email; every duplicate row is deleted."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Delete Duplicate Emails",
+      "referenceUrl": "https://leetcode.com/problems/delete-duplicate-emails/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Person(id, email)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The minimum ID is preserved for every email; every duplicate row is deleted."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 88,
+      "title": "Second Highest Salary",
+      "topic": "Advanced String Functions / Regex / Clause",
+      "statement": "Return the second-highest distinct employee salary, or NULL when a second distinct salary does not exist.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Employee (id, salary) VALUES\n(1, 100),\n(2, 200),\n(3, 300);",
+      "exampleOutput": "200",
+      "difficulty": "Medium",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Employee (id, salary) VALUES\n(1, 100),\n(2, 200),\n(3, 300);",
+          "output": "200",
+          "explanation": "The scalar subquery yields a single NULL row when there is no second distinct salary."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Second Highest Salary",
+      "referenceUrl": "https://leetcode.com/problems/second-highest-salary/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Employee(id, salary)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The scalar subquery yields a single NULL row when there is no second distinct salary."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 89,
+      "title": "Group Sold Products By The Date",
+      "topic": "Advanced String Functions / Regex / Clause",
+      "statement": "For each selling date, return the distinct product count and a comma-separated alphabetically sorted product list.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Activities (sell_date, product) VALUES\n('2020-05-30', 'Headphone'),\n('2020-06-01', 'Pencil'),\n('2020-06-02', 'Mask'),\n('2020-05-30', 'Basketball'),\n('2020-06-01', 'Bible'),\n('2020-06-02', 'Mask'),\n('2020-05-30', 'T-Shirt');",
+      "exampleOutput": "2020-05-30|3|Basketball,Headphone,T-Shirt\n2020-06-01|2|Bible,Pencil\n2020-06-02|1|Mask",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Activities (sell_date, product) VALUES\n('2020-05-30', 'Headphone'),\n('2020-06-01', 'Pencil'),\n('2020-06-02', 'Mask'),\n('2020-05-30', 'Basketball'),\n('2020-06-01', 'Bible'),\n('2020-06-02', 'Mask'),\n('2020-05-30', 'T-Shirt');",
+          "output": "2020-05-30|3|Basketball,Headphone,T-Shirt\n2020-06-01|2|Bible,Pencil\n2020-06-02|1|Mask",
+          "explanation": "The correlated subquery constructs an alphabetically sorted, distinct product list for each date."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Group Sold Products By The Date",
+      "referenceUrl": "https://leetcode.com/problems/group-sold-products-by-the-date/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Activities(sell_date, product)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The correlated subquery constructs an alphabetically sorted, distinct product list for each date."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 90,
+      "title": "List the Products Ordered in a Period",
+      "topic": "Advanced String Functions / Regex / Clause",
+      "statement": "Return product names with at least 100 units ordered during February 2020.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Products (product_id, product_name, product_category) VALUES\n(1, 'Leetcode Solutions', 'Book'),\n(2, 'Jewels of Stringology', 'Book'),\n(3, 'HP', 'Laptop'),\n(4, 'Lenovo', 'Laptop'),\n(5, 'Leetcode Kit', 'T-shirt');\nINSERT INTO Orders (product_id, order_date, unit) VALUES\n(1, '2020-02-05', 60),\n(1, '2020-02-10', 70),\n(2, '2020-01-18', 30),\n(2, '2020-02-11', 80),\n(3, '2020-02-17', 2),\n(3, '2020-02-24', 3),\n(4, '2020-03-01', 20),\n(4, '2020-03-04', 30),\n(4, '2020-03-04', 60),\n(5, '2020-02-25', 50),\n(5, '2020-02-27', 50),\n(5, '2020-03-01', 50);",
+      "exampleOutput": "Leetcode Solutions|130\nLeetcode Kit|100",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Products (product_id, product_name, product_category) VALUES\n(1, 'Leetcode Solutions', 'Book'),\n(2, 'Jewels of Stringology', 'Book'),\n(3, 'HP', 'Laptop'),\n(4, 'Lenovo', 'Laptop'),\n(5, 'Leetcode Kit', 'T-shirt');\nINSERT INTO Orders (product_id, order_date, unit) VALUES\n(1, '2020-02-05', 60),\n(1, '2020-02-10', 70),\n(2, '2020-01-18', 30),\n(2, '2020-02-11', 80),\n(3, '2020-02-17', 2),\n(3, '2020-02-24', 3),\n(4, '2020-03-01', 20),\n(4, '2020-03-04', 30),\n(4, '2020-03-04', 60),\n(5, '2020-02-25', 50),\n(5, '2020-02-27', 50),\n(5, '2020-03-01', 50);",
+          "output": "Leetcode Solutions|130\nLeetcode Kit|100",
+          "explanation": "Only products whose February total reaches 100 units are retained."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "List the Products Ordered in a Period",
+      "referenceUrl": "https://leetcode.com/problems/list-the-products-ordered-in-a-period/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Products(product_id, product_name, product_category); Orders(product_id, order_date, unit)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "Only products whose February total reaches 100 units are retained."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
+      ]
+    },
+    {
+      "id": 91,
+      "title": "Find Users With Valid E-Mails",
+      "topic": "Advanced String Functions / Regex / Clause",
+      "statement": "Return users whose email prefix follows the permitted character rules and whose domain is exactly @leetcode.com.",
+      "inputFormat": "The tables below are preloaded in an isolated SQLite database. Write one SQL query; do not read from standard input.",
+      "outputFormat": "Return the requested result columns. Column order and required row ordering are described in the problem.",
+      "exampleInput": "INSERT INTO Users (user_id, name, mail) VALUES\n(1, 'Winston', 'winston@leetcode.com'),\n(2, 'Jonathan', 'jonathanisgreat'),\n(3, 'Annabelle', 'bella-@leetcode.com'),\n(4, 'Sally', 'sally.come@leetcode.com'),\n(5, 'Marwan', 'quarz#2020@leetcode.com'),\n(6, 'David', 'david69@gmail.com'),\n(7, 'Shapiro', '.shapo@leetcode.com');",
+      "exampleOutput": "1|Winston|winston@leetcode.com\n3|Annabelle|bella-@leetcode.com\n4|Sally|sally.come@leetcode.com",
+      "difficulty": "Easy",
+      "samples": [
+        {
+          "case": 1,
+          "input": "INSERT INTO Users (user_id, name, mail) VALUES\n(1, 'Winston', 'winston@leetcode.com'),\n(2, 'Jonathan', 'jonathanisgreat'),\n(3, 'Annabelle', 'bella-@leetcode.com'),\n(4, 'Sally', 'sally.come@leetcode.com'),\n(5, 'Marwan', 'quarz#2020@leetcode.com'),\n(6, 'David', 'david69@gmail.com'),\n(7, 'Shapiro', '.shapo@leetcode.com');",
+          "output": "1|Winston|winston@leetcode.com\n3|Annabelle|bella-@leetcode.com\n4|Sally|sally.come@leetcode.com",
+          "explanation": "The regular expression enforces the prefix start, allowed characters and exact email domain."
+        }
+      ],
+      "testCaseCount": 1,
+      "visibleTestCount": 1,
+      "referenceTitle": "Find Users With Valid E-Mails",
+      "referenceUrl": "https://leetcode.com/problems/find-users-with-valid-e-mails/",
+      "descriptionSections": [
+        {
+          "heading": "Tables",
+          "paragraphs": [
+            "Users(user_id, name, mail)"
+          ]
+        },
+        {
+          "heading": "Expected result",
+          "paragraphs": [
+            "The regular expression enforces the prefix start, allowed characters and exact email domain."
+          ]
+        }
+      ],
+      "constraints": [
+        "Use SQLite 3-compatible SQL.",
+        "Only the supplied single sample testcase is executed for this question."
       ]
     }
   ]
