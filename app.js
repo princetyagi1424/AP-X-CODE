@@ -1171,7 +1171,7 @@ function renderProgress(){
  $("#progressTopics").innerHTML=groups.map(([name],index)=>{
   const all=questions.filter(q=>q.topic===name),done=all.filter(isQuestionSolved).length,percent=all.length?Math.round(done/all.length*100):0;
   return '<article class="topic-progress-card"><div class="topic-progress-card-head"><span class="topic-progress-icon">'+icons[index]+'</span><div><b>'+escapeHtml(name)+'</b><small>'+all.length+' questions</small></div><strong>'+done+'/'+all.length+'</strong></div><div class="topic-progress-track"><i style="width:'+percent+'%"></i></div><span class="topic-progress-caption">'+percent+'% complete</span></article>';
- }).join("")';
+ }).join("");
 }
 function renderProfileDashboard(){
  const root=$("#profileDashboard");if(!root)return;
