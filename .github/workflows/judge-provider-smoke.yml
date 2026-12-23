@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "api/execute.js"
+      - "data/sql-problems.json"
+      - "assets/sql.html"
+      - "scripts/build-sql.py"
+      - "supabase/functions/sql-judge/**"
+      - "supabase/migrations/**"
       - "supabase/functions/judge/index.ts"
       - "scripts/smoke-no-key-codecompiler.js"
       - "package.json"
