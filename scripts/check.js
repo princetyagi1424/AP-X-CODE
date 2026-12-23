@@ -114,4 +114,6 @@ assert(app.includes("function renderSql50StudyPlan()")&&app.includes("data-sql-q
 assert(app.includes('questionId>91'),"Shared workspace routes must accept all 91 question IDs, including SQL 50.");
 assert(app.includes('fromView==="studyplan"')&&app.includes('"#study-plan"'),"Opening a SQL question from its Study Plan must preserve the Study Plan return route.");
 assert(app.includes('view==="studyplan"')&&app.includes('setStudyPlanMenuExpanded(true)'),"Study Plan routing must expand and activate its sidebar menu.");
+assert((app.match(/href="#study-plan" data-open-study-plan/g)||[]).length===2,"Private and public SQL 50 profile badges must open the Study Plan page.");
+assert(app.includes('event.target?.closest?.("[data-open-study-plan]")'),"SQL 50 profile badge click routing to the Study Plan is missing.");
 console.log("AP X CODE checks passed: 41 original DSA + exactly 50 SQL questions, one SQL testcase, shared workspace, secure SQLite judge and versioned SQL badge progress.");
