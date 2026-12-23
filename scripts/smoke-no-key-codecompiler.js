@@ -142,11 +142,11 @@ console.log("[PASS] Native Submit rejects unauthenticated requests");
 
 const sqlBank = JSON.parse(readFileSync("data/sql-problems.json", "utf8"));
 const sqlProblem = sqlBank.problems.find((item) => item.id === 42);
-if (!sqlProblem || sqlProblem.examples.length !== 3) throw new Error("SQL 50 smoke fixture is incomplete.");
-const sqlCases = sqlProblem.examples.map((example) => ({
-  input: sqlProblem.schema + "\n" + example.input,
-  expected: example.output
-}));
+if (!sqlProblem || sqlProblem.examples.length !== 1) throw new Error("SQL 50 smoke fixture must contain exactly one testcase.");
+const sqlCases = [{
+  input: sqlProblem.schema + "\n" + sqlProblem.examples[0].input,
+  expected: sqlProblem.examples[0].output
+}];
 const sqlVisible = await callNative({
   action: "run",
   language: "sql",
@@ -154,27 +154,27 @@ const sqlVisible = await callNative({
   referenceSolution: sqlProblem.solution,
   cases: sqlCases
 });
-if (sqlVisible.results.length !== 3 || sqlVisible.results.some(item => item.passed !== true)) {
-  throw new Error("SQL Native Judge failed its three visible cases: " + JSON.stringify(sqlVisible.results).slice(0,1200));
+if (sqlVisible.results.length !== 1 || sqlVisible.results[0]?.passed !== true) {
+  throw new Error("SQL Native Judge failed its single visible testcase: " + JSON.stringify(sqlVisible.results).slice(0,1200));
 }
-console.log("[PASS] SQL Native Judge: 3/3 visible cases");
+console.log("[PASS] SQL Native Judge: 1/1 testcase");
 
 const sqlWrong = await callNative({
   action: "run",
   language: "sql",
-  code: "SELECT name,salary FROM Employees WHERE salary > 999999 ORDER BY salary DESC,name",
+  code: "SELECT product_id FROM Products WHERE low_fats = 'Y';",
   referenceSolution: sqlProblem.solution,
   cases: sqlCases
 });
-if (sqlWrong.results.some(item => item.passed === true)) {
-  throw new Error("SQL Native Judge incorrectly accepted a wrong result set.");
+if (sqlWrong.results.length !== 1 || sqlWrong.results[0]?.passed === true || sqlWrong.results[0]?.status !== "Wrong Answer") {
+  throw new Error("SQL Native Judge incorrectly accepted a wrong result set: " + JSON.stringify(sqlWrong.results).slice(0,1000));
 }
 console.log("[PASS] SQL Wrong Answer classification");
 
 const sqlReadOnly = await callNative({
   action: "run",
   language: "sql",
-  code: "DROP TABLE Employees",
+  code: "DROP TABLE Products",
   referenceSolution: sqlProblem.solution,
   cases: sqlCases
 });
@@ -194,10 +194,10 @@ async function callSqlEdgeJudge() {
   let data;
   try { data=JSON.parse(raw); } catch { throw new Error("SQL Edge Judge returned non-JSON HTTP "+response.status+": "+raw.slice(0,500)); }
   if (!response.ok) throw new Error("SQL Edge Judge HTTP "+response.status+": "+String(data.error||raw).slice(0,700));
-  if (data.mode!=="run" || data.total!==3 || data.passed!==3 || data.results?.length!==3) {
+  if (data.mode!=="run" || data.total!==1 || data.passed!==1 || data.results?.length!==1) {
     throw new Error("SQL Edge-to-Native integration failed: "+JSON.stringify(data).slice(0,1000));
   }
-  console.log("[PASS] Supabase SQL Edge Function -> Native Runner: 3/3");
+  console.log("[PASS] Supabase SQL Edge Function -> Native Runner: 1/1 testcase");
 }
 if (process.env.APX_NATIVE_ONLY !== "1") await callSqlEdgeJudge();
 
