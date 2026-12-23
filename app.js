@@ -1554,6 +1554,8 @@ async function updateUser(user,revision){
  applyLeaderboardSnapshot(null);
  solved=readStoredSolved(user?.uid);updateStats();renderProblems();
  if(!user){
+  profileDashboardSnapshot=null;
+  if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
   if(!$("#submissionsView").classList.contains("hidden")){
    $("#submissionRows").innerHTML='<div class="empty-state">Sign in with Google to view your saved submissions.</div>';
    $("#submissionSummary").textContent="Your submission history is private to your account.";
@@ -1569,7 +1571,7 @@ async function updateUser(user,revision){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Progress sync failed.");
   if(revision!==authRevision||session?.uid!==user.uid)return;
-  solved=new Set(Array.isArray(data.solved)?data.solved.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[]);
+  solved=new Set(Array.isArray(data.solved)?data.solved.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=41):[]);
   profileDashboardSnapshot=data;
   applyLeaderboardSnapshot(data.leaderboard);
   if(typeof data.displayName==="string"&&data.displayName.trim())profileDisplayName=data.displayName.trim();
