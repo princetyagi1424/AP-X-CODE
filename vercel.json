@@ -59,7 +59,10 @@
   ],
   "functions": {
     "api/execute.js": {
-      "maxDuration": 180
+      "maxDuration": 180,
+      "regions": [
+        "bom1"
+      ]
     }
   }
 }
