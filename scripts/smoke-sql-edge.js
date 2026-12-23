@@ -7,7 +7,7 @@ if (!supabaseUrl || !supabaseKey) throw new Error("AP X CODE public Supabase con
 
 const bank = JSON.parse(readFileSync("data/sql-problems.json", "utf8"));
 const problem = bank.problems.find((item) => item.id === 42);
-if (!problem || problem.examples.length !== 3) throw new Error("SQL 50 Q42 smoke fixture is missing.");
+if (!problem || problem.examples.length !== 1) throw new Error("SQL 50 Q42 one-testcase smoke fixture is missing.");
 
 const endpoint = supabaseUrl + "/functions/v1/sql-judge";
 async function callJudge(body, timeoutMs = 120000) {
@@ -30,17 +30,17 @@ const correct = await callJudge({
   code: problem.starterCode + problem.solution
 });
 if (!correct.response.ok) throw new Error("SQL Edge Run failed HTTP " + correct.response.status + ": " + JSON.stringify(correct.data));
-if (correct.data.mode !== "run" || correct.data.total !== 3 || correct.data.passed !== 3 ||
-    !Array.isArray(correct.data.results) || correct.data.results.length !== 3 ||
+if (correct.data.mode !== "run" || correct.data.total !== 1 || correct.data.passed !== 1 ||
+    !Array.isArray(correct.data.results) || correct.data.results.length !== 1 ||
     correct.data.results.some((result) => result.passed !== true)) {
   throw new Error("SQL Edge Run did not pass all three visible cases: " + JSON.stringify(correct.data).slice(0,1200));
 }
-console.log("[PASS] SQL Edge -> Vercel Native Runner: 3/3 visible cases");
+console.log("[PASS] SQL Edge -> Vercel Native Runner: 1/1 testcase");
 
 const wrong = await callJudge({
   action: "run",
   questionId: problem.id,
-  code: "SELECT name,salary FROM Employees WHERE salary > 1000000 ORDER BY salary DESC,name;"
+  code: "SELECT product_id FROM Products WHERE low_fats = 'Y';"
 });
 if (!wrong.response.ok || wrong.data.passed !== 0 || wrong.data.results?.some((result) => result.passed === true)) {
   throw new Error("SQL Edge accepted a deliberately wrong query: " + JSON.stringify(wrong.data).slice(0,1000));
