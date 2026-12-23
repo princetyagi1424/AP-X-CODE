@@ -563,17 +563,20 @@ function renderTestRows(result=null,mode="idle"){
   const diagnostics=[item.compile_output,item.stderr].filter(Boolean).join("\n");
   return '<article class="test-result-card '+status+'"><div class="test-result-card-head"><div class="test-case-label"><span class="test-case-number">'+caseNo+'</span><b>Case '+caseNo+'</b></div><span class="test-result-badge '+status+'">'+(passed?"✓ Passed":"✕ Failed")+'</span></div><div class="test-result-pair"><div class="test-result-value"><label>Expected output</label><pre>'+escapeHtml(expected)+'</pre></div><div class="test-result-value"><label>Your output</label><pre>'+escapeHtml(actual)+'</pre></div></div>'+(diagnostics?'<pre class="test-result-diagnostic">'+escapeHtml(diagnostics)+'</pre>':"")+'</article>';
  }).join("");
- const hiddenRow=mode==="submit"
+ const isSql=current&&isSqlQuestionId(current.id);
+ const hiddenRow=isSql?'<div class="hidden-test-summary"><span>SQL testcase suite</span><b class="'+(visible.length===1&&visible[0].passed?"passed":"failed")+'">1 sample · no hidden cases</b></div>':mode==="submit"
   ?'<div class="hidden-test-summary"><span>Hidden test cases</span><b class="'+((Number(result.hiddenPassed)||0)===7?"passed":"failed")+'">'+(Number(result.hiddenPassed)||0)+'/7 passed · details hidden</b></div>'
   :'<div class="hidden-test-summary"><span>Hidden test cases</span><b>Checked on Submit</b></div>';
  container.innerHTML=(rows||'<div class="result-empty">No visible testcase result was returned.</div>')+hiddenRow;
  const passed=Number(result.passed)||0;
- if(mode==="submit"){
+ if(isSql){setResultSummary(mode==="submit"?(result.accepted?"Accepted":"Not accepted"):passed+"/1 sample passed",passed+"/1 testcase passed · no hidden cases",mode==="submit"&&result.accepted||mode!=="submit"&&passed===1?"accepted":"failed");}
+ else if(mode==="submit"){
   setResultSummary(result.accepted?"Accepted":"Not accepted",passed+"/10 test cases passed · "+(Number(result.hiddenPassed)||0)+"/7 hidden cases passed",result.accepted?"accepted":"failed");
  }else{
   setResultSummary(passed+"/3 sample cases passed",passed===3?"All visible examples passed.":"Review the case output below and update your code.",passed===3?"accepted":"failed");
  }
 }
+
 function setOutputTab(tab){
  const testcase=tab==="testcase";
  $("#testcaseTab")?.classList.toggle("active",testcase);
@@ -1487,7 +1490,11 @@ async function runCode(submit=false,customInput=null){
  if(!editor){setResultSummary("Editor unavailable","Refresh the page and try again.","failed");setResultConsole("The code editor has not loaded.");setOutputTab("result");return}
  if(judgeRequestActive){$("#editorStatus").textContent="A previous run is still finishing. Try again in a moment.";return}
  if(submit&&!session){modal("authModal",true);$("#authMessage").textContent="Sign in with Google before submitting.";return}
+ const isSql=isSqlQuestionId(requestQuestionId);
  const customRun=!submit&&customInput!==null;
+ const requiredCases=isSql?1:submit?10:3;
+ if(isSql&&customRun){setResultSummary("Custom input unavailable","SQL problems use the single database sample shown above.","failed");setResultConsole("SQL questions have exactly one testcase and do not support custom stdin.");setOutputTab("result");return;}
+
  const requestCode=editor.getValue();
  setEditorDiagnostics("");
  if(typeof customInput==="string"&&customInput.length>10000){
@@ -1501,42 +1508,48 @@ async function runCode(submit=false,customInput=null){
  judgeRequestActive=true;
  const runBtn=$("#runBtn"),submitBtn=$("#submitBtn"),customBtn=$("#runCustomBtn");
  runBtn.disabled=true;submitBtn.disabled=true;if(customBtn)customBtn.disabled=true;
- $("#runStatus").textContent=customRun?"RUNNING CUSTOM INPUT":submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
- $("#editorStatus").textContent=customRun?"Running your custom input…":submit?"Running visible and hidden tests…":"Running visible samples…";
+ $("#runStatus").textContent=customRun?"RUNNING CUSTOM INPUT":isSql?(submit?"JUDGING 1 TEST":"RUNNING 1 SAMPLE"):submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
+ $("#editorStatus").textContent=customRun?"Running your custom input…":isSql?"Running the single SQL testcase…":submit?"Running visible and hidden tests…":"Running visible samples…";
  setResultSummary(customRun?"Running custom input":submit?"Submitting solution":"Running sample cases","Your code is being executed.","running");
  setResultConsole("");
  setOutputTab("result");
  try{
-  const lang=languageInfo();
-  const payload={action:submit?"submit":"run",questionId:requestQuestionId,language:lang.language,code:requestCode};
+  const lang=isSql?{language:"sql"}:languageInfo();
+  const payload=isSql?{action:submit?"submit":"run",questionId:requestQuestionId,code:requestCode}:{action:submit?"submit":"run",questionId:requestQuestionId,language:lang.language,code:requestCode};
   if(customRun)payload.customInput=customInput;
-  const response=await fetch(JUDGE_URL,{
+  const response=await fetch(isSql?SQL_JUDGE_URL:JUDGE_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,"apikey":SUPABASE_KEY},
    body:JSON.stringify(payload),
    signal:AbortSignal.timeout(submit?120000:60000)
   });
+
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Judge service returned an unexpected response.");
   if(customRun){
    if(data.mode!=="custom-run"||!data.result||typeof data.result!=="object")throw new Error("Custom execution returned an incomplete result. Please retry.");
-  }else if(!Array.isArray(data.results)||data.results.length!==(submit?10:3)){
+  }else if(!Array.isArray(data.results)||data.results.length!==requiredCases){
    throw new Error("Judge returned an incomplete test result. No verdict was recorded.");
   }
   if(submit&&data.accepted){
-   solved.add(requestQuestionId);
-   updateStats();
-   renderProblems();
-   refreshLeaderboardSnapshot();
-  }else if(submit){
-   refreshLeaderboardSnapshot();
-  }
+   if(isSql){
+    sqlSolved.add(requestQuestionId);
+    profileDashboardSnapshot={...(profileDashboardSnapshot||{}),sqlSolvedQuestionIds:[...sqlSolved],sqlSolvedCount:Number(data.sqlSolvedCount)||sqlSolved.size,hasSql50Badge:data.hasSql50Badge===true};
+   }else{
+    solved.add(requestQuestionId);
+    refreshLeaderboardSnapshot();
+   }
+   updateStats();renderProblems();
+   if(isSql&&!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
+  }else if(submit&&!isSql){refreshLeaderboardSnapshot();}
+
   const sameQuestion=current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey;
   if(!sameQuestion)return;
   if(!customRun&&Array.isArray(data.results)){
    const allTestsPassed=submit
-    ?data.accepted===true&&Number(data.passed)===10&&data.results.every(item=>item.passed===true)
-    :Number(data.passed)===3&&data.results.every(item=>item.passed===true);
+    ?data.accepted===true&&Number(data.passed)===requiredCases&&data.results.every(item=>item.passed===true)
+    :Number(data.passed)===requiredCases&&data.results.every(item=>item.passed===true);
+
    playVerdictSound(allTestsPassed?"success":"failed");
    if(submit&&allTestsPassed)window.setTimeout(triggerSpideyCelebration,220);
   }
@@ -1559,8 +1572,8 @@ async function runCode(submit=false,customInput=null){
    renderTestRows(data,"run");
    const diagnostics=data.results.flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\\n\\n");
    setResultConsole(sourceNote+diagnostics);
-   $("#runStatus").textContent=data.passed+"/3 SAMPLES PASSED";
-   $("#editorStatus").textContent=data.passed===3?"All visible samples passed":"One or more samples failed";
+   $("#runStatus").textContent=data.passed+"/"+requiredCases+(isSql?" SQL SAMPLE PASSED":" SAMPLES PASSED");
+   $("#editorStatus").textContent=data.passed===requiredCases?"All sample cases passed":"One or more samples failed";
   }else{
    const diagnosticText=data.results.filter(item=>!item.hidden).flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\n");
    setEditorDiagnostics(diagnosticText);
@@ -1568,8 +1581,8 @@ async function runCode(submit=false,customInput=null){
    if(data.accepted)openSubmissionSuccess(data,requestQuestionId);
    const diagnostics=data.results.filter(item=>!item.hidden).flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\\n\\n");
    setResultConsole(sourceNote+diagnostics);
-   $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/10 PASSED";
-   $("#editorStatus").textContent=data.accepted?"All 10 test cases passed":"Some test cases failed";
+   $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/"+requiredCases+" PASSED";
+   $("#editorStatus").textContent=data.accepted?(isSql?"SQL testcase accepted":"All 10 test cases passed")
   }
  }catch(error){
   const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"Could not reach the code runner. Check your internet connection and retry.":(error?.message||"Judge service is unavailable.");
@@ -2127,7 +2140,7 @@ $("#solutionToggle").onclick=()=>setStudyPanel("solution");
 $("#languageSelect").onchange=()=>{
  if(editorQuestionLoading)return;
  const nextLanguage=$("#languageSelect").value;
- if(!["java","python","c"].includes(nextLanguage))return;
+ if(isSqlQuestionId(current?.id)?nextLanguage!=="sql":!["java","python","c"].includes(nextLanguage))return;
  if(editor){
   flushCurrentDraft();
   if(activeEditorModelKey)editorViewStates.set(activeEditorModelKey,editor.saveViewState());
