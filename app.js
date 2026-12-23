@@ -1162,7 +1162,8 @@ function renderProgress(){
  $("#progressTopics").innerHTML=groups.map(([name],index)=>{
   const all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length,percent=all.length?Math.round(done/all.length*100):0;
   return '<article class="topic-progress-card"><div class="topic-progress-card-head"><span class="topic-progress-icon">'+icons[index]+'</span><div><b>'+escapeHtml(name)+'</b><small>'+all.length+' questions</small></div><strong>'+done+'/'+all.length+'</strong></div><div class="topic-progress-track"><i style="width:'+percent+'%"></i></div><span class="topic-progress-caption">'+percent+'% complete</span></article>';
- }).join("");
+ }).join("")+
+ '<div class="topic-progress-card sql-plan-progress-card"><a href="/assets/sql.html" class="sql-plan-progress-link"><div class="topic-progress-card-head"><span class="topic-progress-icon">SQL</span><div><b>SQL 50 Study Plan</b><small>50 database problems · 7 sections · SQLite 3</small></div><strong>'+(Number(profileDashboardSnapshot?.sqlSolvedCount)||0)+'/50</strong></div><div class="topic-progress-track"><i style="width:'+Math.max(0,Math.min(100,Number(profileDashboardSnapshot?.sqlSolvedCount)||0)/50*100)+'%"></i></div><span class="topic-progress-caption">Open SQL 50 study plan →</span></a></div>';
 }
 function renderProfileDashboard(){
  const root=$("#profileDashboard");if(!root)return;
