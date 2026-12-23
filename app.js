@@ -1132,9 +1132,14 @@ function renderSql50StudyPlan(){
   $("#searchInput").value="";
   $("#topicFilter").value="all";
   $("#statusFilter").value="all";
+  renderProblems();
   history.pushState({apxRoute:"problems"},"","#problems");
   showView("problems");
-  window.scrollTo({top:0,left:0,behavior:"auto"});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const firstSqlSection=$("#topicList details[data-topic='Select']");
+   if(firstSqlSection)firstSqlSection.scrollIntoView({behavior:"smooth",block:"start"});
+   else window.scrollTo({top:0,left:0,behavior:"auto"});
+  }));
  });
  const savedPlanScroll=history.state?.apxRoute==="studyplan"?Number(history.state.scrollY):null;
  if(Number.isFinite(savedPlanScroll)&&savedPlanScroll>0)requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:savedPlanScroll,left:0,behavior:"auto"})));
@@ -1145,6 +1150,8 @@ function showView(view){
  ["problems","workspace","leaderboard","progress","pyq","submissions","profile","studyplan"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("#pageTitle").textContent=view==="submissions"?"QUESTION SUBMISSIONS":view==="studyplan"?"STUDY PLAN":view.toUpperCase();
+ const sqlPlanLink=$("#sql50PlanLink");
+ if(sqlPlanLink)sqlPlanLink.setAttribute("aria-current",view==="studyplan"?"page":"false");
  if(view==="leaderboard")loadLeaderboard();
  if(view==="progress")renderProgress();
  if(view==="profile")renderProfileDashboard();
