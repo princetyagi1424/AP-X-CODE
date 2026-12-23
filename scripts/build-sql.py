@@ -59,5 +59,5 @@ json.dump(dict(version=2, plan=_sql_plan, problems=probs),
           open("data/sql-problems.json","w",encoding="utf-8"),indent=1,ensure_ascii=False)
 # Hidden cases are secret: written outside the public repo
 open("/tmp/sql-hidden-cases.sql","w").write("insert into hidden_judge_cases(question_id,case_number,stdin,expected_output) values\n"+",\n".join(hidden)+";\n")
-open("/tmp/sql-hidden-judge-cases.sql","w").write("insert into public.sql_hidden_judge_cases(question_id,case_number,setup_sql) values\\n"+",\\n".join(sql_hidden)+" on conflict(question_id,case_number) do update set setup_sql=excluded.setup_sql;\\n")
+open("/tmp/sql-hidden-judge-cases.sql","w").write("insert into public.sql_hidden_judge_cases(question_id,case_number,setup_sql) values\n"+",\n".join(sql_hidden)+" on conflict(question_id,case_number) do update set setup_sql=excluded.setup_sql;\n")
 print(len(probs),"problems",len(hidden),"hidden cases")
