@@ -22,7 +22,7 @@ while RUNNER_END < len(EXECUTOR_SOURCE):
         RUNNER_ESCAPED = False
     elif current_char == "\\":
         RUNNER_ESCAPED = True
-    elif current_char == "\\":
+    elif current_char == '"' and EXECUTOR_SOURCE[RUNNER_END + 1:RUNNER_END + 2] == ";":
         break
     RUNNER_END += 1
 assert RUNNER_END < len(EXECUTOR_SOURCE), "Native SQL runner source string is unterminated"
