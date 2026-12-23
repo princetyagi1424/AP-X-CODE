@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
 
 const endpoint = process.env.APX_EXECUTOR_URL || "https://ap-x-code.vercel.app/api/execute";
-const supabasePattern = /const SUPABASE_URL="([^"]+)";const SUPABASE_KEY="([^"]+)"/;
 const appSource = readFileSync("app.js", "utf8");
-const config = appSource.match(supabasePattern);
-if (!config) throw new Error("Could not read the AP X CODE Supabase public configuration.");
-const [, supabaseUrl, supabaseKey] = config;
+const supabaseUrl = appSource.match(/const SUPABASE_URL="([^"]+)"/)?.[1];
+const supabaseKey = appSource.match(/const SUPABASE_KEY="([^"]+)"/)?.[1];
+if (!supabaseUrl || !supabaseKey) throw new Error("Could not read the AP X CODE Supabase public configuration.");
 const problemBank = JSON.parse(readFileSync("data/problems.json", "utf8"));
 const solutionBank = JSON.parse(readFileSync("data/solutions.json", "utf8"));
 const problem = problemBank.problems.find((item) => item.id === 1);
