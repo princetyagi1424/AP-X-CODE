@@ -1108,6 +1108,8 @@ function routeFromLocation(){
   if(!Number.isInteger(questionId)||questionId<1||questionId>41)return {view:"problems"};
   return {view:match[2]?"submissions":"workspace",questionId};
  }
+ const profileMatch=location.hash.match(/^#profile\/([a-z0-9_]{3,20})$/i);
+ if(profileMatch)return {view:"profile",username:profileMatch[1]};
  const view=location.hash.replace(/^#/,"");
  return {view:["leaderboard","progress","pyq","profile"].includes(view)?view:"problems"};
 }
@@ -1129,6 +1131,7 @@ function handleAppPopState(event){
  }
  submissionsQuestionId=null;
  showView(route.view);
+ if(route.username)openPublicProfile(route.username);
  if(route.view==="problems")restoreProblemListScroll(event.state?.scrollY);
 }
 function initializeAppRoute(){
@@ -1152,6 +1155,7 @@ function initializeAppRoute(){
  }
  history.replaceState({...(history.state||{}),apxRoute:route.view,scrollY:window.scrollY||0},"",location.href);
  if(route.view!=="problems")showView(route.view);
+ if(route.username)openPublicProfile(route.username);
 }
 function renderProgress(){
  const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑","DP"];
@@ -1240,10 +1244,10 @@ async function openPublicProfile(username){
  let overlay=root.querySelector("#profileSocialOverlay");if(!overlay){overlay=document.createElement("div");overlay.id="profileSocialOverlay";overlay.className="profile-social-overlay";root.append(overlay)}
  overlay.innerHTML='<section class="profile-social-dialog"><div class="profile-social-dialog-head"><h2>Developer profile</h2><button type="button" id="closeSocialOverlay" aria-label="Close">×</button></div><p class="profile-people-empty">Loading public profile…</p></section>';
  overlay.classList.add("open");overlay.querySelector("#closeSocialOverlay").onclick=()=>overlay.classList.remove("open");
- try{const data=await socialApi({action:"socialProfile",username}),p=data.profile;
+ try{const token=session?await session.getIdToken():null,response=await fetch(SUPABASE_URL+"/functions/v1/judge?publicProfile="+encodeURIComponent(username),{headers:token?{"Authorization":"Bearer "+token,"apikey":SUPABASE_KEY}:{"apikey":SUPABASE_KEY},signal:AbortSignal.timeout(15000)}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Profile not found.");const p=data.profile;
   overlay.querySelector(".profile-social-dialog").innerHTML='<div class="profile-social-dialog-head"><h2>Developer profile</h2><button type="button" id="closeSocialOverlay" aria-label="Close">×</button></div><div class="profile-public-head"><span class="profile-person-avatar">'+(p.avatarUrl?'<img src="'+escapeHtml(p.avatarUrl)+'" alt="">':escapeHtml(String(p.displayName||"C").slice(0,1)))+'</span><div><h3>'+escapeHtml(p.displayName)+'</h3><small>@'+escapeHtml(p.username)+'</small></div></div><p>'+escapeHtml(p.bio||"No bio added yet.")+'</p><div class="profile-public-stats"><span><b>'+p.solvedCount+'</b> solved</span><span><b>'+p.submissionsCount+'</b> submissions</span><span><b>'+p.followersCount+'</b> followers</span><span><b>'+p.followingCount+'</b> following</span></div><p class="profile-public-location">'+escapeHtml(p.location||"")+'</p><div class="profile-social-meta">'+(p.websiteUrl?'<a href="'+escapeHtml(p.websiteUrl)+'" target="_blank" rel="noopener noreferrer">Website ↗</a>':"")+(p.githubUrl?'<a href="'+escapeHtml(p.githubUrl)+'" target="_blank" rel="noopener noreferrer">GitHub ↗</a>':"")+(p.linkedinUrl?'<a href="'+escapeHtml(p.linkedinUrl)+'" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>':"")+'</div>'+(p.isMe?"":'<button type="button" id="publicFollowButton" class="profile-follow-btn '+(p.isFollowing?"following":"")+'" data-follow-user="'+escapeHtml(p.username)+'" data-following="'+String(p.isFollowing)+'">'+(p.isFollowing?"Following":"Follow")+'</button>');
   overlay.querySelector("#closeSocialOverlay").onclick=()=>overlay.classList.remove("open");
-  overlay.querySelector("#publicFollowButton")?.addEventListener("click",event=>toggleSocialFollow(username,!p.isFollowing,event.currentTarget));
+  overlay.querySelector("#publicFollowButton")?.addEventListener("click",event=>{if(!session){modal("authModal",true);return}toggleSocialFollow(username,!p.isFollowing,event.currentTarget)});
  }catch(error){overlay.querySelector(".profile-social-dialog").innerHTML='<div class="profile-social-dialog-head"><h2>Developer profile</h2><button type="button" id="closeSocialOverlay">×</button></div><p class="profile-people-empty">'+escapeHtml(error.message)+'</p>';overlay.querySelector("#closeSocialOverlay").onclick=()=>overlay.classList.remove("open")}
 }
 async function saveProfilePrivacy(){
