@@ -1521,7 +1521,7 @@ async function runCode(submit=false,customInput=null){
   const payload=isSql?{action:submit?"submit":"run",questionId:requestQuestionId,code:requestCode}:{action:submit?"submit":"run",questionId:requestQuestionId,language:lang.language,code:requestCode};
   if(customRun)payload.customInput=customInput;
   const judgeUrl=isSql?SQL_JUDGE_URL:JUDGE_URL;
-  const judgeRequestOptions=()=>({
+  const judgeRequestOptions=async()=>({
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,"apikey":SUPABASE_KEY},
    body:JSON.stringify(payload),
