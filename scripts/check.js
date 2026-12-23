@@ -107,4 +107,11 @@ for(const section of sections)assert(html.includes("<option>"+section+"</option>
 assert(sqlSmoke.includes("examples.length !== 1")&&sqlSmoke.includes("total !== 1")&&sqlSmoke.includes("results.length !== 1"),"SQL Edge smoke test does not enforce the single testcase.");
 assert(!fs.existsSync(path.join(root,"assets","sql.html")),"Standalone SQL page should not exist.");
 
+
+assert(html.includes('id="studyPlanToggle"')&&html.includes('id="sql50PlanLink"'),"Study Plan navigation with the SQL 50 child link is missing.");
+assert(html.includes('id="studyplanView"')&&html.includes('id="sql50PlanContent"'),"SQL 50 Study Plan view is missing.");
+assert(app.includes("function renderSql50StudyPlan()")&&app.includes("data-sql-question-id"),"SQL 50 section list is not rendered from question data.");
+assert(app.includes('questionId>91'),"Shared workspace routes must accept all 91 question IDs, including SQL 50.");
+assert(app.includes('fromView==="studyplan"')&&app.includes('"#study-plan"'),"Opening a SQL question from its Study Plan must preserve the Study Plan return route.");
+assert(app.includes('view==="studyplan"')&&app.includes('setStudyPlanMenuExpanded(true)'),"Study Plan routing must expand and activate its sidebar menu.");
 console.log("AP X CODE checks passed: 41 original DSA + exactly 50 SQL questions, one SQL testcase, shared workspace, secure SQLite judge and versioned SQL badge progress.");

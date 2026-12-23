@@ -2015,3 +2015,109 @@ html[data-theme="dark"] .profile-heat-cell.level-1,html[data-theme="dark"] .prof
 .profile-language-list{display:grid;gap:9px}.profile-language-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:12px}.profile-language-row span{color:var(--muted);font-size:11px}.profile-field textarea{width:100%;resize:vertical;min-height:66px;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:11px 12px;color:var(--text);font:inherit;font-size:13px}.profile-field textarea:focus{outline:2px solid var(--primary-soft);border-color:var(--primary)}
 
 .profile-activity-tabs{display:flex;gap:7px;margin:4px 0 12px}.profile-activity-tabs button{border:1px solid var(--line);border-radius:7px;background:var(--surface-soft);color:var(--muted);padding:7px 11px;font-size:11px;font-weight:700}.profile-activity-tabs button.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+
+
+/* Study Plan navigation */
+.study-plan-nav-group{display:grid;gap:3px}
+.study-plan-toggle .study-plan-chevron{margin-left:auto;font-size:17px;color:var(--muted);transition:transform .18s ease}
+.study-plan-toggle.expanded .study-plan-chevron{transform:rotate(180deg)}
+.study-plan-subnav{display:grid;gap:4px;padding:3px 4px 7px 27px}
+.study-plan-subnav-link{display:flex;align-items:center;gap:10px;min-width:0;width:100%;border:1px solid transparent;border-radius:8px;padding:10px 10px;background:transparent;color:var(--text-soft);text-align:left;font-size:13px;font-weight:650;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.study-plan-subnav-link:hover,.study-plan-subnav-link[aria-current="page"]{background:var(--primary-soft);border-color:var(--line);color:var(--primary)}
+.study-plan-subnav-link>span:nth-child(2){flex:1}
+.study-plan-subnav-link small{color:var(--muted);font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
+.study-plan-subnav-marker{width:7px;height:7px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+
+/* SQL 50 Study Plan */
+.sql-study-plan{padding:27px 0 56px}
+.sql-plan-loading,.sql-plan-error{padding:26px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--muted)}
+.sql-plan-error{border-color:var(--danger);color:var(--text)}
+.sql-plan-error p{color:var(--muted);line-height:1.6}
+.sql-plan-breadcrumb{display:flex;align-items:center;gap:9px;margin:0 0 16px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px}
+.sql-plan-breadcrumb b{color:var(--text-soft)}
+.sql-plan-banner{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:220px;overflow:hidden;border:1px solid #1d4f91;border-radius:18px;padding:30px 34px;background:radial-gradient(circle at 80% 25%,rgba(80,185,255,.3),transparent 28%),linear-gradient(116deg,#10294d 0%,#174a82 52%,#126c83 100%);box-shadow:0 12px 34px rgba(20,71,126,.16);isolation:isolate}
+.sql-plan-banner:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 45%),repeating-linear-gradient(135deg,transparent 0 28px,rgba(255,255,255,.025) 29px 30px)}
+.sql-plan-banner-copy{position:relative;z-index:1;align-self:center;max-width:670px;color:#fff}
+.sql-plan-kicker{display:flex;align-items:center;gap:8px;color:#b9e9ff;font-size:10px;font-weight:800;letter-spacing:1.7px}
+.sql-plan-kicker span{width:7px;height:7px;border-radius:50%;background:#5eead4;box-shadow:0 0 0 4px rgba(94,234,212,.15)}
+.sql-plan-banner h1{margin:14px 0 2px;color:#fff;font-size:clamp(38px,4.2vw,56px);letter-spacing:-2.4px;line-height:1}
+.sql-plan-banner h2{margin:8px 0 9px;color:#fff;font-size:19px;font-weight:750;letter-spacing:-.35px}
+.sql-plan-banner p{max-width:610px;margin:0;color:#d6eaff;font-size:13px;line-height:1.65}
+.sql-plan-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.sql-plan-tags span{padding:6px 9px;border:1px solid rgba(220,242,255,.24);border-radius:999px;background:rgba(6,26,53,.21);color:#e7f5ff;font-size:10px;font-weight:700;letter-spacing:.2px}
+.sql-plan-banner-art{position:relative;min-height:150px;display:grid;place-items:center}
+.sql-plan-art-orbit{position:absolute;border:1px solid rgba(194,232,255,.24);border-radius:50%;transform:rotate(-22deg)}
+.sql-plan-art-orbit.orbit-one{width:250px;height:145px}
+.sql-plan-art-orbit.orbit-two{width:190px;height:190px;transform:rotate(33deg)}
+.sql-plan-art-card{position:relative;display:flex;flex-direction:column;gap:4px;width:190px;padding:17px 19px;border:1px solid rgba(255,255,255,.32);border-radius:12px;background:linear-gradient(145deg,rgba(8,28,54,.9),rgba(13,53,76,.86));box-shadow:0 16px 35px rgba(2,13,31,.32);transform:rotate(-5deg)}
+.sql-plan-art-card span{color:#6ee7da;font-size:9px;font-weight:800;letter-spacing:2px}
+.sql-plan-art-card b{color:#fff;font:700 21px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.5px}
+.sql-plan-art-card i,.sql-plan-art-card small{color:#b8d8ec;font:11px ui-monospace,SFMono-Regular,Consolas,monospace}
+.sql-plan-art-card small{font-size:9px;color:#7edccf}
+.sql-plan-art-dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 0 6px rgba(125,211,252,.13)}
+.sql-plan-art-dot.dot-one{top:12%;right:21%}
+.sql-plan-art-dot.dot-two{bottom:9%;left:17%;width:7px;height:7px;background:#5eead4}
+.sql-plan-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;align-items:start;gap:20px;margin-top:26px}
+.sql-plan-main{min-width:0}
+.sql-plan-section-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 15px}
+.sql-plan-section-heading h2{margin:6px 0 4px;color:var(--text);font-size:25px;letter-spacing:-.8px}
+.sql-plan-section-heading h2 span{color:var(--primary)}
+.sql-plan-section-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.sql-plan-library-link{flex:none;border:1px solid var(--line-strong);border-radius:8px;padding:9px 11px;background:var(--surface);color:var(--text-soft);font-size:11px;font-weight:700;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.sql-plan-library-link:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.sql-plan-library-link span{margin-left:5px}
+.sql-plan-sections{display:grid;gap:11px}
+.sql-plan-section{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+.sql-plan-section-head{display:grid;grid-template-columns:38px minmax(0,1fr) 56px;align-items:center;gap:10px;padding:14px 15px;cursor:pointer;list-style:none}
+.sql-plan-section-head::-webkit-details-marker{display:none}
+.sql-plan-section-head:focus-visible,.sql-plan-question:focus-visible,.study-plan-toggle:focus-visible,.study-plan-subnav-link:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.sql-plan-section-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-size:16px;font-weight:800}
+.sql-plan-section-copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+.sql-plan-section-copy b{overflow-wrap:anywhere;color:var(--text);font-size:13px;font-weight:800}
+.sql-plan-section-copy small{color:var(--muted);font-size:10px;line-height:1.45}
+.sql-plan-section-count{justify-self:end;color:var(--muted);font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.sql-plan-section-bar{grid-column:2/3;display:block;height:5px;overflow:hidden;border-radius:20px;background:var(--surface-muted)}
+.sql-plan-section-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#16a6a3);transition:width .25s ease}
+.sql-plan-section-chevron{grid-column:3;grid-row:1/3;justify-self:end;color:var(--muted);font-size:18px;transition:transform .18s ease}
+.sql-plan-section[open] .sql-plan-section-chevron{transform:rotate(180deg)}
+.sql-plan-question-list{border-top:1px solid var(--line);padding:3px 0}
+.sql-plan-question{display:grid;grid-template-columns:35px minmax(0,1fr) 58px 75px;align-items:center;gap:9px;width:100%;padding:11px 15px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left;transition:background .13s ease}
+.sql-plan-question:last-child{border-bottom:0}
+.sql-plan-question:hover{background:var(--surface-soft)}
+.sql-plan-question-number{color:var(--muted);font:11px ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.sql-plan-question-copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+.sql-plan-question-copy b{overflow:hidden;color:var(--text);font-size:12px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.sql-plan-question-copy small{color:var(--muted);font-size:10px}
+.sql-plan-difficulty{font-size:10px;font-weight:750}
+.sql-plan-difficulty.easy{color:var(--success)}
+.sql-plan-difficulty.medium{color:var(--warning)}
+.sql-plan-difficulty.hard{color:var(--danger)}
+.sql-plan-question-state{justify-self:end;color:var(--primary);font-size:10px;font-weight:750;white-space:nowrap}
+.sql-plan-question-state.done{color:var(--success)}
+.sql-plan-aside{position:sticky;top:20px;display:grid;gap:12px}
+.sql-plan-progress-card,.sql-plan-award-card,.sql-plan-tip-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+.sql-plan-progress-card{padding:18px}
+.sql-plan-aside-eyebrow{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px}
+.sql-plan-progress-number{display:flex;align-items:baseline;gap:7px;margin:13px 0 11px}
+.sql-plan-progress-number strong{color:var(--text);font-size:38px;line-height:1;font-weight:850;letter-spacing:-1.7px;font-variant-numeric:tabular-nums}
+.sql-plan-progress-number span{color:var(--muted);font-size:11px;font-weight:650}
+.sql-plan-progress-track{height:8px;overflow:hidden;border-radius:20px;background:var(--surface-muted)}
+.sql-plan-progress-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#12a6a2);transition:width .25s ease}
+.sql-plan-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.sql-plan-progress-meta b{color:var(--primary);font-size:12px;font-weight:800}
+.sql-plan-progress-meta span{color:var(--muted);font-size:10px;text-align:right}
+.sql-plan-continue,.sql-plan-action{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:17px;padding:11px 13px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-size:12px;font-weight:800;transition:background .15s ease,transform .15s ease}
+.sql-plan-continue:hover,.sql-plan-action:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.sql-plan-progress-divider{height:1px;margin:17px 0 12px;background:var(--line)}
+.sql-plan-stat-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;color:var(--muted);font-size:11px}
+.sql-plan-stat-row b{color:var(--text);font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
+.sql-plan-award-card,.sql-plan-tip-card{display:flex;align-items:flex-start;gap:12px;padding:14px}
+.sql-plan-award-icon,.sql-plan-tip-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;background:var(--surface-muted);font-size:16px}
+.sql-plan-award-card.unlocked .sql-plan-award-icon{background:var(--success-soft)}
+.sql-plan-award-card b,.sql-plan-tip-card b{display:block;margin:1px 0 5px;color:var(--text);font-size:12px}
+.sql-plan-award-card p,.sql-plan-tip-card p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.sql-plan-tip-icon{background:var(--primary-soft);color:var(--primary);font-size:17px}
+@media(max-width:1100px){.sql-plan-layout{grid-template-columns:minmax(0,1fr) 250px;gap:14px}.sql-plan-banner{grid-template-columns:minmax(0,1fr) 255px;padding:25px}.sql-plan-banner-art{transform:scale(.9)}}
+@media(max-width:850px){.sql-plan-layout{grid-template-columns:1fr}.sql-plan-aside{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.sql-plan-progress-card{grid-row:span 2}.sql-plan-banner{grid-template-columns:minmax(0,1fr) 220px}.sql-plan-section-heading{align-items:flex-start}}
+@media(max-width:680px){.sql-study-plan{padding:18px 0 38px}.sql-plan-banner{grid-template-columns:1fr;min-height:0;padding:23px 20px}.sql-plan-banner-art{position:absolute;right:-34px;top:8px;width:180px;opacity:.25;transform:scale(.75);pointer-events:none}.sql-plan-banner-copy{max-width:100%}.sql-plan-banner h1{font-size:42px}.sql-plan-banner h2{max-width:270px;font-size:16px}.sql-plan-banner p{max-width:100%;font-size:12px}.sql-plan-layout{margin-top:19px}.sql-plan-section-heading{display:grid;gap:10px}.sql-plan-library-link{justify-self:start}.sql-plan-aside{grid-template-columns:1fr}.sql-plan-progress-card{grid-row:auto}.sql-plan-question{grid-template-columns:27px minmax(0,1fr) 48px 58px;gap:6px;padding:10px 10px}.sql-plan-question-copy b{font-size:11px}.sql-plan-question-state{font-size:9px}.sql-plan-difficulty{font-size:9px}.sql-plan-section-head{grid-template-columns:34px minmax(0,1fr) 48px;gap:8px;padding:12px 10px}.sql-plan-section-copy b{font-size:12px}.sql-plan-section-copy small{font-size:9px}}
+@media(max-width:390px){.sql-plan-question{grid-template-columns:24px minmax(0,1fr) 42px}.sql-plan-difficulty{display:none}.sql-plan-section-head{grid-template-columns:31px minmax(0,1fr) 43px}.sql-plan-section-icon{width:31px;height:31px}}

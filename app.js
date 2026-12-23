@@ -529,6 +529,12 @@ function updateStats(){
   continueButton.setAttribute("aria-label",next?"Continue with question "+next.id+": "+next.title:"Review all questions");
   continueButton.onclick=()=>openQuestion(next?.id||1);
  }
+ const sqlSidebarProgress=$("#sql50SidebarProgress");
+ if(sqlSidebarProgress){
+  const sqlCount=[...sqlSolved].filter(isSqlQuestionId).length;
+  sqlSidebarProgress.textContent=sqlCount+"/50";
+  sqlSidebarProgress.setAttribute("aria-label",sqlCount+" of 50 SQL questions solved");
+ }
  persistSolved();
 }
 
@@ -958,9 +964,12 @@ async function openQuestion(id,options={}){
  const nextQuestion=questions.find(q=>q.id===id);
  if(!nextQuestion)return;
  if(!options.fromHistory){
-  const listScrollY=saveProblemListScroll();
-  history.replaceState({apxRoute:"problems",scrollY:listScrollY},"","#problems");
-  history.pushState({apxRoute:"workspace",questionId:id,fromProblems:true,scrollY:listScrollY},"","#problem/"+id);
+  const activeView=document.querySelector(".view:not(.hidden)")?.id?.replace(/View$/,"")||"problems";
+  const fromView=options.fromView||activeView;
+  const previousScrollY=Math.max(0,window.scrollY||document.documentElement.scrollTop||0);
+  const previousHash=fromView==="studyplan"?"#study-plan":fromView==="submissions"?"#problem/"+(current?.id||id)+"/submissions":"#"+fromView;
+  history.replaceState({apxRoute:fromView,scrollY:previousScrollY},"",previousHash);
+  history.pushState({apxRoute:"workspace",questionId:id,fromProblems:fromView==="problems",fromView,scrollY:previousScrollY},"","#problem/"+id);
  }
  const revision=++openQuestionRevision;
  if(current&&editor){
@@ -1058,16 +1067,78 @@ async function openQuestion(id,options={}){
 }
 
 
+function setStudyPlanMenuExpanded(expanded){
+ const toggle=$("#studyPlanToggle"),submenu=$("#studyPlanSubnav");
+ if(!toggle||!submenu)return;
+ const isExpanded=Boolean(expanded);
+ toggle.setAttribute("aria-expanded",String(isExpanded));
+ toggle.classList.toggle("expanded",isExpanded);
+ submenu.classList.toggle("hidden",!isExpanded);
+}
+function renderSql50StudyPlan(){
+ const root=$("#sql50PlanContent");
+ if(!root)return;
+ if(problemBankError){
+  root.innerHTML='<div class="sql-plan-error" role="alert"><b>SQL 50 could not be loaded.</b><p>'+escapeHtml(problemBankError.message||"Question data is unavailable.")+'</p><button type="button" class="sql-plan-action" id="retrySql50Plan">Reload plan</button></div>';
+  $("#retrySql50Plan")?.addEventListener("click",()=>location.reload());
+  return;
+ }
+ const sqlQuestions=problemBank.filter(question=>isSqlQuestionId(question.id)).sort((a,b)=>a.id-b.id);
+ if(sqlQuestions.length!==50){
+  root.innerHTML='<div class="sql-plan-error" role="alert"><b>SQL 50 data is incomplete.</b><p>The study plan expects 50 SQL questions, but '+sqlQuestions.length+' were loaded. Reload the page to retry.</p><button type="button" class="sql-plan-action" onclick="location.reload()">Reload</button></div>';
+  return;
+ }
+ const sections=[
+  {name:"Select",description:"Filtering, NULL handling, DISTINCT and basic projections.",icon:"▤"},
+  {name:"Basic Joins",description:"INNER/LEFT joins, self joins and relationships across tables.",icon:"⇄"},
+  {name:"Basic Aggregate Functions",description:"COUNT, SUM, AVG, conditional aggregates and percentages.",icon:"∑"},
+  {name:"Sorting and Grouping",description:"GROUP BY, HAVING, ordering, uniqueness and first occurrence.",icon:"↕"},
+  {name:"Advanced Select and Joins",description:"Window functions, CASE expressions and multi-table analysis.",icon:"⌘"},
+  {name:"Subqueries",description:"Correlated queries, ranking, set conditions and nested aggregations.",icon:"◇"},
+  {name:"Advanced String Functions / Regex / Clause",description:"String cleanup, pattern matching, deletion and grouped text output.",icon:"Aa"}
+ ];
+ const completed=sqlQuestions.filter(question=>sqlSolved.has(Number(question.id))).length;
+ const percent=Math.round(completed/50*100);
+ const nextQuestion=sqlQuestions.find(question=>!sqlSolved.has(Number(question.id)))||sqlQuestions[0];
+ const sectionCards=sections.map((section,index)=>{
+  const items=sqlQuestions.filter(question=>question.topic===section.name);
+  const done=items.filter(question=>sqlSolved.has(Number(question.id))).length;
+  const sectionPercent=items.length?Math.round(done/items.length*100):0;
+  const rows=items.map(question=>{
+   const isDone=sqlSolved.has(Number(question.id));
+   const questionNumber=String(question.id-41).padStart(2,"0");
+   return '<button class="sql-plan-question" type="button" data-sql-question-id="'+question.id+'" aria-label="Open SQL question '+questionNumber+': '+escapeHtml(question.title)+'"><span class="sql-plan-question-number">'+questionNumber+'</span><span class="sql-plan-question-copy"><b>'+escapeHtml(question.title)+'</b><small>SQL · '+escapeHtml(question.difficulty)+'</small></span><span class="sql-plan-difficulty '+String(question.difficulty).toLowerCase()+'">'+escapeHtml(question.difficulty)+'</span><span class="sql-plan-question-state '+(isDone?"done":"")+'">'+(isDone?'<span aria-hidden="true">✓</span> Solved':'Solve <span aria-hidden="true">→</span>')+'</span></button>';
+  }).join("");
+  return '<details class="sql-plan-section" data-sql-section="'+escapeHtml(section.name)+'"'+(index===0?' open':'')+'><summary class="sql-plan-section-head"><span class="sql-plan-section-icon" aria-hidden="true">'+section.icon+'</span><span class="sql-plan-section-copy"><b>'+escapeHtml(section.name)+'</b><small>'+escapeHtml(section.description)+'</small></span><span class="sql-plan-section-count">'+done+' / '+items.length+'</span><span class="sql-plan-section-bar" role="progressbar" aria-label="'+escapeHtml(section.name)+' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+sectionPercent+'"><i style="width:'+sectionPercent+'%"></i></span><span class="sql-plan-section-chevron" aria-hidden="true">⌄</span></summary><div class="sql-plan-question-list">'+rows+'</div></details>';
+ }).join("");
+ root.innerHTML='<div class="sql-plan-breadcrumb"><span>STUDY PLAN</span><span aria-hidden="true">/</span><b>SQL 50</b></div>'+
+  '<section class="sql-plan-banner"><div class="sql-plan-banner-copy"><span class="sql-plan-kicker"><span></span> AP X CODE · STUDY PLAN</span><h1>SQL 50</h1><h2>Crack SQL Interview in 50 Qs</h2><p>A structured path through practical SQL queries, from filtering and joins to subqueries and advanced string operations.</p><div class="sql-plan-tags"><span>SQLite 3</span><span>50 questions</span><span>7 learning sections</span></div></div><div class="sql-plan-banner-art" aria-hidden="true"><div class="sql-plan-art-orbit orbit-one"></div><div class="sql-plan-art-orbit orbit-two"></div><div class="sql-plan-art-card"><span>SQL</span><b>SELECT</b><i>FROM problems</i><small>WHERE progress = 100</small></div><div class="sql-plan-art-dot dot-one"></div><div class="sql-plan-art-dot dot-two"></div></div></section>'+
+  '<div class="sql-plan-layout"><div class="sql-plan-main"><div class="sql-plan-section-heading"><div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Study plan<span>.</span></h2><p>Work through each section in order, or choose any question to practise.</p></div><button type="button" class="sql-plan-library-link" id="sqlPlanViewLibrary">View all 50 in Problems <span aria-hidden="true">↗</span></button></div><div class="sql-plan-sections">'+sectionCards+'</div></div>'+
+  '<aside class="sql-plan-aside"><section class="sql-plan-progress-card"><div class="sql-plan-aside-eyebrow">YOUR PROGRESS</div><div class="sql-plan-progress-number"><strong>'+completed+'</strong><span>/ 50 solved</span></div><div class="sql-plan-progress-track" role="progressbar" aria-label="SQL 50 overall progress" aria-valuemin="0" aria-valuemax="50" aria-valuenow="'+completed+'"><i style="width:'+percent+'%"></i></div><div class="sql-plan-progress-meta"><b>'+percent+'%</b><span>'+ (completed===50?"Plan completed":"Keep building your SQL skills") +'</span></div><button type="button" class="sql-plan-continue" id="sqlPlanContinue">'+(completed===50?"Review SQL 50":"Continue learning")+' <span aria-hidden="true">→</span></button><div class="sql-plan-progress-divider"></div><div class="sql-plan-stat-row"><span>Completed</span><b>'+completed+' / 50</b></div><div class="sql-plan-stat-row"><span>Remaining</span><b>'+(50-completed)+'</b></div><div class="sql-plan-stat-row"><span>Sections</span><b>7</b></div></section><section class="sql-plan-award-card '+(completed===50?"unlocked":"")+'"><div class="sql-plan-award-icon" aria-hidden="true">'+(completed===50?"🏆":"🔒")+'</div><div><b>SQL 50 Badge</b><p>'+(completed===50?"All 50 SQL questions accepted. Badge unlocked.":"Solve all 50 questions and submit accepted solutions to unlock this badge.")+'</p></div></section><section class="sql-plan-tip-card"><span class="sql-plan-tip-icon" aria-hidden="true">✦</span><div><b>Study tip</b><p>Try the query first, then use Hint and Solution in the shared question workspace to review your approach.</p></div></section></aside></div>';
+ root.querySelectorAll("[data-sql-question-id]").forEach(button=>button.addEventListener("click",()=>openQuestion(Number(button.dataset.sqlQuestionId),{fromView:"studyplan"})));
+ $("#sqlPlanContinue")?.addEventListener("click",()=>openQuestion(Number(nextQuestion.id),{fromView:"studyplan"}));
+ $("#sqlPlanViewLibrary")?.addEventListener("click",()=>{
+  $("#searchInput").value="";
+  $("#topicFilter").value="all";
+  $("#statusFilter").value="all";
+  history.pushState({apxRoute:"problems"},"","#problems");
+  showView("problems");
+  window.scrollTo({top:0,left:0,behavior:"auto"});
+ });
+ const savedPlanScroll=history.state?.apxRoute==="studyplan"?Number(history.state.scrollY):null;
+ if(Number.isFinite(savedPlanScroll)&&savedPlanScroll>0)requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:savedPlanScroll,left:0,behavior:"auto"})));
+}
 function showView(view){
  if(view!=="workspace")openQuestionRevision++;
  document.body.classList.toggle("workspace-mode",view==="workspace");
- ["problems","workspace","leaderboard","progress","pyq","submissions","profile"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
+ ["problems","workspace","leaderboard","progress","pyq","submissions","profile","studyplan"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- $("#pageTitle").textContent=view==="submissions"?"QUESTION SUBMISSIONS":view.toUpperCase();
+ $("#pageTitle").textContent=view==="submissions"?"QUESTION SUBMISSIONS":view==="studyplan"?"STUDY PLAN":view.toUpperCase();
  if(view==="leaderboard")loadLeaderboard();
  if(view==="progress")renderProgress();
  if(view==="profile")renderProfileDashboard();
  if(view==="pyq")renderPyqHub();
+ if(view==="studyplan"){setStudyPlanMenuExpanded(true);renderSql50StudyPlan();}
  if(view==="submissions"){
   if(!submissionsQuestionId&&current)submissionsQuestionId=current.id;
   const question=questions.find(item=>item.id===Number(submissionsQuestionId));
@@ -1106,7 +1177,7 @@ function returnToQuestion(){
 }
 function returnToProblems(){
  const state=history.state;
- if(state?.apxRoute==="workspace"&&state.fromProblems){history.back();return}
+ if(state?.apxRoute==="workspace"&&(state.fromProblems||state.fromView)){history.back();return}
  const scrollY=saveProblemListScroll();
  history.replaceState({apxRoute:"problems",scrollY},"","#problems");
  submissionsQuestionId=null;
@@ -1117,13 +1188,14 @@ function routeFromLocation(){
  const match=location.hash.match(/^#problem\/(\d+)(?:\/(submissions))?$/i);
  if(match){
   const questionId=Number(match[1]);
-  if(!Number.isInteger(questionId)||questionId<1||questionId>41)return {view:"problems"};
+  if(!Number.isInteger(questionId)||questionId<1||questionId>91)return {view:"problems"};
   return {view:match[2]?"submissions":"workspace",questionId};
  }
  const profileMatch=location.hash.match(/^#profile\/([a-z0-9_]{3,20})$/i);
  if(profileMatch)return {view:"profile",username:profileMatch[1]};
  const view=location.hash.replace(/^#/,"");
- return {view:["leaderboard","progress","pyq","profile"].includes(view)?view:"problems"};
+ const routeViews={"leaderboard":"leaderboard","progress":"progress","pyq":"pyq","profile":"profile","study-plan":"studyplan"};
+ return {view:routeViews[view]||"problems"};
 }
 function handleAppPopState(event){
  const route=routeFromLocation();
@@ -1555,6 +1627,7 @@ async function runCode(submit=false,customInput=null){
    }
    updateStats();renderProblems();
    if(isSql&&!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
+   if(isSql&&!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan();
   }else if(submit&&!isSql){refreshLeaderboardSnapshot();}
 
   const sameQuestion=current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey;
@@ -2111,11 +2184,20 @@ $("#backToQuestionBtn").onclick=returnToQuestion;
 $("#descriptionTab").onclick=()=>setStudyPanel(null);
 $("#runCustomBtn").onclick=()=>runCode(false,$("#customInput").value);
 $("#backBtn").onclick=returnToProblems;
-document.querySelectorAll(".nav-item").forEach(button=>button.onclick=()=>{
+document.querySelectorAll(".nav-item[data-view]").forEach(button=>button.onclick=()=>{
  const view=button.dataset.view;
+ if(view==="studyplan"){
+  setStudyPlanMenuExpanded(button.getAttribute("aria-expanded")!=="true");
+  return;
+ }
  if(view==="problems"&&document.body.classList.contains("workspace-mode"))returnToProblems();
  else{history.pushState({apxRoute:view},"",view==="problems"?"#problems":"#"+view);showView(view)}
 });
+$("#sql50PlanLink").onclick=()=>{
+ history.pushState({apxRoute:"studyplan",scrollY:0},"","#study-plan");
+ showView("studyplan");
+ window.scrollTo({top:0,left:0,behavior:"auto"});
+};
 document.querySelectorAll("[data-close]").forEach(button=>button.onclick=()=>modal("authModal",false));
 document.querySelectorAll("[data-profile-close]").forEach(button=>button.onclick=()=>$("#profileModal").classList.add("hidden"));
 $("#profileModal").addEventListener("click",event=>{if(event.target===$("#profileModal"))$("#profileModal").classList.add("hidden")});
@@ -2193,7 +2275,7 @@ document.addEventListener("keydown",event=>{
   else if(target===$("#searchInput")&&$("#searchInput").value){$("#searchInput").value="";renderProblems();$("#searchInput").blur();}
  }
 });
-problemBankReady.then(()=>{renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub()});
+problemBankReady.then(()=>{renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan()});
 renderProblems();
 applyTheme(activeTheme);
 window.addEventListener("popstate",handleAppPopState);
