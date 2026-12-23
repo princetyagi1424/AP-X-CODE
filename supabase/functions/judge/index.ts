@@ -342,6 +342,13 @@ Deno.serve(async (req: Request) => {
       return { date, count: activityCounts.get(date) || 0 };
     });
     const displayName = String(profile?.display_name || claims.name || email.split("@")[0] || "Coder");
+    let username = String(profile?.username || "");
+    if (!username) {
+      const base = (displayName.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 15) || "coder");
+      username = base + "_" + uid.slice(-4).toLowerCase();
+      const { error: usernameError } = await admin.from("profiles").update({ username }).eq("id", account.userId);
+      if (usernameError) { console.error("[profile] username initialization failed", usernameError.message); username = ""; }
+    }
     const [{ count: followersCount }, { count: followingCount }] = await Promise.all([
       admin.from("profile_connections").select("follower_id", { count: "exact", head: true }).eq("following_id", account.userId),
       admin.from("profile_connections").select("following_id", { count: "exact", head: true }).eq("follower_id", account.userId)
@@ -356,7 +363,7 @@ Deno.serve(async (req: Request) => {
       solved: solvedIds,
       displayName,
       avatarUrl: profile?.avatar_url || null,
-      username: profile?.username || null,
+      username: username || null,
       bio: profile?.bio || "",
       location: profile?.location || "",
       websiteUrl: profile?.website_url || "",
