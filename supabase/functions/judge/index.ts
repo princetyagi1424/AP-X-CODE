@@ -58,7 +58,7 @@ async function readJsonBody(req: Request): Promise<unknown> {
 
 function allowedOrigin(origin: string | null) {
   if (!origin) return true;
-  return /^https:\/\/ap-x-code(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin) || /^http:\/\/localhost(?::\d+)?$/i.test(origin);
+  return /^https:\/\/ap-x-code(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin) || /^https:\/\/(?:[a-z0-9-]+\.)?ap-x-code\.pages\.dev$/i.test(origin) || /^http:\/\/localhost(?::\d+)?$/i.test(origin);
 }
 async function resolveSupabaseUser(admin: any, claims: any) {
   const firebaseUid = String(claims.sub || "");
