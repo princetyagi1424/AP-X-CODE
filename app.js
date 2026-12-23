@@ -1176,7 +1176,7 @@ function renderProfileDashboard(){
  const activityByDate=new Map(days.map(day=>[String(day.date),Number(day.count)||0]));
  const todayUtc=new Date();todayUtc.setUTCHours(0,0,0,0);
  const heatStart=new Date(todayUtc);heatStart.setUTCDate(heatStart.getUTCDate()-364-heatStart.getUTCDay());
- const heatDays=Array.from({length:371},(_,index)=>{const date=new Date(heatStart);date.setUTCDate(heatStart.getUTCDate()+index);const key=date.toISOString().slice(0,10);return {date,key,count:activityByDate.get(key)||0}});
+ const heatDays=Array.from({length:365+todayUtc.getUTCDay()},(_,index)=>{const date=new Date(heatStart);date.setUTCDate(heatStart.getUTCDate()+index);const key=date.toISOString().slice(0,10);return {date,key,count:activityByDate.get(key)||0}});
  const monthLabels=heatDays.map((day,index)=>day.date.getUTCDate()===1?'<span style="grid-column:'+(Math.floor(index/7)+1)+'">'+escapeHtml(day.date.toLocaleDateString(undefined,{month:"short",timeZone:"UTC"}))+'</span>':"").join("");
  const heat=heatDays.map(day=>{const count=day.count,level=count===0?0:count===1?1:count<=3?2:count<=6?3:4,label=day.date.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});return '<span class="profile-heat-cell level-'+level+'" title="'+escapeHtml(label+": "+count+" submissions")+'" aria-label="'+escapeHtml(label+": "+count+" submissions")+'" role="img"></span>'}).join("");
  const difficultyStats=["Easy","Medium","Hard"].map(level=>{const all=questions.filter(q=>String(q.difficulty||"").toLowerCase()===level.toLowerCase()),done=all.filter(q=>solved.has(q.id)).length;return {level,done,total:all.length}});
