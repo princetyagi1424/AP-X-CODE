@@ -82,7 +82,7 @@ assert(runner.includes("This problem accepts only a DELETE FROM statement."),"SQ
 assert(runner.includes('sqlite3.connect(":memory:", isolation_level=None)'),"SQL DELETE must run in autocommit mode without enabling explicit transaction statements.");
 assert(executor.includes("judgeMode: body.judgeMode")&&executor.includes("postQuery: body.postQuery"),"SQL mutation judge metadata is not passed into the isolated runner.");
 assert(executor.includes('referenceSolution: body.referenceSolution, judgeMode: body.judgeMode, postQuery: body.postQuery'),"SQL mutation metadata must be forwarded from the API handler into the sandbox.");
-assert(executor.includes('timeout --signal=TERM --kill-after=2s 18s')&&executor.includes('}, input,\n    23000') , "SQL runner command must have a safe timeout margin so the outer Sandbox command does not kill it before it reports.");
+assert(executor.includes('timeout --signal=TERM --kill-after=2s 18s')&&executor.includes('input,\n    23000') , "SQL runner command must have a safe timeout margin so the outer Sandbox command does not kill it before it reports.");
 assert(executor.includes('const expectedCount = isSql')&&executor.includes('action === "run" || action === "submit" ? 1 : 0'),"SQL API validation must require exactly one testcase while DSA remains 3+7.");
 assert(executor.includes('if (language === "sql") return await handleSqlExecution'),"Native SQL execution route is missing.");
 
