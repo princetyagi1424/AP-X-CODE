@@ -250,7 +250,7 @@ Deno.serve(async (req: Request) => {
     if (account.error) return reply(req, { error: account.error }, 500);
     const { data, error } = await admin.from("submissions").select("question_id").eq("user_id", account.userId).eq("status", "accepted");
     if (error) return reply(req, { error: "Could not load saved progress." }, 500);
-    const { data: profile, error: profileError } = await admin.from("profiles").select("display_name,avatar_url,hide_ranking").eq("id", account.userId).maybeSingle();
+    const { data: profile, error: profileError } = await admin.from("profiles").select("display_name,avatar_url,hide_ranking,username,bio,location,website_url,github_url,linkedin_url").eq("id", account.userId).maybeSingle();
     if (profileError) return reply(req, { error: "Could not load your profile." }, 500);
     const url = new URL(req.url);
     let timezone = url.searchParams.get("timezone") || "UTC";
@@ -302,6 +302,10 @@ Deno.serve(async (req: Request) => {
       return { date, count: activityCounts.get(date) || 0 };
     });
     const displayName = String(profile?.display_name || claims.name || email.split("@")[0] || "Coder");
+    const [{ count: followersCount }, { count: followingCount }] = await Promise.all([
+      admin.from("profile_connections").select("follower_id", { count: "exact", head: true }).eq("following_id", account.userId),
+      admin.from("profile_connections").select("following_id", { count: "exact", head: true }).eq("follower_id", account.userId)
+    ]);
     const solvedIds = [...new Set((data || []).map((row: any) => Number(row.question_id)).filter((id: number) => Number.isInteger(id)))];
     const { data: leaderboard, error: leaderboardError } = await getLeaderboardRankSummary(admin, account.userId, displayName, solvedIds.length);
     if (leaderboardError || !leaderboard) return reply(req, { error: leaderboardError || "Could not load your rank." }, 500);
@@ -309,6 +313,14 @@ Deno.serve(async (req: Request) => {
       solved: solvedIds,
       displayName,
       avatarUrl: profile?.avatar_url || null,
+      username: profile?.username || null,
+      bio: profile?.bio || "",
+      location: profile?.location || "",
+      websiteUrl: profile?.website_url || "",
+      githubUrl: profile?.github_url || "",
+      linkedinUrl: profile?.linkedin_url || "",
+      followersCount: Number(followersCount) || 0,
+      followingCount: Number(followingCount) || 0,
       hideRanking: profile?.hide_ranking === true,
       leaderboard,
       currentStreakDays,
@@ -404,6 +416,91 @@ Deno.serve(async (req: Request) => {
       hasMore: rows.length === limit
     });
   }
+  if (action === "socialSearch" || action === "socialList" || action === "socialProfile" || action === "socialFollow") {
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in to use profile connections." }, 401);
+    let claims: any;
+    try { claims = (await jwtVerify(token, firebaseKeys, { issuer: "https://securetoken.google.com/ap-x-code", audience: "ap-x-code" })).payload; }
+    catch { return reply(req, { error: "Firebase session is invalid. Sign in again." }, 401); }
+    const email = String(claims.email || "").toLowerCase();
+    if (!claims.sub || !email || claims.email_verified !== true || claims.firebase?.sign_in_provider !== "google.com") return reply(req, { error: "A verified Google sign-in is required." }, 403);
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const account = await resolveSupabaseUser(admin, claims);
+    if (account.error) return reply(req, { error: account.error }, 500);
+    const publicFields = "id,display_name,avatar_url,username,bio,location,website_url,github_url,linkedin_url";
+    const countsFor = async (ids: string[]) => {
+      const result: Record<string, { followers: number; following: number }> = {};
+      for (const id of ids) result[id] = { followers: 0, following: 0 };
+      if (!ids.length) return result;
+      const [{ data: followerRows }, { data: followingRows }] = await Promise.all([
+        admin.from("profile_connections").select("following_id").in("following_id", ids),
+        admin.from("profile_connections").select("follower_id").in("follower_id", ids)
+      ]);
+      for (const row of followerRows || []) if (result[row.following_id]) result[row.following_id].followers++;
+      for (const row of followingRows || []) if (result[row.follower_id]) result[row.follower_id].following++;
+      return result;
+    };
+    const decorate = async (rows: any[]) => {
+      const ids = rows.map(row => String(row.id));
+      const counts = await countsFor(ids);
+      const { data: mine } = await admin.from("profile_connections").select("following_id").eq("follower_id", account.userId).in("following_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+      const following = new Set((mine || []).map((row: any) => String(row.following_id)));
+      return rows.map(row => ({ id: row.id, displayName: row.display_name || "Coder", avatarUrl: row.avatar_url || null, username: row.username, bio: row.bio || "", location: row.location || "", websiteUrl: row.website_url || "", githubUrl: row.github_url || "", linkedinUrl: row.linkedin_url || "", followersCount: counts[String(row.id)]?.followers || 0, followingCount: counts[String(row.id)]?.following || 0, isFollowing: following.has(String(row.id)), isMe: String(row.id) === String(account.userId) }));
+    };
+    if (action === "socialFollow") {
+      const username = String(body.username || "").trim().toLowerCase();
+      const shouldFollow = body.follow === true;
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) return reply(req, { error: "Invalid username." }, 400);
+      const { data: target, error: targetError } = await admin.from("profiles").select("id").eq("username", username).maybeSingle();
+      if (targetError || !target) return reply(req, { error: "This profile could not be found." }, 404);
+      if (String(target.id) === String(account.userId)) return reply(req, { error: "You cannot follow your own profile." }, 400);
+      if (shouldFollow) {
+        const { error } = await admin.from("profile_connections").upsert({ follower_id: account.userId, following_id: target.id }, { onConflict: "follower_id,following_id", ignoreDuplicates: true });
+        if (error) return reply(req, { error: "Could not follow this profile." }, 500);
+      } else {
+        const { error } = await admin.from("profile_connections").delete().eq("follower_id", account.userId).eq("following_id", target.id);
+        if (error) return reply(req, { error: "Could not update this connection." }, 500);
+      }
+      const counts = await countsFor([String(target.id)]);
+      return reply(req, { following: shouldFollow, followersCount: counts[String(target.id)]?.followers || 0 });
+    }
+    if (action === "socialSearch") {
+      const query = String(body.query || "").trim().toLowerCase().replace(/[^a-z0-9_ ]/g, "").slice(0, 24);
+      if (query.length < 2) return reply(req, { profiles: [] });
+      const pattern = "%" + query.replace(/\s+/g, "%") + "%";
+      const [{ data: byName }, { data: byHandle }] = await Promise.all([
+        admin.from("profiles").select(publicFields).ilike("display_name", pattern).limit(12),
+        admin.from("profiles").select(publicFields).ilike("username", pattern).limit(12)
+      ]);
+      const unique = new Map<string, any>();
+      for (const row of [...(byName || []), ...(byHandle || [])]) if (row.username) unique.set(String(row.id), row);
+      const profiles = (await decorate([...unique.values()])).slice(0, 12);
+      return reply(req, { profiles });
+    }
+    if (action === "socialProfile") {
+      const username = String(body.username || "").trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) return reply(req, { error: "Invalid username." }, 400);
+      const { data: profile, error } = await admin.from("profiles").select(publicFields).eq("username", username).maybeSingle();
+      if (error || !profile) return reply(req, { error: "Profile not found." }, 404);
+      const [decorated] = await decorate([profile]);
+      const [{ data: solvedRows }, { count: submissionCount }] = await Promise.all([
+        admin.from("submissions").select("question_id").eq("user_id", profile.id).eq("status", "accepted"),
+        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id)
+      ]);
+      const solvedIds = [...new Set((solvedRows || []).map((row: any) => Number(row.question_id)))];
+      return reply(req, { profile: { ...decorated, solvedCount: solvedIds.length, totalQuestions: 41, submissionsCount: Number(submissionCount) || 0 } });
+    }
+    const kind = body.kind === "following" ? "following" : "followers";
+    const { data: edges, error } = await admin.from("profile_connections").select(kind === "followers" ? "follower_id,created_at" : "following_id,created_at").eq(kind === "followers" ? "following_id" : "follower_id", account.userId).order("created_at", { ascending: false }).limit(50);
+    if (error) return reply(req, { error: "Could not load connections." }, 500);
+    const ids = (edges || []).map((row: any) => String(kind === "followers" ? row.follower_id : row.following_id));
+    if (!ids.length) return reply(req, { profiles: [] });
+    const { data: rows, error: rowsError } = await admin.from("profiles").select(publicFields).in("id", ids);
+    if (rowsError) return reply(req, { error: "Could not load connection profiles." }, 500);
+    const order = new Map(ids.map((id, index) => [id, index]));
+    const profiles = await decorate((rows || []).sort((x: any, y: any) => (order.get(String(x.id)) ?? 999) - (order.get(String(y.id)) ?? 999)));
+    return reply(req, { profiles });
+  }
   if (action === "privacy") {
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in to update privacy settings." }, 401);
@@ -481,16 +578,27 @@ Deno.serve(async (req: Request) => {
     } else if (removeAvatar) {
       avatarUpdate = null;
     }
-    const profileUpdate: Record<string, unknown> = { display_name: displayName };
+    const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+    const bio = typeof body.bio === "string" ? body.bio.trim() : "";
+    const location = typeof body.location === "string" ? body.location.trim() : "";
+    const websiteUrl = typeof body.websiteUrl === "string" ? body.websiteUrl.trim() : "";
+    const githubUrl = typeof body.githubUrl === "string" ? body.githubUrl.trim() : "";
+    const linkedinUrl = typeof body.linkedinUrl === "string" ? body.linkedinUrl.trim() : "";
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) return reply(req, { error: "Username must be 3–20 characters using lowercase letters, numbers or underscore." }, 400);
+    if (bio.length > 160 || location.length > 60) return reply(req, { error: "Bio is limited to 160 characters and location to 60." }, 400);
+    const validUrl = (value: string) => !value || (value.length <= 200 && /^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9._~:/?#\[\]@!    const profileUpdate: Record<string, unknown> = { display_name: displayName };
+    if (avatarUpdate !== undefined) profileUpdate.avatar_url = avatarUpdate;'()*+,;=%-]*)?$/i.test(value));
+    if (![websiteUrl, githubUrl, linkedinUrl].every(validUrl)) return reply(req, { error: "Links must be valid HTTPS URLs." }, 400);
+    const profileUpdate: Record<string, unknown> = { display_name: displayName, username, bio, location, website_url: websiteUrl || null, github_url: githubUrl || null, linkedin_url: linkedinUrl || null };
     if (avatarUpdate !== undefined) profileUpdate.avatar_url = avatarUpdate;
     const { data: profile, error: profileError } = await admin.from("profiles")
       .update(profileUpdate)
       .eq("id", account.userId)
-      .select("display_name,avatar_url")
+      .select("display_name,avatar_url,username,bio,location,website_url,github_url,linkedin_url")
       .maybeSingle();
     if (profileError) return reply(req, { error: "Could not save your profile changes." }, 500);
     if (!profile) return reply(req, { error: "Your profile could not be found. Sign in again." }, 404);
-    return reply(req, { displayName: profile.display_name, avatarUrl: profile.avatar_url || null });
+    return reply(req, { displayName: profile.display_name, avatarUrl: profile.avatar_url || null, username: profile.username, bio: profile.bio || "", location: profile.location || "", websiteUrl: profile.website_url || "", githubUrl: profile.github_url || "", linkedinUrl: profile.linkedin_url || "" });
   }
   if (action !== "run" && action !== "submit") return reply(req, { error: "Invalid judge action." }, 400);
   const q = Number(body.questionId);
