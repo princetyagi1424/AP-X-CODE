@@ -285,7 +285,8 @@ async function initialize(){
   bank=await response.json();problems=bank.problems||[];sections=bank.plan?.sections||[];
   if(problems.length!==50||sections.length!==7)throw new Error("SQL 50 question bank is incomplete.");
   const id=Number((location.hash.match(/q=(\d+)/)||[])[1]);
-  await initializeSqlMonaco();\n  renderQuestionList();openProblem(problems.some(p=>p.id===id)?id:problems[0].id);
+  await initializeSqlMonaco();
+  renderQuestionList();openProblem(problems.some(p=>p.id===id)?id:problems[0].id);
  }catch(error){
   $("questionTitle").textContent="SQL 50 could not load";
   $("descriptionPanel").textContent=error.message;
