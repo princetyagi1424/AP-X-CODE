@@ -1288,7 +1288,7 @@ function renderProfileDashboard(){
  }
  const d=profileDashboardSnapshot,solvedCount=solved.size,totalQuestions=Number(d.totalQuestions)||41,total=Number(d.totalSubmissions)||0,accepted=Number(d.acceptedAttempts)||0,rate=total?Math.round(accepted/total*100):0,current=Number(d.currentStreakDays)||0,best=Number(d.bestStreakDays)||0,rank=Number(d.leaderboard?.rank)||0,name=profileDisplayName||session.displayName||session.email||"Coder",avatar=profileAvatarUrl||session.photoURL||"",days=Array.isArray(d.activity)?d.activity:[],active=Number(d.activeDays)||days.filter(x=>Number(x.count)>0).length,activityTotal=days.reduce((n,x)=>n+(Number(x.count)||0),0);
  const sqlSolvedCount=Math.max(0,Math.min(50,Number(d.sqlSolvedCount)||0)),sqlBadgeUnlocked=d.hasSql50Badge===true;
- const sqlBadgeCard='<a class="profile-medal '+(sqlBadgeUnlocked?"unlocked":"locked")+' royal" href="#problems" title="SQL 50 — '+(sqlBadgeUnlocked?"Unlocked":"Locked")+'"><div class="profile-medal-ribbons"><i></i><i></i></div><div class="profile-medal-face"><span>🗄️</span>'+(sqlBadgeUnlocked?'<b>✓</b>':'<em>🔒</em>')+'</div><strong>SQL 50</strong><small>'+sqlSolvedCount+' / 50 accepted · Open plan</small></a>';
+ const sqlBadgeCard='<a class="profile-medal '+(sqlBadgeUnlocked?"unlocked":"locked")+' royal" href="#study-plan" data-open-study-plan title="SQL 50 — '+(sqlBadgeUnlocked?"Unlocked":"Locked")+'"><div class="profile-medal-ribbons"><i></i><i></i></div><div class="profile-medal-face"><span>🗄️</span>'+(sqlBadgeUnlocked?'<b>✓</b>':'<em>🔒</em>')+'</div><strong>SQL 50</strong><small>'+sqlSolvedCount+' / 50 accepted · Open plan</small></a>';
  const activityByDate=new Map(days.map(day=>[String(day.date),Number(day.count)||0]));
  const todayUtc=new Date();todayUtc.setUTCHours(0,0,0,0);
  const heatStart=new Date(todayUtc);heatStart.setUTCDate(heatStart.getUTCDate()-364-heatStart.getUTCDay());
@@ -1382,7 +1382,7 @@ function renderPublicProfile(p){
  const languageHtml=Object.keys(languageNames).map(key=>'<div class="profile-language-row"><b>'+languageNames[key]+'</b><span>'+Number(languageCounts[key]||0)+' submissions</span></div>').join("");
  const medals=[{count:1,label:"First Blood",sub:"First accepted",icon:"⚡",tone:"gold"},{count:5,label:"Getting Started",sub:"5 solved",icon:"🚀",tone:"blue"},{count:10,label:"Problem Solver",sub:"10 solved",icon:"🧠",tone:"violet"},{count:25,label:"Code Warrior",sub:"25 solved",icon:"⚔️",tone:"cyan"},{count:40,label:"Algorithm Ace",sub:"40 solved",icon:"🏆",tone:"royal"}];
  const publicSqlSolvedCount=Math.max(0,Math.min(50,Number(p.sqlSolvedCount)||0)),publicSqlBadgeUnlocked=p.hasSql50Badge===true;
- const publicSqlBadge='<a class="profile-medal '+(publicSqlBadgeUnlocked?"unlocked":"locked")+' royal" href="#problems" title="SQL 50 — '+(publicSqlBadgeUnlocked?"Unlocked":"Locked")+'"><div class="profile-medal-ribbons"><i></i><i></i></div><div class="profile-medal-face"><span>🗄️</span>'+(publicSqlBadgeUnlocked?'<b>✓</b>':'<em>🔒</em>')+'</div><strong>SQL 50</strong><small>'+publicSqlSolvedCount+' / 50 accepted · Study plan</small></a>';
+ const publicSqlBadge='<a class="profile-medal '+(publicSqlBadgeUnlocked?"unlocked":"locked")+' royal" href="#study-plan" data-open-study-plan title="SQL 50 — '+(publicSqlBadgeUnlocked?"Unlocked":"Locked")+'"><div class="profile-medal-ribbons"><i></i><i></i></div><div class="profile-medal-face"><span>🗄️</span>'+(publicSqlBadgeUnlocked?'<b>✓</b>':'<em>🔒</em>')+'</div><strong>SQL 50</strong><small>'+publicSqlSolvedCount+' / 50 accepted · Study plan</small></a>';
  const medalsHtml=medals.map(item=>{const unlocked=solvedIds.size>=item.count;return '<div class="profile-medal '+(unlocked?"unlocked":"locked")+' '+item.tone+'" title="'+escapeHtml(item.label+" — "+(unlocked?"Unlocked":"Locked"))+'"><div class="profile-medal-ribbons"><i></i><i></i></div><div class="profile-medal-face"><span>'+item.icon+'</span>'+(unlocked?'<b>✓</b>':'<em>🔒</em>')+'</div><strong>'+item.label+'</strong><small>'+item.sub+'</small></div>'}).join("")+publicSqlBadge;
  const recent=Array.isArray(p.recentSubmissions)?p.recentSubmissions:[];
  const recentHtml=rows=>rows.length?rows.map(item=>{const q=questions.find(x=>x.id===Number(item.questionId)),date=new Date(item.createdAt),lang=languageNames[item.language]||item.language||"—",acceptedVerdict=item.verdict==="Accepted";return '<article class="profile-recent-row"><span class="profile-recent-q">Q'+String(item.questionId).padStart(2,"0")+'</span><span class="profile-recent-main"><b>'+escapeHtml(q?.title||("Question "+item.questionId))+'</b><small>'+escapeHtml(lang)+' · '+escapeHtml(Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleString())+'</small></span><span class="profile-verdict '+(acceptedVerdict?"accepted":"failed")+'">'+escapeHtml(item.verdict||"Submitted")+'</span></article>'}).join(""):'<div class="profile-no-recent">No public submissions yet.</div>';
@@ -2228,6 +2228,14 @@ $("#sql50PlanLink").onclick=()=>{
  showView("studyplan");
  window.scrollTo({top:0,left:0,behavior:"auto"});
 };
+document.addEventListener("click",event=>{
+ const planLink=event.target?.closest?.("[data-open-study-plan]");
+ if(!planLink)return;
+ event.preventDefault();
+ history.pushState({apxRoute:"studyplan",scrollY:0},"","#study-plan");
+ showView("studyplan");
+ window.scrollTo({top:0,left:0,behavior:"auto"});
+});
 document.querySelectorAll("[data-close]").forEach(button=>button.onclick=()=>modal("authModal",false));
 document.querySelectorAll("[data-profile-close]").forEach(button=>button.onclick=()=>$("#profileModal").classList.add("hidden"));
 $("#profileModal").addEventListener("click",event=>{if(event.target===$("#profileModal"))$("#profileModal").classList.add("hidden")});
