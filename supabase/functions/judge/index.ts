@@ -241,12 +241,34 @@ Deno.serve(async (req: Request) => {
       const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       const { data: profile, error } = await admin.from("profiles").select("id,display_name,avatar_url,username,bio,location,website_url,github_url,linkedin_url").eq("username", username).maybeSingle();
       if (error || !profile) return reply(req, { error: "Profile not found." }, 404);
-      const [{ count: followersCount }, { count: followingCount }, { data: solvedRows }, { count: submissionsCount }] = await Promise.all([
+      const activitySince = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
+      const [
+        { count: followersCount }, { count: followingCount }, { data: solvedRows }, { count: submissionsCount },
+        { count: acceptedAttempts }, { data: activityRows }, { data: recentRows },
+        { count: javaCount }, { count: pythonCount }, { count: cCount }
+      ] = await Promise.all([
         admin.from("profile_connections").select("follower_id", { count: "exact", head: true }).eq("following_id", profile.id),
         admin.from("profile_connections").select("following_id", { count: "exact", head: true }).eq("follower_id", profile.id),
         admin.from("submissions").select("question_id").eq("user_id", profile.id).eq("status", "accepted"),
-        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id)
+        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id),
+        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("verdict", "Accepted"),
+        admin.from("submission_history").select("created_at").eq("user_id", profile.id).gte("created_at", activitySince).order("created_at", { ascending: true }).limit(5000),
+        admin.from("submission_history").select("question_id,language,verdict,passed_tests,total_tests,created_at").eq("user_id", profile.id).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(12),
+        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "java"),
+        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "python"),
+        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "c")
       ]);
+      const activityCounts = new Map<string, number>();
+      for (const row of activityRows || []) {
+        const date = new Date(row.created_at).toISOString().slice(0, 10);
+        activityCounts.set(date, (activityCounts.get(date) || 0) + 1);
+      }
+      const activity = [...activityCounts.entries()].map(([date, count]) => ({ date, count }));
+      const recentSubmissions = (recentRows || []).map((row: any) => ({
+        questionId: Number(row.question_id), language: String(row.language || ""),
+        verdict: String(row.verdict || ""), passedTests: Number(row.passed_tests) || 0,
+        totalTests: Number(row.total_tests) || 10, createdAt: row.created_at
+      }));
       let isFollowing = false, isMe = false;
       const optionalToken = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       if (optionalToken && optionalToken !== (req.headers.get("apikey") || "")) {
@@ -269,8 +291,12 @@ Deno.serve(async (req: Request) => {
         bio: profile.bio || "", location: profile.location || "", websiteUrl: profile.website_url || "",
         githubUrl: profile.github_url || "", linkedinUrl: profile.linkedin_url || "",
         followersCount: Number(followersCount) || 0, followingCount: Number(followingCount) || 0,
+        solvedQuestionIds: [...new Set((solvedRows || []).map((row: any) => Number(row.question_id)))],
         solvedCount: new Set((solvedRows || []).map((row: any) => Number(row.question_id))).size,
-        totalQuestions: 41, submissionsCount: Number(submissionsCount) || 0, isFollowing, isMe
+        totalQuestions: 41, submissionsCount: Number(submissionsCount) || 0,
+        acceptedAttempts: Number(acceptedAttempts) || 0, activity,
+        languageCounts: { java: Number(javaCount) || 0, python: Number(pythonCount) || 0, c: Number(cCount) || 0 },
+        recentSubmissions, isFollowing, isMe
       } });
     }
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
