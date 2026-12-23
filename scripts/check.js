@@ -73,7 +73,7 @@ const pyqViewStart = html.indexOf('<section id="pyqView"');
 const submissionsViewStart = html.indexOf('<section id="submissionsView"');
 const progressMarkup = progressViewStart >= 0 && pyqViewStart > progressViewStart ? html.slice(progressViewStart, pyqViewStart) : "";
 const pyqMarkup = pyqViewStart >= 0 ? html.slice(pyqViewStart, submissionsViewStart > pyqViewStart ? submissionsViewStart : undefined) : "";
-if (!html.includes('data-view="pyq"') || !progressMarkup || progressMarkup.includes('id="pyqHub"') || !pyqMarkup.includes('id="pyqHub"') || !app.includes('if(view==="pyq")renderPyqHub()') || !app.includes('["leaderboard","progress","pyq"].includes(view)')) throw new Error("PYQ must be a separate top-level navigation page, outside My Progress.");
+if (!html.includes('data-view="pyq"') || !progressMarkup || progressMarkup.includes('id="pyqHub"') || !pyqMarkup.includes('id="pyqHub"') || !app.includes('if(view==="pyq")renderPyqHub()') || !app.includes('["leaderboard","progress","pyq","profile"].includes(view)')) throw new Error("PYQ must be a separate top-level navigation page, outside My Progress.");
 if (!app.includes('data-pyq-stage="dates"') || !app.includes('data-pyq-stage="shifts"') || !app.includes('data-pyq-stage="questions"')) throw new Error("PYQ navigation must follow date, shift, then question stages.");
 for (const problem of problems) {
   const tests = visibleTestBank[String(problem.id)];
