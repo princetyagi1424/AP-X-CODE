@@ -9,6 +9,7 @@ const databaseSchema = fs.readFileSync(path.join(root, "supabase", "schema.sql")
 const questionIdMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261214172759_allow_question_ids_35_to_41.sql"), "utf8");
 const hiddenJudgeMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261220135402_secure_hidden_judge_cases.sql"), "utf8");
 const edge = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
+const executor = fs.readFileSync(path.join(root, "api", "execute.js"), "utf8");
 const starters = JSON.parse(fs.readFileSync(path.join(root, "data", "question-starters.json"), "utf8")).questions;
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
