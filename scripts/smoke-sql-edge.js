@@ -13,6 +13,19 @@ const problem = bank.problems.find((item) => item.id === 42);
 if (!problem || problem.examples.length !== 1) throw new Error("SQL 50 Q42 one-testcase smoke fixture is missing.");
 
 const endpoint = supabaseUrl + "/functions/v1/sql-judge";
+const preflight = await fetch(endpoint, {
+  method: "OPTIONS",
+  headers: {
+    Origin: "https://ap-x-code.vercel.app",
+    "Access-Control-Request-Method": "POST",
+    "Access-Control-Request-Headers": "authorization,apikey,content-type"
+  }
+});
+if (!preflight.ok || preflight.headers.get("access-control-allow-origin") !== "https://ap-x-code.vercel.app") {
+  throw new Error("SQL Edge browser CORS preflight failed: HTTP " + preflight.status);
+}
+console.log("[PASS] SQL Edge allows the production browser origin");
+
 async function callJudge(body, timeoutMs = 120000) {
   const response = await fetch(endpoint, {
     method: "POST",
@@ -49,6 +62,23 @@ if (!wrong.response.ok || wrong.data.passed !== 0 || wrong.data.results?.some((r
   throw new Error("SQL Edge accepted a deliberately wrong query: " + JSON.stringify(wrong.data).slice(0,1000));
 }
 console.log("[PASS] SQL Edge rejects wrong result sets");
+
+// Q87 is the one SQL 50 mutation exercise. This checks that judgeMode/postQuery
+// survive the Edge Function -> Vercel API -> isolated SQLite runner hand-off.
+const mutation = bank.problems.find((item) => item.id === 87);
+if (!mutation || mutation.judgeMode !== "mutation" || !mutation.postQuery) {
+  throw new Error("SQL 50 Q87 mutation smoke fixture is missing.");
+}
+const mutationRun = await callJudge({
+  action: "run",
+  questionId: mutation.id,
+  code: mutation.starterCode + mutation.solution
+});
+if (!mutationRun.response.ok || mutationRun.data.total !== 1 || mutationRun.data.passed !== 1 ||
+    mutationRun.data.results?.length !== 1 || mutationRun.data.results[0]?.passed !== true) {
+  throw new Error("SQL Edge Q87 DELETE mutation run failed: " + JSON.stringify(mutationRun.data).slice(0,1200));
+}
+console.log("[PASS] SQL Edge -> API -> SQLite mutation path: Q87 1/1 testcase");
 
 for (const action of ["submit", "progress"]) {
   const unauth = await callJudge(action === "submit"
