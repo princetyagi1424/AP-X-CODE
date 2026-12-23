@@ -205,7 +205,7 @@ const SQL_RUNNER_SCRIPT = "import json, sys, sqlite3, time, re\n\npayload = json
 async function handleSqlExecution(runner, body) {
   await runner.writeFiles([{ path: "sql_judge.py", content: Buffer.from(SQL_RUNNER_SCRIPT, "utf8") }]);
   const input = JSON.stringify({ query: body.code, referenceSolution: body.referenceSolution, cases: body.cases });
-  const command = await runCommand(runner, "python3", ["-I", "sql_judge.py"], input, 12000);
+  const command = await runCommand(runner, "/bin/bash", ["-lc", "ulimit -v 524288 && ulimit -f 2048 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=KILL 12s /usr/bin/python3 -I sql_judge.py"], input, 13000);
   if (command.exitCode !== 0 || command.stdoutTruncated) {
     throw new Error(command.stderr || "SQL runner could not complete the test batch.");
   }
@@ -387,7 +387,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const results = await handleExecution({ action, language, code, cases });
+    const results = await handleExecution({ action, language, code, cases, referenceSolution: body.referenceSolution });
     return send(res, 200, { engine: "APX Native Judge", results });
   } catch (error) {
     const message = String(error && error.message || error || "Unknown runner failure");
