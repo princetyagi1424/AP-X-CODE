@@ -6,6 +6,30 @@ const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 const databaseSchema = fs.readFileSync(path.join(root, "supabase", "schema.sql"), "utf8");
+/* SQL 50 integrity: exactly 50 original questions, seven sections,
+   three visible examples, and complete learning material. */
+const sqlBank = JSON.parse(fs.readFileSync(path.join(root, "data", "sql-problems.json"), "utf8"));
+assert(sqlBank.version === 2, "SQL 50 data version is not current");
+assert(Array.isArray(sqlBank.problems) && sqlBank.problems.length === 50, "SQL 50 must contain exactly 50 questions");
+assert(Array.isArray(sqlBank.plan?.sections) && sqlBank.plan.sections.length === 7, "SQL 50 must contain seven study-plan sections");
+const sqlIds = new Set();
+for (const problem of sqlBank.problems) {
+  assert(Number.isInteger(problem.id) && problem.id >= 42 && problem.id <= 91, "SQL question ID is outside 42–91");
+  assert(!sqlIds.has(problem.id), "Duplicate SQL question ID: " + problem.id);
+  sqlIds.add(problem.id);
+  assert(problem.title && problem.statement && problem.schema && problem.tables && problem.solution, "SQL question content is incomplete: " + problem.id);
+  assert(problem.section && sqlBank.plan.sections.some(section => section.name === problem.section), "SQL question has no valid plan section: " + problem.id);
+  assert(Array.isArray(problem.examples) && problem.examples.length === 3, "SQL question must have exactly three public examples: " + problem.id);
+  assert(problem.examples.every(example => typeof example.input === "string" && typeof example.output === "string"), "SQL public testcase is incomplete: " + problem.id);
+  assert(problem.hint && problem.explanation && Array.isArray(problem.tags) && problem.tags.length, "SQL hint/explanation/tags missing: " + problem.id);
+  assert(problem.dialect === "SQLite 3" && problem.starterCode, "SQL editor metadata missing: " + problem.id);
+  assert(/^\s*(SELECT|WITH)\b/i.test(problem.solution), "SQL reference solution must be a read-only SELECT/CTE: " + problem.id);
+}
+assert(sqlIds.size === 50, "SQL question ID set is incomplete");
+const sqlSectionCounts = new Map(sqlBank.plan.sections.map(section => [section.name, 0]));
+for (const problem of sqlBank.problems) sqlSectionCounts.set(problem.section, (sqlSectionCounts.get(problem.section) || 0) + 1);
+assert([...sqlSectionCounts.values()].every(count => count > 0), "A SQL study-plan section has no questions");
+
 const questionIdMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261214172759_allow_question_ids_35_to_41.sql"), "utf8");
 const hiddenJudgeMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261220135402_secure_hidden_judge_cases.sql"), "utf8");
 const edge = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
