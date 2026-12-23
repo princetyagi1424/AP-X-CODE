@@ -30,7 +30,7 @@
    ],
    "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -64,7 +64,7 @@
    ],
    "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
    "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -99,7 +99,7 @@
    ],
    "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
    "explanation": "DISTINCT removes duplicate selected rows. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers. LIMIT restricts the number of rows returned after sorting.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -132,7 +132,7 @@
    ],
    "hint": "This is a self-join: use two aliases for the same table, one for the employee and one for the manager.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -166,7 +166,7 @@
    ],
    "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -199,7 +199,7 @@
    ],
    "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -235,7 +235,7 @@
    ],
    "hint": "Keep every row from the left-hand table. A LEFT JOIN followed by a NULL check or COALESCE often handles missing matches.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers. COALESCE supplies a defined fallback when an expression is NULL.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -271,7 +271,7 @@
    ],
    "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -305,7 +305,7 @@
    ],
    "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -341,7 +341,7 @@
    ],
    "hint": "This is a ranking problem. Decide the partition (if any), the ranking order, and whether ties should share a rank. Use the matching window function.",
    "explanation": "The window function assigns a rank or row position while preserving the underlying rows. The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -373,7 +373,7 @@
    ],
    "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
    "explanation": "ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -405,7 +405,7 @@
    ],
    "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -437,7 +437,7 @@
    ],
    "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -470,7 +470,7 @@
    ],
    "hint": "Use LIKE with the correct wildcard: % matches any sequence of characters, while _ matches exactly one character.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -503,7 +503,7 @@
    ],
    "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
    "explanation": "ORDER BY applies the required final ordering and tie-breakers. LIMIT restricts the number of rows returned after sorting.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -536,7 +536,7 @@
    ],
    "hint": "Remove duplicate rows at the level of the selected columns. Add ORDER BY separately when the output order is specified.",
    "explanation": "DISTINCT removes duplicate selected rows. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -569,7 +569,7 @@
    ],
    "hint": "NULL is not compared with = or !=. Use IS NULL or IS NOT NULL to test for missing values.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -601,7 +601,7 @@
    ],
    "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
    "explanation": "ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -633,7 +633,7 @@
    ],
    "hint": "Choose the correct aggregate and check whether the question asks for one result or one result per group. Use COALESCE when an empty group needs a default.",
    "explanation": "The query projects the requested columns from the problem's table and returns the matching rows.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -665,7 +665,7 @@
    ],
    "hint": "Start by selecting only the required output columns. Apply the row filter in WHERE and add ordering only when the problem specifies it.",
    "explanation": "The query projects the requested columns from the problem's table and returns the matching rows.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -700,7 +700,7 @@
    ],
    "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
    "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -735,7 +735,7 @@
    ],
    "hint": "Group rows by the requested entity, calculate the aggregate, then use HAVING to filter groups. WHERE filters rows before grouping.",
    "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -768,7 +768,7 @@
    ],
    "hint": "Translate the conditions into ordered WHEN branches and include an ELSE branch for rows that do not match the earlier conditions.",
    "explanation": "CASE converts the stated conditions into a derived categorical value. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -801,7 +801,7 @@
    ],
    "hint": "This is a self-join: use two aliases for the same table, one for the employee and one for the manager.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -836,7 +836,7 @@
    ],
    "hint": "This is a self-join: use two aliases for the same table, one for the employee and one for the manager.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -870,7 +870,7 @@
    ],
    "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -904,7 +904,7 @@
    ],
    "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -939,7 +939,7 @@
    ],
    "hint": "Group rows by the requested entity, calculate the aggregate, then use HAVING to filter groups. WHERE filters rows before grouping.",
    "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -975,7 +975,7 @@
    ],
    "hint": "Group rows by the requested entity, calculate the aggregate, then use HAVING to filter groups. WHERE filters rows before grouping.",
    "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. The nested query supplies a comparison value or matching set for the outer query.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1008,7 +1008,7 @@
    ],
    "hint": "This is a ranking problem. Decide the partition (if any), the ranking order, and whether ties should share a rank. Use the matching window function.",
    "explanation": "The window function assigns a rank or row position while preserving the underlying rows. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1042,7 +1042,7 @@
    ],
    "hint": "A window function can calculate a running or ranked value without collapsing the original rows. Define the window order carefully.",
    "explanation": "ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1075,7 +1075,7 @@
    ],
    "hint": "Use LAG() with an ORDER BY inside OVER() to look at the value from the previous row. Then compare the current row with that previous value.",
    "explanation": "LAG() reads the previous row's value according to the window ordering. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1112,7 +1112,7 @@
    ],
    "hint": "Break the problem into a named intermediate result (CTE), then filter or aggregate that result in the outer query.",
    "explanation": "A common table expression (CTE) names an intermediate result so the final query can be read in clear stages. WHERE removes rows that do not satisfy the requested condition before later calculations. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1149,7 +1149,7 @@
    ],
    "hint": "This is a ranking problem. Decide the partition (if any), the ranking order, and whether ties should share a rank. Use the matching window function.",
    "explanation": "The window function assigns a rank or row position while preserving the underlying rows. WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1181,7 +1181,7 @@
    ],
    "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1213,7 +1213,7 @@
    ],
    "hint": "Choose the correct aggregate and check whether the question asks for one result or one result per group. Use COALESCE when an empty group needs a default.",
    "explanation": "The query projects the requested columns from the problem's table and returns the matching rows.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1246,7 +1246,7 @@
    ],
    "hint": "Choose the correct aggregate and check whether the question asks for one result or one result per group. Use COALESCE when an empty group needs a default.",
    "explanation": "The query projects the requested columns from the problem's table and returns the matching rows.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1279,7 +1279,7 @@
    ],
    "hint": "Remove duplicate rows at the level of the selected columns. Add ORDER BY separately when the output order is specified.",
    "explanation": "DISTINCT removes duplicate selected rows.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1312,7 +1312,7 @@
    ],
    "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1348,7 +1348,7 @@
    ],
    "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. WHERE removes rows that do not satisfy the requested condition before later calculations. DISTINCT removes duplicate selected rows. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1382,7 +1382,7 @@
    ],
    "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
    "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1417,7 +1417,7 @@
    ],
    "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
    "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1453,7 +1453,7 @@
    ],
    "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1489,7 +1489,7 @@
    ],
    "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1525,7 +1525,7 @@
    ],
    "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1560,7 +1560,7 @@
    ],
    "hint": "Group rows by the requested entity, calculate the aggregate, then use HAVING to filter groups. WHERE filters rows before grouping.",
    "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1596,7 +1596,7 @@
    ],
    "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
    "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1630,7 +1630,7 @@
    ],
    "hint": "A window function can calculate a running or ranked value without collapsing the original rows. Define the window order carefully.",
    "explanation": "ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1663,7 +1663,7 @@
    ],
    "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   },
   {
@@ -1697,7 +1697,7 @@
    ],
    "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
    "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. DISTINCT removes duplicate selected rows. ORDER BY applies the required final ordering and tie-breakers.",
-   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "starterCode": "-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
    "dialect": "SQLite 3"
   }
  ],
