@@ -625,8 +625,8 @@ Deno.serve(async (req: Request) => {
     const linkedinUrl = typeof body.linkedinUrl === "string" ? body.linkedinUrl.trim() : "";
     if (!/^[a-z0-9_]{3,20}$/.test(username)) return reply(req, { error: "Username must be 3–20 characters using lowercase letters, numbers or underscore." }, 400);
     if (bio.length > 160 || location.length > 60) return reply(req, { error: "Bio is limited to 160 characters and location to 60." }, 400);
-    const validUrl = (value: string) => !value || (value.length <= 200 && /^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9._~:/?#\[\]@!    const profileUpdate: Record<string, unknown> = { display_name: displayName };
-    if (avatarUpdate !== undefined) profileUpdate.avatar_url = avatarUpdate;'()*+,;=%-]*)?$/i.test(value));
+    const validUrl = (value: string) => { if (!value) return true; if (value.length > 200) return false; try { const parsed = new URL(value); return parsed.protocol === "https:" && Boolean(parsed.hostname); } catch { return false; } };
+    if (![websiteUrl, githubUrl, linkedinUrl].every(validUrl)) return reply(req, { error: "Links must be valid HTTPS URLs." }, 400);
     if (![websiteUrl, githubUrl, linkedinUrl].every(validUrl)) return reply(req, { error: "Links must be valid HTTPS URLs." }, 400);
     const profileUpdate: Record<string, unknown> = { display_name: displayName, username, bio, location, website_url: websiteUrl || null, github_url: githubUrl || null, linkedin_url: linkedinUrl || null };
     if (avatarUpdate !== undefined) profileUpdate.avatar_url = avatarUpdate;
