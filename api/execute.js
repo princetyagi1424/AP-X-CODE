@@ -205,15 +205,38 @@ const SQL_RUNNER_SCRIPT = "import json, sys, sqlite3, time, re\n\npayload = json
 async function handleSqlExecution(runner, body) {
   await runner.writeFiles([{ path: "sql_judge.py", content: Buffer.from(SQL_RUNNER_SCRIPT, "utf8") }]);
   const input = JSON.stringify({ query: body.code, referenceSolution: body.referenceSolution, cases: body.cases, judgeMode: body.judgeMode, postQuery: body.postQuery });
-  const command = await runCommand(runner, "/bin/bash", ["-lc", "ulimit -v 524288 && ulimit -f 2048 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=KILL 12s /usr/bin/python3 -I sql_judge.py"], input, 13000);
-  if (command.exitCode !== 0 || command.stdoutTruncated) {
-    throw new Error((command.stderr || command.stdout || "SQL runner could not complete the test batch.").slice(0, 1200));
+  // Keep the command timeout comfortably below the Sandbox command timeout. The old
+  // 12s/13s pairing could kill Python before its JSON diagnostic was flushed.
+  const command = await runCommand(
+    runner,
+    "/bin/bash",
+    ["-lc", "ulimit -v 524288 && ulimit -f 2048 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=TERM --kill-after=2s 18s /usr/bin/python3 -I -u sql_judge.py"],
+    input,
+    23000
+  );
+  const stdout = String(command.stdout || "").trim();
+  let payload = null;
+  if (stdout) {
+    try { payload = JSON.parse(stdout); }
+    catch {
+      if (command.exitCode === 0) throw new Error("SQL runner returned an invalid result payload.");
+    }
   }
-  let payload;
-  try { payload = JSON.parse(command.stdout.trim()); }
-  catch { throw new Error("SQL runner returned an invalid result payload."); }
-  if (payload.error || !Array.isArray(payload.results) || payload.results.length !== body.cases.length) {
-    throw new Error(payload.error || "SQL runner returned an incomplete result batch.");
+  // Python's top-level exception handler writes a structured JSON error before
+  // exiting non-zero. Read that first instead of replacing it with a generic error.
+  if (payload?.error) throw new Error(String(payload.error).slice(0, 1200));
+  if (command.exitCode !== 0) {
+    const diagnostic = [command.stderr, stdout].filter(Boolean).join("\n").slice(0, 1200);
+    const code = command.exitCode === 124 || command.exitCode === 137 || command.exitCode === 143
+      ? "timed out or was terminated"
+      : "exited with code " + String(command.exitCode);
+    throw new Error(diagnostic || ("SQL runner process " + code + " after " + String(command.durationMs ?? "unknown") + "ms."));
+  }
+  if (command.stdoutTruncated || command.stderrTruncated) {
+    throw new Error("SQL runner output exceeded its safe size limit.");
+  }
+  if (!payload || !Array.isArray(payload.results) || payload.results.length !== body.cases.length) {
+    throw new Error("SQL runner returned an incomplete result batch.");
   }
   return payload.results.map((result, index) => ({
     ...formatResult(result.status, result.actual, result.runtimeMs, "", result.stderr, false),
@@ -389,7 +412,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const results = await handleExecution({ action, language, code, cases, referenceSolution: body.referenceSolution });
+    const results = await handleExecution({ action, language, code, cases, referenceSolution: body.referenceSolution, judgeMode: body.judgeMode, postQuery: body.postQuery });
     return send(res, 200, { engine: "APX Native Judge", results });
   } catch (error) {
     const message = String(error && error.message || error || "Unknown runner failure");
