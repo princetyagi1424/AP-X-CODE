@@ -365,7 +365,7 @@ function setProfileSyncing(loading){
 function userSnapshotUrl(){
  let timezone="UTC";
  try{timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"}catch{}
- return SUPABASE_URL+"/functions/v1/judge?timezone="+encodeURIComponent(timezone);
+ return JUDGE_URL+"?timezone="+encodeURIComponent(timezone);
 }
 function leaderboardSkeletonMarkup(count=6){
  return '<div class="leaderboard-skeleton" aria-label="Loading leaderboard" aria-busy="true">'+Array.from({length:count},()=>'<div class="leader-skeleton-row"><span class="skeleton-shimmer skeleton-rank"></span><span class="skeleton-shimmer skeleton-avatar"></span><span class="leader-skeleton-copy"><i class="skeleton-shimmer"></i><i class="skeleton-shimmer"></i></span><span class="skeleton-shimmer skeleton-score"></span></div>').join("")+'</div>';
@@ -1208,7 +1208,7 @@ function renderProfileDashboard(){
 async function socialApi(payload){
  if(!session)throw new Error("Sign in to use profile connections.");
  const token=await session.getIdToken();
- const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
+ const response=await fetch(JUDGE_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||"Could not load profile connections.");
  return data;
@@ -1287,7 +1287,7 @@ async function openPublicProfile(username){
  overlay.innerHTML='<section class="profile-social-dialog"><div class="profile-social-dialog-head"><h2>Developer profile</h2><button type="button" id="closeSocialOverlay" aria-label="Close">×</button></div><p class="profile-people-empty">Loading public profile…</p></section>';
  overlay.classList.add("open");overlay.querySelector("#closeSocialOverlay").onclick=()=>overlay.classList.remove("open");
  try{
-  const token=session?await session.getIdToken():null,response=await fetch(SUPABASE_URL+"/functions/v1/judge?publicProfile="+encodeURIComponent(username),{headers:token?{"Authorization":"Bearer "+token,"apikey":SUPABASE_KEY}:{"apikey":SUPABASE_KEY},signal:AbortSignal.timeout(20000)}),data=await response.json().catch(()=>({}));
+  const token=session?await session.getIdToken():null,response=await fetch(JUDGE_URL+"?publicProfile="+encodeURIComponent(username),{headers:token?{"Authorization":"Bearer "+token,"apikey":SUPABASE_KEY}:{"apikey":SUPABASE_KEY},signal:AbortSignal.timeout(20000)}),data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Profile not found.");
   const p=data.profile,publicRecent=Array.isArray(p.recentSubmissions)?p.recentSubmissions:[];
   overlay.querySelector(".profile-social-dialog")?.remove();
@@ -1301,7 +1301,7 @@ async function openPublicProfile(username){
 async function saveProfilePrivacy(){
  const button=$("#saveProfilePrivacy"),message=$("#profilePrivacyMessage"),input=$("#profileHideRanking");if(!session||!input||!button||!message)return;
  button.disabled=true;message.textContent="Saving privacy setting…";
- try{const token=await session.getIdToken(),response=await fetch(SUPABASE_URL+"/functions/v1/judge",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify({action:"privacy",hideRanking:input.checked}),signal:AbortSignal.timeout(15000)}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Could not save privacy setting.");profileDashboardSnapshot={...(profileDashboardSnapshot||{}),hideRanking:data.hideRanking===true};message.textContent=data.hideRanking?"Your ranking is now hidden.":"Your ranking is visible on the leaderboard.";loadLeaderboard()}catch(error){message.textContent=error?.message||"Could not save privacy setting."}finally{button.disabled=false}
+ try{const token=await session.getIdToken(),response=await fetch(JUDGE_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify({action:"privacy",hideRanking:input.checked}),signal:AbortSignal.timeout(15000)}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Could not save privacy setting.");profileDashboardSnapshot={...(profileDashboardSnapshot||{}),hideRanking:data.hideRanking===true};message.textContent=data.hideRanking?"Your ranking is now hidden.":"Your ranking is visible on the leaderboard.";loadLeaderboard()}catch(error){message.textContent=error?.message||"Could not save privacy setting."}finally{button.disabled=false}
 }
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
@@ -1500,7 +1500,7 @@ async function runCode(submit=false,customInput=null){
   const lang=languageInfo();
   const payload={action:submit?"submit":"run",questionId:requestQuestionId,language:lang.language,code:requestCode};
   if(customRun)payload.customInput=customInput;
-  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+  const response=await fetch(JUDGE_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,"apikey":SUPABASE_KEY},
    body:JSON.stringify(payload),
@@ -1592,7 +1592,7 @@ const solutionBankReady=fetch("/data/solutions.json",{cache:"no-cache"})
   solutionBank=data.solutions;return solutionBank;
  })
  .catch(error=>{solutionBankError=error;console.error("Solution bank failed to load:",error);return []});
-const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
+const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const JUDGE_URL=/(^|\.)ap-x-code\.pages\.dev$/.test(location.hostname)?location.origin+"/api/judge":SUPABASE_URL+"/functions/v1/judge";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
 const FIREBASE_CONFIG={apiKey:"AIzaSyDIOwpWHr5CLICxaYmEbql_Cj8BeY5U4KE",authDomain:"ap-x-code.firebaseapp.com",projectId:"ap-x-code",storageBucket:"ap-x-code.firebasestorage.app",messagingSenderId:"235116501709",appId:"1:235116501709:web:06a5e0f077acd8ffc0e784"};
 async function configureSupabase(){
  try{
@@ -1788,7 +1788,7 @@ async function loadLeaderboard(){
  container.innerHTML=leaderboardSkeletonMarkup(6);
  try{
   const token=session?await session.getIdToken():SUPABASE_KEY;
-  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+  const response=await fetch(JUDGE_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},
    body:JSON.stringify({action:"leaderboard"}),
@@ -1836,7 +1836,7 @@ async function loadSubmissions(reset=true){
  more.disabled=true;if(refresh)refresh.disabled=true;
  try{
   const token=await session.getIdToken();
-  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+  const response=await fetch(JUDGE_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},
    body:JSON.stringify({action:"history",questionId:requestedQuestionId,offset:submissionsOffset,limit:25}),
@@ -1939,7 +1939,7 @@ async function saveProfile(){
    if(profileRemoveAvatar)payload.removeAvatar=true;
    else if(profileAvatarDraft)payload.avatarDataUrl=profileAvatarDraft;
   }
-  const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{
+  const response=await fetch(JUDGE_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},
    body:JSON.stringify(payload),
