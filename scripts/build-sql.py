@@ -1,5 +1,5 @@
 # Builds data/sql-problems.json and supabase/sql-hidden-cases.sql (3 visible + 7 hidden per problem)
-import sqlite3, json, random
+import sqlite3, json, random, os, secrets
 E_ = "Employees(id, name, dept, salary, manager_id)"
 O_ = "Customers(id, name); Orders(id, customer_id, amount)"
 SCHEMA = {E_: "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
@@ -27,17 +27,23 @@ P = [
 ("Above Average Orders","Medium",O_,"Return id and amount of orders above the average order amount, ordered by id.","SELECT id,amount FROM Orders WHERE amount>(SELECT AVG(amount) FROM Orders) ORDER BY id"),
 ("Spend Rank","Medium",O_,"For customers with orders, return dense rank by total spend (highest is 1), name and total; order by rank, name.","SELECT DENSE_RANK() OVER (ORDER BY SUM(o.amount) DESC) r,c.name,SUM(o.amount) FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY r,c.name"),
 ]
+for line in open("scripts/sql-more.txt"):
+    t,d,sc,st,q = line.rstrip("\n").split("|",4)
+    P.append((t,{"E":"Easy","M":"Medium","H":"Hard"}[d],{"E":E_,"O":O_}[sc],"Return "+st+". Print Empty if there are no rows.",q))
+# Hidden data is salted with a secret so the public repo cannot reproduce it
+SALT = os.environ.get("SQL_SEED") or secrets.token_hex(16)
 probs, hidden = [], []
 for k,(title,diff,s,stmt,q) in enumerate(P):
     qid, cases = 42+k, []
     for c in range(10):
-        stdin = data(s, qid*100+c); db = sqlite3.connect(":memory:"); db.executescript(SCHEMA[s]+stdin)
+        stdin = data(s, qid*100+c if c<3 else f"{SALT}-{qid}-{c}"); db = sqlite3.connect(":memory:"); db.executescript(SCHEMA[s]+stdin)
         out = "\n".join("|".join("NULL" if v is None else str(v) for v in row) for row in db.execute(q)) or "Empty"
         cases.append((stdin, out))
     probs.append(dict(id=qid,title=title,topic="SQL",difficulty=diff,statement=stmt,tables=s,schema=SCHEMA[s],solution=q+";",
         examples=[dict(input=i,output=o) for i,o in cases[:3]]))
     hidden += [f"({qid},{n},$t${i}$t$,$t${o}$t$)" for n,(i,o) in enumerate(cases[3:],4)]
-    print(qid,title,len({o for _,o in cases}),"distinct outputs")
+    if len({o for _,o in cases})<2: print("WEAK",qid,title)
 json.dump(dict(version=1,problems=probs),open("data/sql-problems.json","w"),indent=1)
 # Hidden cases are secret: written outside the public repo
-open("/mnt/user-data/outputs/sql-hidden-cases.sql","w").write("insert into hidden_judge_cases(question_id,case_number,stdin,expected_output) values\n"+",\n".join(hidden)+";\n")
+open("/tmp/sql-hidden-cases.sql","w").write("insert into hidden_judge_cases(question_id,case_number,stdin,expected_output) values\n"+",\n".join(hidden)+";\n")
+print(len(probs),"problems",len(hidden),"hidden cases")

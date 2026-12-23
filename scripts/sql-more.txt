@@ -1,0 +1,40 @@
+All Employees|E|E|name, dept by id|SELECT name,dept FROM Employees ORDER BY id
+IT Team|E|E|names in IT, by name, or Empty|SELECT name FROM Employees WHERE dept='IT' ORDER BY name
+Salary Band|E|E|name, salary between 50000 and 70000 inclusive, by id|SELECT name,salary FROM Employees WHERE salary BETWEEN 50000 AND 70000 ORDER BY id
+Names With A|E|E|names starting with A, by name|SELECT name FROM Employees WHERE name LIKE 'A%' ORDER BY name
+Top Three Salaries|E|E|name, salary of 3 best paid (salary desc, name)|SELECT name,salary FROM Employees ORDER BY salary DESC,name LIMIT 3
+Unique Departments|E|E|distinct dept, sorted|SELECT DISTINCT dept FROM Employees ORDER BY dept
+No Manager|E|E|names without a manager, by name|SELECT name FROM Employees WHERE manager_id IS NULL ORDER BY name
+Annual Pay|E|E|name and salary*12, by id|SELECT name,salary*12 FROM Employees ORDER BY id
+Payroll Total|E|E|total of all salaries|SELECT SUM(salary) FROM Employees
+Salary Range|E|E|minimum and maximum salary|SELECT MIN(salary),MAX(salary) FROM Employees
+Average by Department|E|E|dept, average salary rounded to 2 places, by dept|SELECT dept,ROUND(AVG(salary),2) FROM Employees GROUP BY dept ORDER BY dept
+Big Departments|E|E|dept and count where count is at least 3, by dept|SELECT dept,COUNT(*) FROM Employees GROUP BY dept HAVING COUNT(*)>=3 ORDER BY dept
+Salary Grade|M|E|name and High (>=70000) or Low, by id|SELECT name,CASE WHEN salary>=70000 THEN 'High' ELSE 'Low' END FROM Employees ORDER BY id
+Manager Names|E|E|employee and manager name for managed staff, by employee|SELECT e.name,m.name FROM Employees e JOIN Employees m ON m.id=e.manager_id ORDER BY e.name
+Team Sizes|M|E|manager name and direct report count, by name|SELECT m.name,COUNT(*) FROM Employees e JOIN Employees m ON m.id=e.manager_id GROUP BY m.id ORDER BY m.name
+Above Company Average|M|E|names earning above average salary, by name|SELECT name FROM Employees WHERE salary>(SELECT AVG(salary) FROM Employees) ORDER BY name
+Above Department Average|M|E|names earning above their dept average, by name|SELECT name FROM Employees e WHERE salary>(SELECT AVG(salary) FROM Employees x WHERE x.dept=e.dept) ORDER BY name
+Shared Salaries|M|E|salaries held by 2 or more people, ascending|SELECT salary FROM Employees GROUP BY salary HAVING COUNT(*)>1 ORDER BY salary
+Unique Top Salary|M|E|largest salary held by exactly one person, or NULL|SELECT MAX(salary) FROM (SELECT salary FROM Employees GROUP BY salary HAVING COUNT(*)=1)
+Department Rank|H|E|dept, name, dense rank by salary within dept; by dept, rank, name|SELECT dept,name,DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) r FROM Employees ORDER BY dept,r,name
+Running Payroll|M|E|id and running salary total by id|SELECT id,SUM(salary) OVER (ORDER BY id) FROM Employees ORDER BY id
+Previous Salary|M|E|id, salary and previous id's salary (NULL first)|SELECT id,salary,LAG(salary) OVER (ORDER BY id) FROM Employees ORDER BY id
+Richest Department|H|E|dept with highest total salary; ties all, by dept|WITH t AS (SELECT dept,SUM(salary) s FROM Employees GROUP BY dept) SELECT dept FROM t WHERE s=(SELECT MAX(s) FROM t) ORDER BY dept
+Median Salary|H|E|median salary rounded to 1 place|SELECT ROUND(AVG(salary),1) FROM (SELECT salary,ROW_NUMBER() OVER (ORDER BY salary) r,COUNT(*) OVER () n FROM Employees) WHERE r IN ((n+1)/2,(n+2)/2)
+Large Orders|E|O|id, amount of orders of at least 1000, by id|SELECT id,amount FROM Orders WHERE amount>=1000 ORDER BY id
+Order Count|E|O|number of orders|SELECT COUNT(*) FROM Orders
+Revenue Summary|E|O|total and largest order amount|SELECT SUM(amount),MAX(amount) FROM Orders
+Active Buyers|E|O|number of distinct customers who ordered|SELECT COUNT(DISTINCT customer_id) FROM Orders
+Order Details|E|O|order id, customer name, amount, by order id|SELECT o.id,c.name,o.amount FROM Orders o JOIN Customers c ON c.id=o.customer_id ORDER BY o.id
+Biggest Order|M|O|names placing the largest order amount, by name|SELECT DISTINCT c.name FROM Orders o JOIN Customers c ON c.id=o.customer_id WHERE amount=(SELECT MAX(amount) FROM Orders) ORDER BY c.name
+First Order|M|O|customer_id and first order id, by customer_id|SELECT customer_id,MIN(id) FROM Orders GROUP BY customer_id ORDER BY customer_id
+Latest Amount|M|O|customer_id and amount of their highest order id, by customer_id|SELECT customer_id,amount FROM Orders WHERE id IN (SELECT MAX(id) FROM Orders GROUP BY customer_id) ORDER BY customer_id
+Average Basket|M|O|name, average order rounded to 2, by name|SELECT c.name,ROUND(AVG(o.amount),2) FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY c.name
+Loyal Spenders|M|O|names with total above 2000, by name|SELECT c.name FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id HAVING SUM(amount)>2000 ORDER BY c.name
+Single Order Customers|E|O|names with exactly one order, by name|SELECT c.name FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id HAVING COUNT(*)=1 ORDER BY c.name
+Repeated Amounts|M|O|amounts appearing more than once, ascending|SELECT amount FROM Orders GROUP BY amount HAVING COUNT(*)>1 ORDER BY amount
+Revenue Share|H|O|customer_id, percent of revenue rounded to 2, by customer_id|SELECT customer_id,ROUND(100.0*SUM(amount)/(SELECT SUM(amount) FROM Orders),2) FROM Orders GROUP BY customer_id ORDER BY customer_id
+Running Revenue|M|O|order id and running total|SELECT id,SUM(amount) OVER (ORDER BY id) FROM Orders ORDER BY id
+Rising Orders|H|O|ids whose amount exceeds the previous order id's amount|SELECT b.id FROM Orders a JOIN Orders b ON b.id=a.id+1 WHERE b.amount>a.amount ORDER BY b.id
+Consecutive Buyer|H|O|customer ids with 2 consecutive order ids, sorted|SELECT DISTINCT a.customer_id FROM Orders a JOIN Orders b ON b.id=a.id+1 AND a.customer_id=b.customer_id ORDER BY 1
