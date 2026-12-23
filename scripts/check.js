@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
 const root = path.join(__dirname, "..");
@@ -40,6 +41,12 @@ const sqlJudge = fs.readFileSync(path.join(root, "supabase", "functions", "sql-j
 const sqlMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261223180000_add_secure_sql_50_judge.sql"), "utf8");
 const sqlExecutor = fs.readFileSync(path.join(root, "api", "execute.js"), "utf8");
 const sqlFunctionBank = JSON.parse(fs.readFileSync(path.join(root, "supabase", "functions", "sql-judge", "sql-problems.json"), "utf8"));
+const sqlInlineScripts = [...sqlPage.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  .map(match => match[1].trim()).filter(Boolean);
+assert(sqlInlineScripts.length === 1, "SQL Study Plan must have one self-contained controller script");
+for (const [index, source] of sqlInlineScripts.entries()) new vm.Script(source, { filename: "assets/sql.html inline " + index });
+assert(sqlPage.includes("monaco.editor.create") && sqlPage.includes("language:\"sql\""), "SQL Study Plan must use the SQL syntax editor");
+
 assert(sqlFunctionBank.problems.length === 50, "Deployed SQL judge bank must contain 50 questions");
 assert(sqlJudge.includes("sql_hidden_judge_cases") && sqlJudge.includes("hiddenRows.length !== 7"), "SQL Submit must load exactly seven private test cases");
 assert(sqlJudge.includes("results.length === 10 && passed === 10"), "SQL Accepted must require all ten test cases");
