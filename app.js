@@ -90,7 +90,7 @@ function persistSolved(){
  catch(error){console.warn("Local progress storage unavailable:",error)}
 }
 let current=null,editor=null,client=null,session=null,firebaseAuth=null,editorQuestionLoading=false;
-let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false,profileSyncing=false,currentStreakDays=0;
+let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false,profileSyncing=false,currentStreakDays=0,profileDashboardSnapshot=null;
 let editorFormatProviders=[];
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submissionsQuestionId=null;
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
@@ -1049,11 +1049,12 @@ async function openQuestion(id,options={}){
 function showView(view){
  if(view!=="workspace")openQuestionRevision++;
  document.body.classList.toggle("workspace-mode",view==="workspace");
- ["problems","workspace","leaderboard","progress","pyq","submissions"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
+ ["problems","workspace","leaderboard","progress","pyq","submissions","profile"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("#pageTitle").textContent=view==="submissions"?"QUESTION SUBMISSIONS":view.toUpperCase();
  if(view==="leaderboard")loadLeaderboard();
  if(view==="progress")renderProgress();
+ if(view==="profile")renderProfileDashboard();
  if(view==="pyq")renderPyqHub();
  if(view==="submissions"){
   if(!submissionsQuestionId&&current)submissionsQuestionId=current.id;
@@ -1108,7 +1109,7 @@ function routeFromLocation(){
   return {view:match[2]?"submissions":"workspace",questionId};
  }
  const view=location.hash.replace(/^#/,"");
- return {view:["leaderboard","progress","pyq"].includes(view)?view:"problems"};
+ return {view:["leaderboard","progress","pyq","profile"].includes(view)?view:"problems"};
 }
 function handleAppPopState(event){
  const route=routeFromLocation();
@@ -1155,10 +1156,32 @@ function initializeAppRoute(){
 function renderProgress(){
  const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑","DP"];
  $("#progressTopics").innerHTML=groups.map(([name],index)=>{
-  const all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length;
-  const percent=all.length?Math.round(done/all.length*100):0;
+  const all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length,percent=all.length?Math.round(done/all.length*100):0;
   return '<article class="topic-progress-card"><div class="topic-progress-card-head"><span class="topic-progress-icon">'+icons[index]+'</span><div><b>'+escapeHtml(name)+'</b><small>'+all.length+' questions</small></div><strong>'+done+'/'+all.length+'</strong></div><div class="topic-progress-track"><i style="width:'+percent+'%"></i></div><span class="topic-progress-caption">'+percent+'% complete</span></article>';
  }).join("");
+}
+function renderProfileDashboard(){
+ const root=$("#profileDashboard");if(!root)return;
+ if(!session){root.innerHTML='<div class="page-hero"><div class="eyebrow">YOUR CODING IDENTITY</div><h1>Your profile<span>.</span></h1><p>Sign in with Google to track your accepted solutions, activity and streaks.</p></div><div class="profile-empty-card"><div class="profile-empty-icon">P</div><h2>Sign in to view your dashboard</h2><p>Your private submissions and practice statistics will appear here.</p><button type="button" class="google-btn" id="profileSignIn">Continue with Google</button></div>';$("#profileSignIn")?.addEventListener("click",()=>modal("authModal",true));return}
+ const d=profileDashboardSnapshot||{},solvedCount=solved.size,totalQuestions=questions.length||41,total=Number(d.totalSubmissions)||0,accepted=Number(d.acceptedAttempts)||0,rate=total?Math.round(accepted/total*100):0,current=Number(d.currentStreakDays)||0,best=Number(d.bestStreakDays)||0,rank=Number(d.leaderboard?.rank)||0,name=profileDisplayName||session.displayName||session.email||"Coder",avatar=profileAvatarUrl||session.photoURL||"",days=Array.isArray(d.activity)?d.activity:[],active=Number(d.activeDays)||days.filter(x=>Number(x.count)>0).length,activityTotal=days.reduce((n,x)=>n+(Number(x.count)||0),0);
+ const heat=days.map(day=>{const count=Number(day.count)||0,level=count===0?0:count===1?1:count<=3?2:count<=6?3:4,date=new Date(day.date+"T12:00:00"),label=date.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});return '<span class="profile-heat-cell level-'+level+'" title="'+escapeHtml(label+": "+count+" submissions")+'" aria-label="'+escapeHtml(label+": "+count+" submissions")+'"></span>'}).join("");
+ const topics=groups.map(([topic])=>{const items=questions.filter(q=>q.topic===topic),done=items.filter(q=>solved.has(q.id)).length,percent=items.length?Math.round(done/items.length*100):0;return '<div class="profile-topic-row"><div class="profile-topic-copy"><b>'+escapeHtml(topic)+'</b><span>'+done+' / '+items.length+'</span></div><div class="profile-topic-track"><i style="width:'+percent+'%"></i></div></div>'}).join("");
+ const recent=Array.isArray(d.recentSubmissions)?d.recentSubmissions:[],recentHtml=recent.length?recent.map(item=>{const q=questions.find(x=>x.id===Number(item.questionId)),verdict=String(item.verdict||"Submitted"),ok=verdict==="Accepted",date=new Date(item.createdAt),dateText=Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleString(),lang=({java:"Java",python:"Python 3",c:"C"}[item.language]||item.language||"—");return '<button type="button" class="profile-recent-row" data-profile-question="'+Number(item.questionId)+'"><span class="profile-recent-q">Q'+String(item.questionId).padStart(2,"0")+'</span><span class="profile-recent-main"><b>'+escapeHtml(q?.title||("Question "+item.questionId))+'</b><small>'+escapeHtml(lang)+' · '+escapeHtml(dateText)+' · '+Number(item.passedTests||0)+'/'+Number(item.totalTests||10)+' tests</small></span><span class="profile-verdict '+(ok?"accepted":"failed")+'">'+escapeHtml(verdict)+'</span></button>'}).join(""):'<div class="profile-no-recent">No submissions yet. Submit a solution to start building your history.</div>';
+ root.innerHTML='<div class="profile-page-head"><div><div class="eyebrow">YOUR CODING IDENTITY</div><h1>Profile<span>.</span></h1><p>Your practice dashboard and coding consistency.</p></div><button type="button" class="profile-edit-action" id="profileEditAction">Edit profile</button></div>'+
+ '<section class="profile-identity-card"><div class="profile-identity-avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'" alt="Profile photo">':escapeHtml(name.slice(0,1).toUpperCase()||"P"))+'</div><div class="profile-identity-copy"><h2>'+escapeHtml(name)+'</h2><p>'+escapeHtml(session.email||"Google account")+'</p><span class="profile-identity-tag">AP X CODE member</span></div><div class="profile-identity-rank"><small>LEADERBOARD</small><b>'+(rank?"#"+rank:"Unranked")+'</b><span>'+Math.max(0,Number(d.leaderboard?.score)||0).toLocaleString("en-IN")+' points</span></div></section>'+
+ '<section class="profile-stat-grid"><article class="profile-stat-card"><small>PROBLEMS SOLVED</small><b>'+solvedCount+' <i>/ '+totalQuestions+'</i></b><span>Verified accepted questions</span></article><article class="profile-stat-card"><small>SUBMISSIONS</small><b>'+total+'</b><span>Total completed attempts</span></article><article class="profile-stat-card"><small>ACCEPTANCE RATE</small><b>'+rate+'%</b><span>'+accepted+' accepted submissions</span></article><article class="profile-stat-card"><small>CURRENT STREAK</small><b>'+current+' <i>days</i></b><span>Best streak: '+best+' days</span></article></section>'+
+ '<section class="profile-section-card profile-activity-card"><div class="profile-section-heading"><div><h2>Consistency</h2><p>'+activityTotal+' submissions in the last 365 days · '+active+' active days</p></div><span class="profile-activity-count">'+active+' days</span></div><div class="profile-heat-scroll"><div class="profile-heatmap">'+heat+'</div></div><div class="profile-heat-legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>More</span></div><p class="profile-activity-note">Daily activity uses your local timezone. Each square represents one day.</p></section>'+
+ '<div class="profile-dashboard-columns"><section class="profile-section-card"><div class="profile-section-heading"><div><h2>Topics</h2><p>Accepted problems by topic</p></div></div><div class="profile-topic-list">'+topics+'</div></section><section class="profile-section-card profile-privacy-card"><div class="profile-section-heading"><div><h2>Leaderboard privacy</h2><p>Control whether your account appears in public rankings.</p></div></div><label class="profile-privacy-toggle"><input id="profileHideRanking" type="checkbox" '+(d.hideRanking?"checked":"")+'><span><b>Hide my ranking</b><small>Your profile and score will be hidden from the public leaderboard. Your private stats remain visible only to you.</small></span></label><button type="button" class="profile-save-privacy" id="saveProfilePrivacy">Save privacy setting</button><p id="profilePrivacyMessage" class="profile-privacy-message" role="status" aria-live="polite"></p><button type="button" class="profile-view-rankings" id="profileViewRankings">View rankings →</button></section></div>'+
+ '<section class="profile-section-card profile-recent-card"><div class="profile-section-heading"><div><h2>Recent submissions</h2><p>Latest '+recent.length+' of your saved attempts</p></div></div><div class="profile-recent-list">'+recentHtml+'</div></section>';
+ $("#profileEditAction")?.addEventListener("click",openProfileEditor);
+ $("#profileViewRankings")?.addEventListener("click",()=>{history.pushState({apxRoute:"leaderboard"},"","#leaderboard");showView("leaderboard")});
+ $("#saveProfilePrivacy")?.addEventListener("click",saveProfilePrivacy);
+ root.querySelectorAll("[data-profile-question]").forEach(button=>button.addEventListener("click",()=>openQuestion(Number(button.dataset.profileQuestion))));
+}
+async function saveProfilePrivacy(){
+ const button=$("#saveProfilePrivacy"),message=$("#profilePrivacyMessage"),input=$("#profileHideRanking");if(!session||!input||!button||!message)return;
+ button.disabled=true;message.textContent="Saving privacy setting…";
+ try{const token=await session.getIdToken(),response=await fetch(SUPABASE_URL+"/functions/v1/judge",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify({action:"privacy",hideRanking:input.checked}),signal:AbortSignal.timeout(15000)}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Could not save privacy setting.");profileDashboardSnapshot={...(profileDashboardSnapshot||{}),hideRanking:data.hideRanking===true};message.textContent=data.hideRanking?"Your ranking is now hidden.":"Your ranking is visible on the leaderboard.";loadLeaderboard()}catch(error){message.textContent=error?.message||"Could not save privacy setting."}finally{button.disabled=false}
 }
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
 
@@ -1547,6 +1570,7 @@ async function updateUser(user,revision){
   if(!response.ok)throw new Error(data.error||"Progress sync failed.");
   if(revision!==authRevision||session?.uid!==user.uid)return;
   solved=new Set(Array.isArray(data.solved)?data.solved.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=34):[]);
+  profileDashboardSnapshot=data;
   applyLeaderboardSnapshot(data.leaderboard);
   if(typeof data.displayName==="string"&&data.displayName.trim())profileDisplayName=data.displayName.trim();
   profileAvatarUrl=typeof data.avatarUrl==="string"?data.avatarUrl:"";
@@ -1554,12 +1578,14 @@ async function updateUser(user,revision){
   setProfileSyncing(false);
   applyUserIdentity(user,profileDisplayName);
   updateStats();renderProblems();
+  if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
   $("#userMini").querySelector("small").textContent="Signed in with Google · progress synced";
   loadLeaderboard();
   if(!$("#submissionsView").classList.contains("hidden"))loadSubmissions(true);
  }catch(error){
   if(revision!==authRevision||session?.uid!==user.uid)return;
   console.error("Progress sync failed:",error);
+  profileDashboardSnapshot=null;
   setProfileSyncing(false);
   applyActivityStreak(0);
   applyLeaderboardSnapshot(null);
@@ -1617,8 +1643,10 @@ async function refreshLeaderboardSnapshot(){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Could not refresh leaderboard rank.");
   if(revision!==authRevision||session?.uid!==requestedUser)return;
+  profileDashboardSnapshot=data;
   applyLeaderboardSnapshot(data.leaderboard);
   applyActivityStreak(data.currentStreakDays);
+  if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
   loadLeaderboard();
  }catch(error){console.warn("Leaderboard rank refresh failed:",error)}
 }
@@ -1912,8 +1940,9 @@ $("#descriptionTab").onclick=()=>setStudyPanel(null);
 $("#runCustomBtn").onclick=()=>runCode(false,$("#customInput").value);
 $("#backBtn").onclick=returnToProblems;
 document.querySelectorAll(".nav-item").forEach(button=>button.onclick=()=>{
- if(button.dataset.view==="problems"&&document.body.classList.contains("workspace-mode"))returnToProblems();
- else showView(button.dataset.view);
+ const view=button.dataset.view;
+ if(view==="problems"&&document.body.classList.contains("workspace-mode"))returnToProblems();
+ else{history.pushState({apxRoute:view},"",view==="problems"?"#problems":"#"+view);showView(view)}
 });
 document.querySelectorAll("[data-close]").forEach(button=>button.onclick=()=>modal("authModal",false));
 document.querySelectorAll("[data-profile-close]").forEach(button=>button.onclick=()=>$("#profileModal").classList.add("hidden"));
@@ -2055,14 +2084,14 @@ function initializeMicroInteractions(){
  };
  observeReveal(document);
 
- ["problems","workspace","leaderboard","progress","pyq","submissions"].forEach(name=>{
+ ["problems","workspace","leaderboard","progress","pyq","submissions","profile"].forEach(name=>{
   const view=document.getElementById(name+"View");
   if(!view)return;
   new MutationObserver(()=>{
    if(!view.classList.contains("hidden"))observeReveal(view);
   }).observe(view,{attributes:true,attributeFilter:["class"]});
  });
- for(const id of ["topicList","leaderRows","progressTopics","testRows","submissionList","submissionRows"]){
+ for(const id of ["topicList","leaderRows","progressTopics","profileDashboard","testRows","submissionList","submissionRows"]){
   const root=document.getElementById(id);
   if(root)new MutationObserver(()=>observeReveal(root)).observe(root,{childList:true,subtree:true});
  }
