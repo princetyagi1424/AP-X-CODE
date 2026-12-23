@@ -372,7 +372,7 @@ function openSubmissionSuccess(result,questionId){
  $("#successRuntime").textContent=runtime==null||!Number.isFinite(Number(runtime))?"—":Math.round(Number(runtime))+" ms";
  $("#successMemory").textContent=memory==null||!Number.isFinite(Number(memory))?"—":Number(memory).toFixed(1)+" MB";
  $("#successTestSummary").textContent=(Number(result?.passed)||10)+"/"+(Number(result?.total)||10)+" test cases passed";
- const next=questions.find(item=>item.id>questionId&&!solved.has(item.id));
+ const next=questions.find(item=>item.id>questionId&&!isQuestionSolved(item));
  const nextButton=$("#successNextQuestion");
  nextButton.classList.toggle("hidden",!next);
  nextButton.onclick=()=>{
@@ -1025,6 +1025,7 @@ async function openQuestion(id,options={}){
  document.querySelector(".custom-testcase-toolbar label").textContent=isSqlQuestion?"Database setup for the sample":"Input (stdin)";
  document.querySelector(".custom-testcase-actions").classList.toggle("hidden",isSqlQuestion);
  $("#customInput").readOnly=isSqlQuestion;
+ $("#clearCustomInput").disabled=isSqlQuestion;
  const sampleList=Array.isArray(spec.samples)?spec.samples:[];
  const sectionsHtml=(Array.isArray(spec.descriptionSections)?spec.descriptionSections:[]).map(section=>{
   const paragraphs=(Array.isArray(section.paragraphs)?section.paragraphs:[]).map(text=>'<p>'+escapeHtml(text)+'</p>').join("");
@@ -1051,7 +1052,7 @@ async function openQuestion(id,options={}){
  $("#resetCode").disabled=false;
  $("#customInput").disabled=false;
  $("#sampleInputSelect").disabled=false;
- $("#clearCustomInput").disabled=false;
+ $("#clearCustomInput").disabled=isSqlQuestion;
  updateJudgeActionAvailability();
  if(editor)setTimeout(()=>editor.layout(),80);
 }
