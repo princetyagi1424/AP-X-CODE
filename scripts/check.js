@@ -71,7 +71,7 @@ assert(!sqlEdge.includes("sql_hidden_judge_cases")&&!sqlEdge.includes("hiddenRow
 assert(sqlEdge.includes("results.length === 1 && passed === 1"),"SQL Submit must require the single testcase only.");
 assert(sqlEdge.includes("total: 1,")&&sqlEdge.includes("total_tests: 1,"),"SQL judge response/history must report exactly one testcase.");
 assert(sqlEdge.includes("sql50_problem_progress_v3"),"SQL badge progress must use the clean official-bank version table.");
-assert(sqlEdge.includes("problem.judgeMode || \"select\""),"SQL mutation problem metadata must reach the native judge.");
+assert(sqlEdge.includes("problem.judgeMode || \"select\""),"SQL mutation problem metadata must reach the native judge.");\nassert(sqlEdge.includes("ap-x-code\\\\.pages\\\\.dev"),"SQL CORS must allow the supported first-party Cloudflare Pages origin.");
 
 const runnerMatch=executor.match(/const SQL_RUNNER_SCRIPT = ("(?:\\.|[^"\\])*");/);
 assert(runnerMatch,"SQL native runner script is missing.");
