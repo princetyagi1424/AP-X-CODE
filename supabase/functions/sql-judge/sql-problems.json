@@ -1,0 +1,1739 @@
+{
+ "version": 2,
+ "problems": [
+  {
+   "id": 42,
+   "title": "High Earners",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return name and salary of employees earning more than 60000, highest salary first, then name.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name,salary FROM Employees WHERE salary>60000 ORDER BY salary DESC,name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Neha','IT',50000,NULL);\nINSERT INTO Employees VALUES(2,'Asha','Sales',50000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','Sales',35000,2);\nINSERT INTO Employees VALUES(4,'Arjun','HR',60000,1);\nINSERT INTO Employees VALUES(5,'Imran','Sales',95000,2);\nINSERT INTO Employees VALUES(6,'Meena','Sales',75000,1);",
+     "output": "Imran|95000\nMeena|75000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','Sales',85000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','Sales',75000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','HR',35000,1);\nINSERT INTO Employees VALUES(4,'Vikram','Sales',80000,1);\nINSERT INTO Employees VALUES(5,'Ravi','HR',30000,1);\nINSERT INTO Employees VALUES(6,'Tara','HR',55000,2);\nINSERT INTO Employees VALUES(7,'Asha','IT',90000,1);\nINSERT INTO Employees VALUES(8,'Imran','Sales',65000,1);",
+     "output": "Asha|90000\nKabir|85000\nVikram|80000\nArjun|75000\nImran|65000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Neha','IT',50000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','Sales',95000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','HR',75000,2);\nINSERT INTO Employees VALUES(4,'Meena','Sales',80000,2);\nINSERT INTO Employees VALUES(5,'Vikram','HR',40000,2);\nINSERT INTO Employees VALUES(6,'Imran','IT',75000,1);",
+     "output": "Arjun|95000\nMeena|80000\nImran|75000\nZoya|75000"
+    }
+   ],
+   "section": "Select",
+   "tags": [
+    "ORDER BY"
+   ],
+   "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 43,
+   "title": "Department Headcount",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return each dept with its number of employees, ordered by dept.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT dept,COUNT(*) FROM Employees GROUP BY dept ORDER BY dept;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','IT',40000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','HR',30000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',75000,1);\nINSERT INTO Employees VALUES(4,'Tara','Sales',75000,2);\nINSERT INTO Employees VALUES(5,'Neha','IT',80000,1);\nINSERT INTO Employees VALUES(6,'Kabir','HR',90000,1);\nINSERT INTO Employees VALUES(7,'Meena','HR',65000,2);\nINSERT INTO Employees VALUES(8,'Arjun','Sales',75000,2);",
+     "output": "HR|3\nIT|2\nSales|3"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','Sales',40000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','IT',40000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','HR',50000,1);\nINSERT INTO Employees VALUES(4,'Neha','HR',75000,2);\nINSERT INTO Employees VALUES(5,'Meena','HR',55000,2);\nINSERT INTO Employees VALUES(6,'Arjun','Sales',80000,2);\nINSERT INTO Employees VALUES(7,'Ravi','Sales',40000,2);",
+     "output": "HR|3\nIT|1\nSales|3"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','IT',35000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','Sales',45000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','HR',45000,1);\nINSERT INTO Employees VALUES(4,'Meena','HR',45000,2);\nINSERT INTO Employees VALUES(5,'Tara','IT',90000,2);\nINSERT INTO Employees VALUES(6,'Vikram','Sales',30000,2);\nINSERT INTO Employees VALUES(7,'Imran','IT',40000,1);\nINSERT INTO Employees VALUES(8,'Ravi','Sales',90000,2);",
+     "output": "HR|2\nIT|3\nSales|3"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "GROUP BY",
+    "COUNT",
+    "ORDER BY"
+   ],
+   "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
+   "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 44,
+   "title": "Second Highest Salary",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return the second highest distinct salary, or NULL if there is none.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT (SELECT DISTINCT salary FROM Employees ORDER BY salary DESC LIMIT 1 OFFSET 1);",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','Sales',95000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','Sales',40000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','Sales',70000,1);\nINSERT INTO Employees VALUES(4,'Neha','IT',95000,1);\nINSERT INTO Employees VALUES(5,'Asha','IT',65000,2);",
+     "output": "70000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','IT',35000,NULL);\nINSERT INTO Employees VALUES(2,'Ravi','HR',70000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','IT',60000,1);\nINSERT INTO Employees VALUES(4,'Imran','HR',30000,1);\nINSERT INTO Employees VALUES(5,'Arjun','IT',75000,2);\nINSERT INTO Employees VALUES(6,'Neha','Sales',60000,1);\nINSERT INTO Employees VALUES(7,'Kabir','HR',50000,2);\nINSERT INTO Employees VALUES(8,'Asha','Sales',75000,2);",
+     "output": "70000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','IT',70000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','Sales',50000,NULL);\nINSERT INTO Employees VALUES(3,'Imran','IT',65000,2);\nINSERT INTO Employees VALUES(4,'Neha','IT',55000,1);\nINSERT INTO Employees VALUES(5,'Tara','IT',75000,2);\nINSERT INTO Employees VALUES(6,'Asha','IT',45000,2);",
+     "output": "70000"
+    }
+   ],
+   "section": "Subqueries",
+   "tags": [
+    "Subquery",
+    "DISTINCT",
+    "ORDER BY",
+    "LIMIT"
+   ],
+   "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
+   "explanation": "DISTINCT removes duplicate selected rows. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers. LIMIT restricts the number of rows returned after sorting.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 45,
+   "title": "Paid More Than Manager",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return names of employees who earn more than their manager, ordered by name.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT e.name FROM Employees e JOIN Employees m ON e.manager_id=m.id WHERE e.salary>m.salary ORDER BY e.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Arjun','Sales',60000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','Sales',65000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',40000,2);\nINSERT INTO Employees VALUES(4,'Tara','IT',70000,1);\nINSERT INTO Employees VALUES(5,'Vikram','HR',85000,2);\nINSERT INTO Employees VALUES(6,'Meena','IT',30000,2);\nINSERT INTO Employees VALUES(7,'Zoya','Sales',65000,1);\nINSERT INTO Employees VALUES(8,'Imran','HR',60000,2);",
+     "output": "Tara\nVikram\nZoya"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','IT',70000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','Sales',50000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','Sales',55000,1);\nINSERT INTO Employees VALUES(4,'Tara','HR',55000,2);\nINSERT INTO Employees VALUES(5,'Zoya','Sales',55000,1);\nINSERT INTO Employees VALUES(6,'Asha','HR',40000,1);",
+     "output": "Tara"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Imran','IT',95000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','IT',85000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','IT',75000,2);\nINSERT INTO Employees VALUES(4,'Zoya','IT',90000,2);\nINSERT INTO Employees VALUES(5,'Tara','IT',30000,2);\nINSERT INTO Employees VALUES(6,'Neha','IT',35000,1);\nINSERT INTO Employees VALUES(7,'Vikram','IT',75000,2);\nINSERT INTO Employees VALUES(8,'Arjun','Sales',85000,2);",
+     "output": "Zoya"
+    }
+   ],
+   "section": "Basic Joins",
+   "tags": [
+    "JOIN",
+    "ORDER BY"
+   ],
+   "hint": "This is a self-join: use two aliases for the same table, one for the employee and one for the manager.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 46,
+   "title": "Top Earner per Department",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return dept, name and salary of the highest paid employee(s) in each dept, ordered by dept, name.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT dept,name,salary FROM Employees e WHERE salary=(SELECT MAX(salary) FROM Employees x WHERE x.dept=e.dept) ORDER BY dept,name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Tara','Sales',90000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','Sales',95000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','HR',95000,2);\nINSERT INTO Employees VALUES(4,'Imran','Sales',30000,2);\nINSERT INTO Employees VALUES(5,'Ravi','HR',80000,1);\nINSERT INTO Employees VALUES(6,'Zoya','IT',80000,2);\nINSERT INTO Employees VALUES(7,'Neha','IT',60000,2);",
+     "output": "HR|Asha|95000\nIT|Zoya|80000\nSales|Meena|95000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','Sales',35000,NULL);\nINSERT INTO Employees VALUES(2,'Tara','HR',45000,NULL);\nINSERT INTO Employees VALUES(3,'Vikram','IT',30000,2);\nINSERT INTO Employees VALUES(4,'Ravi','HR',85000,2);\nINSERT INTO Employees VALUES(5,'Arjun','HR',35000,2);\nINSERT INTO Employees VALUES(6,'Zoya','Sales',85000,2);",
+     "output": "HR|Ravi|85000\nIT|Vikram|30000\nSales|Zoya|85000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','HR',50000,NULL);\nINSERT INTO Employees VALUES(2,'Tara','HR',75000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','Sales',60000,1);\nINSERT INTO Employees VALUES(4,'Neha','HR',80000,2);\nINSERT INTO Employees VALUES(5,'Imran','Sales',40000,1);",
+     "output": "HR|Neha|80000\nSales|Kabir|60000"
+    }
+   ],
+   "section": "Subqueries",
+   "tags": [
+    "Subquery",
+    "ORDER BY",
+    "MIN/MAX"
+   ],
+   "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 47,
+   "title": "Customers Without Orders",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return names of customers who never placed an order, ordered by name.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT name FROM Customers WHERE id NOT IN (SELECT customer_id FROM Orders) ORDER BY name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Arjun');\nINSERT INTO Orders VALUES(1,2,500);\nINSERT INTO Orders VALUES(2,3,800);\nINSERT INTO Orders VALUES(3,2,800);\nINSERT INTO Orders VALUES(4,3,800);\nINSERT INTO Orders VALUES(5,2,1100);\nINSERT INTO Orders VALUES(6,3,200);\nINSERT INTO Orders VALUES(7,3,100);",
+     "output": "Arjun\nAsha\nZoya"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Arjun');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Customers VALUES(6,'Ravi');\nINSERT INTO Customers VALUES(7,'Vikram');\nINSERT INTO Customers VALUES(8,'Imran');\nINSERT INTO Orders VALUES(1,3,1200);\nINSERT INTO Orders VALUES(2,6,1800);\nINSERT INTO Orders VALUES(3,3,1900);\nINSERT INTO Orders VALUES(4,3,600);\nINSERT INTO Orders VALUES(5,4,1100);\nINSERT INTO Orders VALUES(6,3,1900);\nINSERT INTO Orders VALUES(7,3,100);",
+     "output": "Arjun\nImran\nKabir\nVikram\nZoya"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Imran');\nINSERT INTO Customers VALUES(3,'Zoya');\nINSERT INTO Customers VALUES(4,'Vikram');\nINSERT INTO Customers VALUES(5,'Neha');\nINSERT INTO Customers VALUES(6,'Asha');\nINSERT INTO Customers VALUES(7,'Kabir');\nINSERT INTO Customers VALUES(8,'Arjun');\nINSERT INTO Orders VALUES(1,5,1500);\nINSERT INTO Orders VALUES(2,5,1000);\nINSERT INTO Orders VALUES(3,3,600);\nINSERT INTO Orders VALUES(4,4,1500);\nINSERT INTO Orders VALUES(5,6,1500);\nINSERT INTO Orders VALUES(6,5,400);\nINSERT INTO Orders VALUES(7,6,1100);",
+     "output": "Arjun\nImran\nKabir\nRavi"
+    }
+   ],
+   "section": "Basic Joins",
+   "tags": [
+    "Subquery",
+    "ORDER BY"
+   ],
+   "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 48,
+   "title": "Total Spend",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return every customer's name and total order amount (0 if none), ordered by total descending, then name.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT c.name,COALESCE(SUM(o.amount),0) t FROM Customers c LEFT JOIN Orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY t DESC,c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Kabir');\nINSERT INTO Customers VALUES(2,'Arjun');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Imran');\nINSERT INTO Customers VALUES(5,'Asha');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Customers VALUES(7,'Meena');\nINSERT INTO Customers VALUES(8,'Vikram');\nINSERT INTO Orders VALUES(1,1,1100);\nINSERT INTO Orders VALUES(2,5,500);\nINSERT INTO Orders VALUES(3,2,600);\nINSERT INTO Orders VALUES(4,3,1900);\nINSERT INTO Orders VALUES(5,6,1300);\nINSERT INTO Orders VALUES(6,6,900);\nINSERT INTO Orders VALUES(7,1,500);",
+     "output": "Zoya|2200\nTara|1900\nKabir|1600\nArjun|600\nAsha|500\nImran|0\nMeena|0\nVikram|0"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Ravi');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Vikram');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Tara');\nINSERT INTO Customers VALUES(7,'Imran');\nINSERT INTO Orders VALUES(1,4,100);\nINSERT INTO Orders VALUES(2,1,100);\nINSERT INTO Orders VALUES(3,2,800);\nINSERT INTO Orders VALUES(4,1,1700);\nINSERT INTO Orders VALUES(5,1,500);\nINSERT INTO Orders VALUES(6,4,1800);",
+     "output": "Zoya|2300\nVikram|1900\nRavi|800\nImran|0\nMeena|0\nNeha|0\nTara|0"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Vikram');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Arjun');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Orders VALUES(1,3,900);\nINSERT INTO Orders VALUES(2,2,1000);\nINSERT INTO Orders VALUES(3,1,1300);\nINSERT INTO Orders VALUES(4,3,300);\nINSERT INTO Orders VALUES(5,2,1100);\nINSERT INTO Orders VALUES(6,3,800);",
+     "output": "Meena|2100\nImran|2000\nVikram|1300\nArjun|0\nKabir|0"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "LEFT JOIN",
+    "JOIN",
+    "GROUP BY",
+    "SUM",
+    "ORDER BY"
+   ],
+   "hint": "Keep every row from the left-hand table. A LEFT JOIN followed by a NULL check or COALESCE often handles missing matches.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers. COALESCE supplies a defined fallback when an expression is NULL.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 49,
+   "title": "Repeat Buyers",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return name and order count of customers with at least 2 orders, ordered by name.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT c.name,COUNT(*) FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id HAVING COUNT(*)>=2 ORDER BY c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Tara');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Ravi');\nINSERT INTO Customers VALUES(6,'Imran');\nINSERT INTO Customers VALUES(7,'Vikram');\nINSERT INTO Orders VALUES(1,2,700);\nINSERT INTO Orders VALUES(2,1,400);\nINSERT INTO Orders VALUES(3,1,1500);\nINSERT INTO Orders VALUES(4,2,100);\nINSERT INTO Orders VALUES(5,5,1700);\nINSERT INTO Orders VALUES(6,2,100);\nINSERT INTO Orders VALUES(7,2,400);\nINSERT INTO Orders VALUES(8,4,500);\nINSERT INTO Orders VALUES(9,4,500);",
+     "output": "Arjun|2\nAsha|2\nTara|4"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Vikram');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Ravi');\nINSERT INTO Customers VALUES(6,'Imran');\nINSERT INTO Customers VALUES(7,'Asha');\nINSERT INTO Customers VALUES(8,'Arjun');\nINSERT INTO Orders VALUES(1,3,200);\nINSERT INTO Orders VALUES(2,2,1600);\nINSERT INTO Orders VALUES(3,4,200);\nINSERT INTO Orders VALUES(4,2,1700);\nINSERT INTO Orders VALUES(5,5,300);\nINSERT INTO Orders VALUES(6,1,400);\nINSERT INTO Orders VALUES(7,2,1900);",
+     "output": "Zoya|3"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Neha');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Kabir');\nINSERT INTO Customers VALUES(4,'Ravi');\nINSERT INTO Customers VALUES(5,'Imran');\nINSERT INTO Orders VALUES(1,3,1800);\nINSERT INTO Orders VALUES(2,2,1200);\nINSERT INTO Orders VALUES(3,3,1500);\nINSERT INTO Orders VALUES(4,3,400);\nINSERT INTO Orders VALUES(5,3,1200);",
+     "output": "Kabir|4"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "JOIN",
+    "GROUP BY",
+    "HAVING",
+    "COUNT",
+    "ORDER BY"
+   ],
+   "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 50,
+   "title": "Above Average Orders",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return id and amount of orders above the average order amount, ordered by id.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT id,amount FROM Orders WHERE amount>(SELECT AVG(amount) FROM Orders) ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Zoya');\nINSERT INTO Customers VALUES(6,'Kabir');\nINSERT INTO Orders VALUES(1,3,1300);\nINSERT INTO Orders VALUES(2,3,1900);\nINSERT INTO Orders VALUES(3,1,300);\nINSERT INTO Orders VALUES(4,4,1300);\nINSERT INTO Orders VALUES(5,1,700);",
+     "output": "1|1300\n2|1900\n4|1300"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Neha');\nINSERT INTO Customers VALUES(2,'Tara');\nINSERT INTO Customers VALUES(3,'Ravi');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Imran');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Customers VALUES(7,'Arjun');\nINSERT INTO Orders VALUES(1,4,1500);\nINSERT INTO Orders VALUES(2,4,700);\nINSERT INTO Orders VALUES(3,4,1300);\nINSERT INTO Orders VALUES(4,1,1300);\nINSERT INTO Orders VALUES(5,5,1700);\nINSERT INTO Orders VALUES(6,5,1400);\nINSERT INTO Orders VALUES(7,5,800);\nINSERT INTO Orders VALUES(8,3,500);\nINSERT INTO Orders VALUES(9,4,1700);",
+     "output": "1|1500\n3|1300\n4|1300\n5|1700\n6|1400\n9|1700"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Asha');\nINSERT INTO Customers VALUES(2,'Vikram');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Tara');\nINSERT INTO Customers VALUES(7,'Ravi');\nINSERT INTO Orders VALUES(1,2,1000);\nINSERT INTO Orders VALUES(2,2,900);\nINSERT INTO Orders VALUES(3,1,1200);\nINSERT INTO Orders VALUES(4,5,1800);\nINSERT INTO Orders VALUES(5,5,1000);\nINSERT INTO Orders VALUES(6,1,1800);\nINSERT INTO Orders VALUES(7,1,1300);",
+     "output": "4|1800\n6|1800\n7|1300"
+    }
+   ],
+   "section": "Subqueries",
+   "tags": [
+    "Subquery",
+    "AVG",
+    "ORDER BY"
+   ],
+   "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 51,
+   "title": "Spend Rank",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "For customers with orders, return dense rank by total spend (highest is 1), name and total; order by rank, name.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT DENSE_RANK() OVER (ORDER BY SUM(o.amount) DESC) r,c.name,SUM(o.amount) FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY r,c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Imran');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Asha');\nINSERT INTO Orders VALUES(1,4,1500);\nINSERT INTO Orders VALUES(2,1,1400);\nINSERT INTO Orders VALUES(3,4,200);\nINSERT INTO Orders VALUES(4,1,1900);\nINSERT INTO Orders VALUES(5,3,600);\nINSERT INTO Orders VALUES(6,1,700);",
+     "output": "1|Imran|4000\n2|Neha|1700\n3|Tara|600"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Neha');\nINSERT INTO Customers VALUES(6,'Asha');\nINSERT INTO Customers VALUES(7,'Kabir');\nINSERT INTO Orders VALUES(1,4,1200);\nINSERT INTO Orders VALUES(2,2,700);\nINSERT INTO Orders VALUES(3,4,1100);\nINSERT INTO Orders VALUES(4,5,1400);\nINSERT INTO Orders VALUES(5,5,1700);\nINSERT INTO Orders VALUES(6,3,300);",
+     "output": "1|Neha|3100\n2|Tara|2300\n3|Meena|700\n4|Imran|300"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Vikram');\nINSERT INTO Customers VALUES(4,'Meena');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Orders VALUES(1,3,1800);\nINSERT INTO Orders VALUES(2,3,1900);\nINSERT INTO Orders VALUES(3,1,300);\nINSERT INTO Orders VALUES(4,1,1200);\nINSERT INTO Orders VALUES(5,3,1000);\nINSERT INTO Orders VALUES(6,1,1000);\nINSERT INTO Orders VALUES(7,1,1000);",
+     "output": "1|Vikram|4700\n2|Ravi|3500"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "Window functions",
+    "JOIN",
+    "GROUP BY",
+    "SUM",
+    "ORDER BY"
+   ],
+   "hint": "This is a ranking problem. Decide the partition (if any), the ranking order, and whether ties should share a rank. Use the matching window function.",
+   "explanation": "The window function assigns a rank or row position while preserving the underlying rows. The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 52,
+   "title": "All Employees",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return name, dept by id. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name,dept FROM Employees ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','IT',70000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','Sales',70000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','IT',90000,1);\nINSERT INTO Employees VALUES(4,'Vikram','HR',70000,2);\nINSERT INTO Employees VALUES(5,'Zoya','Sales',70000,2);\nINSERT INTO Employees VALUES(6,'Ravi','Sales',50000,1);\nINSERT INTO Employees VALUES(7,'Tara','Sales',65000,2);\nINSERT INTO Employees VALUES(8,'Arjun','Sales',40000,2);",
+     "output": "Asha|IT\nKabir|Sales\nNeha|IT\nVikram|HR\nZoya|Sales\nRavi|Sales\nTara|Sales\nArjun|Sales"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','IT',30000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','HR',80000,NULL);\nINSERT INTO Employees VALUES(3,'Arjun','HR',55000,2);\nINSERT INTO Employees VALUES(4,'Tara','Sales',75000,2);\nINSERT INTO Employees VALUES(5,'Meena','IT',35000,2);\nINSERT INTO Employees VALUES(6,'Ravi','Sales',95000,1);\nINSERT INTO Employees VALUES(7,'Neha','IT',35000,2);",
+     "output": "Vikram|IT\nImran|HR\nArjun|HR\nTara|Sales\nMeena|IT\nRavi|Sales\nNeha|IT"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Arjun','Sales',40000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','IT',75000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','Sales',70000,1);\nINSERT INTO Employees VALUES(4,'Vikram','IT',35000,2);\nINSERT INTO Employees VALUES(5,'Zoya','Sales',85000,2);\nINSERT INTO Employees VALUES(6,'Ravi','HR',55000,2);\nINSERT INTO Employees VALUES(7,'Kabir','IT',70000,1);\nINSERT INTO Employees VALUES(8,'Imran','IT',90000,1);",
+     "output": "Arjun|Sales\nMeena|IT\nAsha|Sales\nVikram|IT\nZoya|Sales\nRavi|HR\nKabir|IT\nImran|IT"
+    }
+   ],
+   "section": "Select",
+   "tags": [
+    "ORDER BY"
+   ],
+   "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
+   "explanation": "ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 53,
+   "title": "IT Team",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return names in IT, by name, or Empty. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name FROM Employees WHERE dept='IT' ORDER BY name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','Sales',50000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','IT',70000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','Sales',30000,2);\nINSERT INTO Employees VALUES(4,'Meena','Sales',80000,2);\nINSERT INTO Employees VALUES(5,'Asha','IT',55000,2);",
+     "output": "Asha\nZoya"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Ravi','IT',90000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','HR',75000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','Sales',90000,1);\nINSERT INTO Employees VALUES(4,'Tara','IT',40000,1);\nINSERT INTO Employees VALUES(5,'Kabir','Sales',40000,1);\nINSERT INTO Employees VALUES(6,'Vikram','HR',40000,1);\nINSERT INTO Employees VALUES(7,'Asha','HR',80000,1);\nINSERT INTO Employees VALUES(8,'Meena','IT',75000,1);",
+     "output": "Meena\nRavi\nTara"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','HR',30000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','Sales',45000,NULL);\nINSERT INTO Employees VALUES(3,'Tara','IT',80000,1);\nINSERT INTO Employees VALUES(4,'Arjun','Sales',60000,2);\nINSERT INTO Employees VALUES(5,'Ravi','Sales',60000,1);\nINSERT INTO Employees VALUES(6,'Meena','HR',85000,1);\nINSERT INTO Employees VALUES(7,'Asha','IT',35000,1);\nINSERT INTO Employees VALUES(8,'Kabir','Sales',65000,2);",
+     "output": "Asha\nTara"
+    }
+   ],
+   "section": "Select",
+   "tags": [
+    "ORDER BY"
+   ],
+   "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 54,
+   "title": "Salary Band",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return name, salary between 50000 and 70000 inclusive, by id. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name,salary FROM Employees WHERE salary BETWEEN 50000 AND 70000 ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','Sales',40000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','Sales',85000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','Sales',75000,2);\nINSERT INTO Employees VALUES(4,'Arjun','Sales',90000,2);\nINSERT INTO Employees VALUES(5,'Neha','IT',40000,2);\nINSERT INTO Employees VALUES(6,'Tara','HR',35000,2);\nINSERT INTO Employees VALUES(7,'Asha','Sales',85000,1);\nINSERT INTO Employees VALUES(8,'Ravi','Sales',90000,2);",
+     "output": "Empty"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Neha','IT',60000,NULL);\nINSERT INTO Employees VALUES(2,'Tara','HR',60000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','IT',30000,1);\nINSERT INTO Employees VALUES(4,'Vikram','HR',55000,2);\nINSERT INTO Employees VALUES(5,'Ravi','HR',55000,1);\nINSERT INTO Employees VALUES(6,'Meena','Sales',75000,1);",
+     "output": "Neha|60000\nTara|60000\nVikram|55000\nRavi|55000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Imran','HR',30000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','Sales',40000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','HR',90000,1);\nINSERT INTO Employees VALUES(4,'Asha','HR',50000,2);\nINSERT INTO Employees VALUES(5,'Vikram','HR',45000,2);\nINSERT INTO Employees VALUES(6,'Ravi','HR',90000,2);\nINSERT INTO Employees VALUES(7,'Kabir','Sales',30000,1);",
+     "output": "Asha|50000"
+    }
+   ],
+   "section": "Select",
+   "tags": [
+    "ORDER BY"
+   ],
+   "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 55,
+   "title": "Names With A",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return names starting with A, by name. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name FROM Employees WHERE name LIKE 'A%' ORDER BY name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','IT',90000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','IT',40000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','Sales',90000,2);\nINSERT INTO Employees VALUES(4,'Tara','Sales',55000,2);\nINSERT INTO Employees VALUES(5,'Zoya','HR',75000,1);\nINSERT INTO Employees VALUES(6,'Arjun','Sales',70000,1);",
+     "output": "Arjun\nAsha"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','Sales',55000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','IT',30000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','Sales',45000,1);\nINSERT INTO Employees VALUES(4,'Asha','HR',40000,1);\nINSERT INTO Employees VALUES(5,'Tara','Sales',80000,2);\nINSERT INTO Employees VALUES(6,'Arjun','IT',50000,2);\nINSERT INTO Employees VALUES(7,'Ravi','HR',60000,1);",
+     "output": "Arjun\nAsha"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','IT',45000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','IT',75000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','Sales',45000,1);\nINSERT INTO Employees VALUES(4,'Neha','IT',70000,2);\nINSERT INTO Employees VALUES(5,'Tara','HR',80000,1);\nINSERT INTO Employees VALUES(6,'Kabir','HR',70000,2);",
+     "output": "Arjun\nAsha"
+    }
+   ],
+   "section": "Advanced SQL Functions and Expressions",
+   "tags": [
+    "LIKE",
+    "ORDER BY"
+   ],
+   "hint": "Use LIKE with the correct wildcard: % matches any sequence of characters, while _ matches exactly one character.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 56,
+   "title": "Top Three Salaries",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return name, salary of 3 best paid (salary desc, name). Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name,salary FROM Employees ORDER BY salary DESC,name LIMIT 3;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','HR',60000,NULL);\nINSERT INTO Employees VALUES(2,'Asha','HR',70000,NULL);\nINSERT INTO Employees VALUES(3,'Arjun','HR',50000,2);\nINSERT INTO Employees VALUES(4,'Zoya','IT',55000,1);\nINSERT INTO Employees VALUES(5,'Neha','IT',85000,1);\nINSERT INTO Employees VALUES(6,'Tara','HR',85000,1);\nINSERT INTO Employees VALUES(7,'Ravi','HR',60000,1);\nINSERT INTO Employees VALUES(8,'Imran','IT',50000,1);",
+     "output": "Neha|85000\nTara|85000\nAsha|70000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','HR',95000,NULL);\nINSERT INTO Employees VALUES(2,'Neha','IT',45000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','IT',45000,2);\nINSERT INTO Employees VALUES(4,'Tara','HR',45000,2);\nINSERT INTO Employees VALUES(5,'Asha','Sales',90000,1);\nINSERT INTO Employees VALUES(6,'Arjun','Sales',90000,2);",
+     "output": "Vikram|95000\nArjun|90000\nAsha|90000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','HR',35000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','Sales',65000,NULL);\nINSERT INTO Employees VALUES(3,'Imran','HR',60000,1);\nINSERT INTO Employees VALUES(4,'Kabir','HR',30000,2);\nINSERT INTO Employees VALUES(5,'Tara','Sales',75000,1);",
+     "output": "Tara|75000\nArjun|65000\nImran|60000"
+    }
+   ],
+   "section": "Sorting and Grouping",
+   "tags": [
+    "ORDER BY",
+    "LIMIT"
+   ],
+   "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
+   "explanation": "ORDER BY applies the required final ordering and tie-breakers. LIMIT restricts the number of rows returned after sorting.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 57,
+   "title": "Unique Departments",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return distinct dept, sorted. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT DISTINCT dept FROM Employees ORDER BY dept;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','IT',55000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','Sales',60000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','HR',70000,1);\nINSERT INTO Employees VALUES(4,'Meena','IT',60000,1);\nINSERT INTO Employees VALUES(5,'Asha','HR',95000,2);\nINSERT INTO Employees VALUES(6,'Imran','HR',65000,1);\nINSERT INTO Employees VALUES(7,'Zoya','Sales',95000,2);\nINSERT INTO Employees VALUES(8,'Tara','HR',95000,2);",
+     "output": "HR\nIT\nSales"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Tara','Sales',35000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','Sales',60000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',30000,2);\nINSERT INTO Employees VALUES(4,'Arjun','HR',90000,2);\nINSERT INTO Employees VALUES(5,'Zoya','HR',85000,2);\nINSERT INTO Employees VALUES(6,'Meena','HR',30000,2);\nINSERT INTO Employees VALUES(7,'Imran','IT',45000,2);",
+     "output": "HR\nIT\nSales"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','HR',35000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','HR',75000,NULL);\nINSERT INTO Employees VALUES(3,'Imran','IT',35000,1);\nINSERT INTO Employees VALUES(4,'Zoya','Sales',35000,1);\nINSERT INTO Employees VALUES(5,'Kabir','Sales',70000,2);",
+     "output": "HR\nIT\nSales"
+    }
+   ],
+   "section": "Select",
+   "tags": [
+    "DISTINCT",
+    "ORDER BY"
+   ],
+   "hint": "Remove duplicate rows at the level of the selected columns. Add ORDER BY separately when the output order is specified.",
+   "explanation": "DISTINCT removes duplicate selected rows. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 58,
+   "title": "No Manager",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return names without a manager, by name. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name FROM Employees WHERE manager_id IS NULL ORDER BY name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Neha','Sales',75000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','IT',35000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',90000,1);\nINSERT INTO Employees VALUES(4,'Zoya','HR',90000,2);\nINSERT INTO Employees VALUES(5,'Meena','IT',55000,1);\nINSERT INTO Employees VALUES(6,'Arjun','IT',35000,1);",
+     "output": "Kabir\nNeha"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Imran','HR',65000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','IT',75000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','HR',85000,2);\nINSERT INTO Employees VALUES(4,'Neha','IT',75000,2);\nINSERT INTO Employees VALUES(5,'Asha','IT',80000,1);\nINSERT INTO Employees VALUES(6,'Tara','Sales',85000,1);\nINSERT INTO Employees VALUES(7,'Kabir','IT',85000,1);",
+     "output": "Imran\nZoya"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','HR',60000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','IT',65000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','Sales',55000,1);\nINSERT INTO Employees VALUES(4,'Ravi','Sales',40000,1);\nINSERT INTO Employees VALUES(5,'Arjun','HR',30000,2);\nINSERT INTO Employees VALUES(6,'Kabir','HR',60000,1);\nINSERT INTO Employees VALUES(7,'Tara','Sales',85000,1);\nINSERT INTO Employees VALUES(8,'Neha','HR',40000,1);",
+     "output": "Meena\nVikram"
+    }
+   ],
+   "section": "Select",
+   "tags": [
+    "NULL handling",
+    "ORDER BY"
+   ],
+   "hint": "NULL is not compared with = or !=. Use IS NULL or IS NOT NULL to test for missing values.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 59,
+   "title": "Annual Pay",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return name and salary*12, by id. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name,salary*12 FROM Employees ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','IT',65000,NULL);\nINSERT INTO Employees VALUES(2,'Neha','HR',40000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','IT',45000,2);\nINSERT INTO Employees VALUES(4,'Tara','HR',60000,2);\nINSERT INTO Employees VALUES(5,'Meena','Sales',55000,1);\nINSERT INTO Employees VALUES(6,'Arjun','Sales',50000,1);\nINSERT INTO Employees VALUES(7,'Imran','IT',80000,2);\nINSERT INTO Employees VALUES(8,'Ravi','HR',40000,1);",
+     "output": "Kabir|780000\nNeha|480000\nZoya|540000\nTara|720000\nMeena|660000\nArjun|600000\nImran|960000\nRavi|480000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','IT',65000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','HR',35000,NULL);\nINSERT INTO Employees VALUES(3,'Arjun','HR',90000,1);\nINSERT INTO Employees VALUES(4,'Meena','Sales',75000,1);\nINSERT INTO Employees VALUES(5,'Neha','IT',50000,2);\nINSERT INTO Employees VALUES(6,'Imran','HR',30000,2);",
+     "output": "Kabir|780000\nVikram|420000\nArjun|1080000\nMeena|900000\nNeha|600000\nImran|360000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','HR',85000,NULL);\nINSERT INTO Employees VALUES(2,'Ravi','HR',80000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','IT',90000,1);\nINSERT INTO Employees VALUES(4,'Vikram','Sales',85000,2);\nINSERT INTO Employees VALUES(5,'Zoya','IT',30000,1);\nINSERT INTO Employees VALUES(6,'Arjun','IT',85000,2);\nINSERT INTO Employees VALUES(7,'Asha','HR',95000,2);",
+     "output": "Kabir|1020000\nRavi|960000\nMeena|1080000\nVikram|1020000\nZoya|360000\nArjun|1020000\nAsha|1140000"
+    }
+   ],
+   "section": "Advanced SQL Functions and Expressions",
+   "tags": [
+    "ORDER BY"
+   ],
+   "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
+   "explanation": "ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 60,
+   "title": "Payroll Total",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return total of all salaries. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT SUM(salary) FROM Employees;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Zoya','HR',60000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','IT',70000,NULL);\nINSERT INTO Employees VALUES(3,'Tara','Sales',60000,2);\nINSERT INTO Employees VALUES(4,'Imran','IT',85000,2);\nINSERT INTO Employees VALUES(5,'Arjun','IT',30000,2);\nINSERT INTO Employees VALUES(6,'Ravi','HR',50000,2);",
+     "output": "355000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Tara','Sales',40000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','IT',55000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','IT',70000,1);\nINSERT INTO Employees VALUES(4,'Arjun','Sales',85000,2);\nINSERT INTO Employees VALUES(5,'Neha','Sales',80000,2);\nINSERT INTO Employees VALUES(6,'Zoya','IT',30000,1);\nINSERT INTO Employees VALUES(7,'Kabir','Sales',60000,2);",
+     "output": "420000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Ravi','IT',30000,NULL);\nINSERT INTO Employees VALUES(2,'Tara','Sales',55000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','Sales',35000,2);\nINSERT INTO Employees VALUES(4,'Arjun','IT',85000,1);\nINSERT INTO Employees VALUES(5,'Neha','HR',95000,1);\nINSERT INTO Employees VALUES(6,'Meena','Sales',80000,2);",
+     "output": "380000"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "SUM"
+   ],
+   "hint": "Choose the correct aggregate and check whether the question asks for one result or one result per group. Use COALESCE when an empty group needs a default.",
+   "explanation": "The query projects the requested columns from the problem's table and returns the matching rows.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 61,
+   "title": "Salary Range",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return minimum and maximum salary. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT MIN(salary),MAX(salary) FROM Employees;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','Sales',30000,NULL);\nINSERT INTO Employees VALUES(2,'Ravi','IT',85000,NULL);\nINSERT INTO Employees VALUES(3,'Arjun','Sales',85000,2);\nINSERT INTO Employees VALUES(4,'Asha','Sales',45000,1);\nINSERT INTO Employees VALUES(5,'Neha','IT',70000,1);\nINSERT INTO Employees VALUES(6,'Zoya','IT',45000,2);\nINSERT INTO Employees VALUES(7,'Tara','HR',75000,1);\nINSERT INTO Employees VALUES(8,'Imran','HR',50000,1);",
+     "output": "30000|85000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','Sales',90000,NULL);\nINSERT INTO Employees VALUES(2,'Ravi','Sales',60000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','IT',40000,2);\nINSERT INTO Employees VALUES(4,'Vikram','Sales',40000,2);\nINSERT INTO Employees VALUES(5,'Tara','IT',40000,2);\nINSERT INTO Employees VALUES(6,'Imran','HR',65000,2);\nINSERT INTO Employees VALUES(7,'Arjun','Sales',95000,1);\nINSERT INTO Employees VALUES(8,'Neha','HR',90000,2);",
+     "output": "40000|95000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','Sales',55000,NULL);\nINSERT INTO Employees VALUES(2,'Neha','IT',80000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','IT',80000,2);\nINSERT INTO Employees VALUES(4,'Zoya','HR',60000,1);\nINSERT INTO Employees VALUES(5,'Tara','HR',70000,2);\nINSERT INTO Employees VALUES(6,'Imran','Sales',65000,1);\nINSERT INTO Employees VALUES(7,'Meena','HR',55000,2);",
+     "output": "55000|80000"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "MIN/MAX"
+   ],
+   "hint": "Start by selecting only the required output columns. Apply the row filter in WHERE and add ordering only when the problem specifies it.",
+   "explanation": "The query projects the requested columns from the problem's table and returns the matching rows.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 62,
+   "title": "Average by Department",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return dept, average salary rounded to 2 places, by dept. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT dept,ROUND(AVG(salary),2) FROM Employees GROUP BY dept ORDER BY dept;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','Sales',75000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','Sales',40000,NULL);\nINSERT INTO Employees VALUES(3,'Tara','Sales',30000,1);\nINSERT INTO Employees VALUES(4,'Zoya','IT',65000,2);\nINSERT INTO Employees VALUES(5,'Ravi','IT',65000,2);\nINSERT INTO Employees VALUES(6,'Arjun','IT',85000,1);",
+     "output": "IT|71666.67\nSales|48333.33"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','IT',40000,NULL);\nINSERT INTO Employees VALUES(2,'Ravi','Sales',40000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','Sales',45000,2);\nINSERT INTO Employees VALUES(4,'Meena','Sales',60000,2);\nINSERT INTO Employees VALUES(5,'Imran','HR',95000,2);\nINSERT INTO Employees VALUES(6,'Tara','IT',50000,2);\nINSERT INTO Employees VALUES(7,'Neha','Sales',85000,1);\nINSERT INTO Employees VALUES(8,'Asha','Sales',55000,2);",
+     "output": "HR|95000.0\nIT|45000.0\nSales|57000.0"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','Sales',85000,NULL);\nINSERT INTO Employees VALUES(2,'Ravi','Sales',70000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','HR',35000,1);\nINSERT INTO Employees VALUES(4,'Zoya','HR',95000,2);\nINSERT INTO Employees VALUES(5,'Vikram','HR',85000,2);\nINSERT INTO Employees VALUES(6,'Imran','IT',35000,1);",
+     "output": "HR|71666.67\nIT|35000.0\nSales|77500.0"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "GROUP BY",
+    "AVG",
+    "ROUND",
+    "ORDER BY"
+   ],
+   "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
+   "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 63,
+   "title": "Big Departments",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return dept and count where count is at least 3, by dept. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT dept,COUNT(*) FROM Employees GROUP BY dept HAVING COUNT(*)>=3 ORDER BY dept;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Ravi','Sales',45000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','HR',65000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','IT',65000,1);\nINSERT INTO Employees VALUES(4,'Zoya','IT',80000,1);\nINSERT INTO Employees VALUES(5,'Neha','HR',65000,1);\nINSERT INTO Employees VALUES(6,'Vikram','HR',65000,2);",
+     "output": "HR|3"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Tara','IT',50000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','Sales',70000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','HR',55000,2);\nINSERT INTO Employees VALUES(4,'Zoya','IT',65000,1);\nINSERT INTO Employees VALUES(5,'Arjun','HR',80000,2);\nINSERT INTO Employees VALUES(6,'Ravi','HR',55000,1);",
+     "output": "HR|3"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','IT',65000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','IT',85000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','IT',40000,1);\nINSERT INTO Employees VALUES(4,'Imran','HR',75000,1);\nINSERT INTO Employees VALUES(5,'Arjun','IT',35000,1);\nINSERT INTO Employees VALUES(6,'Zoya','Sales',70000,2);",
+     "output": "IT|4"
+    }
+   ],
+   "section": "Sorting and Grouping",
+   "tags": [
+    "GROUP BY",
+    "HAVING",
+    "COUNT",
+    "ORDER BY"
+   ],
+   "hint": "Group rows by the requested entity, calculate the aggregate, then use HAVING to filter groups. WHERE filters rows before grouping.",
+   "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 64,
+   "title": "Salary Grade",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return name and High (>=70000) or Low, by id. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name,CASE WHEN salary>=70000 THEN 'High' ELSE 'Low' END FROM Employees ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Ravi','IT',55000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','IT',70000,NULL);\nINSERT INTO Employees VALUES(3,'Tara','HR',80000,1);\nINSERT INTO Employees VALUES(4,'Imran','IT',65000,2);\nINSERT INTO Employees VALUES(5,'Zoya','IT',95000,1);\nINSERT INTO Employees VALUES(6,'Neha','IT',90000,2);",
+     "output": "Ravi|Low\nVikram|High\nTara|High\nImran|Low\nZoya|High\nNeha|High"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','IT',50000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','IT',95000,NULL);\nINSERT INTO Employees VALUES(3,'Arjun','IT',90000,1);\nINSERT INTO Employees VALUES(4,'Neha','IT',60000,2);\nINSERT INTO Employees VALUES(5,'Ravi','HR',75000,2);\nINSERT INTO Employees VALUES(6,'Tara','HR',70000,2);",
+     "output": "Kabir|Low\nZoya|High\nArjun|High\nNeha|Low\nRavi|High\nTara|High"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','Sales',55000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','HR',40000,NULL);\nINSERT INTO Employees VALUES(3,'Tara','IT',40000,2);\nINSERT INTO Employees VALUES(4,'Kabir','HR',85000,1);\nINSERT INTO Employees VALUES(5,'Ravi','IT',65000,1);\nINSERT INTO Employees VALUES(6,'Zoya','IT',30000,1);\nINSERT INTO Employees VALUES(7,'Neha','Sales',30000,1);\nINSERT INTO Employees VALUES(8,'Imran','HR',95000,2);",
+     "output": "Vikram|Low\nMeena|Low\nTara|Low\nKabir|High\nRavi|Low\nZoya|Low\nNeha|Low\nImran|High"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "CASE",
+    "ORDER BY"
+   ],
+   "hint": "Translate the conditions into ordered WHEN branches and include an ELSE branch for rows that do not match the earlier conditions.",
+   "explanation": "CASE converts the stated conditions into a derived categorical value. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 65,
+   "title": "Manager Names",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return employee and manager name for managed staff, by employee. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT e.name,m.name FROM Employees e JOIN Employees m ON m.id=e.manager_id ORDER BY e.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Ravi','Sales',30000,NULL);\nINSERT INTO Employees VALUES(2,'Neha','IT',60000,NULL);\nINSERT INTO Employees VALUES(3,'Imran','Sales',90000,1);\nINSERT INTO Employees VALUES(4,'Tara','IT',70000,1);\nINSERT INTO Employees VALUES(5,'Zoya','HR',75000,2);\nINSERT INTO Employees VALUES(6,'Asha','IT',50000,1);\nINSERT INTO Employees VALUES(7,'Kabir','IT',60000,2);",
+     "output": "Asha|Ravi\nImran|Ravi\nKabir|Neha\nTara|Ravi\nZoya|Neha"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','HR',50000,NULL);\nINSERT INTO Employees VALUES(2,'Neha','HR',75000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','IT',50000,2);\nINSERT INTO Employees VALUES(4,'Tara','HR',35000,1);\nINSERT INTO Employees VALUES(5,'Asha','IT',80000,1);\nINSERT INTO Employees VALUES(6,'Imran','Sales',75000,1);\nINSERT INTO Employees VALUES(7,'Zoya','Sales',30000,2);",
+     "output": "Asha|Meena\nImran|Meena\nKabir|Neha\nTara|Meena\nZoya|Neha"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','Sales',35000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','IT',55000,NULL);\nINSERT INTO Employees VALUES(3,'Arjun','HR',50000,2);\nINSERT INTO Employees VALUES(4,'Ravi','HR',70000,2);\nINSERT INTO Employees VALUES(5,'Vikram','Sales',65000,2);\nINSERT INTO Employees VALUES(6,'Zoya','IT',35000,2);",
+     "output": "Arjun|Imran\nRavi|Imran\nVikram|Imran\nZoya|Imran"
+    }
+   ],
+   "section": "Basic Joins",
+   "tags": [
+    "JOIN",
+    "ORDER BY"
+   ],
+   "hint": "This is a self-join: use two aliases for the same table, one for the employee and one for the manager.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 66,
+   "title": "Team Sizes",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return manager name and direct report count, by name. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT m.name,COUNT(*) FROM Employees e JOIN Employees m ON m.id=e.manager_id GROUP BY m.id ORDER BY m.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Tara','IT',85000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','IT',35000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','IT',90000,1);\nINSERT INTO Employees VALUES(4,'Imran','Sales',50000,1);\nINSERT INTO Employees VALUES(5,'Asha','Sales',85000,2);\nINSERT INTO Employees VALUES(6,'Kabir','Sales',95000,2);\nINSERT INTO Employees VALUES(7,'Neha','IT',90000,2);\nINSERT INTO Employees VALUES(8,'Zoya','HR',30000,1);",
+     "output": "Arjun|3\nTara|3"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Arjun','HR',45000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','HR',50000,NULL);\nINSERT INTO Employees VALUES(3,'Vikram','Sales',95000,2);\nINSERT INTO Employees VALUES(4,'Neha','HR',85000,1);\nINSERT INTO Employees VALUES(5,'Ravi','IT',55000,1);\nINSERT INTO Employees VALUES(6,'Kabir','HR',55000,1);\nINSERT INTO Employees VALUES(7,'Zoya','HR',70000,1);",
+     "output": "Arjun|4\nMeena|1"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Zoya','Sales',70000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','Sales',80000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','IT',65000,2);\nINSERT INTO Employees VALUES(4,'Arjun','HR',55000,2);\nINSERT INTO Employees VALUES(5,'Imran','IT',60000,2);\nINSERT INTO Employees VALUES(6,'Neha','IT',90000,2);\nINSERT INTO Employees VALUES(7,'Kabir','HR',40000,2);\nINSERT INTO Employees VALUES(8,'Vikram','IT',65000,1);",
+     "output": "Meena|5\nZoya|1"
+    }
+   ],
+   "section": "Basic Joins",
+   "tags": [
+    "JOIN",
+    "GROUP BY",
+    "COUNT",
+    "ORDER BY"
+   ],
+   "hint": "This is a self-join: use two aliases for the same table, one for the employee and one for the manager.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 67,
+   "title": "Above Company Average",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return names earning above average salary, by name. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name FROM Employees WHERE salary>(SELECT AVG(salary) FROM Employees) ORDER BY name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','IT',40000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','Sales',90000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','IT',30000,1);\nINSERT INTO Employees VALUES(4,'Meena','HR',30000,1);\nINSERT INTO Employees VALUES(5,'Imran','Sales',70000,2);",
+     "output": "Imran\nZoya"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','Sales',30000,NULL);\nINSERT INTO Employees VALUES(2,'Neha','Sales',75000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','HR',45000,2);\nINSERT INTO Employees VALUES(4,'Ravi','IT',60000,1);\nINSERT INTO Employees VALUES(5,'Arjun','IT',70000,1);",
+     "output": "Arjun\nNeha\nRavi"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Arjun','Sales',85000,NULL);\nINSERT INTO Employees VALUES(2,'Tara','Sales',75000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','HR',95000,1);\nINSERT INTO Employees VALUES(4,'Kabir','IT',35000,1);\nINSERT INTO Employees VALUES(5,'Imran','Sales',60000,1);\nINSERT INTO Employees VALUES(6,'Ravi','IT',45000,1);",
+     "output": "Arjun\nAsha\nTara"
+    }
+   ],
+   "section": "Subqueries",
+   "tags": [
+    "Subquery",
+    "AVG",
+    "ORDER BY"
+   ],
+   "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 68,
+   "title": "Above Department Average",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return names earning above their dept average, by name. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name FROM Employees e WHERE salary>(SELECT AVG(salary) FROM Employees x WHERE x.dept=e.dept) ORDER BY name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Neha','Sales',40000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','IT',65000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',75000,2);\nINSERT INTO Employees VALUES(4,'Tara','IT',60000,2);\nINSERT INTO Employees VALUES(5,'Asha','Sales',55000,2);",
+     "output": "Meena\nRavi"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Arjun','HR',60000,NULL);\nINSERT INTO Employees VALUES(2,'Neha','HR',80000,NULL);\nINSERT INTO Employees VALUES(3,'Tara','IT',35000,1);\nINSERT INTO Employees VALUES(4,'Zoya','Sales',80000,1);\nINSERT INTO Employees VALUES(5,'Meena','IT',85000,1);",
+     "output": "Meena\nNeha"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','HR',85000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','IT',60000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','Sales',80000,1);\nINSERT INTO Employees VALUES(4,'Neha','Sales',80000,2);\nINSERT INTO Employees VALUES(5,'Ravi','HR',85000,2);\nINSERT INTO Employees VALUES(6,'Arjun','HR',75000,1);",
+     "output": "Asha\nRavi"
+    }
+   ],
+   "section": "Subqueries",
+   "tags": [
+    "Subquery",
+    "AVG",
+    "ORDER BY"
+   ],
+   "hint": "Solve the inner query first: it should produce the comparison value or matching set needed by the outer query. Watch for NULL values when using NOT IN.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 69,
+   "title": "Shared Salaries",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return salaries held by 2 or more people, ascending. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT salary FROM Employees GROUP BY salary HAVING COUNT(*)>1 ORDER BY salary;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Zoya','HR',65000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','IT',60000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','IT',35000,2);\nINSERT INTO Employees VALUES(4,'Vikram','HR',50000,2);\nINSERT INTO Employees VALUES(5,'Asha','Sales',90000,1);\nINSERT INTO Employees VALUES(6,'Neha','Sales',85000,1);\nINSERT INTO Employees VALUES(7,'Ravi','IT',65000,2);",
+     "output": "65000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Arjun','IT',60000,NULL);\nINSERT INTO Employees VALUES(2,'Tara','HR',90000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',40000,2);\nINSERT INTO Employees VALUES(4,'Imran','Sales',30000,2);\nINSERT INTO Employees VALUES(5,'Meena','Sales',40000,2);\nINSERT INTO Employees VALUES(6,'Vikram','HR',85000,2);",
+     "output": "40000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','IT',95000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','IT',30000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','IT',80000,1);\nINSERT INTO Employees VALUES(4,'Ravi','Sales',70000,1);\nINSERT INTO Employees VALUES(5,'Imran','Sales',35000,1);\nINSERT INTO Employees VALUES(6,'Tara','HR',40000,1);",
+     "output": "Empty"
+    }
+   ],
+   "section": "Sorting and Grouping",
+   "tags": [
+    "GROUP BY",
+    "HAVING",
+    "COUNT",
+    "ORDER BY"
+   ],
+   "hint": "Group rows by the requested entity, calculate the aggregate, then use HAVING to filter groups. WHERE filters rows before grouping.",
+   "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 70,
+   "title": "Unique Top Salary",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return largest salary held by exactly one person, or NULL. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT MAX(salary) FROM (SELECT salary FROM Employees GROUP BY salary HAVING COUNT(*)=1);",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','Sales',50000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','IT',30000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','HR',45000,1);\nINSERT INTO Employees VALUES(4,'Imran','HR',45000,2);\nINSERT INTO Employees VALUES(5,'Zoya','Sales',75000,2);\nINSERT INTO Employees VALUES(6,'Vikram','IT',80000,1);\nINSERT INTO Employees VALUES(7,'Ravi','IT',70000,1);",
+     "output": "80000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Arjun','Sales',35000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','IT',45000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','HR',80000,2);\nINSERT INTO Employees VALUES(4,'Tara','IT',95000,1);\nINSERT INTO Employees VALUES(5,'Imran','IT',95000,1);",
+     "output": "80000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Ravi','HR',50000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','HR',55000,NULL);\nINSERT INTO Employees VALUES(3,'Imran','IT',50000,2);\nINSERT INTO Employees VALUES(4,'Neha','IT',60000,2);\nINSERT INTO Employees VALUES(5,'Asha','HR',35000,2);",
+     "output": "60000"
+    }
+   ],
+   "section": "Sorting and Grouping",
+   "tags": [
+    "Subquery",
+    "GROUP BY",
+    "HAVING",
+    "COUNT",
+    "MIN/MAX"
+   ],
+   "hint": "Group rows by the requested entity, calculate the aggregate, then use HAVING to filter groups. WHERE filters rows before grouping.",
+   "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. The nested query supplies a comparison value or matching set for the outer query.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 71,
+   "title": "Department Rank",
+   "topic": "SQL",
+   "difficulty": "Hard",
+   "statement": "Return dept, name, dense rank by salary within dept; by dept, rank, name. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT dept,name,DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) r FROM Employees ORDER BY dept,r,name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','Sales',45000,NULL);\nINSERT INTO Employees VALUES(2,'Asha','HR',35000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',55000,2);\nINSERT INTO Employees VALUES(4,'Meena','IT',95000,1);\nINSERT INTO Employees VALUES(5,'Kabir','HR',75000,1);\nINSERT INTO Employees VALUES(6,'Neha','HR',70000,1);\nINSERT INTO Employees VALUES(7,'Arjun','IT',55000,1);\nINSERT INTO Employees VALUES(8,'Tara','HR',90000,2);",
+     "output": "HR|Tara|1\nHR|Kabir|2\nHR|Neha|3\nHR|Asha|4\nIT|Meena|1\nIT|Arjun|2\nSales|Ravi|1\nSales|Vikram|2"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','IT',85000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','Sales',60000,NULL);\nINSERT INTO Employees VALUES(3,'Arjun','Sales',55000,2);\nINSERT INTO Employees VALUES(4,'Zoya','HR',95000,2);\nINSERT INTO Employees VALUES(5,'Vikram','IT',90000,1);\nINSERT INTO Employees VALUES(6,'Neha','HR',85000,1);\nINSERT INTO Employees VALUES(7,'Kabir','Sales',90000,1);",
+     "output": "HR|Zoya|1\nHR|Neha|2\nIT|Vikram|1\nIT|Asha|2\nSales|Kabir|1\nSales|Imran|2\nSales|Arjun|3"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Imran','Sales',50000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','HR',40000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','Sales',80000,1);\nINSERT INTO Employees VALUES(4,'Vikram','Sales',55000,1);\nINSERT INTO Employees VALUES(5,'Ravi','IT',30000,1);\nINSERT INTO Employees VALUES(6,'Tara','Sales',65000,1);",
+     "output": "HR|Arjun|1\nIT|Ravi|1\nSales|Meena|1\nSales|Tara|2\nSales|Vikram|3\nSales|Imran|4"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "Window functions",
+    "ORDER BY"
+   ],
+   "hint": "This is a ranking problem. Decide the partition (if any), the ranking order, and whether ties should share a rank. Use the matching window function.",
+   "explanation": "The window function assigns a rank or row position while preserving the underlying rows. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 72,
+   "title": "Running Payroll",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return id and running salary total by id. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT id,SUM(salary) OVER (ORDER BY id) FROM Employees ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Neha','HR',45000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','HR',30000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','IT',55000,2);\nINSERT INTO Employees VALUES(4,'Tara','HR',65000,1);\nINSERT INTO Employees VALUES(5,'Asha','Sales',50000,1);\nINSERT INTO Employees VALUES(6,'Kabir','IT',55000,2);\nINSERT INTO Employees VALUES(7,'Imran','Sales',80000,1);",
+     "output": "1|45000\n2|75000\n3|130000\n4|195000\n5|245000\n6|300000\n7|380000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','HR',80000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','HR',90000,NULL);\nINSERT INTO Employees VALUES(3,'Imran','HR',70000,1);\nINSERT INTO Employees VALUES(4,'Meena','HR',60000,1);\nINSERT INTO Employees VALUES(5,'Kabir','Sales',70000,1);",
+     "output": "1|80000\n2|170000\n3|240000\n4|300000\n5|370000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','IT',75000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','IT',75000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','IT',55000,1);\nINSERT INTO Employees VALUES(4,'Imran','HR',80000,1);\nINSERT INTO Employees VALUES(5,'Arjun','Sales',90000,2);\nINSERT INTO Employees VALUES(6,'Tara','IT',40000,2);",
+     "output": "1|75000\n2|150000\n3|205000\n4|285000\n5|375000\n6|415000"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "Window functions",
+    "SUM",
+    "ORDER BY"
+   ],
+   "hint": "A window function can calculate a running or ranked value without collapsing the original rows. Define the window order carefully.",
+   "explanation": "ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 73,
+   "title": "Previous Salary",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return id, salary and previous id's salary (NULL first). Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT id,salary,LAG(salary) OVER (ORDER BY id) FROM Employees ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Imran','HR',65000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','IT',40000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',60000,1);\nINSERT INTO Employees VALUES(4,'Zoya','Sales',40000,2);\nINSERT INTO Employees VALUES(5,'Tara','Sales',50000,1);\nINSERT INTO Employees VALUES(6,'Arjun','IT',75000,2);",
+     "output": "1|65000|NULL\n2|40000|65000\n3|60000|40000\n4|40000|60000\n5|50000|40000\n6|75000|50000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','IT',95000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','HR',95000,NULL);\nINSERT INTO Employees VALUES(3,'Imran','HR',60000,2);\nINSERT INTO Employees VALUES(4,'Ravi','HR',60000,2);\nINSERT INTO Employees VALUES(5,'Meena','Sales',30000,1);\nINSERT INTO Employees VALUES(6,'Zoya','HR',35000,2);\nINSERT INTO Employees VALUES(7,'Neha','Sales',65000,1);",
+     "output": "1|95000|NULL\n2|95000|95000\n3|60000|95000\n4|60000|60000\n5|30000|60000\n6|35000|30000\n7|65000|35000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','Sales',45000,NULL);\nINSERT INTO Employees VALUES(2,'Tara','IT',80000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','HR',80000,1);\nINSERT INTO Employees VALUES(4,'Imran','HR',95000,1);\nINSERT INTO Employees VALUES(5,'Zoya','IT',50000,1);",
+     "output": "1|45000|NULL\n2|80000|45000\n3|80000|80000\n4|95000|80000\n5|50000|95000"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "Window functions",
+    "ORDER BY"
+   ],
+   "hint": "Use LAG() with an ORDER BY inside OVER() to look at the value from the previous row. Then compare the current row with that previous value.",
+   "explanation": "LAG() reads the previous row's value according to the window ordering. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 74,
+   "title": "Richest Department",
+   "topic": "SQL",
+   "difficulty": "Hard",
+   "statement": "Return dept with highest total salary; ties all, by dept. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "WITH t AS (SELECT dept,SUM(salary) s FROM Employees GROUP BY dept) SELECT dept FROM t WHERE s=(SELECT MAX(s) FROM t) ORDER BY dept;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Zoya','HR',60000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','IT',70000,NULL);\nINSERT INTO Employees VALUES(3,'Imran','IT',55000,2);\nINSERT INTO Employees VALUES(4,'Ravi','IT',40000,1);\nINSERT INTO Employees VALUES(5,'Neha','IT',90000,1);\nINSERT INTO Employees VALUES(6,'Tara','HR',85000,2);",
+     "output": "IT"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Zoya','Sales',90000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','Sales',45000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','IT',70000,2);\nINSERT INTO Employees VALUES(4,'Kabir','Sales',55000,1);\nINSERT INTO Employees VALUES(5,'Vikram','HR',55000,1);\nINSERT INTO Employees VALUES(6,'Tara','HR',45000,1);\nINSERT INTO Employees VALUES(7,'Imran','IT',35000,1);",
+     "output": "Sales"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Tara','HR',40000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','IT',65000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','IT',60000,2);\nINSERT INTO Employees VALUES(4,'Imran','HR',40000,1);\nINSERT INTO Employees VALUES(5,'Meena','Sales',80000,2);\nINSERT INTO Employees VALUES(6,'Neha','Sales',85000,1);",
+     "output": "Sales"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "CTE",
+    "Subquery",
+    "GROUP BY",
+    "SUM",
+    "ORDER BY",
+    "MIN/MAX"
+   ],
+   "hint": "Break the problem into a named intermediate result (CTE), then filter or aggregate that result in the outer query.",
+   "explanation": "A common table expression (CTE) names an intermediate result so the final query can be read in clear stages. WHERE removes rows that do not satisfy the requested condition before later calculations. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 75,
+   "title": "Median Salary",
+   "topic": "SQL",
+   "difficulty": "Hard",
+   "statement": "Return median salary rounded to 1 place. Print Empty if there are no rows.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT ROUND(AVG(salary),1) FROM (SELECT salary,ROW_NUMBER() OVER (ORDER BY salary) r,COUNT(*) OVER () n FROM Employees) WHERE r IN ((n+1)/2,(n+2)/2);",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','HR',85000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','HR',35000,NULL);\nINSERT INTO Employees VALUES(3,'Arjun','HR',30000,1);\nINSERT INTO Employees VALUES(4,'Ravi','IT',70000,1);\nINSERT INTO Employees VALUES(5,'Neha','HR',40000,2);\nINSERT INTO Employees VALUES(6,'Tara','IT',90000,1);",
+     "output": "55000.0"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Arjun','IT',90000,NULL);\nINSERT INTO Employees VALUES(2,'Asha','IT',50000,NULL);\nINSERT INTO Employees VALUES(3,'Tara','IT',65000,1);\nINSERT INTO Employees VALUES(4,'Kabir','HR',60000,1);\nINSERT INTO Employees VALUES(5,'Vikram','HR',95000,2);\nINSERT INTO Employees VALUES(6,'Neha','HR',45000,2);",
+     "output": "62500.0"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','HR',95000,NULL);\nINSERT INTO Employees VALUES(2,'Vikram','HR',70000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','HR',35000,1);\nINSERT INTO Employees VALUES(4,'Zoya','IT',65000,1);\nINSERT INTO Employees VALUES(5,'Arjun','IT',80000,1);",
+     "output": "70000.0"
+    }
+   ],
+   "section": "Advanced SQL Functions and Expressions",
+   "tags": [
+    "Window functions",
+    "Subquery",
+    "COUNT",
+    "AVG",
+    "ROUND",
+    "ORDER BY"
+   ],
+   "hint": "This is a ranking problem. Decide the partition (if any), the ranking order, and whether ties should share a rank. Use the matching window function.",
+   "explanation": "The window function assigns a rank or row position while preserving the underlying rows. WHERE removes rows that do not satisfy the requested condition before later calculations. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 76,
+   "title": "Large Orders",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return id, amount of orders of at least 1000, by id. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT id,amount FROM Orders WHERE amount>=1000 ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Kabir');\nINSERT INTO Customers VALUES(2,'Asha');\nINSERT INTO Customers VALUES(3,'Ravi');\nINSERT INTO Customers VALUES(4,'Meena');\nINSERT INTO Customers VALUES(5,'Zoya');\nINSERT INTO Orders VALUES(1,2,400);\nINSERT INTO Orders VALUES(2,2,200);\nINSERT INTO Orders VALUES(3,2,1700);\nINSERT INTO Orders VALUES(4,2,1800);\nINSERT INTO Orders VALUES(5,2,500);",
+     "output": "3|1700\n4|1800"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Tara');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Arjun');\nINSERT INTO Customers VALUES(4,'Imran');\nINSERT INTO Customers VALUES(5,'Asha');\nINSERT INTO Customers VALUES(6,'Vikram');\nINSERT INTO Orders VALUES(1,3,1200);\nINSERT INTO Orders VALUES(2,2,1900);\nINSERT INTO Orders VALUES(3,4,1400);\nINSERT INTO Orders VALUES(4,4,1300);\nINSERT INTO Orders VALUES(5,4,200);\nINSERT INTO Orders VALUES(6,2,100);\nINSERT INTO Orders VALUES(7,3,1600);\nINSERT INTO Orders VALUES(8,1,400);\nINSERT INTO Orders VALUES(9,4,800);",
+     "output": "1|1200\n2|1900\n3|1400\n4|1300\n7|1600"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Imran');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Orders VALUES(1,2,600);\nINSERT INTO Orders VALUES(2,2,100);\nINSERT INTO Orders VALUES(3,2,1300);\nINSERT INTO Orders VALUES(4,1,900);\nINSERT INTO Orders VALUES(5,3,200);\nINSERT INTO Orders VALUES(6,1,1800);\nINSERT INTO Orders VALUES(7,3,300);",
+     "output": "3|1300\n6|1800"
+    }
+   ],
+   "section": "Select",
+   "tags": [
+    "ORDER BY"
+   ],
+   "hint": "Filter the required rows first, then sort by the exact columns and directions stated in the problem. Add a tie-breaker for deterministic output.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 77,
+   "title": "Order Count",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return number of orders. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT COUNT(*) FROM Orders;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Meena');\nINSERT INTO Customers VALUES(2,'Kabir');\nINSERT INTO Customers VALUES(3,'Ravi');\nINSERT INTO Customers VALUES(4,'Imran');\nINSERT INTO Customers VALUES(5,'Arjun');\nINSERT INTO Customers VALUES(6,'Neha');\nINSERT INTO Customers VALUES(7,'Asha');\nINSERT INTO Customers VALUES(8,'Tara');\nINSERT INTO Orders VALUES(1,3,100);\nINSERT INTO Orders VALUES(2,2,1400);\nINSERT INTO Orders VALUES(3,6,1800);\nINSERT INTO Orders VALUES(4,3,1500);\nINSERT INTO Orders VALUES(5,6,1600);",
+     "output": "5"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Ravi');\nINSERT INTO Customers VALUES(3,'Arjun');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Asha');\nINSERT INTO Orders VALUES(1,2,1600);\nINSERT INTO Orders VALUES(2,3,100);\nINSERT INTO Orders VALUES(3,1,1500);\nINSERT INTO Orders VALUES(4,3,500);\nINSERT INTO Orders VALUES(5,3,1500);",
+     "output": "5"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Imran');\nINSERT INTO Customers VALUES(3,'Arjun');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Customers VALUES(7,'Neha');\nINSERT INTO Orders VALUES(1,5,400);\nINSERT INTO Orders VALUES(2,5,1400);\nINSERT INTO Orders VALUES(3,4,1500);\nINSERT INTO Orders VALUES(4,3,1300);\nINSERT INTO Orders VALUES(5,2,100);\nINSERT INTO Orders VALUES(6,3,1100);\nINSERT INTO Orders VALUES(7,1,1100);",
+     "output": "7"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "COUNT"
+   ],
+   "hint": "Choose the correct aggregate and check whether the question asks for one result or one result per group. Use COALESCE when an empty group needs a default.",
+   "explanation": "The query projects the requested columns from the problem's table and returns the matching rows.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 78,
+   "title": "Revenue Summary",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return total and largest order amount. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT SUM(amount),MAX(amount) FROM Orders;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Vikram');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Arjun');\nINSERT INTO Orders VALUES(1,1,1800);\nINSERT INTO Orders VALUES(2,2,700);\nINSERT INTO Orders VALUES(3,1,1800);\nINSERT INTO Orders VALUES(4,2,400);\nINSERT INTO Orders VALUES(5,1,200);\nINSERT INTO Orders VALUES(6,3,1700);\nINSERT INTO Orders VALUES(7,1,200);\nINSERT INTO Orders VALUES(8,3,1400);\nINSERT INTO Orders VALUES(9,4,1300);",
+     "output": "9500|1800"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Vikram');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Zoya');\nINSERT INTO Customers VALUES(4,'Ravi');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Tara');\nINSERT INTO Orders VALUES(1,3,1500);\nINSERT INTO Orders VALUES(2,3,1400);\nINSERT INTO Orders VALUES(3,2,700);\nINSERT INTO Orders VALUES(4,1,1200);\nINSERT INTO Orders VALUES(5,2,900);",
+     "output": "5700|1500"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Asha');\nINSERT INTO Customers VALUES(3,'Ravi');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Arjun');\nINSERT INTO Orders VALUES(1,4,400);\nINSERT INTO Orders VALUES(2,2,300);\nINSERT INTO Orders VALUES(3,3,200);\nINSERT INTO Orders VALUES(4,3,1300);\nINSERT INTO Orders VALUES(5,3,400);\nINSERT INTO Orders VALUES(6,1,1500);\nINSERT INTO Orders VALUES(7,4,300);\nINSERT INTO Orders VALUES(8,3,1900);\nINSERT INTO Orders VALUES(9,2,1800);",
+     "output": "8100|1900"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "SUM",
+    "MIN/MAX"
+   ],
+   "hint": "Choose the correct aggregate and check whether the question asks for one result or one result per group. Use COALESCE when an empty group needs a default.",
+   "explanation": "The query projects the requested columns from the problem's table and returns the matching rows.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 79,
+   "title": "Active Buyers",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return number of distinct customers who ordered. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT COUNT(DISTINCT customer_id) FROM Orders;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Vikram');\nINSERT INTO Customers VALUES(2,'Ravi');\nINSERT INTO Customers VALUES(3,'Arjun');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Asha');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Orders VALUES(1,3,1900);\nINSERT INTO Orders VALUES(2,2,1200);\nINSERT INTO Orders VALUES(3,1,800);\nINSERT INTO Orders VALUES(4,1,1900);\nINSERT INTO Orders VALUES(5,4,1700);\nINSERT INTO Orders VALUES(6,1,800);\nINSERT INTO Orders VALUES(7,3,1300);",
+     "output": "4"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Kabir');\nINSERT INTO Customers VALUES(2,'Arjun');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Imran');\nINSERT INTO Customers VALUES(5,'Asha');\nINSERT INTO Orders VALUES(1,3,1300);\nINSERT INTO Orders VALUES(2,3,1000);\nINSERT INTO Orders VALUES(3,3,1700);\nINSERT INTO Orders VALUES(4,1,300);\nINSERT INTO Orders VALUES(5,2,600);",
+     "output": "3"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Tara');\nINSERT INTO Customers VALUES(3,'Vikram');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Kabir');\nINSERT INTO Orders VALUES(1,2,300);\nINSERT INTO Orders VALUES(2,1,200);\nINSERT INTO Orders VALUES(3,3,1300);\nINSERT INTO Orders VALUES(4,1,1000);\nINSERT INTO Orders VALUES(5,4,1100);\nINSERT INTO Orders VALUES(6,3,900);\nINSERT INTO Orders VALUES(7,1,100);\nINSERT INTO Orders VALUES(8,2,1300);",
+     "output": "4"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "COUNT",
+    "DISTINCT"
+   ],
+   "hint": "Remove duplicate rows at the level of the selected columns. Add ORDER BY separately when the output order is specified.",
+   "explanation": "DISTINCT removes duplicate selected rows.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 80,
+   "title": "Order Details",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return order id, customer name, amount, by order id. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT o.id,c.name,o.amount FROM Orders o JOIN Customers c ON c.id=o.customer_id ORDER BY o.id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Asha');\nINSERT INTO Customers VALUES(2,'Arjun');\nINSERT INTO Customers VALUES(3,'Ravi');\nINSERT INTO Customers VALUES(4,'Meena');\nINSERT INTO Customers VALUES(5,'Zoya');\nINSERT INTO Customers VALUES(6,'Kabir');\nINSERT INTO Customers VALUES(7,'Vikram');\nINSERT INTO Orders VALUES(1,2,200);\nINSERT INTO Orders VALUES(2,1,300);\nINSERT INTO Orders VALUES(3,2,1700);\nINSERT INTO Orders VALUES(4,5,1100);\nINSERT INTO Orders VALUES(5,4,1900);\nINSERT INTO Orders VALUES(6,1,100);",
+     "output": "1|Arjun|200\n2|Asha|300\n3|Arjun|1700\n4|Zoya|1100\n5|Meena|1900\n6|Asha|100"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Kabir');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Arjun');\nINSERT INTO Customers VALUES(5,'Ravi');\nINSERT INTO Customers VALUES(6,'Meena');\nINSERT INTO Customers VALUES(7,'Asha');\nINSERT INTO Orders VALUES(1,2,200);\nINSERT INTO Orders VALUES(2,1,1400);\nINSERT INTO Orders VALUES(3,3,500);\nINSERT INTO Orders VALUES(4,1,1800);\nINSERT INTO Orders VALUES(5,5,500);",
+     "output": "1|Neha|200\n2|Kabir|1400\n3|Imran|500\n4|Kabir|1800\n5|Ravi|500"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Neha');\nINSERT INTO Customers VALUES(2,'Imran');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Ravi');\nINSERT INTO Customers VALUES(5,'Tara');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Orders VALUES(1,4,500);\nINSERT INTO Orders VALUES(2,2,1000);\nINSERT INTO Orders VALUES(3,3,200);\nINSERT INTO Orders VALUES(4,1,1700);\nINSERT INTO Orders VALUES(5,1,700);\nINSERT INTO Orders VALUES(6,1,700);\nINSERT INTO Orders VALUES(7,3,1600);",
+     "output": "1|Ravi|500\n2|Imran|1000\n3|Meena|200\n4|Neha|1700\n5|Neha|700\n6|Neha|700\n7|Meena|1600"
+    }
+   ],
+   "section": "Basic Joins",
+   "tags": [
+    "JOIN",
+    "ORDER BY"
+   ],
+   "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 81,
+   "title": "Biggest Order",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return names placing the largest order amount, by name. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT DISTINCT c.name FROM Orders o JOIN Customers c ON c.id=o.customer_id WHERE amount=(SELECT MAX(amount) FROM Orders) ORDER BY c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Vikram');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Arjun');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Imran');\nINSERT INTO Customers VALUES(6,'Asha');\nINSERT INTO Customers VALUES(7,'Tara');\nINSERT INTO Customers VALUES(8,'Meena');\nINSERT INTO Orders VALUES(1,3,100);\nINSERT INTO Orders VALUES(2,2,1800);\nINSERT INTO Orders VALUES(3,4,300);\nINSERT INTO Orders VALUES(4,1,600);\nINSERT INTO Orders VALUES(5,3,1100);",
+     "output": "Neha"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Meena');\nINSERT INTO Customers VALUES(2,'Vikram');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Asha');\nINSERT INTO Customers VALUES(6,'Ravi');\nINSERT INTO Customers VALUES(7,'Tara');\nINSERT INTO Orders VALUES(1,1,600);\nINSERT INTO Orders VALUES(2,5,100);\nINSERT INTO Orders VALUES(3,5,1100);\nINSERT INTO Orders VALUES(4,5,1600);\nINSERT INTO Orders VALUES(5,2,1300);\nINSERT INTO Orders VALUES(6,4,1800);",
+     "output": "Kabir"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Arjun');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Vikram');\nINSERT INTO Customers VALUES(6,'Imran');\nINSERT INTO Orders VALUES(1,4,600);\nINSERT INTO Orders VALUES(2,1,1900);\nINSERT INTO Orders VALUES(3,2,1500);\nINSERT INTO Orders VALUES(4,4,800);\nINSERT INTO Orders VALUES(5,3,1100);\nINSERT INTO Orders VALUES(6,1,1400);",
+     "output": "Ravi"
+    }
+   ],
+   "section": "Subqueries",
+   "tags": [
+    "JOIN",
+    "Subquery",
+    "DISTINCT",
+    "ORDER BY",
+    "MIN/MAX"
+   ],
+   "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. WHERE removes rows that do not satisfy the requested condition before later calculations. DISTINCT removes duplicate selected rows. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 82,
+   "title": "First Order",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return customer_id and first order id, by customer_id. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT customer_id,MIN(id) FROM Orders GROUP BY customer_id ORDER BY customer_id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Neha');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Kabir');\nINSERT INTO Customers VALUES(4,'Imran');\nINSERT INTO Customers VALUES(5,'Tara');\nINSERT INTO Orders VALUES(1,2,1100);\nINSERT INTO Orders VALUES(2,3,600);\nINSERT INTO Orders VALUES(3,3,100);\nINSERT INTO Orders VALUES(4,3,100);\nINSERT INTO Orders VALUES(5,2,1600);\nINSERT INTO Orders VALUES(6,1,1200);\nINSERT INTO Orders VALUES(7,1,1000);",
+     "output": "1|6\n2|1\n3|2"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Arjun');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Tara');\nINSERT INTO Customers VALUES(6,'Vikram');\nINSERT INTO Orders VALUES(1,4,800);\nINSERT INTO Orders VALUES(2,1,1400);\nINSERT INTO Orders VALUES(3,4,1700);\nINSERT INTO Orders VALUES(4,2,1900);\nINSERT INTO Orders VALUES(5,3,1400);\nINSERT INTO Orders VALUES(6,1,500);\nINSERT INTO Orders VALUES(7,4,500);\nINSERT INTO Orders VALUES(8,3,800);\nINSERT INTO Orders VALUES(9,4,1700);",
+     "output": "1|2\n2|4\n3|5\n4|1"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Neha');\nINSERT INTO Customers VALUES(2,'Imran');\nINSERT INTO Customers VALUES(3,'Asha');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Ravi');\nINSERT INTO Customers VALUES(6,'Vikram');\nINSERT INTO Customers VALUES(7,'Zoya');\nINSERT INTO Customers VALUES(8,'Arjun');\nINSERT INTO Orders VALUES(1,3,400);\nINSERT INTO Orders VALUES(2,3,300);\nINSERT INTO Orders VALUES(3,4,1200);\nINSERT INTO Orders VALUES(4,6,1400);\nINSERT INTO Orders VALUES(5,3,800);\nINSERT INTO Orders VALUES(6,2,1100);\nINSERT INTO Orders VALUES(7,2,1400);\nINSERT INTO Orders VALUES(8,6,900);\nINSERT INTO Orders VALUES(9,6,1100);",
+     "output": "2|6\n3|1\n4|3\n6|4"
+    }
+   ],
+   "section": "Subqueries",
+   "tags": [
+    "GROUP BY",
+    "ORDER BY",
+    "MIN/MAX"
+   ],
+   "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
+   "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 83,
+   "title": "Latest Amount",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return customer_id and amount of their highest order id, by customer_id. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT customer_id,amount FROM Orders WHERE id IN (SELECT MAX(id) FROM Orders GROUP BY customer_id) ORDER BY customer_id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Kabir');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Tara');\nINSERT INTO Orders VALUES(1,1,800);\nINSERT INTO Orders VALUES(2,1,100);\nINSERT INTO Orders VALUES(3,3,1000);\nINSERT INTO Orders VALUES(4,1,600);\nINSERT INTO Orders VALUES(5,1,1500);",
+     "output": "1|1500\n3|1000"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Vikram');\nINSERT INTO Customers VALUES(2,'Ravi');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Imran');\nINSERT INTO Customers VALUES(6,'Asha');\nINSERT INTO Orders VALUES(1,3,1300);\nINSERT INTO Orders VALUES(2,3,1600);\nINSERT INTO Orders VALUES(3,4,1500);\nINSERT INTO Orders VALUES(4,2,1100);\nINSERT INTO Orders VALUES(5,1,1600);\nINSERT INTO Orders VALUES(6,1,1700);\nINSERT INTO Orders VALUES(7,2,700);\nINSERT INTO Orders VALUES(8,2,900);\nINSERT INTO Orders VALUES(9,1,1100);",
+     "output": "1|1100\n2|900\n3|1600\n4|1500"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Neha');\nINSERT INTO Customers VALUES(2,'Vikram');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Customers VALUES(6,'Imran');\nINSERT INTO Customers VALUES(7,'Ravi');\nINSERT INTO Customers VALUES(8,'Arjun');\nINSERT INTO Orders VALUES(1,6,200);\nINSERT INTO Orders VALUES(2,5,1900);\nINSERT INTO Orders VALUES(3,6,200);\nINSERT INTO Orders VALUES(4,1,1600);\nINSERT INTO Orders VALUES(5,6,1200);\nINSERT INTO Orders VALUES(6,6,1500);\nINSERT INTO Orders VALUES(7,5,900);\nINSERT INTO Orders VALUES(8,3,100);",
+     "output": "1|1600\n3|100\n5|900\n6|1500"
+    }
+   ],
+   "section": "Advanced SQL Functions and Expressions",
+   "tags": [
+    "Subquery",
+    "GROUP BY",
+    "ORDER BY",
+    "MIN/MAX"
+   ],
+   "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
+   "explanation": "WHERE removes rows that do not satisfy the requested condition before later calculations. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 84,
+   "title": "Average Basket",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return name, average order rounded to 2, by name. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT c.name,ROUND(AVG(o.amount),2) FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Arjun');\nINSERT INTO Customers VALUES(5,'Vikram');\nINSERT INTO Orders VALUES(1,2,1800);\nINSERT INTO Orders VALUES(2,1,800);\nINSERT INTO Orders VALUES(3,1,1100);\nINSERT INTO Orders VALUES(4,1,1900);\nINSERT INTO Orders VALUES(5,1,1400);\nINSERT INTO Orders VALUES(6,1,900);",
+     "output": "Neha|1800.0\nRavi|1220.0"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Asha');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Ravi');\nINSERT INTO Orders VALUES(1,1,1000);\nINSERT INTO Orders VALUES(2,2,1300);\nINSERT INTO Orders VALUES(3,2,900);\nINSERT INTO Orders VALUES(4,3,200);\nINSERT INTO Orders VALUES(5,2,1700);\nINSERT INTO Orders VALUES(6,1,900);\nINSERT INTO Orders VALUES(7,2,700);\nINSERT INTO Orders VALUES(8,3,100);",
+     "output": "Asha|1150.0\nMeena|150.0\nZoya|950.0"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Meena');\nINSERT INTO Customers VALUES(2,'Kabir');\nINSERT INTO Customers VALUES(3,'Asha');\nINSERT INTO Customers VALUES(4,'Vikram');\nINSERT INTO Customers VALUES(5,'Arjun');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Orders VALUES(1,4,600);\nINSERT INTO Orders VALUES(2,1,600);\nINSERT INTO Orders VALUES(3,4,1100);\nINSERT INTO Orders VALUES(4,4,900);\nINSERT INTO Orders VALUES(5,1,1000);\nINSERT INTO Orders VALUES(6,1,1900);\nINSERT INTO Orders VALUES(7,3,300);\nINSERT INTO Orders VALUES(8,3,400);",
+     "output": "Asha|350.0\nMeena|1166.67\nVikram|866.67"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "JOIN",
+    "GROUP BY",
+    "AVG",
+    "ROUND",
+    "ORDER BY"
+   ],
+   "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 85,
+   "title": "Loyal Spenders",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return names with total above 2000, by name. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT c.name FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id HAVING SUM(amount)>2000 ORDER BY c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Asha');\nINSERT INTO Customers VALUES(2,'Ravi');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Zoya');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Orders VALUES(1,3,200);\nINSERT INTO Orders VALUES(2,3,1300);\nINSERT INTO Orders VALUES(3,2,400);\nINSERT INTO Orders VALUES(4,3,1900);\nINSERT INTO Orders VALUES(5,2,1300);\nINSERT INTO Orders VALUES(6,1,1400);\nINSERT INTO Orders VALUES(7,3,1200);\nINSERT INTO Orders VALUES(8,2,200);",
+     "output": "Neha"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Tara');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Vikram');\nINSERT INTO Customers VALUES(5,'Arjun');\nINSERT INTO Customers VALUES(6,'Ravi');\nINSERT INTO Orders VALUES(1,3,1000);\nINSERT INTO Orders VALUES(2,2,1200);\nINSERT INTO Orders VALUES(3,2,300);\nINSERT INTO Orders VALUES(4,4,700);\nINSERT INTO Orders VALUES(5,2,1300);\nINSERT INTO Orders VALUES(6,1,1600);",
+     "output": "Neha"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Kabir');\nINSERT INTO Customers VALUES(2,'Imran');\nINSERT INTO Customers VALUES(3,'Asha');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Vikram');\nINSERT INTO Customers VALUES(6,'Arjun');\nINSERT INTO Customers VALUES(7,'Tara');\nINSERT INTO Customers VALUES(8,'Meena');\nINSERT INTO Orders VALUES(1,4,1400);\nINSERT INTO Orders VALUES(2,3,500);\nINSERT INTO Orders VALUES(3,6,500);\nINSERT INTO Orders VALUES(4,4,900);\nINSERT INTO Orders VALUES(5,6,400);",
+     "output": "Neha"
+    }
+   ],
+   "section": "Basic Aggregate Functions",
+   "tags": [
+    "JOIN",
+    "GROUP BY",
+    "HAVING",
+    "SUM",
+    "ORDER BY"
+   ],
+   "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 86,
+   "title": "Single Order Customers",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return names with exactly one order, by name. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT c.name FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id HAVING COUNT(*)=1 ORDER BY c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Ravi');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Meena');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Orders VALUES(1,3,1900);\nINSERT INTO Orders VALUES(2,1,1900);\nINSERT INTO Orders VALUES(3,1,200);\nINSERT INTO Orders VALUES(4,2,1000);\nINSERT INTO Orders VALUES(5,2,1500);\nINSERT INTO Orders VALUES(6,3,1500);\nINSERT INTO Orders VALUES(7,3,200);\nINSERT INTO Orders VALUES(8,1,100);\nINSERT INTO Orders VALUES(9,2,1000);",
+     "output": "Empty"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Arjun');\nINSERT INTO Customers VALUES(3,'Asha');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Vikram');\nINSERT INTO Orders VALUES(1,3,700);\nINSERT INTO Orders VALUES(2,1,1000);\nINSERT INTO Orders VALUES(3,2,1500);\nINSERT INTO Orders VALUES(4,2,1900);\nINSERT INTO Orders VALUES(5,1,200);\nINSERT INTO Orders VALUES(6,2,700);\nINSERT INTO Orders VALUES(7,2,1200);",
+     "output": "Asha"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Tara');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Orders VALUES(1,2,1900);\nINSERT INTO Orders VALUES(2,2,1300);\nINSERT INTO Orders VALUES(3,1,1000);\nINSERT INTO Orders VALUES(4,3,1400);\nINSERT INTO Orders VALUES(5,3,100);\nINSERT INTO Orders VALUES(6,2,1000);\nINSERT INTO Orders VALUES(7,3,1300);",
+     "output": "Tara"
+    }
+   ],
+   "section": "Sorting and Grouping",
+   "tags": [
+    "JOIN",
+    "GROUP BY",
+    "HAVING",
+    "COUNT",
+    "ORDER BY"
+   ],
+   "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 87,
+   "title": "Repeated Amounts",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return amounts appearing more than once, ascending. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT amount FROM Orders GROUP BY amount HAVING COUNT(*)>1 ORDER BY amount;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Imran');\nINSERT INTO Customers VALUES(2,'Kabir');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Neha');\nINSERT INTO Orders VALUES(1,2,1100);\nINSERT INTO Orders VALUES(2,3,200);\nINSERT INTO Orders VALUES(3,3,400);\nINSERT INTO Orders VALUES(4,2,700);\nINSERT INTO Orders VALUES(5,2,1400);\nINSERT INTO Orders VALUES(6,2,1900);\nINSERT INTO Orders VALUES(7,2,1100);\nINSERT INTO Orders VALUES(8,3,400);",
+     "output": "400\n1100"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Tara');\nINSERT INTO Customers VALUES(2,'Imran');\nINSERT INTO Customers VALUES(3,'Ravi');\nINSERT INTO Customers VALUES(4,'Arjun');\nINSERT INTO Customers VALUES(5,'Vikram');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Orders VALUES(1,3,1000);\nINSERT INTO Orders VALUES(2,2,100);\nINSERT INTO Orders VALUES(3,3,300);\nINSERT INTO Orders VALUES(4,1,1800);\nINSERT INTO Orders VALUES(5,2,200);\nINSERT INTO Orders VALUES(6,2,500);\nINSERT INTO Orders VALUES(7,3,800);\nINSERT INTO Orders VALUES(8,1,1500);",
+     "output": "Empty"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Meena');\nINSERT INTO Customers VALUES(2,'Imran');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Vikram');\nINSERT INTO Orders VALUES(1,2,1300);\nINSERT INTO Orders VALUES(2,3,1600);\nINSERT INTO Orders VALUES(3,1,100);\nINSERT INTO Orders VALUES(4,2,400);\nINSERT INTO Orders VALUES(5,1,800);",
+     "output": "Empty"
+    }
+   ],
+   "section": "Sorting and Grouping",
+   "tags": [
+    "GROUP BY",
+    "HAVING",
+    "COUNT",
+    "ORDER BY"
+   ],
+   "hint": "Group rows by the requested entity, calculate the aggregate, then use HAVING to filter groups. WHERE filters rows before grouping.",
+   "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. HAVING filters the completed groups using aggregate values. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 88,
+   "title": "Revenue Share",
+   "topic": "SQL",
+   "difficulty": "Hard",
+   "statement": "Return customer_id, percent of revenue rounded to 2, by customer_id. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT customer_id,ROUND(100.0*SUM(amount)/(SELECT SUM(amount) FROM Orders),2) FROM Orders GROUP BY customer_id ORDER BY customer_id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Asha');\nINSERT INTO Customers VALUES(3,'Zoya');\nINSERT INTO Customers VALUES(4,'Ravi');\nINSERT INTO Customers VALUES(5,'Neha');\nINSERT INTO Orders VALUES(1,1,1900);\nINSERT INTO Orders VALUES(2,3,200);\nINSERT INTO Orders VALUES(3,3,1200);\nINSERT INTO Orders VALUES(4,1,1000);\nINSERT INTO Orders VALUES(5,2,1500);\nINSERT INTO Orders VALUES(6,3,500);\nINSERT INTO Orders VALUES(7,2,1100);\nINSERT INTO Orders VALUES(8,3,300);",
+     "output": "1|37.66\n2|33.77\n3|28.57"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Kabir');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Vikram');\nINSERT INTO Customers VALUES(4,'Arjun');\nINSERT INTO Customers VALUES(5,'Neha');\nINSERT INTO Customers VALUES(6,'Imran');\nINSERT INTO Orders VALUES(1,4,1500);\nINSERT INTO Orders VALUES(2,3,1800);\nINSERT INTO Orders VALUES(3,1,1400);\nINSERT INTO Orders VALUES(4,4,500);\nINSERT INTO Orders VALUES(5,3,1600);",
+     "output": "1|20.59\n3|50.0\n4|29.41"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Arjun');\nINSERT INTO Customers VALUES(6,'Asha');\nINSERT INTO Orders VALUES(1,4,800);\nINSERT INTO Orders VALUES(2,1,1900);\nINSERT INTO Orders VALUES(3,3,700);\nINSERT INTO Orders VALUES(4,1,700);\nINSERT INTO Orders VALUES(5,3,400);\nINSERT INTO Orders VALUES(6,2,1900);",
+     "output": "1|40.63\n2|29.69\n3|17.19\n4|12.5"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "Subquery",
+    "GROUP BY",
+    "SUM",
+    "ROUND",
+    "ORDER BY"
+   ],
+   "hint": "Decide what one output row represents, place those columns in GROUP BY, and calculate the requested aggregate for each group.",
+   "explanation": "GROUP BY forms one group per requested key so aggregate expressions are calculated at that level. The nested query supplies a comparison value or matching set for the outer query. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 89,
+   "title": "Running Revenue",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return order id and running total. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT id,SUM(amount) OVER (ORDER BY id) FROM Orders ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Arjun');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Vikram');\nINSERT INTO Customers VALUES(5,'Neha');\nINSERT INTO Customers VALUES(6,'Imran');\nINSERT INTO Customers VALUES(7,'Kabir');\nINSERT INTO Orders VALUES(1,1,1000);\nINSERT INTO Orders VALUES(2,1,1300);\nINSERT INTO Orders VALUES(3,3,1300);\nINSERT INTO Orders VALUES(4,5,1700);\nINSERT INTO Orders VALUES(5,4,1000);\nINSERT INTO Orders VALUES(6,2,1300);\nINSERT INTO Orders VALUES(7,2,400);",
+     "output": "1|1000\n2|2300\n3|3600\n4|5300\n5|6300\n6|7600\n7|8000"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Asha');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Vikram');\nINSERT INTO Customers VALUES(4,'Imran');\nINSERT INTO Customers VALUES(5,'Tara');\nINSERT INTO Customers VALUES(6,'Ravi');\nINSERT INTO Customers VALUES(7,'Kabir');\nINSERT INTO Orders VALUES(1,2,1400);\nINSERT INTO Orders VALUES(2,1,1900);\nINSERT INTO Orders VALUES(3,4,1100);\nINSERT INTO Orders VALUES(4,1,300);\nINSERT INTO Orders VALUES(5,3,1200);\nINSERT INTO Orders VALUES(6,2,1400);\nINSERT INTO Orders VALUES(7,2,1400);\nINSERT INTO Orders VALUES(8,1,1300);",
+     "output": "1|1400\n2|3300\n3|4400\n4|4700\n5|5900\n6|7300\n7|8700\n8|10000"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Kabir');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Vikram');\nINSERT INTO Customers VALUES(6,'Ravi');\nINSERT INTO Customers VALUES(7,'Asha');\nINSERT INTO Orders VALUES(1,5,1400);\nINSERT INTO Orders VALUES(2,3,1000);\nINSERT INTO Orders VALUES(3,4,300);\nINSERT INTO Orders VALUES(4,3,1900);\nINSERT INTO Orders VALUES(5,3,300);\nINSERT INTO Orders VALUES(6,2,1300);\nINSERT INTO Orders VALUES(7,5,1700);\nINSERT INTO Orders VALUES(8,1,1600);",
+     "output": "1|1400\n2|2400\n3|2700\n4|4600\n5|4900\n6|6200\n7|7900\n8|9500"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "Window functions",
+    "SUM",
+    "ORDER BY"
+   ],
+   "hint": "A window function can calculate a running or ranked value without collapsing the original rows. Define the window order carefully.",
+   "explanation": "ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 90,
+   "title": "Rising Orders",
+   "topic": "SQL",
+   "difficulty": "Hard",
+   "statement": "Return ids whose amount exceeds the previous order id's amount. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT b.id FROM Orders a JOIN Orders b ON b.id=a.id+1 WHERE b.amount>a.amount ORDER BY b.id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Asha');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Neha');\nINSERT INTO Customers VALUES(6,'Ravi');\nINSERT INTO Customers VALUES(7,'Vikram');\nINSERT INTO Orders VALUES(1,4,1400);\nINSERT INTO Orders VALUES(2,1,300);\nINSERT INTO Orders VALUES(3,2,1800);\nINSERT INTO Orders VALUES(4,1,700);\nINSERT INTO Orders VALUES(5,2,1100);\nINSERT INTO Orders VALUES(6,5,1400);\nINSERT INTO Orders VALUES(7,4,1200);",
+     "output": "3\n5\n6"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Vikram');\nINSERT INTO Customers VALUES(3,'Ravi');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Orders VALUES(1,3,1700);\nINSERT INTO Orders VALUES(2,1,900);\nINSERT INTO Orders VALUES(3,3,1800);\nINSERT INTO Orders VALUES(4,3,1200);\nINSERT INTO Orders VALUES(5,2,1900);\nINSERT INTO Orders VALUES(6,3,300);\nINSERT INTO Orders VALUES(7,3,1500);\nINSERT INTO Orders VALUES(8,3,800);\nINSERT INTO Orders VALUES(9,3,1500);",
+     "output": "3\n5\n7\n9"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Vikram');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Customers VALUES(7,'Ravi');\nINSERT INTO Orders VALUES(1,4,200);\nINSERT INTO Orders VALUES(2,1,200);\nINSERT INTO Orders VALUES(3,4,1800);\nINSERT INTO Orders VALUES(4,2,300);\nINSERT INTO Orders VALUES(5,5,100);",
+     "output": "3"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "JOIN",
+    "ORDER BY"
+   ],
+   "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. WHERE removes rows that do not satisfy the requested condition before later calculations. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  },
+  {
+   "id": 91,
+   "title": "Consecutive Buyer",
+   "topic": "SQL",
+   "difficulty": "Hard",
+   "statement": "Return customer ids with 2 consecutive order ids, sorted. Print Empty if there are no rows.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT DISTINCT a.customer_id FROM Orders a JOIN Orders b ON b.id=a.id+1 AND a.customer_id=b.customer_id ORDER BY 1;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Kabir');\nINSERT INTO Customers VALUES(3,'Vikram');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Asha');\nINSERT INTO Orders VALUES(1,3,1700);\nINSERT INTO Orders VALUES(2,1,1300);\nINSERT INTO Orders VALUES(3,1,200);\nINSERT INTO Orders VALUES(4,2,1400);\nINSERT INTO Orders VALUES(5,2,300);\nINSERT INTO Orders VALUES(6,1,1400);\nINSERT INTO Orders VALUES(7,3,1100);",
+     "output": "1\n2"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Kabir');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Vikram');\nINSERT INTO Customers VALUES(4,'Zoya');\nINSERT INTO Customers VALUES(5,'Arjun');\nINSERT INTO Orders VALUES(1,2,100);\nINSERT INTO Orders VALUES(2,1,700);\nINSERT INTO Orders VALUES(3,3,100);\nINSERT INTO Orders VALUES(4,2,800);\nINSERT INTO Orders VALUES(5,3,700);\nINSERT INTO Orders VALUES(6,3,1500);\nINSERT INTO Orders VALUES(7,1,1400);\nINSERT INTO Orders VALUES(8,3,1200);",
+     "output": "3"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Meena');\nINSERT INTO Customers VALUES(2,'Kabir');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Zoya');\nINSERT INTO Customers VALUES(6,'Vikram');\nINSERT INTO Customers VALUES(7,'Neha');\nINSERT INTO Orders VALUES(1,1,700);\nINSERT INTO Orders VALUES(2,1,1100);\nINSERT INTO Orders VALUES(3,4,700);\nINSERT INTO Orders VALUES(4,2,900);\nINSERT INTO Orders VALUES(5,2,400);\nINSERT INTO Orders VALUES(6,1,200);",
+     "output": "1\n2"
+    }
+   ],
+   "section": "Advanced Select and Joins",
+   "tags": [
+    "JOIN",
+    "DISTINCT",
+    "ORDER BY"
+   ],
+   "hint": "Identify the relationship key first, join the tables on that key, and choose INNER or LEFT JOIN based on whether unmatched rows should remain.",
+   "explanation": "The join connects related records through their key columns; table aliases keep each role unambiguous. DISTINCT removes duplicate selected rows. ORDER BY applies the required final ordering and tie-breakers.",
+   "starterCode": "-- AP X CODE · SQL 50\\n-- Write one read-only SELECT query.\\n",
+   "dialect": "SQLite 3"
+  }
+ ],
+ "plan": {
+  "title": "SQL 50",
+  "subtitle": "50 original SQL interview problems",
+  "dialect": "SQLite 3",
+  "sections": [
+   {
+    "name": "Select",
+    "description": "SELECT, WHERE, DISTINCT, NULL checks and filtering"
+   },
+   {
+    "name": "Basic Joins",
+    "description": "INNER / LEFT joins, self joins and unmatched rows"
+   },
+   {
+    "name": "Basic Aggregate Functions",
+    "description": "COUNT, SUM, AVG, MIN, MAX and conditional totals"
+   },
+   {
+    "name": "Sorting and Grouping",
+    "description": "GROUP BY, HAVING, ORDER BY and duplicate handling"
+   },
+   {
+    "name": "Advanced Select and Joins",
+    "description": "CASE expressions, self-joins and window-based analysis"
+   },
+   {
+    "name": "Subqueries",
+    "description": "Scalar, correlated and nested queries"
+   },
+   {
+    "name": "Advanced SQL Functions and Expressions",
+    "description": "String matching, computed values, NULL-safe expressions and advanced calculations"
+   }
+  ]
+ }
+}
