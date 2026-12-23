@@ -181,7 +181,7 @@ function openProblem(id){
  $("hiddenSummary").replaceChildren();showMessage("");
  let draft="";
  try{draft=localStorage.getItem(storageKey(p.id))||""}catch{}
- setEditorValue(draft||p.starterCode||"-- Write one read-only SQL query below\n";
+ setEditorValue(draft||p.starterCode||"-- Write one read-only SQL query below\n");
  history.replaceState({sqlQuestion:p.id},"",location.pathname+"#q="+p.id);
 }
 function showToast(message){
