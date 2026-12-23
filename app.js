@@ -81,11 +81,11 @@ function persistSolved(){
  catch(error){console.warn("Local progress storage unavailable:",error)}
 }
 let current=null,editor=null,client=null,session=null,firebaseAuth=null,editorQuestionLoading=false;
-let solved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false,profileSyncing=false,currentStreakDays=0,profileDashboardSnapshot=null;
+let solved=new Set(),sqlSolved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false,profileSyncing=false,currentStreakDays=0,profileDashboardSnapshot=null;
 let editorFormatProviders=[];
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submissionsQuestionId=null;
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
-const templates={java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
+const templates={sql:"-- Write your SQL query below.\n",java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 const DEFAULT_EDITOR_FONT_SIZE=17;
 const MIN_EDITOR_FONT_SIZE=16;
 const MAX_EDITOR_FONT_SIZE=24;
@@ -302,7 +302,7 @@ function renderProblems(){
   if(topicFilter!=="all"&&topic!==topicFilter)return "";
   const items=questions.filter(q=>{
    if(q.topic!==topic)return false;
-   const isSolved=solved.has(q.id);
+   const isSolved=isQuestionSolved(q);
    if(statusFilter==="solved"&&!isSolved)return false;
    if(statusFilter==="unsolved"&&isSolved)return false;
    if(!query)return true;
@@ -313,10 +313,10 @@ function renderProblems(){
   if(!items.length)return "";
   visibleCount++;visibleTopics++;
   visibleCount+=items.length-1;
-  const completed=items.filter(q=>solved.has(q.id)).length;
+  const completed=items.filter(isQuestionSolved).length;
   const percent=Math.round(completed/items.length*100);
   const rows=items.map(q=>{
-   const solvedQuestion=solved.has(q.id);
+   const solvedQuestion=isQuestionSolved(q);
    const status=solvedQuestion?'<span class="problem-status completed">✓ Solved</span>':'<span class="problem-status pending">Solve <span aria-hidden="true">→</span></span>';
    return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+status+'</button>';
   }).join("");
@@ -324,9 +324,9 @@ function renderProblems(){
   const topicIcons={"Arrays":"▦","Strings":"Aa","Recursion":"↻","Stack":"▤","Monotonic Stack":"↗","Sliding Window":"▱","Two Pointers":"⇄","Binary Search":"⌕","Linked List":"⛓","Maths / Number Problems":"∑","Dynamic Programming":"◫"};
   return '<details class="topic-card" data-topic="'+escapeHtml(topic)+'"'+(isOpen?' open':'')+'><summary class="topic-head"><span class="topic-heading-copy"><span class="topic-title-line"><span class="topic-icon" aria-hidden="true">'+(topicIcons[topic]||"◇")+'</span><b class="topic-name">'+escapeHtml(topic)+'</b></span><small>'+items.length+' question'+(items.length===1?'':'s')+'</small></span><span class="topic-head-progress"><span class="topic-completion">'+completed+' / '+items.length+' solved</span><span class="topic-progress"><i style="width:'+percent+'%"></i></span></span><span class="topic-chevron" aria-hidden="true">⌄</span></summary><div class="topic-problems">'+rows+'</div></details>';
  }).filter(Boolean);
- list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 41 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
+ list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 91 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
  const summary=$("#librarySummary");
- if(summary)summary.textContent=visibleCount+" questions · "+visibleTopics+" topics · "+solved.size+" solved";
+ if(summary)summary.textContent=visibleCount+" questions · "+visibleTopics+" topics · "+(solved.size+sqlSolved.size)+" solved";
  const clear=$("#clearProblemFilters");
  if(clear)clear.onclick=()=>{
   searchEl.value="";topicEl.value="all";statusEl.value="all";
@@ -518,12 +518,13 @@ async function formatCurrentCode(){
  }finally{if(button)button.disabled=false;editor.focus()}
 }
 function updateStats(){
- $("#solvedCount").textContent=solved.size;
- $("#statSolved").innerHTML=solved.size+' <i>/ 41</i>';
- $("#progressBar").style.width=(Math.min(solved.size,41)/41*100)+"%";
+ const totalSolved=solved.size+sqlSolved.size;
+ $("#solvedCount").textContent=totalSolved;
+ $("#statSolved").innerHTML=totalSolved+' <i>/ 91</i>';
+ $("#progressBar").style.width=(Math.min(totalSolved,91)/91*100)+"%";
  const continueButton=$("#continueLearningBtn");
  if(continueButton){
-  const next=questions.find(question=>!solved.has(question.id));
+  const next=questions.find(question=>!isQuestionSolved(question));
   continueButton.innerHTML=next?'<span>Continue · Q'+String(displayQuestionNumber(next.id)).padStart(2,"0")+'</span><b aria-hidden="true">→</b>':'<span>Review all questions</span><b aria-hidden="true">↗</b>';
   continueButton.setAttribute("aria-label",next?"Continue with question "+next.id+": "+next.title:"Review all questions");
   continueButton.onclick=()=>openQuestion(next?.id||1);
@@ -641,7 +642,7 @@ function selectSampleTab(key){
 
 function draftKey(id=current?.id,language=editorLanguage){return id?"apx-draft-"+id+"-"+language:null}
 function editorModelKey(id,language){return String(id)+":"+language}
-function editorLanguageId(language){return language==="python"?"python":language==="c"?"c":"java"}
+function editorLanguageId(language){return language==="sql"?"sql":language==="python"?"python":language==="c"?"c":"java"}
 let questionStarterTemplates={};
 const questionStarterTemplatesReady=fetch("/data/question-starters.json",{cache:"no-cache"})
  .then(r=>{if(!r.ok)throw new Error("Question starter templates request failed ("+r.status+").");return r.json()})
@@ -733,6 +734,7 @@ function starterDraftHash(value){
 }
 
 function getStarterCode(id,language){
+ if(isSqlQuestionId(id))return "-- Write your SQL query below.\n";
  const starter=questionStarterTemplates[String(id)]?.[language];
  return typeof starter==="string"&&starter.trim()?starter:templates[language];
 }
@@ -787,7 +789,7 @@ function activeEditorContext(){
  if(separator<1)return null;
  const id=Number(activeEditorModelKey.slice(0,separator));
  const language=activeEditorModelKey.slice(separator+1);
- if(!Number.isInteger(id)||!["java","python","c"].includes(language))return null;
+ if(!Number.isInteger(id)||!["java","python","c","sql"].includes(language))return null;
  return {id,language};
 }
 function flushCurrentDraft(){
@@ -1149,9 +1151,9 @@ function initializeAppRoute(){
  if(route.username)openPublicProfile(route.username);
 }
 function renderProgress(){
- const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑","DP"];
+ const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑","DP","▤","⛓","∑","▦","↗","{}","Aa"];
  $("#progressTopics").innerHTML=groups.map(([name],index)=>{
-  const all=questions.filter(q=>q.topic===name),done=all.filter(q=>solved.has(q.id)).length,percent=all.length?Math.round(done/all.length*100):0;
+  const all=questions.filter(q=>q.topic===name),done=all.filter(isQuestionSolved).length,percent=all.length?Math.round(done/all.length*100):0;
   return '<article class="topic-progress-card"><div class="topic-progress-card-head"><span class="topic-progress-icon">'+icons[index]+'</span><div><b>'+escapeHtml(name)+'</b><small>'+all.length+' questions</small></div><strong>'+done+'/'+all.length+'</strong></div><div class="topic-progress-track"><i style="width:'+percent+'%"></i></div><span class="topic-progress-caption">'+percent+'% complete</span></article>';
  }).join("")';
 }
@@ -1163,7 +1165,7 @@ function renderProfileDashboard(){
   root.innerHTML='<div class="profile-empty-card"><h2>Profile statistics unavailable</h2><p>Your account is signed in, but the dashboard could not sync. Retry to load your private progress.</p><button type="button" class="google-btn" id="retryProfileDashboard">Retry</button></div>';
   $("#retryProfileDashboard")?.addEventListener("click",()=>updateUser(session,++authRevision));return;
  }
- const d=profileDashboardSnapshot,solvedCount=solved.size,totalQuestions=questions.length||41,total=Number(d.totalSubmissions)||0,accepted=Number(d.acceptedAttempts)||0,rate=total?Math.round(accepted/total*100):0,current=Number(d.currentStreakDays)||0,best=Number(d.bestStreakDays)||0,rank=Number(d.leaderboard?.rank)||0,name=profileDisplayName||session.displayName||session.email||"Coder",avatar=profileAvatarUrl||session.photoURL||"",days=Array.isArray(d.activity)?d.activity:[],active=Number(d.activeDays)||days.filter(x=>Number(x.count)>0).length,activityTotal=days.reduce((n,x)=>n+(Number(x.count)||0),0);
+ const d=profileDashboardSnapshot,solvedCount=solved.size,totalQuestions=questions.length||91,total=Number(d.totalSubmissions)||0,accepted=Number(d.acceptedAttempts)||0,rate=total?Math.round(accepted/total*100):0,current=Number(d.currentStreakDays)||0,best=Number(d.bestStreakDays)||0,rank=Number(d.leaderboard?.rank)||0,name=profileDisplayName||session.displayName||session.email||"Coder",avatar=profileAvatarUrl||session.photoURL||"",days=Array.isArray(d.activity)?d.activity:[],active=Number(d.activeDays)||days.filter(x=>Number(x.count)>0).length,activityTotal=days.reduce((n,x)=>n+(Number(x.count)||0),0);
  const sqlSolvedCount=Math.max(0,Math.min(50,Number(d.sqlSolvedCount)||0)),sqlBadgeUnlocked=d.hasSql50Badge===true;
  const sqlBadgeCard='<a class="profile-medal '+(sqlBadgeUnlocked?"unlocked":"locked")+' royal" href="#problems" title="SQL 50 — '+(sqlBadgeUnlocked?"Unlocked":"Locked")+'"><div class="profile-medal-ribbons"><i></i><i></i></div><div class="profile-medal-face"><span>🗄️</span>'+(sqlBadgeUnlocked?'<b>✓</b>':'<em>🔒</em>')+'</div><strong>SQL 50</strong><small>'+sqlSolvedCount+' / 50 accepted · Open plan</small></a>';
  const activityByDate=new Map(days.map(day=>[String(day.date),Number(day.count)||0]));
@@ -1172,7 +1174,7 @@ function renderProfileDashboard(){
  const heatDays=Array.from({length:365+todayUtc.getUTCDay()},(_,index)=>{const date=new Date(heatStart);date.setUTCDate(heatStart.getUTCDate()+index);const key=date.toISOString().slice(0,10);return {date,key,count:activityByDate.get(key)||0}});
  const monthLabels=heatDays.map((day,index)=>day.date.getUTCDate()===1?'<span style="grid-column:'+(Math.floor(index/7)+1)+'">'+escapeHtml(day.date.toLocaleDateString(undefined,{month:"short",timeZone:"UTC"}))+'</span>':"").join("");
  const heat=heatDays.map(day=>{const count=day.count,level=count===0?0:count===1?1:count<=3?2:count<=6?3:4,label=day.date.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});return '<span class="profile-heat-cell level-'+level+'" title="'+escapeHtml(label+": "+count+" submissions")+'" aria-label="'+escapeHtml(label+": "+count+" submissions")+'" role="img"></span>'}).join("");
- const difficultyStats=["Easy","Medium","Hard"].map(level=>{const all=questions.filter(q=>String(q.difficulty||"").toLowerCase()===level.toLowerCase()),done=all.filter(q=>solved.has(q.id)).length;return {level,done,total:all.length}});
+ const difficultyStats=["Easy","Medium","Hard"].map(level=>{const all=questions.filter(q=>String(q.difficulty||"").toLowerCase()===level.toLowerCase()),done=all.filter(isQuestionSolved).length;return {level,done,total:all.length}});
  const topics=groups.map(([topic])=>{const items=questions.filter(q=>q.topic===topic),done=items.filter(q=>solved.has(q.id)).length,percent=items.length?Math.round(done/items.length*100):0;return '<div class="profile-topic-row"><div class="profile-topic-copy"><b>'+escapeHtml(topic)+'</b><span>'+done+' / '+items.length+'</span></div><div class="profile-topic-track"><i style="width:'+percent+'%"></i></div></div>'}).join("");
  const recent=Array.isArray(d.recentSubmissions)?d.recentSubmissions:[],recentHtml=recent.length?recent.map(item=>{const q=questions.find(x=>x.id===Number(item.questionId)),verdict=String(item.verdict||"Submitted"),ok=verdict==="Accepted",date=new Date(item.createdAt),dateText=Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleString(),lang=({java:"Java",python:"Python 3",c:"C"}[item.language]||item.language||"—");return '<button type="button" class="profile-recent-row" data-profile-question="'+Number(item.questionId)+'"><span class="profile-recent-q">Q'+String(item.questionId).padStart(2,"0")+'</span><span class="profile-recent-main"><b>'+escapeHtml(q?.title||("Question "+item.questionId))+'</b><small>'+escapeHtml(lang)+' · '+escapeHtml(dateText)+' · '+Number(item.passedTests||0)+'/'+Number(item.totalTests||10)+' tests</small></span><span class="profile-verdict '+(ok?"accepted":"failed")+'">'+escapeHtml(verdict)+'</span></button>'}).join(""):'<div class="profile-no-recent">No submissions yet. Submit a solution to start building your history.</div>';
  root.innerHTML='<div class="profile-page-head"><div><div class="eyebrow">YOUR CODING IDENTITY</div><h1>Profile<span>.</span></h1><p>Your practice dashboard and coding consistency.</p></div><div class="profile-page-actions"><button type="button" class="profile-continue-action" id="profileContinuePractice">Continue practice →</button><button type="button" class="profile-edit-action" id="profileEditAction">Edit profile</button></div></div>'+
@@ -1298,7 +1300,7 @@ async function saveProfilePrivacy(){
  button.disabled=true;message.textContent="Saving privacy setting…";
  try{const token=await session.getIdToken(),response=await fetch(JUDGE_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify({action:"privacy",hideRanking:input.checked}),signal:AbortSignal.timeout(15000)}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Could not save privacy setting.");profileDashboardSnapshot={...(profileDashboardSnapshot||{}),hideRanking:data.hideRanking===true};message.textContent=data.hideRanking?"Your ranking is now hidden.":"Your ranking is visible on the leaderboard.";loadLeaderboard()}catch(error){message.textContent=error?.message||"Could not save privacy setting."}finally{button.disabled=false}
 }
-function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"}}[$("#languageSelect").value]}
+function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"},sql:{language:"sql",version:"3.45.0",file:"query.sql"}}[$("#languageSelect").value]}
 
 
 const VERDICT_SOUND_URLS=Object.freeze({
@@ -1575,7 +1577,7 @@ async function runCode(submit=false,customInput=null){
 let problemBank=[];
 const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Problem bank request failed ("+response.status+").");return response.json()})
- .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==41||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==3))throw new Error("Problem bank is incomplete or invalid.");problemBank=data.problems;questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}));rebuildQuestionDisplayNumbers();if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();return problemBank})
+ .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==91||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==(problem.id>=42?1:3)))throw new Error("Problem bank must contain exactly 41 DSA problems and 50 SQL problems with one SQL testcase each.");problemBank=data.problems;questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}));rebuildQuestionDisplayNumbers();if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();return problemBank})
  .catch(error=>{problemBankError=error;console.error("Problem bank failed to load:",error);return []});
 let solutionBank=[];
 let solutionBankError=null;
@@ -1583,11 +1585,11 @@ let activeStudyPanel=null;
 const solutionBankReady=fetch("/data/solutions.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Solution bank request failed ("+response.status+").");return response.json()})
  .then(data=>{
-  if(!Array.isArray(data.solutions)||data.solutions.length!==41||data.solutions.some((item,index)=>item.id!==index+1||!item.hint||!item.approach||!item.complexity||!["java","python","c"].every(language=>typeof item.solutions?.[language]==="string"&&item.solutions[language].trim())))throw new Error("Hints or language solutions are incomplete.");
+  if(!Array.isArray(data.solutions)||data.solutions.length!==91||data.solutions.some((item,index)=>item.id!==index+1||!item.hint||!item.approach||!item.complexity||(index<41?!["java","python","c"].every(language=>typeof item.solutions?.[language]==="string"&&item.solutions[language].trim()):typeof item.solutions?.sql!=="string"||!item.solutions.sql.trim())))throw new Error("Hints or SQL/reference solutions are incomplete.");
   solutionBank=data.solutions;return solutionBank;
  })
  .catch(error=>{solutionBankError=error;console.error("Solution bank failed to load:",error);return []});
-const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const JUDGE_URL=/(^|\.)ap-x-code\.pages\.dev$/.test(location.hostname)?location.origin+"/api/judge":SUPABASE_URL+"/functions/v1/judge";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
+const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const SQL_JUDGE_URL=SUPABASE_URL+"/functions/v1/sql-judge";const JUDGE_URL=/(^|\.)ap-x-code\.pages\.dev$/.test(location.hostname)?location.origin+"/api/judge":SUPABASE_URL+"/functions/v1/judge";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
 const FIREBASE_CONFIG={apiKey:"AIzaSyDIOwpWHr5CLICxaYmEbql_Cj8BeY5U4KE",authDomain:"ap-x-code.firebaseapp.com",projectId:"ap-x-code",storageBucket:"ap-x-code.firebasestorage.app",messagingSenderId:"235116501709",appId:"1:235116501709:web:06a5e0f077acd8ffc0e784"};
 async function configureSupabase(){
  try{
@@ -1669,7 +1671,7 @@ async function updateUser(user,revision){
  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
  applyLeaderboardSnapshot(null);
- solved=readStoredSolved(user?.uid);updateStats();renderProblems();
+ solved=readStoredSolved(user?.uid);sqlSolved=new Set();updateStats();renderProblems();
  if(!user){
   profileDashboardSnapshot=null;
   if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
@@ -1689,6 +1691,7 @@ async function updateUser(user,revision){
   if(!response.ok)throw new Error(data.error||"Progress sync failed.");
   if(revision!==authRevision||session?.uid!==user.uid)return;
   solved=new Set(Array.isArray(data.solved)?data.solved.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=41):[]);
+  sqlSolved=new Set(Array.isArray(data.sqlSolvedQuestionIds)?data.sqlSolvedQuestionIds.map(Number).filter(isSqlQuestionId):[]);
   profileDashboardSnapshot=data;
   applyLeaderboardSnapshot(data.leaderboard);
   if(typeof data.displayName==="string"&&data.displayName.trim())profileDisplayName=data.displayName.trim();
