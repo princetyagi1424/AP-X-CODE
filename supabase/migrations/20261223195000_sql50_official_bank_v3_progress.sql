@@ -12,3 +12,8 @@ create index if not exists sql50_problem_progress_v3_user_idx
 alter table public.sql50_problem_progress_v3 enable row level security;
 revoke all on public.sql50_problem_progress_v3 from public, anon, authenticated;
 grant all on public.sql50_problem_progress_v3 to service_role;
+
+-- Keep legacy 10-case history rows readable while storing new SQL 50 attempts as one testcase.
+alter table public.sql_submission_history alter column total_tests set default 1;
+alter table public.sql_submission_history drop constraint if exists sql_submission_history_total_tests_check;
+alter table public.sql_submission_history add constraint sql_submission_history_total_tests_check check (total_tests in (1, 10));
