@@ -145,7 +145,7 @@ const sqlBank = JSON.parse(readFileSync("data/sql-problems.json", "utf8"));
 const sqlProblem = sqlBank.problems.find((item) => item.id === 42);
 if (!sqlProblem || sqlProblem.examples.length !== 3) throw new Error("SQL 50 smoke fixture is incomplete.");
 const sqlCases = sqlProblem.examples.map((example) => ({
-  input: sqlProblem.schema + "\\n" + example.input,
+  input: sqlProblem.schema + "\n" + example.input,
   expected: example.output
 }));
 const sqlVisible = await callNative({
