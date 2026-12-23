@@ -137,7 +137,7 @@ async function executeSql(code: string, referenceSolution: string, cases: any[],
 }
 
 async function getProgress(admin: any, userId: string) {
-  const { data, error } = await admin.from("sql_problem_progress")
+  const { data, error } = await admin.from("sql50_problem_progress_v3")
     .select("question_id,accepted_at")
     .eq("user_id", userId)
     .order("accepted_at", { ascending: true });
@@ -255,7 +255,7 @@ Deno.serve(async (req: Request) => {
 
   const wasSql50Unlocked = accepted ? (await getProgress(admin, userId!)).hasSql50Badge : false;
   if (accepted) {
-    const { error: progressError } = await admin.from("sql_problem_progress").upsert({
+    const { error: progressError } = await admin.from("sql50_problem_progress_v3").upsert({
       user_id: userId,
       question_id: questionId,
       accepted_at: new Date().toISOString(),
