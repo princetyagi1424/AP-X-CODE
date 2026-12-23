@@ -13,18 +13,26 @@ const problem = bank.problems.find((item) => item.id === 42);
 if (!problem || problem.examples.length !== 1) throw new Error("SQL 50 Q42 one-testcase smoke fixture is missing.");
 
 const endpoint = supabaseUrl + "/functions/v1/sql-judge";
-const preflight = await fetch(endpoint, {
-  method: "OPTIONS",
-  headers: {
-    Origin: "https://ap-x-code.vercel.app",
-    "Access-Control-Request-Method": "POST",
-    "Access-Control-Request-Headers": "authorization,apikey,content-type"
+for (const origin of [
+  "https://ap-x-code.vercel.app",
+  "https://ap-x-code.pages.dev",
+  "https://preview.ap-x-code.pages.dev"
+]) {
+  const preflight = await fetch(endpoint, {
+    method: "OPTIONS",
+    headers: {
+      Origin: origin,
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "authorization,apikey,content-type"
+    }
+  });
+  const allowedHeaders = (preflight.headers.get("access-control-allow-headers") || "").toLowerCase();
+  if (!preflight.ok || preflight.headers.get("access-control-allow-origin") !== origin ||
+      !allowedHeaders.includes("authorization") || !allowedHeaders.includes("apikey")) {
+    throw new Error("SQL Edge browser CORS preflight failed for " + origin + ": HTTP " + preflight.status);
   }
-});
-if (!preflight.ok || preflight.headers.get("access-control-allow-origin") !== "https://ap-x-code.vercel.app") {
-  throw new Error("SQL Edge browser CORS preflight failed: HTTP " + preflight.status);
+  console.log("[PASS] SQL Edge browser CORS: " + origin);
 }
-console.log("[PASS] SQL Edge allows the production browser origin");
 
 async function callJudge(body, timeoutMs = 120000) {
   const response = await fetch(endpoint, {
