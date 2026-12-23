@@ -15,15 +15,29 @@ SCHEMA = {E_: "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT
           O_: "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);"}
 NAMES = "Asha Ravi Meena Kabir Zoya Arjun Neha Imran Tara Vikram".split()
 def data(schema, seed):
-    r = random.Random(seed); n = r.randint(5, 8); names = r.sample(NAMES, n); out = []
+    r = random.Random(seed)
+    n = r.randint(6, 8)
+    names = r.sample(NAMES, n)
+    out = []
     if schema == E_:
-        for i, m in enumerate(names, 1):
-            mgr = "NULL" if i < 3 else r.randint(1, 2)
-            out.append(f"INSERT INTO Employees VALUES({i},'{m}','{r.choice(['HR','IT','Sales'])}',{r.randrange(30,100,5)*1000},{mgr});")
+        salary_pool = [30000, 40000, 50000, 50000, 60000, 70000, 85000, 95000]
+        for i, name in enumerate(names, 1):
+            dept = ("HR", "IT", "Sales")[(i - 1) % 3]
+            salary = r.choice(salary_pool)
+            manager = "NULL" if i <= 2 else str(r.randint(1, 2))
+            out.append(f"INSERT INTO Employees VALUES({i},'{name}','{dept}',{salary},{manager});")
     else:
-        out += [f"INSERT INTO Customers VALUES({i},'{m}');" for i, m in enumerate(names, 1)]
-        out += [f"INSERT INTO Orders VALUES({i},{r.randint(1,n-2)},{r.randrange(1,20)*100});" for i in range(1, r.randint(6, 10))]
+        out += [f"INSERT INTO Customers VALUES({i},'{name}');" for i, name in enumerate(names, 1)]
+        order_count = r.randint(7, 10)
+        amount_pool = [100, 300, 500, 500, 1000, 1500, 2000]
+        for order_id in range(1, order_count + 1):
+            # Two first orders are from the same buyer, while the final customer
+            # deliberately has no orders so LEFT JOIN / anti-join tasks get coverage.
+            customer_id = 1 if order_id <= 2 else r.randint(1, n - 1)
+            amount = r.choice(amount_pool)
+            out.append(f"INSERT INTO Orders VALUES({order_id},{customer_id},{amount});")
     return "\n".join(out)
+
 P = [
 ("High Earners","Easy",E_,"Return name and salary of employees earning more than 60000, highest salary first, then name.","SELECT name,salary FROM Employees WHERE salary>60000 ORDER BY salary DESC,name"),
 ("Department Headcount","Easy",E_,"Return each dept with its number of employees, ordered by dept.","SELECT dept,COUNT(*) FROM Employees GROUP BY dept ORDER BY dept"),
