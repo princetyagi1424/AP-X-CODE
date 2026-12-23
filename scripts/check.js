@@ -81,6 +81,8 @@ assert(runner.includes("REGEXP")&&runner.includes("rows_equal"),"Native SQL runn
 assert(runner.includes("This problem accepts only a DELETE FROM statement."),"SQL runner must safely support the one required DELETE exercise.");
 assert(runner.includes('sqlite3.connect(":memory:", isolation_level=None)'),"SQL DELETE must run in autocommit mode without enabling explicit transaction statements.");
 assert(executor.includes("judgeMode: body.judgeMode")&&executor.includes("postQuery: body.postQuery"),"SQL mutation judge metadata is not passed into the isolated runner.");
+assert(executor.includes('referenceSolution: body.referenceSolution, judgeMode: body.judgeMode, postQuery: body.postQuery'),"SQL mutation metadata must be forwarded from the API handler into the sandbox.");
+assert(executor.includes('timeout --signal=TERM --kill-after=2s 18s')&&executor.includes('}, input,\n    23000') , "SQL runner command must have a safe timeout margin so the outer Sandbox command does not kill it before it reports.");
 assert(executor.includes('const expectedCount = isSql')&&executor.includes('action === "run" || action === "submit" ? 1 : 0'),"SQL API validation must require exactly one testcase while DSA remains 3+7.");
 assert(executor.includes('if (language === "sql") return await handleSqlExecution'),"Native SQL execution route is missing.");
 
@@ -93,6 +95,7 @@ assert(read("supabase/functions/judge/index.ts").includes('from("sql50_problem_p
 assert(migration.includes("sql50_problem_progress_v3")&&schema.includes("sql50_problem_progress_v3"),"Official SQL progress migration/schema is missing.");
 
 assert(app.includes("SQL_JUDGE_URL")&&app.includes("fetch(isSql?SQL_JUDGE_URL:JUDGE_URL"),"Shared Run/Submit controls are not routed to the SQL judge.");
+assert(app.includes("const judgeRequestOptions=async()=>")&&app.includes("networkError instanceof TypeError")&&app.includes("No verdict was recorded"),"Run must retry one transient network failure while Submit must never be retried.");
 assert(app.includes("requiredCases=isSql?1:submit?10:3"),"Shared workspace case-count split is not 1 SQL / 3+7 DSA.");
 assert(app.includes("data.problems.length!==91")&&app.includes("data.solutions.length!==91"),"Shared app bank validation is out of date.");
 assert(app.includes("isSqlQuestionId")&&app.includes('language==="sql"'),"SQL editor language mapping is missing.");
