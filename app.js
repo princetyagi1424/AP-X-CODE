@@ -1082,6 +1082,7 @@ function setStudyPlanMenuExpanded(expanded){
  toggle.classList.toggle("expanded",isExpanded);
  submenu.classList.toggle("hidden",!isExpanded);
 }
+let activeSqlPlanSection=null;
 function renderSql50StudyPlan(){
  const root=$("#sql50PlanContent");
  if(!root)return;
@@ -1111,23 +1112,43 @@ function renderSql50StudyPlan(){
  const completed=sqlQuestions.filter(question=>sqlSolved.has(Number(question.id))).length;
  const percent=Math.round(completed/50*100);
  const nextQuestion=sqlQuestions.find(question=>!sqlSolved.has(Number(question.id)))||sqlQuestions[0];
+ const questionRows=items=>items.map(question=>{
+  const isDone=sqlSolved.has(Number(question.id));
+  const questionNumber=String(question.id-41).padStart(2,"0");
+  return '<button class="sql-plan-question" type="button" data-sql-question-id="'+question.id+'" aria-label="Open SQL question '+questionNumber+': '+escapeHtml(question.title)+'"><span class="sql-plan-question-number">'+questionNumber+'</span><span class="sql-plan-question-copy"><b>'+escapeHtml(question.title)+'</b><small>SQL · '+escapeHtml(question.difficulty)+'</small></span><span class="sql-plan-difficulty '+String(question.difficulty).toLowerCase()+'">'+escapeHtml(question.difficulty)+'</span><span class="sql-plan-question-state '+(isDone?"done":"")+'">'+(isDone?'<span aria-hidden="true">✓</span> Solved':'Solve <span aria-hidden="true">→</span>')+'</span></button>';
+ }).join("");
  const sectionCards=sections.map((section,index)=>{
   const items=sqlQuestions.filter(question=>question.topic===section.name);
   const done=items.filter(question=>sqlSolved.has(Number(question.id))).length;
   const sectionPercent=items.length?Math.round(done/items.length*100):0;
-  const rows=items.map(question=>{
-   const isDone=sqlSolved.has(Number(question.id));
-   const questionNumber=String(question.id-41).padStart(2,"0");
-   return '<button class="sql-plan-question" type="button" data-sql-question-id="'+question.id+'" aria-label="Open SQL question '+questionNumber+': '+escapeHtml(question.title)+'"><span class="sql-plan-question-number">'+questionNumber+'</span><span class="sql-plan-question-copy"><b>'+escapeHtml(question.title)+'</b><small>SQL · '+escapeHtml(question.difficulty)+'</small></span><span class="sql-plan-difficulty '+String(question.difficulty).toLowerCase()+'">'+escapeHtml(question.difficulty)+'</span><span class="sql-plan-question-state '+(isDone?"done":"")+'">'+(isDone?'<span aria-hidden="true">✓</span> Solved':'Solve <span aria-hidden="true">→</span>')+'</span></button>';
-  }).join("");
-  return '<details class="sql-plan-section" data-sql-section="'+escapeHtml(section.name)+'"'+(index===0?' open':'')+'><summary class="sql-plan-section-head"><span class="sql-plan-section-icon" aria-hidden="true">'+section.icon+'</span><span class="sql-plan-section-copy"><b>'+escapeHtml(section.name)+'</b><small>'+escapeHtml(section.description)+'</small></span><span class="sql-plan-section-count">'+done+' / '+items.length+'</span><span class="sql-plan-section-bar" role="progressbar" aria-label="'+escapeHtml(section.name)+' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+sectionPercent+'"><i style="width:'+sectionPercent+'%"></i></span><span class="sql-plan-section-chevron" aria-hidden="true">⌄</span></summary><div class="sql-plan-question-list">'+rows+'</div></details>';
+  const remaining=items.length-done;
+  return '<button type="button" class="sql-plan-section-card" data-sql-section-name="'+escapeHtml(section.name)+'" aria-label="Open '+escapeHtml(section.name)+', '+done+' of '+items.length+' questions solved"><span class="sql-plan-section-card-top"><span class="sql-plan-section-icon" aria-hidden="true">'+section.icon+'</span><span class="sql-plan-section-step">SECTION '+String(index+1).padStart(2,"0")+'</span><span class="sql-plan-section-arrow" aria-hidden="true">↗</span></span><span class="sql-plan-section-card-copy"><b>'+escapeHtml(section.name)+'</b><small>'+escapeHtml(section.description)+'</small></span><span class="sql-plan-section-card-meta"><b>'+done+' / '+items.length+' solved</b><span>'+remaining+' left</span></span><span class="sql-plan-section-card-track" role="progressbar" aria-label="'+escapeHtml(section.name)+' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+sectionPercent+'"><i style="width:'+sectionPercent+'%"></i></span><span class="sql-plan-section-card-footer">'+(remaining===0?"Completed":"Explore questions")+' <span aria-hidden="true">→</span></span></button>';
  }).join("");
- root.innerHTML='<div class="sql-plan-breadcrumb"><span>STUDY PLAN</span><span aria-hidden="true">/</span><b>SQL 50</b></div>'+
+ const selectedSection=sections.find(section=>section.name===activeSqlPlanSection)||null;
+ if(!selectedSection)activeSqlPlanSection=null;
+ const selectedQuestions=selectedSection?sqlQuestions.filter(question=>question.topic===selectedSection.name):[];
+ const continueQuestion=selectedSection?(selectedQuestions.find(question=>!sqlSolved.has(Number(question.id)))||selectedQuestions[0]):nextQuestion;
+ const sectionContent=selectedSection
+  ? '<section class="sql-plan-selected-section"><div class="sql-plan-selected-heading"><div><button type="button" class="sql-plan-back-sections" id="sqlPlanBackToSections"><span aria-hidden="true">←</span> All SQL sections</button><span class="sql-plan-kicker sql-plan-selected-kicker"><span></span> SECTION '+String(sections.findIndex(section=>section.name===selectedSection.name)+1).padStart(2,"0")+'</span><h3>'+escapeHtml(selectedSection.name)+'</h3><p>'+escapeHtml(selectedSection.description)+'</p><span class="sql-plan-selected-count">'+selectedQuestions.filter(question=>sqlSolved.has(Number(question.id))).length+' of '+selectedQuestions.length+' questions solved</span></div><button type="button" class="sql-plan-library-link" id="sqlPlanContinueSection">Continue section <span aria-hidden="true">→</span></button></div><div class="sql-plan-question-list">'+questionRows(selectedQuestions)+'</div></section>'
+  : '<div class="sql-plan-section-grid">'+sectionCards+'</div>';
+ root.innerHTML='<div class="sql-plan-breadcrumb"><span>STUDY PLAN</span><span aria-hidden="true">/</span><b>SQL 50</b>'+(selectedSection?'<span aria-hidden="true">/</span><b>'+escapeHtml(selectedSection.name)+'</b>':'')+'</div>'+
   '<section class="sql-plan-banner"><div class="sql-plan-banner-copy"><span class="sql-plan-kicker"><span></span> AP X CODE · STUDY PLAN</span><h1>SQL 50</h1><h2>Crack SQL Interview in 50 Qs</h2><p>A structured path through practical SQL queries, from filtering and joins to subqueries and advanced string operations.</p><div class="sql-plan-tags"><span>SQLite 3</span><span>50 questions</span><span>7 learning sections</span></div></div><div class="sql-plan-banner-art" aria-hidden="true"><div class="sql-plan-art-orbit orbit-one"></div><div class="sql-plan-art-orbit orbit-two"></div><div class="sql-plan-art-card"><span>SQL</span><b>SELECT</b><i>FROM problems</i><small>WHERE progress = 100</small></div><div class="sql-plan-art-dot dot-one"></div><div class="sql-plan-art-dot dot-two"></div></div></section>'+
-  '<div class="sql-plan-layout"><div class="sql-plan-main"><div class="sql-plan-section-heading"><div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Study plan<span>.</span></h2><p>Work through each section in order, or choose any question to practise.</p></div><button type="button" class="sql-plan-library-link" id="sqlPlanViewLibrary">View all 50 in Problems <span aria-hidden="true">↗</span></button></div><div class="sql-plan-sections">'+sectionCards+'</div></div>'+
-  '<aside class="sql-plan-aside"><section class="sql-plan-progress-card"><div class="sql-plan-aside-eyebrow">YOUR PROGRESS</div><div class="sql-plan-progress-number"><strong>'+completed+'</strong><span>/ 50 solved</span></div><div class="sql-plan-progress-track" role="progressbar" aria-label="SQL 50 overall progress" aria-valuemin="0" aria-valuemax="50" aria-valuenow="'+completed+'"><i style="width:'+percent+'%"></i></div><div class="sql-plan-progress-meta"><b>'+percent+'%</b><span>'+ (completed===50?"Plan completed":"Keep building your SQL skills") +'</span></div><button type="button" class="sql-plan-continue" id="sqlPlanContinue">'+(completed===50?"Review SQL 50":"Continue learning")+' <span aria-hidden="true">→</span></button><div class="sql-plan-progress-divider"></div><div class="sql-plan-stat-row"><span>Completed</span><b>'+completed+' / 50</b></div><div class="sql-plan-stat-row"><span>Remaining</span><b>'+(50-completed)+'</b></div><div class="sql-plan-stat-row"><span>Sections</span><b>7</b></div></section><section class="sql-plan-award-card '+(completed===50?"unlocked":"")+'"><div class="sql-plan-award-icon" aria-hidden="true">'+(completed===50?"🏆":"🔒")+'</div><div><b>SQL 50 Badge</b><p>'+(completed===50?"All 50 SQL questions accepted. Badge unlocked.":"Solve all 50 questions and submit accepted solutions to unlock this badge.")+'</p></div></section><section class="sql-plan-tip-card"><span class="sql-plan-tip-icon" aria-hidden="true">✦</span><div><b>Study tip</b><p>Try the query first, then use Hint and Solution in the shared question workspace to review your approach.</p></div></section></aside></div>';
+  '<div class="sql-plan-layout"><div class="sql-plan-main"><div class="sql-plan-section-heading"><div><span class="eyebrow">'+(selectedSection?"SELECTED LEARNING PATH":"YOUR LEARNING PATH")+'</span><h2>'+(selectedSection?escapeHtml(selectedSection.name):'Choose a section')+'<span>.</span></h2><p>'+(selectedSection?"Choose a question to open its full coding workspace.":"Choose a topic card to explore its questions and track your progress.")+'</p></div><button type="button" class="sql-plan-library-link" id="sqlPlanViewLibrary">View all 50 in Problems <span aria-hidden="true">↗</span></button></div>'+sectionContent+'</div>'+
+  '<aside class="sql-plan-aside"><section class="sql-plan-progress-card"><div class="sql-plan-aside-eyebrow">YOUR PROGRESS</div><div class="sql-plan-progress-number"><strong>'+completed+'</strong><span>/ 50 solved</span></div><div class="sql-plan-progress-track" role="progressbar" aria-label="SQL 50 overall progress" aria-valuemin="0" aria-valuemax="50" aria-valuenow="'+completed+'"><i style="width:'+percent+'%"></i></div><div class="sql-plan-progress-meta"><b>'+percent+'%</b><span>'+(completed===50?"Plan completed":"Keep building your SQL skills")+'</span></div><button type="button" class="sql-plan-continue" id="sqlPlanContinue">'+(completed===50?"Review SQL 50":"Continue learning")+' <span aria-hidden="true">→</span></button><div class="sql-plan-progress-divider"></div><div class="sql-plan-stat-row"><span>Completed</span><b>'+completed+' / 50</b></div><div class="sql-plan-stat-row"><span>Remaining</span><b>'+(50-completed)+'</b></div><div class="sql-plan-stat-row"><span>Sections</span><b>7</b></div></section><section class="sql-plan-award-card '+(completed===50?"unlocked":"")+'"><div class="sql-plan-award-icon" aria-hidden="true">'+(completed===50?"🏆":"🔒")+'</div><div><b>SQL 50 Badge</b><p>'+(completed===50?"All 50 SQL questions accepted. Badge unlocked.":"Solve all 50 questions and submit accepted solutions to unlock this badge.")+'</p></div></section><section class="sql-plan-tip-card"><span class="sql-plan-tip-icon" aria-hidden="true">✦</span><div><b>Study tip</b><p>Try the query first, then use Hint and Solution in the shared question workspace to review your approach.</p></div></section></aside></div>';
+ root.querySelectorAll("[data-sql-section-name]").forEach(button=>button.addEventListener("click",()=>{
+  activeSqlPlanSection=button.dataset.sqlSectionName||null;
+  renderSql50StudyPlan();
+  window.scrollTo({top:0,left:0,behavior:"auto"});
+ }));
+ $("#sqlPlanBackToSections")?.addEventListener("click",()=>{
+  activeSqlPlanSection=null;
+  renderSql50StudyPlan();
+  window.scrollTo({top:0,left:0,behavior:"auto"});
+ });
  root.querySelectorAll("[data-sql-question-id]").forEach(button=>button.addEventListener("click",()=>openQuestion(Number(button.dataset.sqlQuestionId),{fromView:"studyplan"})));
- $("#sqlPlanContinue")?.addEventListener("click",()=>openQuestion(Number(nextQuestion.id),{fromView:"studyplan"}));
+ const openContinue=()=>openQuestion(Number(continueQuestion.id),{fromView:"studyplan"});
+ $("#sqlPlanContinue")?.addEventListener("click",openContinue);
+ $("#sqlPlanContinueSection")?.addEventListener("click",openContinue);
  $("#sqlPlanViewLibrary")?.addEventListener("click",()=>{
   $("#searchInput").value="";
   $("#topicFilter").value="all";
@@ -2224,6 +2245,7 @@ document.querySelectorAll(".nav-item[data-view]").forEach(button=>button.onclick
  else{history.pushState({apxRoute:view},"",view==="problems"?"#problems":"#"+view);showView(view)}
 });
 $("#sql50PlanLink").onclick=()=>{
+ activeSqlPlanSection=null;
  history.pushState({apxRoute:"studyplan",scrollY:0},"","#study-plan");
  showView("studyplan");
  window.scrollTo({top:0,left:0,behavior:"auto"});
