@@ -1,16 +1,4 @@
-const groups=[
-["Arrays",["Move Zeroes","Second Largest Element","Find All Numbers Appearing Twice in an Array","Rotate Array","Missing Number","Move Negative Numbers to the Beginning"]],
-["Strings",["Find First Unique Character in a Given String","Count Vowels and Consonants","Valid Palindrome","Substring of Size 3 with Distinct Characters"]],
-["Recursion",["Add Digits","Factorial Using Recursion","Power of 3 Using Recursion","Array Sorted or Not (Normal / Recursive Approach)","Reverse Vowels"]],
-["Stack",["Backspace String Compare","Valid Parentheses","Adjacent Duplicate Characters","Baseball Game","Maximum Depth of Parentheses","Remove Adjacent Duplicates"]],
-["Monotonic Stack",["Daily Temperatures","Next Greater Element","Next Smaller Element"]],
-["Sliding Window",["Maximum Sum of Subarray of Size K","Distinct Numbers in a Sliding Window","Longest Substring Without Repeating Characters","Maximum Average Subarray I"]],
-["Two Pointers",["Container With Most Water","Two Sum"]],
-["Binary Search",["Search Insert Position","Find First and Last Position of an Element in a Sorted Array","Kth Missing Positive Number"]],
-["Linked List",["Delete the Head Node of a Linked List","Find the Length of a Linked List","Insert a Node at the Beginning of a Linked List","Linked List Cycle Detection","Reverse Linked List","Delete the Nth Node from a Linked List"]],
-["Maths / Number Problems",["Double Reverse Number"]],
-["Dynamic Programming",["Palindrome Partition Count"]]
-];
+const groups=[["Arrays",["Move Zeroes","Second Largest Element","Find All Numbers Appearing Twice in an Array","Rotate Array","Missing Number","Move Negative Numbers to the Beginning"]],["Strings",["Find First Unique Character in a Given String","Count Vowels and Consonants","Valid Palindrome","Substring of Size 3 with Distinct Characters"]],["Recursion",["Add Digits","Factorial Using Recursion","Power of 3 Using Recursion","Array Sorted or Not (Normal / Recursive Approach)","Reverse Vowels"]],["Stack",["Backspace String Compare","Valid Parentheses","Adjacent Duplicate Characters","Baseball Game","Maximum Depth of Parentheses","Remove Adjacent Duplicates"]],["Monotonic Stack",["Daily Temperatures","Next Greater Element","Next Smaller Element"]],["Sliding Window",["Maximum Sum of Subarray of Size K","Distinct Numbers in a Sliding Window","Longest Substring Without Repeating Characters","Maximum Average Subarray I"]],["Two Pointers",["Container With Most Water","Two Sum"]],["Binary Search",["Search Insert Position","Find First and Last Position of an Element in a Sorted Array","Kth Missing Positive Number"]],["Linked List",["Delete the Head Node of a Linked List","Find the Length of a Linked List","Insert a Node at the Beginning of a Linked List","Linked List Cycle Detection","Reverse Linked List","Delete the Nth Node from a Linked List"]],["Maths / Number Problems",["Double Reverse Number"]],["Dynamic Programming",["Palindrome Partition Count"]],["Select",["Recyclable and Low Fat Products","Find Customer Referee","Big Countries","Article Views I","Invalid Tweets"]],["Basic Joins",["Replace Employee ID With The Unique Identifier","Product Sales Analysis I","Customer Who Visited but Did Not Make Any Transactions","Rising Temperature","Average Time of Process per Machine","Employee Bonus","Students and Examinations","Managers with at Least 5 Direct Reports","Confirmation Rate"]],["Basic Aggregate Functions",["Not Boring Movies","Average Selling Price","Project Employees I","Percentage of Users Attended a Contest","Queries Quality and Percentage","Monthly Transactions I","Immediate Food Delivery II","Game Play Analysis IV"]],["Sorting and Grouping",["Number of Unique Subjects Taught by Each Teacher","User Activity for the Past 30 Days I","Product Sales Analysis III","Classes With at Least 5 Students","Find Followers Count","Biggest Single Number","Customers Who Bought All Products"]],["Advanced Select and Joins",["The Number of Employees Which Report to Each Employee","Primary Department for Each Employee","Triangle Judgement","Consecutive Numbers","Product Price at a Given Date","Last Person to Fit in the Bus","Count Salary Categories"]],["Subqueries",["Employees Whose Manager Left the Company","Exchange Seats","Movie Rating","Restaurant Growth","Friend Requests II: Who Has the Most Friends","Investments in 2016","Department Top Three Salaries"]],["Advanced String Functions / Regex / Clause",["Fix Names in a Table","Patients With a Condition","Delete Duplicate Emails","Second Highest Salary","Group Sold Products By The Date","List the Products Ordered in a Period","Find Users With Valid E-Mails"]]];
 
 let questionDisplayNumberById=new Map();
 function rebuildQuestionDisplayNumbers(){
@@ -29,6 +17,9 @@ function displayQuestionNumber(questionId){
  return questionDisplayNumberById.get(Number(questionId))||Number(questionId);
 }
 let questions=[];
+let sqlSolved=new Set();
+function isSqlQuestionId(id){return Number(id)>=42&&Number(id)<=91}
+function isQuestionSolved(question){return isSqlQuestionId(question?.id)?sqlSolved.has(Number(question.id)):solved.has(Number(question?.id))}
 const $=s=>document.querySelector(s);
 const THEME_STORAGE_KEY="apx-theme";
 const SOUND_STORAGE_KEY="apx-sound-enabled";
