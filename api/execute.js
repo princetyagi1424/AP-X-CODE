@@ -8,7 +8,7 @@ const MAX_SOURCE_LENGTH = 20000;
 const MAX_INPUT_LENGTH = 10000;
 const MAX_EXPECTED_LENGTH = 10000;
 const MAX_OUTPUT_BYTES = 32 * 1024;
-const COMMAND_TIMEOUT_MS = 4000;
+const COMMAND_TIMEOUT_MS = 8000;
 const rateWindows = new Map();
 
 let firebaseModulesPromise;
@@ -270,13 +270,13 @@ async function handleExecution(body) {
       let script;
       if (language === "java") {
         script = "mkdir -p " + caseDirectory + " && cp Main*.class " + caseDirectory + "/ && cd " + caseDirectory +
-          " && ulimit -f 1024 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=KILL 2.5s /usr/bin/java -Xms16m -Xmx192m -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -cp . Main";
+          " && ulimit -f 1024 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=KILL 5s /usr/bin/java -Xms16m -Xmx192m -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -cp . Main";
       } else if (language === "c") {
         script = "mkdir -p " + caseDirectory + " && cp " + runner.homeDir + "/main " + caseDirectory + "/main && cd " + caseDirectory +
-          " && ulimit -v 524288 && ulimit -f 1024 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=KILL 2.5s ./main";
+          " && ulimit -v 524288 && ulimit -f 1024 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=KILL 5s ./main";
       } else {
         script = "mkdir -p " + caseDirectory + " && cp " + runner.homeDir + "/Main.py " + caseDirectory + "/Main.py && cd " + caseDirectory +
-          " && ulimit -v 524288 && ulimit -f 1024 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=KILL 2.5s /usr/bin/python3 -I Main.py";
+          " && ulimit -v 524288 && ulimit -f 1024 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=KILL 5s /usr/bin/python3 -I Main.py";
       }
       const command = await runCommand(runner, "/bin/bash", ["-lc", script], test.input, COMMAND_TIMEOUT_MS);
       const actual = command.stdout;
