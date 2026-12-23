@@ -143,7 +143,11 @@ async function buildLeaderboardPayload(admin: any, currentUserId: string | null)
     .order("user_id", { ascending: true })
     .limit(100);
   if (error) return { data: null, error: "Could not load the leaderboard." };
-  const rows = (data || []).map((row: any, index: number) => ({
+  const { data: privacyRows, error: privacyError } = await admin.from("profiles").select("id,hide_ranking");
+  if (privacyError) return { data: null, error: "Could not load leaderboard privacy settings." };
+  const hiddenUsers = new Set((privacyRows || []).filter((profile: any) => profile.hide_ranking === true).map((profile: any) => profile.id));
+  const visibleRows = (data || []).filter((row: any) => !hiddenUsers.has(row.user_id));
+  const rows = visibleRows.map((row: any, index: number) => ({
     rank: index + 1,
     displayName: String(row.display_name || "Coder"),
     score: Math.max(0, Number(row.solved_count) || 0) * 100,
@@ -151,7 +155,7 @@ async function buildLeaderboardPayload(admin: any, currentUserId: string | null)
   }));
   if (!currentUserId) return { data: { rows, currentUser: null, ownPosition: null }, error: null };
   const { data: profile, error: profileError } = await admin.from("profiles")
-    .select("display_name")
+    .select("display_name,hide_ranking")
     .eq("id", currentUserId)
     .maybeSingle();
   if (profileError) return { data: null, error: "Could not load your leaderboard identity." };
@@ -159,7 +163,7 @@ async function buildLeaderboardPayload(admin: any, currentUserId: string | null)
   const { data: currentUser, error: rankError } = await getLeaderboardRankSummary(admin, currentUserId, fallbackName, 0);
   if (rankError || !currentUser) return { data: null, error: rankError || "Could not calculate your rank." };
   const visible = rows.some(row => row.isCurrent);
-  const ownPosition = visible ? null : {
+  const ownPosition = visible || profile?.hide_ranking === true ? null : {
     rank: currentUser.rank,
     displayName: currentUser.displayName,
     score: currentUser.score,
@@ -246,39 +250,57 @@ Deno.serve(async (req: Request) => {
     if (account.error) return reply(req, { error: account.error }, 500);
     const { data, error } = await admin.from("submissions").select("question_id").eq("user_id", account.userId).eq("status", "accepted");
     if (error) return reply(req, { error: "Could not load saved progress." }, 500);
-    const { data: profile, error: profileError } = await admin.from("profiles").select("display_name,avatar_url").eq("id", account.userId).maybeSingle();
+    const { data: profile, error: profileError } = await admin.from("profiles").select("display_name,avatar_url,hide_ranking").eq("id", account.userId).maybeSingle();
     if (profileError) return reply(req, { error: "Could not load your profile." }, 500);
     const url = new URL(req.url);
     let timezone = url.searchParams.get("timezone") || "UTC";
     try { new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(new Date()); }
     catch { timezone = "UTC"; }
     const since = new Date(Date.now() - 400 * 24 * 60 * 60 * 1000).toISOString();
-    const { data: activityRows, error: activityError } = await admin.from("submission_history")
-      .select("created_at")
-      .eq("user_id", account.userId)
-      .gte("created_at", since)
-      .order("created_at", { ascending: false })
-      .limit(2000);
-    if (activityError) return reply(req, { error: "Could not load your activity streak." }, 500);
+    const [{ data: activityRows, error: activityError }, { count: totalSubmissions, error: totalCountError }, { count: acceptedAttempts, error: acceptedCountError }] = await Promise.all([
+      admin.from("submission_history").select("id,question_id,language,verdict,passed_tests,total_tests,created_at").eq("user_id", account.userId).gte("created_at", since).order("created_at", { ascending: false }).limit(10000),
+      admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", account.userId),
+      admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", account.userId).eq("verdict", "Accepted")
+    ]);
+    if (activityError || totalCountError || acceptedCountError) return reply(req, { error: "Could not load your practice activity." }, 500);
     const dayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" });
     const dayKey = (value: Date) => {
       const parts = dayFormatter.formatToParts(value);
       const part = (type: string) => parts.find(item => item.type === type)?.value || "00";
       return part("year") + "-" + part("month") + "-" + part("day");
     };
-    const activityDays = new Set((activityRows || []).map((row: any) => dayKey(new Date(row.created_at))));
     const shiftDay = (key: string, amount: number) => {
       const date = new Date(key + "T00:00:00.000Z");
       date.setUTCDate(date.getUTCDate() + amount);
       return date.toISOString().slice(0, 10);
     };
-    let cursorDay = dayKey(new Date());
+    const activityCounts = new Map<string, number>();
+    for (const row of activityRows || []) {
+      const key = dayKey(new Date(row.created_at));
+      activityCounts.set(key, (activityCounts.get(key) || 0) + 1);
+    }
+    const activityDays = new Set(activityCounts.keys());
+    const today = dayKey(new Date());
+    let cursorDay = today;
     if (!activityDays.has(cursorDay)) cursorDay = shiftDay(cursorDay, -1);
     let currentStreakDays = 0;
     while (currentStreakDays < 400 && activityDays.has(cursorDay)) {
       currentStreakDays++;
       cursorDay = shiftDay(cursorDay, -1);
     }
+    let bestStreakDays = 0;
+    let runningStreak = 0;
+    const sortedDays = [...activityDays].sort();
+    let previousDay = "";
+    for (const key of sortedDays) {
+      runningStreak = previousDay && shiftDay(previousDay, 1) === key ? runningStreak + 1 : 1;
+      bestStreakDays = Math.max(bestStreakDays, runningStreak);
+      previousDay = key;
+    }
+    const activity = Array.from({ length: 365 }, (_, index) => {
+      const date = shiftDay(today, index - 364);
+      return { date, count: activityCounts.get(date) || 0 };
+    });
     const displayName = String(profile?.display_name || claims.name || email.split("@")[0] || "Coder");
     const solvedIds = [...new Set((data || []).map((row: any) => Number(row.question_id)).filter((id: number) => Number.isInteger(id)))];
     const { data: leaderboard, error: leaderboardError } = await getLeaderboardRankSummary(admin, account.userId, displayName, solvedIds.length);
@@ -287,8 +309,19 @@ Deno.serve(async (req: Request) => {
       solved: solvedIds,
       displayName,
       avatarUrl: profile?.avatar_url || null,
+      hideRanking: profile?.hide_ranking === true,
       leaderboard,
-      currentStreakDays
+      currentStreakDays,
+      bestStreakDays,
+      totalSubmissions: Number(totalSubmissions) || 0,
+      acceptedAttempts: Number(acceptedAttempts) || 0,
+      activity,
+      activeDays: activityDays.size,
+      recentSubmissions: (activityRows || []).slice(0, 8).map((row: any) => ({
+        id: row.id, questionId: Number(row.question_id), language: row.language,
+        verdict: row.verdict, passedTests: Number(row.passed_tests) || 0,
+        totalTests: Number(row.total_tests) || 10, createdAt: row.created_at
+      }))
     });
   }
   if (req.method !== "POST") return reply(req, { error: "Method not allowed." }, 405);
@@ -370,6 +403,27 @@ Deno.serve(async (req: Request) => {
       limit,
       hasMore: rows.length === limit
     });
+  }
+  if (action === "privacy") {
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in to update privacy settings." }, 401);
+    let claims: any;
+    try {
+      claims = (await jwtVerify(token, firebaseKeys, { issuer: "https://securetoken.google.com/ap-x-code", audience: "ap-x-code" })).payload;
+    } catch {
+      return reply(req, { error: "Firebase session is invalid. Sign in again." }, 401);
+    }
+    const email = String(claims.email || "").toLowerCase();
+    if (!claims.sub || !email || claims.email_verified !== true || claims.firebase?.sign_in_provider !== "google.com") {
+      return reply(req, { error: "A verified Google sign-in is required." }, 403);
+    }
+    if (typeof body.hideRanking !== "boolean") return reply(req, { error: "Invalid privacy setting." }, 400);
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const account = await resolveSupabaseUser(admin, claims);
+    if (account.error) return reply(req, { error: account.error }, 500);
+    const { data: profile, error } = await admin.from("profiles").update({ hide_ranking: body.hideRanking }).eq("id", account.userId).select("hide_ranking").maybeSingle();
+    if (error || !profile) return reply(req, { error: "Could not save your leaderboard privacy setting." }, 500);
+    return reply(req, { hideRanking: profile.hide_ranking === true });
   }
   if (action === "profile") {
     const displayName = typeof body.displayName === "string" ? body.displayName.trim() : "";
