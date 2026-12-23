@@ -1555,6 +1555,7 @@ async function prepareProfileAvatar(file){
 async function updateUser(user,revision){
  profileDashboardSnapshot=null;
  setProfileSyncing(Boolean(user));
+ if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
  applyActivityStreak(0);
  profileDisplayName=user?.displayName||"";
  profileAvatarUrl="";
