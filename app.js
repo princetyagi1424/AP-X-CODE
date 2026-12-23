@@ -80,6 +80,7 @@ function persistSolved(){
  catch(error){console.warn("Local progress storage unavailable:",error)}
 }
 let current=null,editor=null,client=null,session=null,firebaseAuth=null,editorQuestionLoading=false;
+let preferredDsaLanguage="java";
 let solved=new Set(),sqlSolved=new Set(),authRevision=0,judgeRequestActive=false,problemBankError=null,editorLanguage="java",suspendDraftSave=false,profileDisplayName="",profileAvatarUrl="",profileAvatarDraft=null,profileAvatarChanged=false,profileRemoveAvatar=false,profileSyncing=false,currentStreakDays=0,profileDashboardSnapshot=null;
 let editorFormatProviders=[];
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submissionsQuestionId=null;
@@ -1015,7 +1016,8 @@ async function openQuestion(id,options={}){
  const isSqlQuestion=isSqlQuestionId(id);
  const languageSelect=$("#languageSelect");
  languageSelect.innerHTML=isSqlQuestion?'<option value="sql">SQL (SQLite 3)</option>':'<option value="java">Java</option><option value="python">Python 3</option><option value="c">C (GCC)</option>';
- languageSelect.value=isSqlQuestion?"sql":"java";
+ if(!isSqlQuestion&&["java","python","c"].includes(editorLanguage))preferredDsaLanguage=editorLanguage;
+ languageSelect.value=isSqlQuestion?"sql":preferredDsaLanguage;
  editorLanguage=languageSelect.value;
  $("#editorModeHint").textContent=isSqlQuestion?"Write one SQL query":"Write your solution";
  $("#formatCode").classList.toggle("hidden",isSqlQuestion);
@@ -2141,6 +2143,7 @@ $("#languageSelect").onchange=()=>{
  if(editorQuestionLoading)return;
  const nextLanguage=$("#languageSelect").value;
  if(isSqlQuestionId(current?.id)?nextLanguage!=="sql":!["java","python","c"].includes(nextLanguage))return;
+ if(!isSqlQuestionId(current?.id))preferredDsaLanguage=nextLanguage;
  if(editor){
   flushCurrentDraft();
   if(activeEditorModelKey)editorViewStates.set(activeEditorModelKey,editor.saveViewState());
