@@ -1,5 +1,14 @@
 # Builds data/sql-problems.json and supabase/sql-hidden-cases.sql (3 visible + 7 hidden per problem)
 import sqlite3, json, random, os, secrets
+
+# Preserve hand-authored SQL 50 learning metadata when rebuilding test data.
+try:
+    _old_bank = json.load(open("data/sql-problems.json", encoding="utf-8"))
+    _sql_plan = _old_bank.get("plan")
+    _sql_meta = {item["id"]: {key: item[key] for key in ("section", "tags", "hint", "explanation", "starterCode", "dialect") if key in item}
+                 for item in _old_bank.get("problems", [])}
+except (OSError, ValueError, KeyError):
+    _sql_plan, _sql_meta = None, {}
 E_ = "Employees(id, name, dept, salary, manager_id)"
 O_ = "Customers(id, name); Orders(id, customer_id, amount)"
 SCHEMA = {E_: "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
@@ -43,7 +52,10 @@ for k,(title,diff,s,stmt,q) in enumerate(P):
         examples=[dict(input=i,output=o) for i,o in cases[:3]]))
     hidden += [f"({qid},{n},$t${i}$t$,$t${o}$t$)" for n,(i,o) in enumerate(cases[3:],4)]
     if len({o for _,o in cases})<2: print("WEAK",qid,title)
-json.dump(dict(version=1,problems=probs),open("data/sql-problems.json","w"),indent=1)
+for problem in probs:
+    problem.update(_sql_meta.get(problem["id"], {}))
+json.dump(dict(version=2, plan=_sql_plan, problems=probs),
+          open("data/sql-problems.json","w",encoding="utf-8"),indent=1,ensure_ascii=False)
 # Hidden cases are secret: written outside the public repo
 open("/tmp/sql-hidden-cases.sql","w").write("insert into hidden_judge_cases(question_id,case_number,stdin,expected_output) values\n"+",\n".join(hidden)+";\n")
 print(len(probs),"problems",len(hidden),"hidden cases")
