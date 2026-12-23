@@ -234,6 +234,45 @@ Deno.serve(async (req: Request) => {
   if (!allowedOrigin(origin)) return reply(req, { error: "Origin not allowed." }, 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req) });
   if (req.method === "GET") {
+    const requestedPublicProfile = new URL(req.url).searchParams.get("publicProfile");
+    if (requestedPublicProfile) {
+      const username = requestedPublicProfile.trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) return reply(req, { error: "Invalid profile link." }, 400);
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const { data: profile, error } = await admin.from("profiles").select("id,display_name,avatar_url,username,bio,location,website_url,github_url,linkedin_url").eq("username", username).maybeSingle();
+      if (error || !profile) return reply(req, { error: "Profile not found." }, 404);
+      const [{ count: followersCount }, { count: followingCount }, { data: solvedRows }, { count: submissionsCount }] = await Promise.all([
+        admin.from("profile_connections").select("follower_id", { count: "exact", head: true }).eq("following_id", profile.id),
+        admin.from("profile_connections").select("following_id", { count: "exact", head: true }).eq("follower_id", profile.id),
+        admin.from("submissions").select("question_id").eq("user_id", profile.id).eq("status", "accepted"),
+        admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id)
+      ]);
+      let isFollowing = false, isMe = false;
+      const optionalToken = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      if (optionalToken && optionalToken !== (req.headers.get("apikey") || "")) {
+        try {
+          const claims: any = (await jwtVerify(optionalToken, firebaseKeys, { issuer: "https://securetoken.google.com/ap-x-code", audience: "ap-x-code" })).payload;
+          if (claims.email_verified === true && claims.firebase?.sign_in_provider === "google.com") {
+            const account = await resolveSupabaseUser(admin, claims);
+            if (account.userId) {
+              isMe = String(account.userId) === String(profile.id);
+              if (!isMe) {
+                const { data: edge } = await admin.from("profile_connections").select("follower_id").eq("follower_id", account.userId).eq("following_id", profile.id).maybeSingle();
+                isFollowing = Boolean(edge);
+              }
+            }
+          }
+        } catch { /* Public profile remains readable when an optional session is invalid. */ }
+      }
+      return reply(req, { profile: {
+        displayName: profile.display_name || "Coder", avatarUrl: profile.avatar_url || null, username: profile.username,
+        bio: profile.bio || "", location: profile.location || "", websiteUrl: profile.website_url || "",
+        githubUrl: profile.github_url || "", linkedinUrl: profile.linkedin_url || "",
+        followersCount: Number(followersCount) || 0, followingCount: Number(followingCount) || 0,
+        solvedCount: new Set((solvedRows || []).map((row: any) => Number(row.question_id))).size,
+        totalQuestions: 41, submissionsCount: Number(submissionsCount) || 0, isFollowing, isMe
+      } });
+    }
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in required." }, 401);
     let claims: any;
