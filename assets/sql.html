@@ -46,7 +46,7 @@
    </div>
    <div class="editor-pane">
     <div class="editor-head"><span class="editor-title">SQL Query</span><span class="editor-mode">SQLite 3 · Read only</span></div>
-    <div class="editor-area"><textarea id="sqlEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Write your SQL query" placeholder="SELECT ..."></textarea></div>
+    <div class="editor-area"><div id="sqlEditorHost" hidden></div><textarea id="sqlEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Write your SQL query" placeholder="SELECT ..."></textarea></div>
     <div class="editor-foot"><span>Ctrl + Enter to run · Tab inserts spaces</span><div class="action-row"><button id="runButton" class="run-btn">▶ Run · 3 cases</button><button id="submitButton" class="submit-btn">✓ Submit · 10 cases</button></div></div>
     <div class="output-panel"><div class="output-head"><b>Test Result</b><span id="outputSummary" class="output-summary">Run your query to see results.</span></div><div id="outputResults" class="output-empty">Run checks the 3 visible examples. Submit checks all 10 examples and private cases.</div><div id="hiddenSummary"></div><div id="systemMessage" class="system-message" role="status" aria-live="polite"></div></div>
    </div>
@@ -56,6 +56,7 @@
 </div>
 <div id="loginModal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="loginTitle"><div class="modal-card"><div class="brand-mark" style="margin:auto">&lt;/&gt;</div><h2 id="loginTitle">Sign in to submit</h2><p>Run is available without an account. Sign in with Google to save verified SQL submissions, track progress and unlock the SQL 50 medal.</p><button id="modalGoogle" class="submit-btn">Continue with Google</button><button id="modalClose" class="icon-btn">Not now</button><p id="authMessage" class="system-message"></p></div></div>
 <div id="successToast" class="success-toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
@@ -65,10 +66,35 @@ const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
 const SQL_JUDGE_URL=SUPABASE_URL+"/functions/v1/sql-judge";
 const FIREBASE_CONFIG={apiKey:"AIzaSyDIOwpWHr5CLICxaYmEbql_Cj8BeY5U4KE",authDomain:"ap-x-code.firebaseapp.com",projectId:"ap-x-code",storageBucket:"ap-x-code.firebasestorage.app",messagingSenderId:"235116501709",appId:"1:235116501709:web:06a5e0f077acd8ffc0e784"};
 const $=id=>document.getElementById(id);
-let bank=null,problems=[],sections=[],current=null,solved=new Set(),session=null,auth=null,running=false;
+let bank=null,problems=[],sections=[],current=null,solved=new Set(),session=null,auth=null,running=false,sqlMonaco=null;
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const storageKey=id=>"apx-sql-draft-"+id;
 function showMessage(message,isError){$("systemMessage").textContent=message||"";$("systemMessage").style.color=isError?"#ff9ba3":"#9bb5d7"}
+function getEditorValue(){return sqlMonaco?sqlMonaco.getValue():$("sqlEditor").value}
+function setEditorValue(value){const text=String(value??"");$("sqlEditor").value=text;if(sqlMonaco)sqlMonaco.setValue(text)}
+async function initializeSqlMonaco(){
+ if(!window.require||!$("sqlEditorHost"))return false;
+ try{
+  window.require.config({paths:{vs:"https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs"}});
+  await new Promise((resolve,reject)=>window.require(["vs/editor/editor.main"],resolve,reject));
+  sqlMonaco=window.monaco.editor.create($("sqlEditorHost"),{
+   value:$("sqlEditor").value||"-- AP X CODE · SQL 50\n-- Write one read-only SELECT query.\n",
+   language:"sql",theme:"vs-dark",automaticLayout:true,minimap:{enabled:false},
+   fontFamily:"JetBrains Mono, Consolas, monospace",fontSize:13,lineHeight:22,
+   tabSize:4,insertSpaces:true,scrollBeyondLastLine:false,wordWrap:"on",
+   padding:{top:14,bottom:14},roundedSelection:true,renderLineHighlight:"line",
+   bracketPairColorization:{enabled:true},quickSuggestions:true,suggestOnTriggerCharacters:true
+  });
+  $("sqlEditorHost").hidden=false;$("sqlEditor").hidden=true;
+  sqlMonaco.onDidChangeModelContent(()=>{if(current){try{localStorage.setItem(storageKey(current.id),getEditorValue())}catch{}}});
+  sqlMonaco.addCommand(window.monaco.KeyMod.CtrlCmd|window.monaco.KeyCode.Enter,()=>runJudge("run"));
+  return true;
+ }catch(error){
+  console.warn("SQL Monaco editor unavailable; using textarea fallback.",error);
+  $("sqlEditorHost").hidden=true;$("sqlEditor").hidden=false;
+  return false;
+ }
+}
 function updateProgress(){
  const n=solved.size,total=problems.length||50,percent=Math.round(n/total*100);
  $("progressLabel").textContent=n+" / "+total;
@@ -180,7 +206,7 @@ async function loadProgress(user){
 async function runJudge(action){
  if(!current||running)return;
  if(action==="submit"&&!session){$("loginModal").classList.add("open");return}
- const code=$("sqlEditor").value;
+ const code=getEditorValue();
  if(!code.trim()){showMessage("Write a SQL query before running.",true);return}
  running=true;$("runButton").disabled=true;$("submitButton").disabled=true;
  $("outputSummary").textContent=action==="run"?"Running 3 visible cases…":"Submitting against 10 test cases…";
@@ -240,7 +266,7 @@ function initializeEvents(){
  $("logoutButton").addEventListener("click",()=>auth?.signOut());
  $("previousQuestion").addEventListener("click",()=>{const i=problems.indexOf(current);if(i>0)openProblem(problems[i-1].id)});
  $("nextQuestion").addEventListener("click",()=>{const i=problems.indexOf(current);if(i>=0&&i<problems.length-1)openProblem(problems[i+1].id)});
- $("sqlEditor").addEventListener("input",()=>{if(current){try{localStorage.setItem(storageKey(current.id),$("sqlEditor").value)}catch{}}});
+ $("sqlEditor").addEventListener("input",()=>{if(!sqlMonaco&&current){try{localStorage.setItem(storageKey(current.id),getEditorValue())}catch{}}});
  $("sqlEditor").addEventListener("keydown",event=>{
   if(event.key==="Tab"){event.preventDefault();const el=event.currentTarget,start=el.selectionStart,end=el.selectionEnd;el.setRangeText("    ",start,end,"end");el.dispatchEvent(new Event("input"))}
   if(event.key==="Enter"&&(event.ctrlKey||event.metaKey)){event.preventDefault();runJudge("run")}
@@ -254,7 +280,7 @@ async function initialize(){
   bank=await response.json();problems=bank.problems||[];sections=bank.plan?.sections||[];
   if(problems.length!==50||sections.length!==7)throw new Error("SQL 50 question bank is incomplete.");
   const id=Number((location.hash.match(/q=(\d+)/)||[])[1]);
-  renderQuestionList();openProblem(problems.some(p=>p.id===id)?id:problems[0].id);
+  await initializeSqlMonaco();\n  renderQuestionList();openProblem(problems.some(p=>p.id===id)?id:problems[0].id);
  }catch(error){
   $("questionTitle").textContent="SQL 50 could not load";
   $("descriptionPanel").textContent=error.message;
