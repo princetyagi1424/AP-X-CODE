@@ -63,7 +63,7 @@ async function readBody(req) {
 }
 
 function normalizeOutput(value) {
-  return String(value ?? "").trim().split(/\\s+/).filter(Boolean).join(" ");
+  return String(value ?? "").trim().split(/\s+/).filter(Boolean).join(" ");
 }
 
 function outputsMatch(actual, expected) {
@@ -75,8 +75,8 @@ function outputsMatch(actual, expected) {
   if (actualTokens.length !== expectedTokens.length) return false;
   return actualTokens.every((token, index) => {
     if (token === expectedTokens[index]) return true;
-    if (!/^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(token) ||
-        !/^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(expectedTokens[index])) return false;
+    const numericToken = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+    if (!numericToken.test(token) || !numericToken.test(expectedTokens[index])) return false;
     const actualNumber = Number(token);
     const expectedNumber = Number(expectedTokens[index]);
     return Number.isFinite(actualNumber) && Number.isFinite(expectedNumber) &&
