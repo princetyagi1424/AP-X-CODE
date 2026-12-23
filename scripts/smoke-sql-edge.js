@@ -27,7 +27,7 @@ async function callJudge(body, timeoutMs = 120000) {
 const correct = await callJudge({
   action: "run",
   questionId: problem.id,
-  code: problem.solution
+  code: problem.starterCode + problem.solution
 });
 if (!correct.response.ok) throw new Error("SQL Edge Run failed HTTP " + correct.response.status + ": " + JSON.stringify(correct.data));
 if (correct.data.mode !== "run" || correct.data.total !== 3 || correct.data.passed !== 3 ||
