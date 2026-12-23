@@ -296,12 +296,13 @@ Deno.serve(async (req: Request) => {
     try { new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(new Date()); }
     catch { timezone = "UTC"; }
     const since = new Date(Date.now() - 400 * 24 * 60 * 60 * 1000).toISOString();
-    const [{ data: activityRows, error: activityError }, { count: totalSubmissions, error: totalCountError }, { count: acceptedAttempts, error: acceptedCountError }] = await Promise.all([
+    const [{ data: activityRows, error: activityError }, { count: totalSubmissions, error: totalCountError }, { count: acceptedAttempts, error: acceptedCountError }, { data: languageRows, error: languageError }] = await Promise.all([
       admin.from("submission_history").select("id,question_id,language,verdict,passed_tests,total_tests,created_at").eq("user_id", account.userId).gte("created_at", since).order("created_at", { ascending: false }).limit(10000),
       admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", account.userId),
-      admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", account.userId).eq("verdict", "Accepted")
+      admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", account.userId).eq("verdict", "Accepted"),
+      admin.from("submission_history").select("language").eq("user_id", account.userId).limit(10000)
     ]);
-    if (activityError || totalCountError || acceptedCountError) return reply(req, { error: "Could not load your practice activity." }, 500);
+    if (activityError || totalCountError || acceptedCountError || languageError) return reply(req, { error: "Could not load your practice activity." }, 500);
     const dayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" });
     const dayKey = (value: Date) => {
       const parts = dayFormatter.formatToParts(value);
@@ -346,6 +347,9 @@ Deno.serve(async (req: Request) => {
       admin.from("profile_connections").select("following_id", { count: "exact", head: true }).eq("follower_id", account.userId)
     ]);
     const solvedIds = [...new Set((data || []).map((row: any) => Number(row.question_id)).filter((id: number) => Number.isInteger(id)))];
+    const languageCounts = new Map<string, number>();
+    for (const row of languageRows || []) { const language = String(row.language || "unknown"); languageCounts.set(language, (languageCounts.get(language) || 0) + 1); }
+    const languages = [...languageCounts.entries()].sort((a, b) => b[1] - a[1]).map(([language, submissions]) => ({ language, submissions }));
     const { data: leaderboard, error: leaderboardError } = await getLeaderboardRankSummary(admin, account.userId, displayName, solvedIds.length);
     if (leaderboardError || !leaderboard) return reply(req, { error: leaderboardError || "Could not load your rank." }, 500);
     return reply(req, {
@@ -366,6 +370,7 @@ Deno.serve(async (req: Request) => {
       bestStreakDays,
       totalSubmissions: Number(totalSubmissions) || 0,
       acceptedAttempts: Number(acceptedAttempts) || 0,
+      languages,
       activity,
       activeDays: activity.filter((day: any) => day.count > 0).length,
       recentSubmissions: (activityRows || []).slice(0, 8).map((row: any) => ({
@@ -626,7 +631,6 @@ Deno.serve(async (req: Request) => {
     if (!/^[a-z0-9_]{3,20}$/.test(username)) return reply(req, { error: "Username must be 3–20 characters using lowercase letters, numbers or underscore." }, 400);
     if (bio.length > 160 || location.length > 60) return reply(req, { error: "Bio is limited to 160 characters and location to 60." }, 400);
     const validUrl = (value: string) => { if (!value) return true; if (value.length > 200) return false; try { const parsed = new URL(value); return parsed.protocol === "https:" && Boolean(parsed.hostname); } catch { return false; } };
-    if (![websiteUrl, githubUrl, linkedinUrl].every(validUrl)) return reply(req, { error: "Links must be valid HTTPS URLs." }, 400);
     if (![websiteUrl, githubUrl, linkedinUrl].every(validUrl)) return reply(req, { error: "Links must be valid HTTPS URLs." }, 400);
     const profileUpdate: Record<string, unknown> = { display_name: displayName, username, bio, location, website_url: websiteUrl || null, github_url: githubUrl || null, linkedin_url: linkedinUrl || null };
     if (avatarUpdate !== undefined) profileUpdate.avatar_url = avatarUpdate;
