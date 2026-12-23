@@ -171,7 +171,7 @@ def run_problem(problem):
             f'Expected: {sample["output"]!r}\\nActual: {actual!r}\\nSQL: {problem["solution"]}'
         )
         native_payload = {
-            "query": problem["solution"],
+            "query": str(problem.get("starterCode", "")) + problem["solution"],
             "referenceSolution": problem["solution"],
             "cases": [{"input": problem["schema"] + "\n" + sample["input"]}],
             "judgeMode": problem.get("judgeMode", "select"),
