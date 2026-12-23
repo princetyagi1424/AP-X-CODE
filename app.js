@@ -17,7 +17,6 @@ function displayQuestionNumber(questionId){
  return questionDisplayNumberById.get(Number(questionId))||Number(questionId);
 }
 let questions=[];
-let sqlSolved=new Set();
 function isSqlQuestionId(id){return Number(id)>=42&&Number(id)<=91}
 function isQuestionSolved(question){return isSqlQuestionId(question?.id)?sqlSolved.has(Number(question.id)):solved.has(Number(question?.id))}
 const $=s=>document.querySelector(s);
