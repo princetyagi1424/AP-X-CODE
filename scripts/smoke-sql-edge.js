@@ -33,7 +33,7 @@ if (!correct.response.ok) throw new Error("SQL Edge Run failed HTTP " + correct.
 if (correct.data.mode !== "run" || correct.data.total !== 1 || correct.data.passed !== 1 ||
     !Array.isArray(correct.data.results) || correct.data.results.length !== 1 ||
     correct.data.results.some((result) => result.passed !== true)) {
-  throw new Error("SQL Edge Run did not pass all three visible cases: " + JSON.stringify(correct.data).slice(0,1200));
+  throw new Error("SQL Edge Run did not pass its single testcase: " + JSON.stringify(correct.data).slice(0,1200));
 }
 console.log("[PASS] SQL Edge -> Vercel Native Runner: 1/1 testcase");
 
