@@ -1,0 +1,245 @@
+{
+ "version": 1,
+ "problems": [
+  {
+   "id": 42,
+   "title": "High Earners",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return name and salary of employees earning more than 60000, highest salary first, then name.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT name,salary FROM Employees WHERE salary>60000 ORDER BY salary DESC,name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Neha','IT',50000,NULL);\nINSERT INTO Employees VALUES(2,'Asha','Sales',50000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','Sales',35000,2);\nINSERT INTO Employees VALUES(4,'Arjun','HR',60000,1);\nINSERT INTO Employees VALUES(5,'Imran','Sales',95000,2);\nINSERT INTO Employees VALUES(6,'Meena','Sales',75000,1);",
+     "output": "Imran|95000\nMeena|75000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','Sales',85000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','Sales',75000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','HR',35000,1);\nINSERT INTO Employees VALUES(4,'Vikram','Sales',80000,1);\nINSERT INTO Employees VALUES(5,'Ravi','HR',30000,1);\nINSERT INTO Employees VALUES(6,'Tara','HR',55000,2);\nINSERT INTO Employees VALUES(7,'Asha','IT',90000,1);\nINSERT INTO Employees VALUES(8,'Imran','Sales',65000,1);",
+     "output": "Asha|90000\nKabir|85000\nVikram|80000\nArjun|75000\nImran|65000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Neha','IT',50000,NULL);\nINSERT INTO Employees VALUES(2,'Arjun','Sales',95000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','HR',75000,2);\nINSERT INTO Employees VALUES(4,'Meena','Sales',80000,2);\nINSERT INTO Employees VALUES(5,'Vikram','HR',40000,2);\nINSERT INTO Employees VALUES(6,'Imran','IT',75000,1);",
+     "output": "Arjun|95000\nMeena|80000\nImran|75000\nZoya|75000"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "title": "Department Headcount",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return each dept with its number of employees, ordered by dept.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT dept,COUNT(*) FROM Employees GROUP BY dept ORDER BY dept;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','IT',40000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','HR',30000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',75000,1);\nINSERT INTO Employees VALUES(4,'Tara','Sales',75000,2);\nINSERT INTO Employees VALUES(5,'Neha','IT',80000,1);\nINSERT INTO Employees VALUES(6,'Kabir','HR',90000,1);\nINSERT INTO Employees VALUES(7,'Meena','HR',65000,2);\nINSERT INTO Employees VALUES(8,'Arjun','Sales',75000,2);",
+     "output": "HR|3\nIT|2\nSales|3"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','Sales',40000,NULL);\nINSERT INTO Employees VALUES(2,'Imran','IT',40000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','HR',50000,1);\nINSERT INTO Employees VALUES(4,'Neha','HR',75000,2);\nINSERT INTO Employees VALUES(5,'Meena','HR',55000,2);\nINSERT INTO Employees VALUES(6,'Arjun','Sales',80000,2);\nINSERT INTO Employees VALUES(7,'Ravi','Sales',40000,2);",
+     "output": "HR|3\nIT|1\nSales|3"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Asha','IT',35000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','Sales',45000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','HR',45000,1);\nINSERT INTO Employees VALUES(4,'Meena','HR',45000,2);\nINSERT INTO Employees VALUES(5,'Tara','IT',90000,2);\nINSERT INTO Employees VALUES(6,'Vikram','Sales',30000,2);\nINSERT INTO Employees VALUES(7,'Imran','IT',40000,1);\nINSERT INTO Employees VALUES(8,'Ravi','Sales',90000,2);",
+     "output": "HR|2\nIT|3\nSales|3"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "title": "Second Highest Salary",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return the second highest distinct salary, or NULL if there is none.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT (SELECT DISTINCT salary FROM Employees ORDER BY salary DESC LIMIT 1 OFFSET 1);",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Vikram','Sales',95000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','Sales',40000,NULL);\nINSERT INTO Employees VALUES(3,'Meena','Sales',70000,1);\nINSERT INTO Employees VALUES(4,'Neha','IT',95000,1);\nINSERT INTO Employees VALUES(5,'Asha','IT',65000,2);",
+     "output": "70000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','IT',35000,NULL);\nINSERT INTO Employees VALUES(2,'Ravi','HR',70000,NULL);\nINSERT INTO Employees VALUES(3,'Zoya','IT',60000,1);\nINSERT INTO Employees VALUES(4,'Imran','HR',30000,1);\nINSERT INTO Employees VALUES(5,'Arjun','IT',75000,2);\nINSERT INTO Employees VALUES(6,'Neha','Sales',60000,1);\nINSERT INTO Employees VALUES(7,'Kabir','HR',50000,2);\nINSERT INTO Employees VALUES(8,'Asha','Sales',75000,2);",
+     "output": "70000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','IT',70000,NULL);\nINSERT INTO Employees VALUES(2,'Zoya','Sales',50000,NULL);\nINSERT INTO Employees VALUES(3,'Imran','IT',65000,2);\nINSERT INTO Employees VALUES(4,'Neha','IT',55000,1);\nINSERT INTO Employees VALUES(5,'Tara','IT',75000,2);\nINSERT INTO Employees VALUES(6,'Asha','IT',45000,2);",
+     "output": "70000"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "title": "Paid More Than Manager",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return names of employees who earn more than their manager, ordered by name.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT e.name FROM Employees e JOIN Employees m ON e.manager_id=m.id WHERE e.salary>m.salary ORDER BY e.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Arjun','Sales',60000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','Sales',65000,NULL);\nINSERT INTO Employees VALUES(3,'Ravi','Sales',40000,2);\nINSERT INTO Employees VALUES(4,'Tara','IT',70000,1);\nINSERT INTO Employees VALUES(5,'Vikram','HR',85000,2);\nINSERT INTO Employees VALUES(6,'Meena','IT',30000,2);\nINSERT INTO Employees VALUES(7,'Zoya','Sales',65000,1);\nINSERT INTO Employees VALUES(8,'Imran','HR',60000,2);",
+     "output": "Tara\nVikram\nZoya"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Kabir','IT',70000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','Sales',50000,NULL);\nINSERT INTO Employees VALUES(3,'Neha','Sales',55000,1);\nINSERT INTO Employees VALUES(4,'Tara','HR',55000,2);\nINSERT INTO Employees VALUES(5,'Zoya','Sales',55000,1);\nINSERT INTO Employees VALUES(6,'Asha','HR',40000,1);",
+     "output": "Tara"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Imran','IT',95000,NULL);\nINSERT INTO Employees VALUES(2,'Kabir','IT',85000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','IT',75000,2);\nINSERT INTO Employees VALUES(4,'Zoya','IT',90000,2);\nINSERT INTO Employees VALUES(5,'Tara','IT',30000,2);\nINSERT INTO Employees VALUES(6,'Neha','IT',35000,1);\nINSERT INTO Employees VALUES(7,'Vikram','IT',75000,2);\nINSERT INTO Employees VALUES(8,'Arjun','Sales',85000,2);",
+     "output": "Zoya"
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "title": "Top Earner per Department",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return dept, name and salary of the highest paid employee(s) in each dept, ordered by dept, name.",
+   "tables": "Employees(id, name, dept, salary, manager_id)",
+   "schema": "CREATE TABLE Employees(id INTEGER PRIMARY KEY,name TEXT,dept TEXT,salary INTEGER,manager_id INTEGER);",
+   "solution": "SELECT dept,name,salary FROM Employees e WHERE salary=(SELECT MAX(salary) FROM Employees x WHERE x.dept=e.dept) ORDER BY dept,name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Tara','Sales',90000,NULL);\nINSERT INTO Employees VALUES(2,'Meena','Sales',95000,NULL);\nINSERT INTO Employees VALUES(3,'Asha','HR',95000,2);\nINSERT INTO Employees VALUES(4,'Imran','Sales',30000,2);\nINSERT INTO Employees VALUES(5,'Ravi','HR',80000,1);\nINSERT INTO Employees VALUES(6,'Zoya','IT',80000,2);\nINSERT INTO Employees VALUES(7,'Neha','IT',60000,2);",
+     "output": "HR|Asha|95000\nIT|Zoya|80000\nSales|Meena|95000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','Sales',35000,NULL);\nINSERT INTO Employees VALUES(2,'Tara','HR',45000,NULL);\nINSERT INTO Employees VALUES(3,'Vikram','IT',30000,2);\nINSERT INTO Employees VALUES(4,'Ravi','HR',85000,2);\nINSERT INTO Employees VALUES(5,'Arjun','HR',35000,2);\nINSERT INTO Employees VALUES(6,'Zoya','Sales',85000,2);",
+     "output": "HR|Ravi|85000\nIT|Vikram|30000\nSales|Zoya|85000"
+    },
+    {
+     "input": "INSERT INTO Employees VALUES(1,'Meena','HR',50000,NULL);\nINSERT INTO Employees VALUES(2,'Tara','HR',75000,NULL);\nINSERT INTO Employees VALUES(3,'Kabir','Sales',60000,1);\nINSERT INTO Employees VALUES(4,'Neha','HR',80000,2);\nINSERT INTO Employees VALUES(5,'Imran','Sales',40000,1);",
+     "output": "HR|Neha|80000\nSales|Kabir|60000"
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "title": "Customers Without Orders",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return names of customers who never placed an order, ordered by name.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT name FROM Customers WHERE id NOT IN (SELECT customer_id FROM Orders) ORDER BY name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Meena');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Arjun');\nINSERT INTO Orders VALUES(1,2,500);\nINSERT INTO Orders VALUES(2,3,800);\nINSERT INTO Orders VALUES(3,2,800);\nINSERT INTO Orders VALUES(4,3,800);\nINSERT INTO Orders VALUES(5,2,1100);\nINSERT INTO Orders VALUES(6,3,200);\nINSERT INTO Orders VALUES(7,3,100);",
+     "output": "Arjun\nAsha\nZoya"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Arjun');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Customers VALUES(6,'Ravi');\nINSERT INTO Customers VALUES(7,'Vikram');\nINSERT INTO Customers VALUES(8,'Imran');\nINSERT INTO Orders VALUES(1,3,1200);\nINSERT INTO Orders VALUES(2,6,1800);\nINSERT INTO Orders VALUES(3,3,1900);\nINSERT INTO Orders VALUES(4,3,600);\nINSERT INTO Orders VALUES(5,4,1100);\nINSERT INTO Orders VALUES(6,3,1900);\nINSERT INTO Orders VALUES(7,3,100);",
+     "output": "Arjun\nImran\nKabir\nVikram\nZoya"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Imran');\nINSERT INTO Customers VALUES(3,'Zoya');\nINSERT INTO Customers VALUES(4,'Vikram');\nINSERT INTO Customers VALUES(5,'Neha');\nINSERT INTO Customers VALUES(6,'Asha');\nINSERT INTO Customers VALUES(7,'Kabir');\nINSERT INTO Customers VALUES(8,'Arjun');\nINSERT INTO Orders VALUES(1,5,1500);\nINSERT INTO Orders VALUES(2,5,1000);\nINSERT INTO Orders VALUES(3,3,600);\nINSERT INTO Orders VALUES(4,4,1500);\nINSERT INTO Orders VALUES(5,6,1500);\nINSERT INTO Orders VALUES(6,5,400);\nINSERT INTO Orders VALUES(7,6,1100);",
+     "output": "Arjun\nImran\nKabir\nRavi"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "title": "Total Spend",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return every customer's name and total order amount (0 if none), ordered by total descending, then name.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT c.name,COALESCE(SUM(o.amount),0) t FROM Customers c LEFT JOIN Orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY t DESC,c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Kabir');\nINSERT INTO Customers VALUES(2,'Arjun');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Imran');\nINSERT INTO Customers VALUES(5,'Asha');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Customers VALUES(7,'Meena');\nINSERT INTO Customers VALUES(8,'Vikram');\nINSERT INTO Orders VALUES(1,1,1100);\nINSERT INTO Orders VALUES(2,5,500);\nINSERT INTO Orders VALUES(3,2,600);\nINSERT INTO Orders VALUES(4,3,1900);\nINSERT INTO Orders VALUES(5,6,1300);\nINSERT INTO Orders VALUES(6,6,900);\nINSERT INTO Orders VALUES(7,1,500);",
+     "output": "Zoya|2200\nTara|1900\nKabir|1600\nArjun|600\nAsha|500\nImran|0\nMeena|0\nVikram|0"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Zoya');\nINSERT INTO Customers VALUES(2,'Ravi');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Vikram');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Tara');\nINSERT INTO Customers VALUES(7,'Imran');\nINSERT INTO Orders VALUES(1,4,100);\nINSERT INTO Orders VALUES(2,1,100);\nINSERT INTO Orders VALUES(3,2,800);\nINSERT INTO Orders VALUES(4,1,1700);\nINSERT INTO Orders VALUES(5,1,500);\nINSERT INTO Orders VALUES(6,4,1800);",
+     "output": "Zoya|2300\nVikram|1900\nRavi|800\nImran|0\nMeena|0\nNeha|0\nTara|0"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Vikram');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Arjun');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Orders VALUES(1,3,900);\nINSERT INTO Orders VALUES(2,2,1000);\nINSERT INTO Orders VALUES(3,1,1300);\nINSERT INTO Orders VALUES(4,3,300);\nINSERT INTO Orders VALUES(5,2,1100);\nINSERT INTO Orders VALUES(6,3,800);",
+     "output": "Meena|2100\nImran|2000\nVikram|1300\nArjun|0\nKabir|0"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "title": "Repeat Buyers",
+   "topic": "SQL",
+   "difficulty": "Easy",
+   "statement": "Return name and order count of customers with at least 2 orders, ordered by name.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT c.name,COUNT(*) FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id HAVING COUNT(*)>=2 ORDER BY c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Tara');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Ravi');\nINSERT INTO Customers VALUES(6,'Imran');\nINSERT INTO Customers VALUES(7,'Vikram');\nINSERT INTO Orders VALUES(1,2,700);\nINSERT INTO Orders VALUES(2,1,400);\nINSERT INTO Orders VALUES(3,1,1500);\nINSERT INTO Orders VALUES(4,2,100);\nINSERT INTO Orders VALUES(5,5,1700);\nINSERT INTO Orders VALUES(6,2,100);\nINSERT INTO Orders VALUES(7,2,400);\nINSERT INTO Orders VALUES(8,4,500);\nINSERT INTO Orders VALUES(9,4,500);",
+     "output": "Arjun|2\nAsha|2\nTara|4"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Vikram');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Ravi');\nINSERT INTO Customers VALUES(6,'Imran');\nINSERT INTO Customers VALUES(7,'Asha');\nINSERT INTO Customers VALUES(8,'Arjun');\nINSERT INTO Orders VALUES(1,3,200);\nINSERT INTO Orders VALUES(2,2,1600);\nINSERT INTO Orders VALUES(3,4,200);\nINSERT INTO Orders VALUES(4,2,1700);\nINSERT INTO Orders VALUES(5,5,300);\nINSERT INTO Orders VALUES(6,1,400);\nINSERT INTO Orders VALUES(7,2,1900);",
+     "output": "Zoya|3"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Neha');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Kabir');\nINSERT INTO Customers VALUES(4,'Ravi');\nINSERT INTO Customers VALUES(5,'Imran');\nINSERT INTO Orders VALUES(1,3,1800);\nINSERT INTO Orders VALUES(2,2,1200);\nINSERT INTO Orders VALUES(3,3,1500);\nINSERT INTO Orders VALUES(4,3,400);\nINSERT INTO Orders VALUES(5,3,1200);",
+     "output": "Kabir|4"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "title": "Above Average Orders",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "Return id and amount of orders above the average order amount, ordered by id.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT id,amount FROM Orders WHERE amount>(SELECT AVG(amount) FROM Orders) ORDER BY id;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Neha');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Zoya');\nINSERT INTO Customers VALUES(6,'Kabir');\nINSERT INTO Orders VALUES(1,3,1300);\nINSERT INTO Orders VALUES(2,3,1900);\nINSERT INTO Orders VALUES(3,1,300);\nINSERT INTO Orders VALUES(4,4,1300);\nINSERT INTO Orders VALUES(5,1,700);",
+     "output": "1|1300\n2|1900\n4|1300"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Neha');\nINSERT INTO Customers VALUES(2,'Tara');\nINSERT INTO Customers VALUES(3,'Ravi');\nINSERT INTO Customers VALUES(4,'Asha');\nINSERT INTO Customers VALUES(5,'Imran');\nINSERT INTO Customers VALUES(6,'Zoya');\nINSERT INTO Customers VALUES(7,'Arjun');\nINSERT INTO Orders VALUES(1,4,1500);\nINSERT INTO Orders VALUES(2,4,700);\nINSERT INTO Orders VALUES(3,4,1300);\nINSERT INTO Orders VALUES(4,1,1300);\nINSERT INTO Orders VALUES(5,5,1700);\nINSERT INTO Orders VALUES(6,5,1400);\nINSERT INTO Orders VALUES(7,5,800);\nINSERT INTO Orders VALUES(8,3,500);\nINSERT INTO Orders VALUES(9,4,1700);",
+     "output": "1|1500\n3|1300\n4|1300\n5|1700\n6|1400\n9|1700"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Asha');\nINSERT INTO Customers VALUES(2,'Vikram');\nINSERT INTO Customers VALUES(3,'Neha');\nINSERT INTO Customers VALUES(4,'Kabir');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Tara');\nINSERT INTO Customers VALUES(7,'Ravi');\nINSERT INTO Orders VALUES(1,2,1000);\nINSERT INTO Orders VALUES(2,2,900);\nINSERT INTO Orders VALUES(3,1,1200);\nINSERT INTO Orders VALUES(4,5,1800);\nINSERT INTO Orders VALUES(5,5,1000);\nINSERT INTO Orders VALUES(6,1,1800);\nINSERT INTO Orders VALUES(7,1,1300);",
+     "output": "4|1800\n6|1800\n7|1300"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "title": "Spend Rank",
+   "topic": "SQL",
+   "difficulty": "Medium",
+   "statement": "For customers with orders, return dense rank by total spend (highest is 1), name and total; order by rank, name.",
+   "tables": "Customers(id, name); Orders(id, customer_id, amount)",
+   "schema": "CREATE TABLE Customers(id INTEGER PRIMARY KEY,name TEXT);CREATE TABLE Orders(id INTEGER PRIMARY KEY,customer_id INTEGER,amount INTEGER);",
+   "solution": "SELECT DENSE_RANK() OVER (ORDER BY SUM(o.amount) DESC) r,c.name,SUM(o.amount) FROM Customers c JOIN Orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY r,c.name;",
+   "examples": [
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Imran');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Tara');\nINSERT INTO Customers VALUES(4,'Neha');\nINSERT INTO Customers VALUES(5,'Meena');\nINSERT INTO Customers VALUES(6,'Asha');\nINSERT INTO Orders VALUES(1,4,1500);\nINSERT INTO Orders VALUES(2,1,1400);\nINSERT INTO Orders VALUES(3,4,200);\nINSERT INTO Orders VALUES(4,1,1900);\nINSERT INTO Orders VALUES(5,3,600);\nINSERT INTO Orders VALUES(6,1,700);",
+     "output": "1|Imran|4000\n2|Neha|1700\n3|Tara|600"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Arjun');\nINSERT INTO Customers VALUES(2,'Meena');\nINSERT INTO Customers VALUES(3,'Imran');\nINSERT INTO Customers VALUES(4,'Tara');\nINSERT INTO Customers VALUES(5,'Neha');\nINSERT INTO Customers VALUES(6,'Asha');\nINSERT INTO Customers VALUES(7,'Kabir');\nINSERT INTO Orders VALUES(1,4,1200);\nINSERT INTO Orders VALUES(2,2,700);\nINSERT INTO Orders VALUES(3,4,1100);\nINSERT INTO Orders VALUES(4,5,1400);\nINSERT INTO Orders VALUES(5,5,1700);\nINSERT INTO Orders VALUES(6,3,300);",
+     "output": "1|Neha|3100\n2|Tara|2300\n3|Meena|700\n4|Imran|300"
+    },
+    {
+     "input": "INSERT INTO Customers VALUES(1,'Ravi');\nINSERT INTO Customers VALUES(2,'Zoya');\nINSERT INTO Customers VALUES(3,'Vikram');\nINSERT INTO Customers VALUES(4,'Meena');\nINSERT INTO Customers VALUES(5,'Kabir');\nINSERT INTO Orders VALUES(1,3,1800);\nINSERT INTO Orders VALUES(2,3,1900);\nINSERT INTO Orders VALUES(3,1,300);\nINSERT INTO Orders VALUES(4,1,1200);\nINSERT INTO Orders VALUES(5,3,1000);\nINSERT INTO Orders VALUES(6,1,1000);\nINSERT INTO Orders VALUES(7,1,1000);",
+     "output": "1|Vikram|4700\n2|Ravi|3500"
+    }
+   ]
+  }
+ ]
+}
