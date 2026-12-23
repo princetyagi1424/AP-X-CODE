@@ -257,7 +257,7 @@ Deno.serve(async (req: Request) => {
         admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "java"),
         admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "python"),
         admin.from("submission_history").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("language", "c"),
-        admin.from("sql_problem_progress").select("question_id").eq("user_id", profile.id)
+        admin.from("sql50_problem_progress_v3").select("question_id").eq("user_id", profile.id)
       ]);
       if (sqlProgressError) return reply(req, { error: "Could not load SQL 50 profile progress." }, 500);
       const publicSqlSolvedIds = [...new Set((sqlSolvedRows || []).map((row: any) => Number(row.question_id)))];
@@ -321,7 +321,7 @@ Deno.serve(async (req: Request) => {
     if (account.error) return reply(req, { error: account.error }, 500);
     const { data, error } = await admin.from("submissions").select("question_id").eq("user_id", account.userId).eq("status", "accepted");
     if (error) return reply(req, { error: "Could not load saved progress." }, 500);
-    const { data: sqlSolvedRows, error: sqlProgressError } = await admin.from("sql_problem_progress")
+    const { data: sqlSolvedRows, error: sqlProgressError } = await admin.from("sql50_problem_progress_v3")
       .select("question_id")
       .eq("user_id", account.userId);
     if (sqlProgressError) return reply(req, { error: "Could not load SQL 50 progress." }, 500);
