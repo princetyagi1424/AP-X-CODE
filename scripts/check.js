@@ -79,6 +79,7 @@ const runner=JSON.parse(runnerMatch[1]);
 assert(runner.includes("len(cases) != 1"),"Native SQL runner must accept exactly one testcase.");
 assert(runner.includes("REGEXP")&&runner.includes("rows_equal"),"Native SQL runner must support REGEXP and numeric/NULL comparison.");
 assert(runner.includes("This problem accepts only a DELETE FROM statement."),"SQL runner must safely support the one required DELETE exercise.");
+assert(runner.includes('sqlite3.connect(":memory:", isolation_level=None)'),"SQL DELETE must run in autocommit mode without enabling explicit transaction statements.");
 assert(executor.includes("judgeMode: body.judgeMode")&&executor.includes("postQuery: body.postQuery"),"SQL mutation judge metadata is not passed into the isolated runner.");
 assert(executor.includes('const expectedCount = isSql')&&executor.includes('action === "run" || action === "submit" ? 1 : 0'),"SQL API validation must require exactly one testcase while DSA remains 3+7.");
 assert(executor.includes('if (language === "sql") return await handleSqlExecution'),"Native SQL execution route is missing.");
