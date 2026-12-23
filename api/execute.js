@@ -358,8 +358,10 @@ module.exports = async function handler(req, res) {
   const language = String(body.language || "");
   const code = body.code;
   const cases = body.cases;
-  const expectedCount = action === "run" ? 3 : action === "custom" ? 1 : action === "submit" ? 10 : 0;
   const isSql = language === "sql";
+  const expectedCount = isSql
+    ? (action === "run" || action === "submit" ? 1 : 0)
+    : action === "run" ? 3 : action === "custom" ? 1 : action === "submit" ? 10 : 0;
   if (!expectedCount || (!isSql && !["java", "python", "c"].includes(language)) ||
       typeof code !== "string" || !code.trim() || code.length > MAX_SOURCE_LENGTH ||
       !Array.isArray(cases) || cases.length !== expectedCount ||
