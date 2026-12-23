@@ -646,7 +646,7 @@ Deno.serve(async (req: Request) => {
       .eq("id", account.userId)
       .select("display_name,avatar_url,username,bio,location,website_url,github_url,linkedin_url")
       .maybeSingle();
-    if (profileError) return reply(req, { error: "Could not save your profile changes." }, 500);
+    if (profileError) return reply(req, { error: profileError.code === "23505" ? "That username is already taken. Choose another one." : "Could not save your profile changes." }, profileError.code === "23505" ? 409 : 500);
     if (!profile) return reply(req, { error: "Your profile could not be found. Sign in again." }, 404);
     return reply(req, { displayName: profile.display_name, avatarUrl: profile.avatar_url || null, username: profile.username, bio: profile.bio || "", location: profile.location || "", websiteUrl: profile.website_url || "", githubUrl: profile.github_url || "", linkedinUrl: profile.linkedin_url || "" });
   }
