@@ -984,6 +984,13 @@ async function openQuestion(id,options={}){
  $("#sampleInputSelect").disabled=true;
  $("#clearCustomInput").disabled=true;
  current=nextQuestion;
+ const backLabel=$("#backBtn .back-label");
+ if(backLabel){
+  const fromView=options.fromView||document.querySelector(".view:not(.hidden)")?.id?.replace(/View$/,"")||"problems";
+  const labels={problems:"Problems",studyplan:"Study Plan",pyq:"PYQs",progress:"Progress",leaderboard:"Leaderboard",profile:"Profile"};
+  backLabel.textContent=labels[fromView]||"Back";
+  $("#backBtn").setAttribute("aria-label","Back to "+backLabel.textContent);
+ }
  activeStudyPanel=null;
  $("#hintToggle")?.setAttribute("aria-pressed","false");
  $("#solutionToggle")?.setAttribute("aria-pressed","false");
@@ -1081,6 +1088,10 @@ function renderSql50StudyPlan(){
  if(problemBankError){
   root.innerHTML='<div class="sql-plan-error" role="alert"><b>SQL 50 could not be loaded.</b><p>'+escapeHtml(problemBankError.message||"Question data is unavailable.")+'</p><button type="button" class="sql-plan-action" id="retrySql50Plan">Reload plan</button></div>';
   $("#retrySql50Plan")?.addEventListener("click",()=>location.reload());
+  return;
+ }
+ if(!problemBank.length){
+  root.innerHTML='<div class="sql-plan-loading" role="status">Loading your SQL 50 questions and progress…</div>';
   return;
  }
  const sqlQuestions=problemBank.filter(question=>isSqlQuestionId(question.id)).sort((a,b)=>a.id-b.id);
@@ -1200,17 +1211,24 @@ function routeFromLocation(){
 function handleAppPopState(event){
  const route=routeFromLocation();
  if(route.questionId){
-  const openCurrent=()=>{
-   if(route.view==="submissions"){
-    submissionsQuestionId=route.questionId;
-    openQuestionSubmissions({fromHistory:true});
-   }else{
-    submissionsQuestionId=null;
-    showView("workspace");
-   }
+  const routeHash=location.hash;
+  const openRoute=()=>{
+   if(location.hash!==routeHash)return;
+   const openCurrent=()=>{
+    if(location.hash!==routeHash)return;
+    if(route.view==="submissions"){
+     submissionsQuestionId=route.questionId;
+     openQuestionSubmissions({fromHistory:true});
+    }else{
+     submissionsQuestionId=null;
+     showView("workspace");
+    }
+   };
+   if(current?.id===route.questionId&&document.body.classList.contains("workspace-mode"))openCurrent();
+   else openQuestion(route.questionId,{fromHistory:true}).then(openCurrent);
   };
-  if(current?.id===route.questionId)openCurrent();
-  else openQuestion(route.questionId,{fromHistory:true}).then(openCurrent);
+  if(questions.length)openRoute();
+  else problemBankReady.then(openRoute);
   return;
  }
  submissionsQuestionId=null;
@@ -1221,6 +1239,7 @@ function handleAppPopState(event){
 function initializeAppRoute(){
  const route=routeFromLocation();
  if(route.questionId){
+  const routeHash=location.hash;
   const prior=history.state||{};
   history.replaceState({
    ...prior,
@@ -1229,11 +1248,15 @@ function initializeAppRoute(){
    fromProblems:prior.fromProblems===true,
    fromQuestion:prior.fromQuestion===true
   },"",location.href);
-  openQuestion(route.questionId,{fromHistory:true}).then(()=>{
-   if(route.view==="submissions"){
-    submissionsQuestionId=route.questionId;
-    openQuestionSubmissions({fromHistory:true});
-   }
+  problemBankReady.then(()=>{
+   if(location.hash!==routeHash)return;
+   openQuestion(route.questionId,{fromHistory:true}).then(()=>{
+    if(location.hash!==routeHash)return;
+    if(route.view==="submissions"){
+     submissionsQuestionId=route.questionId;
+     openQuestionSubmissions({fromHistory:true});
+    }
+   });
   });
   return;
  }
@@ -2275,7 +2298,7 @@ document.addEventListener("keydown",event=>{
   else if(target===$("#searchInput")&&$("#searchInput").value){$("#searchInput").value="";renderProblems();$("#searchInput").blur();}
  }
 });
-problemBankReady.then(()=>{renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan()});
+problemBankReady.then(()=>{renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan()});
 renderProblems();
 applyTheme(activeTheme);
 window.addEventListener("popstate",handleAppPopState);
