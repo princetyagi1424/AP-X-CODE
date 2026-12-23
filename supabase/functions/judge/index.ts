@@ -417,7 +417,7 @@ Deno.serve(async (req: Request) => {
     });
   }
   if (action === "socialSearch" || action === "socialList" || action === "socialProfile" || action === "socialFollow") {
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token || token === (req.headers.get("apikey") || "")) return reply(req, { error: "Sign in to use profile connections." }, 401);
     let claims: any;
     try { claims = (await jwtVerify(token, firebaseKeys, { issuer: "https://securetoken.google.com/ap-x-code", audience: "ap-x-code" })).payload; }
