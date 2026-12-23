@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
 const root = path.join(__dirname, "..");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
@@ -34,6 +35,24 @@ const questionIdMigration = fs.readFileSync(path.join(root, "supabase", "migrati
 const hiddenJudgeMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261220135402_secure_hidden_judge_cases.sql"), "utf8");
 const edge = fs.readFileSync(path.join(root, "supabase", "functions", "judge", "index.ts"), "utf8");
 const executor = fs.readFileSync(path.join(root, "api", "execute.js"), "utf8");
+const sqlPage = fs.readFileSync(path.join(root, "assets", "sql.html"), "utf8");
+const sqlJudge = fs.readFileSync(path.join(root, "supabase", "functions", "sql-judge", "index.ts"), "utf8");
+const sqlMigration = fs.readFileSync(path.join(root, "supabase", "migrations", "20261223180000_add_secure_sql_50_judge.sql"), "utf8");
+const sqlExecutor = fs.readFileSync(path.join(root, "api", "execute.js"), "utf8");
+const sqlFunctionBank = JSON.parse(fs.readFileSync(path.join(root, "supabase", "functions", "sql-judge", "sql-problems.json"), "utf8"));
+assert(sqlFunctionBank.problems.length === 50, "Deployed SQL judge bank must contain 50 questions");
+assert(sqlJudge.includes("sql_hidden_judge_cases") && sqlJudge.includes("hiddenRows.length !== 7"), "SQL Submit must load exactly seven private test cases");
+assert(sqlJudge.includes("results.length === 10 && passed === 10"), "SQL Accepted must require all ten test cases");
+assert(sqlJudge.includes("sql_problem_progress") && sqlJudge.includes("sql_submission_history"), "SQL verified progress must be server-side");
+assert(sqlJudge.includes("hasSql50Badge: solvedIds.length === 50"), "SQL 50 badge must unlock only at 50 verified solves");
+assert(sqlExecutor.includes("const SQL_RUNNER_SCRIPT") && sqlExecutor.includes("SQLITE_DENY") && sqlExecutor.includes("SQLITE_ATTACH") && sqlExecutor.includes("SQLITE_PRAGMA"), "SQL runner must use read-only SQLite authorizer controls");
+assert(sqlExecutor.includes('if (language === "sql") return handleSqlExecution') && sqlExecutor.includes("referenceSolution"), "SQL native executor route is missing");
+assert(sqlPage.includes("/functions/v1/sql-judge") && sqlPage.includes("Run · 3 cases") && sqlPage.includes("Submit · 10 cases"), "SQL Study Plan must use server-side 3+7 judge actions");
+assert(sqlPage.includes("Description") && sqlPage.includes("Hint") && sqlPage.includes("Solution"), "SQL Study Plan tabs are missing");
+assert(!sqlPage.includes("sql.js") && !sqlPage.includes("apxSqlSolved"), "SQL solved progress must not be trusted to browser-only localStorage");
+assert(sqlMigration.includes("alter table public.sql_hidden_judge_cases enable row level security") && sqlMigration.includes("revoke all"), "SQL hidden judge storage must be private");
+assert(databaseSchema.includes("create table if not exists public.sql_problem_progress") && databaseSchema.includes("sql_submission_history"), "Database schema snapshot is missing SQL 50 tables");
+assert(edge.includes("sqlSolvedCount") && edge.includes("hasSql50Badge"), "Private and public profile APIs must include SQL 50 medal progress");
 const starters = JSON.parse(fs.readFileSync(path.join(root, "data", "question-starters.json"), "utf8")).questions;
 const bank = JSON.parse(fs.readFileSync(path.join(root, "data", "problems.json"), "utf8"));
 const study = JSON.parse(fs.readFileSync(path.join(root, "data", "solutions.json"), "utf8"));
