@@ -265,6 +265,7 @@ Deno.serve(async (req: Request) => {
     return json(req, { error: "The SQL judge finished, but the attempt could not be saved. Please retry." }, 500);
   }
 
+  const wasSql50Unlocked = accepted ? (await getProgress(admin, userId!)).hasSql50Badge : false;
   if (accepted) {
     const { error: progressError } = await admin.from("sql_problem_progress").upsert({
       user_id: userId,
@@ -299,6 +300,6 @@ Deno.serve(async (req: Request) => {
     })),
     hiddenSummary: "Seven private cases were evaluated. Individual inputs and outputs remain hidden.",
     ...progress,
-    badgeAwardedNow: accepted && progress.hasSql50Badge
+    badgeAwardedNow: accepted && !wasSql50Unlocked && progress.hasSql50Badge
   });
 });
