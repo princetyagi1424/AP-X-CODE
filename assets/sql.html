@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQL 50 · AP X CODE</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui,sans-serif;max-width:760px;margin:auto;padding:16px}a{color:#3b82f6}button,textarea{font:inherit;border-radius:8px;border:1px solid #8886;padding:10px}button{cursor:pointer}#list button{display:flex;justify-content:space-between;width:100%;margin:6px 0;background:none;color:inherit}textarea{width:100%;box-sizing:border-box;min-height:140px;font-family:monospace}pre{background:#8882;padding:10px;border-radius:8px;overflow:auto}#badge{border:2px solid #f59e0b;border-radius:12px;padding:12px;text-align:center}</style>
+<a href="/">← AP X CODE</a><h1>SQL 50 Study Plan</h1><p id="progress">Loading…</p><progress id="bar" max="50" value="0" style="width:100%"></progress><div id="badge"></div>
+<div id="view" hidden><button id="back">All questions</button><h2 id="title"></h2><p id="statement"></p><pre id="schema"></pre><div id="examples"></div><textarea id="code" spellcheck="false" placeholder="SELECT ..."></textarea><p><button id="run">Run 3 test cases</button></p><pre id="result" aria-live="polite"></pre></div><div id="list"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script>
+const $=id=>document.getElementById(id);let problems=[],current,SQL,solved=new Set();
+try{solved=new Set(JSON.parse(localStorage.getItem("apxSqlSolved")||"[]"))}catch{}
+function list(){$("view").hidden=true;$("list").hidden=false;$("list").replaceChildren(...problems.map((p,i)=>{const b=document.createElement("button");b.textContent=(solved.has(p.id)?"✅ ":"")+(i+1)+". "+p.title+" · "+p.difficulty;b.onclick=()=>open_(p);return b}));
+const n=problems.filter(p=>solved.has(p.id)).length;$("progress").textContent=n+" / "+problems.length+" solved";$("bar").value=n;$("badge").textContent=n===problems.length?"🏅 SQL 50 Badge earned!":"🔒 SQL 50 Badge: solve all "+problems.length+" questions"}
+function open_(p){current=p;$("list").hidden=true;$("view").hidden=false;$("title").textContent=p.title;$("statement").textContent=p.statement+" Columns in output are separated by |.";$("schema").textContent=p.tables;$("result").textContent="";$("code").value="";
+$("examples").replaceChildren(...p.examples.map((e,i)=>{const d=document.createElement("details"),s=document.createElement("summary"),x=document.createElement("pre");d.open=!i;s.textContent="Test case "+(i+1);x.textContent=e.input+"\n\nExpected:\n"+e.output;d.append(s,x);return d}));scrollTo(0,0)}
+$("back").onclick=list;
+$("run").onclick=()=>{if(!SQL){$("result").textContent="SQL engine is still loading. Try again.";return}let pass=0;const out=current.examples.map((e,i)=>{const db=new SQL.Database();try{db.run(current.schema+e.input);const r=db.exec($("code").value),got=r.length?r[r.length-1].values.map(row=>row.map(v=>v===null?"NULL":v).join("|")).join("\n"):"Empty";const ok=got===e.output;if(ok)pass++;return "Case "+(i+1)+": "+(ok?"Passed":"Failed\nYour output:\n"+got)}catch(err){return "Case "+(i+1)+": "+err.message}finally{db.close()}});
+if(pass===3){solved.add(current.id);try{localStorage.setItem("apxSqlSolved",JSON.stringify([...solved]))}catch{}}$("result").textContent=pass+"/3 passed\n\n"+out.join("\n\n")};
+fetch("/data/sql-problems.json").then(r=>r.json()).then(d=>{problems=d.problems;list()}).catch(()=>$("progress").textContent="Could not load questions. Refresh the page.");
+initSqlJs({locateFile:f=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+f}).then(s=>SQL=s);
+</script></html>
