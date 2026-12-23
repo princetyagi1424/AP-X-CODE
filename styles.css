@@ -2121,3 +2121,16 @@ html[data-theme="dark"] .profile-heat-cell.level-1,html[data-theme="dark"] .prof
 @media(max-width:850px){.sql-plan-layout{grid-template-columns:1fr}.sql-plan-aside{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.sql-plan-progress-card{grid-row:span 2}.sql-plan-banner{grid-template-columns:minmax(0,1fr) 220px}.sql-plan-section-heading{align-items:flex-start}}
 @media(max-width:680px){.sql-study-plan{padding:18px 0 38px}.sql-plan-banner{grid-template-columns:1fr;min-height:0;padding:23px 20px}.sql-plan-banner-art{position:absolute;right:-34px;top:8px;width:180px;opacity:.25;transform:scale(.75);pointer-events:none}.sql-plan-banner-copy{max-width:100%}.sql-plan-banner h1{font-size:42px}.sql-plan-banner h2{max-width:270px;font-size:16px}.sql-plan-banner p{max-width:100%;font-size:12px}.sql-plan-layout{margin-top:19px}.sql-plan-section-heading{display:grid;gap:10px}.sql-plan-library-link{justify-self:start}.sql-plan-aside{grid-template-columns:1fr}.sql-plan-progress-card{grid-row:auto}.sql-plan-question{grid-template-columns:27px minmax(0,1fr) 48px 58px;gap:6px;padding:10px 10px}.sql-plan-question-copy b{font-size:11px}.sql-plan-question-state{font-size:9px}.sql-plan-difficulty{font-size:9px}.sql-plan-section-head{grid-template-columns:34px minmax(0,1fr) 48px;gap:8px;padding:12px 10px}.sql-plan-section-copy b{font-size:12px}.sql-plan-section-copy small{font-size:9px}}
 @media(max-width:390px){.sql-plan-question{grid-template-columns:24px minmax(0,1fr) 42px}.sql-plan-difficulty{display:none}.sql-plan-section-head{grid-template-columns:31px minmax(0,1fr) 43px}.sql-plan-section-icon{width:31px;height:31px}}
+
+
+/* Mobile Study Plan navigation: six compact tabs plus an anchored submenu popover */
+@media(max-width:680px){
+ .sidebar nav{position:relative;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+ .sidebar .nav-item{min-width:0;width:100%;overflow:hidden;padding:4px 1px}
+ .sidebar .nav-item span{font-size:8px;letter-spacing:-.15px;white-space:nowrap}
+ .sidebar .study-plan-nav-group{width:100%;min-width:0}
+ .sidebar .study-plan-toggle{gap:3px}
+ .sidebar .study-plan-toggle .study-plan-chevron{display:none}
+ .sidebar .study-plan-subnav{position:absolute;bottom:calc(100% + 8px);right:8px;z-index:20;width:min(210px,calc(100vw - 16px));margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+ .sidebar .study-plan-subnav-link{min-height:42px;padding:9px 10px;font-size:12px}
+}
