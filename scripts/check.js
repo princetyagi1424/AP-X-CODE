@@ -116,4 +116,5 @@ assert(app.includes('fromView==="studyplan"')&&app.includes('"#study-plan"'),"Op
 assert(app.includes('view==="studyplan"')&&app.includes('setStudyPlanMenuExpanded(true)'),"Study Plan routing must expand and activate its sidebar menu.");
 assert((app.match(/href="#study-plan" data-open-study-plan/g)||[]).length===2,"Private and public SQL 50 profile badges must open the Study Plan page.");
 assert(app.includes('event.target?.closest?.("[data-open-study-plan]")'),"SQL 50 profile badge click routing to the Study Plan is missing.");
+assert(css.includes("grid-template-columns:repeat(6,minmax(0,1fr))")&&css.includes("bottom:calc(100% + 8px)"),"Mobile Study Plan navigation must fit the six-tab bottom bar and use an anchored SQL 50 popover.");
 console.log("AP X CODE checks passed: 41 original DSA + exactly 50 SQL questions, one SQL testcase, shared workspace, secure SQLite judge and versioned SQL badge progress.");
