@@ -1,9 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "languageOrder": [
     "java",
     "python",
-    "c"
+    "c",
+    "sql"
   ],
   "solutions": [
     {
@@ -485,6 +486,456 @@
         "java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int k = sc.nextInt();\n        int[] nums = new int[n];\n        for (int i = 0; i < n; i++) nums[i] = sc.nextInt();\n\n        long windowSum = 0;\n        for (int i = 0; i < k; i++) windowSum += nums[i];\n        long bestSum = windowSum;\n\n        for (int i = k; i < n; i++) {\n            windowSum += nums[i] - nums[i - k];\n            bestSum = Math.max(bestSum, windowSum);\n        }\n\n        System.out.printf(Locale.US, \"%.5f%n\", (double) bestSum / k);\n    }\n}",
         "python": "import sys\n\ndata = list(map(int, sys.stdin.read().split()))\nn, k = data[0], data[1]\nnums = data[2:2 + n]\n\nwindow_sum = sum(nums[:k])\nbest_sum = window_sum\n\nfor i in range(k, n):\n    window_sum += nums[i] - nums[i - k]\n    best_sum = max(best_sum, window_sum)\n\nprint(f\"{best_sum / k:.5f}\")",
         "c": "#include <stdio.h>\n\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n\n    int nums[100005];\n    for (int i = 0; i < n; i++) scanf(\"%d\", &nums[i]);\n\n    long long windowSum = 0;\n    for (int i = 0; i < k; i++) windowSum += nums[i];\n    long long bestSum = windowSum;\n\n    for (int i = k; i < n; i++) {\n        windowSum += (long long)nums[i] - nums[i - k];\n        if (windowSum > bestSum) bestSum = windowSum;\n    }\n\n    printf(\"%.5f\\n\", (double)bestSum / k);\n    return 0;\n}"
+      }
+    },
+    {
+      "id": 42,
+      "hint": "Observation: Use a WHERE clause with two conditions joined by AND. Both flags must have the required value.\n\nPlan: WHERE with AND. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Only rows with both flags set to Y are included.",
+      "approach": "WHERE with AND",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT product_id FROM Products WHERE low_fats = 'Y' AND recyclable = 'Y';"
+      }
+    },
+    {
+      "id": 43,
+      "hint": "Observation: SQL NULL is not equal to an ordinary value. Combine the not-equal condition with an explicit IS NULL check.\n\nPlan: NULL-safe filtering. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Rows with referee 2 and rows with another non-NULL referee are excluded; NULL referee values remain.",
+      "approach": "NULL-safe filtering",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT name FROM Customer WHERE referee_id IS NULL OR referee_id <> 2;"
+      }
+    },
+    {
+      "id": 44,
+      "hint": "Observation: Use OR between the two qualifying thresholds; a country needs to meet either threshold.\n\nPlan: OR threshold filter. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: A row is included if either its area or its population reaches the stated threshold.",
+      "approach": "OR threshold filter",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT name, population, area FROM World WHERE area >= 3000000 OR population >= 25000000;"
+      }
+    },
+    {
+      "id": 45,
+      "hint": "Observation: Filter rows where author_id equals viewer_id, then use DISTINCT to avoid repeating the same author.\n\nPlan: Self-view filter and DISTINCT. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: DISTINCT prevents an author who viewed several of their articles from appearing more than once.",
+      "approach": "Self-view filter and DISTINCT",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT DISTINCT author_id AS id FROM Views WHERE author_id = viewer_id ORDER BY id;"
+      }
+    },
+    {
+      "id": 46,
+      "hint": "Observation: SQLite's LENGTH function returns the number of characters. Filter only values greater than 15.\n\nPlan: String length filter. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Only tweet content longer than 15 characters is returned.",
+      "approach": "String length filter",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT tweet_id FROM Tweets WHERE LENGTH(content) > 15;"
+      }
+    },
+    {
+      "id": 47,
+      "hint": "Observation: Use a LEFT JOIN from Employees to EmployeeUNI so unmatched employees remain in the output.\n\nPlan: LEFT JOIN. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Employees without an EmployeeUNI row remain, with a NULL unique_id.",
+      "approach": "LEFT JOIN",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT u.unique_id, e.name FROM Employees e LEFT JOIN EmployeeUNI u ON e.id = u.id;"
+      }
+    },
+    {
+      "id": 48,
+      "hint": "Observation: Join Sales to Product on product_id, then select the three requested columns.\n\nPlan: Primary-key join. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The product table supplies the readable product name for each sale.",
+      "approach": "Primary-key join",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT p.product_name, s.year, s.price FROM Sales s JOIN Product p ON p.product_id = s.product_id;"
+      }
+    },
+    {
+      "id": 49,
+      "hint": "Observation: LEFT JOIN transactions to visits and keep only unmatched transaction rows. Group those visits by customer.\n\nPlan: LEFT anti-join and aggregation. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Only visits without a matching transaction contribute to the count.",
+      "approach": "LEFT anti-join and aggregation",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT v.customer_id, COUNT(*) AS count_no_trans FROM Visits v LEFT JOIN Transactions t ON t.visit_id = v.visit_id WHERE t.transaction_id IS NULL GROUP BY v.customer_id;"
+      }
+    },
+    {
+      "id": 50,
+      "hint": "Observation: Join each weather row to the row one calendar day earlier, then compare the two temperatures.\n\nPlan: Date self-join. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The join compares consecutive calendar dates, not simply adjacent IDs.",
+      "approach": "Date self-join",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT w.id FROM Weather w JOIN Weather p ON DATE(w.recordDate) = DATE(p.recordDate, '+1 day') WHERE w.temperature > p.temperature;"
+      }
+    },
+    {
+      "id": 51,
+      "hint": "Observation: Join start and end records by machine and process. Subtract start time from end time, then average per machine.\n\nPlan: Start/end self-join and AVG. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Each start/end pair contributes its elapsed time to that machine's average.",
+      "approach": "Start/end self-join and AVG",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT a.machine_id, ROUND(AVG(b.timestamp - a.timestamp), 3) AS processing_time FROM Activity a JOIN Activity b ON a.machine_id=b.machine_id AND a.process_id=b.process_id WHERE a.activity_type='start' AND b.activity_type='end' GROUP BY a.machine_id;"
+      }
+    },
+    {
+      "id": 52,
+      "hint": "Observation: Use LEFT JOIN to preserve employees without a bonus, then filter bonus values below 1000 or NULL.\n\nPlan: LEFT JOIN with NULL filter. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Employees with no bonus are included because a missing bonus is treated separately from a numeric bonus.",
+      "approach": "LEFT JOIN with NULL filter",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT e.name, b.bonus FROM Employee e LEFT JOIN Bonus b ON e.empId=b.empId WHERE b.bonus < 1000 OR b.bonus IS NULL;"
+      }
+    },
+    {
+      "id": 53,
+      "hint": "Observation: Create all student-subject combinations first, LEFT JOIN exam attendance, and count the matching exam rows.\n\nPlan: CROSS JOIN and LEFT JOIN aggregation. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The cross join creates every required combination; attendance count is zero when no exam row exists.",
+      "approach": "CROSS JOIN and LEFT JOIN aggregation",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT s.student_id, s.student_name, sub.subject_name, COUNT(ex.subject_name) AS attended_exams FROM Students s CROSS JOIN Subjects sub LEFT JOIN Examinations ex ON ex.student_id=s.student_id AND ex.subject_name=sub.subject_name GROUP BY s.student_id,s.student_name,sub.subject_name ORDER BY s.student_id,sub.subject_name;"
+      }
+    },
+    {
+      "id": 54,
+      "hint": "Observation: Use a self-join to relate each employee to their manager. GROUP BY the manager and filter with HAVING COUNT(*) >= 5.\n\nPlan: Manager self-join and HAVING. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Counting employee rows per manager identifies managers with at least five direct reports.",
+      "approach": "Manager self-join and HAVING",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT m.name FROM Employee m JOIN Employee e ON e.managerId=m.id GROUP BY m.id,m.name HAVING COUNT(*) >= 5;"
+      }
+    },
+    {
+      "id": 55,
+      "hint": "Observation: LEFT JOIN confirmations to signups and average a CASE expression that is 1 for confirmed and 0 otherwise.\n\nPlan: Conditional AVG. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: AVG of the conditional expression gives the fraction of confirmed actions.",
+      "approach": "Conditional AVG",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT s.user_id, ROUND(AVG(CASE WHEN c.action='confirmed' THEN 1.0 ELSE 0.0 END), 2) AS confirmation_rate FROM Signups s LEFT JOIN Confirmations c ON c.user_id=s.user_id GROUP BY s.user_id;"
+      }
+    },
+    {
+      "id": 56,
+      "hint": "Observation: Filter odd IDs and descriptions that are not boring, then sort by rating descending.\n\nPlan: Filter and sort. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The ID parity and description conditions are applied before descending rating order.",
+      "approach": "Filter and sort",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT * FROM Cinema WHERE id % 2 = 1 AND description <> 'boring' ORDER BY rating DESC;"
+      }
+    },
+    {
+      "id": 57,
+      "hint": "Observation: Join price ranges to units sold using both product ID and purchase-date range. Divide total revenue by total units.\n\nPlan: Weighted average. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Revenue is sum(price × units), while the denominator is the total number of units.",
+      "approach": "Weighted average",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT p.product_id, ROUND(COALESCE(SUM(p.price*u.units)*1.0/NULLIF(SUM(u.units),0),0),2) AS average_price FROM Prices p LEFT JOIN UnitsSold u ON u.product_id=p.product_id AND u.purchase_date BETWEEN p.start_date AND p.end_date GROUP BY p.product_id;"
+      }
+    },
+    {
+      "id": 58,
+      "hint": "Observation: Join Project to Employee, group by project, and apply AVG to experience_years.\n\nPlan: Group average. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Each project gets one average across its participating employees.",
+      "approach": "Group average",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT p.project_id, ROUND(AVG(e.experience_years),2) AS average_years FROM Project p JOIN Employee e ON e.employee_id=p.employee_id GROUP BY p.project_id;"
+      }
+    },
+    {
+      "id": 59,
+      "hint": "Observation: Divide each contest's distinct registrants by the overall number of users. Multiply by 100 and round.\n\nPlan: Percentage with scalar denominator. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The percentage denominator is the total number of platform users.",
+      "approach": "Percentage with scalar denominator",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT r.contest_id, ROUND(COUNT(DISTINCT r.user_id)*100.0/(SELECT COUNT(*) FROM Users),2) AS percentage FROM Register r GROUP BY r.contest_id ORDER BY percentage DESC,r.contest_id ASC;"
+      }
+    },
+    {
+      "id": 60,
+      "hint": "Observation: Calculate AVG(rating / position) and a conditional poor-rating percentage per query_name.\n\nPlan: Conditional aggregates. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The query excludes NULL query names and reports both requested metrics per query.",
+      "approach": "Conditional aggregates",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT query_name, ROUND(AVG(1.0*rating/position),2) AS quality, ROUND(100.0*SUM(CASE WHEN rating<3 THEN 1 ELSE 0 END)/COUNT(*),2) AS poor_query_percentage FROM Queries WHERE query_name IS NOT NULL GROUP BY query_name;"
+      }
+    },
+    {
+      "id": 61,
+      "hint": "Observation: Format the transaction date as YYYY-MM, group by month and country, then use conditional SUM for approved rows and amounts.\n\nPlan: Date grouping and conditional SUM. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Each country/month combination receives counts and sums for all and approved transactions.",
+      "approach": "Date grouping and conditional SUM",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT strftime('%Y-%m',trans_date) AS month,country,COUNT(*) AS trans_count,SUM(CASE WHEN state='approved' THEN 1 ELSE 0 END) AS approved_count,SUM(amount) AS trans_total_amount,SUM(CASE WHEN state='approved' THEN amount ELSE 0 END) AS approved_total_amount FROM Transactions GROUP BY month,country;"
+      }
+    },
+    {
+      "id": 62,
+      "hint": "Observation: Rank each customer's orders by order_date and evaluate only row number 1. Compare the two date columns.\n\nPlan: ROW_NUMBER first-order filter. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Only each customer's first order contributes to the immediate-delivery percentage.",
+      "approach": "ROW_NUMBER first-order filter",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "WITH RankedDelivery AS (SELECT d.*,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_date,delivery_id) AS rn FROM Delivery d) SELECT ROUND(AVG(CASE WHEN order_date=customer_pref_delivery_date THEN 1.0 ELSE 0.0 END)*100,2) AS immediate_percentage FROM RankedDelivery WHERE rn=1;"
+      }
+    },
+    {
+      "id": 63,
+      "hint": "Observation: Find each player's minimum event_date and check whether another activity exists exactly one day later.\n\nPlan: First-date subquery and EXISTS. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: A player contributes once if a login exists on the date immediately after their first login.",
+      "approach": "First-date subquery and EXISTS",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT ROUND(COUNT(DISTINCT a.player_id)*1.0/(SELECT COUNT(DISTINCT player_id) FROM Activity),2) AS fraction FROM Activity a WHERE EXISTS (SELECT 1 FROM Activity f WHERE f.player_id=a.player_id AND f.event_date=DATE((SELECT MIN(x.event_date) FROM Activity x WHERE x.player_id=a.player_id),'+1 day'));"
+      }
+    },
+    {
+      "id": 64,
+      "hint": "Observation: Use COUNT(DISTINCT subject_id) grouped by teacher_id.\n\nPlan: COUNT DISTINCT. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: COUNT DISTINCT avoids counting a teacher's repeated subject more than once.",
+      "approach": "COUNT DISTINCT",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT teacher_id,COUNT(DISTINCT subject_id) AS cnt FROM Teacher GROUP BY teacher_id;"
+      }
+    },
+    {
+      "id": 65,
+      "hint": "Observation: Filter dates between 2019-06-28 and 2019-07-27 inclusive. Count distinct users per date.\n\nPlan: Date-window aggregation. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Rows outside the requested 30-day date range are excluded.",
+      "approach": "Date-window aggregation",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT activity_date AS day,COUNT(DISTINCT user_id) AS active_users FROM Activity WHERE activity_date BETWEEN '2019-06-28' AND '2019-07-27' GROUP BY activity_date ORDER BY day;"
+      }
+    },
+    {
+      "id": 66,
+      "hint": "Observation: Find MIN(year) for each product, then join back to Sales to retrieve the quantity and price of that year.\n\nPlan: MIN year and join-back. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Joining back on the minimum year retrieves all first-year sale fields.",
+      "approach": "MIN year and join-back",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT s.product_id,s.year AS first_year,s.quantity,s.price FROM Sales s JOIN (SELECT product_id,MIN(year) AS first_year FROM Sales GROUP BY product_id) f ON f.product_id=s.product_id AND f.first_year=s.year;"
+      }
+    },
+    {
+      "id": 67,
+      "hint": "Observation: Group by class and use HAVING to keep groups with at least five distinct students.\n\nPlan: GROUP BY with HAVING. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: HAVING filters completed class groups by their enrolment size.",
+      "approach": "GROUP BY with HAVING",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT class FROM Courses GROUP BY class HAVING COUNT(DISTINCT student) >= 5;"
+      }
+    },
+    {
+      "id": 68,
+      "hint": "Observation: Group Followers by user_id and count follower_id for each group.\n\nPlan: Grouped follower count. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Grouping by user_id creates one follower count per account.",
+      "approach": "Grouped follower count",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT user_id,COUNT(*) AS followers_count FROM Followers GROUP BY user_id ORDER BY user_id;"
+      }
+    },
+    {
+      "id": 69,
+      "hint": "Observation: Group by num and keep values with COUNT(*) = 1. Take MAX from those remaining values.\n\nPlan: HAVING frequency one. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The scalar MAX returns NULL automatically when no number appears exactly once.",
+      "approach": "HAVING frequency one",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT MAX(num) AS num FROM (SELECT num FROM MyNumbers GROUP BY num HAVING COUNT(*)=1);"
+      }
+    },
+    {
+      "id": 70,
+      "hint": "Observation: Compare each customer's distinct product count with the total number of products.\n\nPlan: Relational division. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Matching the customer's distinct purchase count to the catalogue size identifies complete buyers.",
+      "approach": "Relational division",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT customer_id FROM Customer GROUP BY customer_id HAVING COUNT(DISTINCT product_key)=(SELECT COUNT(*) FROM Product);"
+      }
+    },
+    {
+      "id": 71,
+      "hint": "Observation: Self-join Employees where a report's reports_to matches the manager's employee_id, then aggregate by manager.\n\nPlan: Manager self-join aggregation. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Every result row represents a manager and the count and rounded average of their direct reports.",
+      "approach": "Manager self-join aggregation",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT m.employee_id,m.name,COUNT(e.employee_id) AS reports_count,ROUND(AVG(e.age)) AS average_age FROM Employees m JOIN Employees e ON e.reports_to=m.employee_id GROUP BY m.employee_id,m.name ORDER BY m.employee_id;"
+      }
+    },
+    {
+      "id": 72,
+      "hint": "Observation: Keep rows with primary_flag = 'Y'. Also include employees whose employee_id occurs only once.\n\nPlan: Primary marker plus singleton employees. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Primary departments are explicitly flagged; single-department employees need no flag.",
+      "approach": "Primary marker plus singleton employees",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT employee_id,department_id FROM Employee WHERE primary_flag='Y' OR employee_id IN (SELECT employee_id FROM Employee GROUP BY employee_id HAVING COUNT(*)=1) ORDER BY employee_id;"
+      }
+    },
+    {
+      "id": 73,
+      "hint": "Observation: A triangle is valid only when the sum of every pair of sides is strictly greater than the third side.\n\nPlan: CASE and triangle inequalities. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: A valid triangle requires all three strict pairwise sum inequalities.",
+      "approach": "CASE and triangle inequalities",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT x,y,z,CASE WHEN x+y>z AND x+z>y AND y+z>x THEN 'Yes' ELSE 'No' END AS triangle FROM Triangle;"
+      }
+    },
+    {
+      "id": 74,
+      "hint": "Observation: Use LAG over the ordered IDs to compare the current number with the previous two numbers.\n\nPlan: LAG window function. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Both earlier values must match the current value, so a run of at least three is detected.",
+      "approach": "LAG window function",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT DISTINCT num AS ConsecutiveNums FROM (SELECT num,LAG(num,1) OVER(ORDER BY id) AS prev1,LAG(num,2) OVER(ORDER BY id) AS prev2 FROM Logs) WHERE num=prev1 AND num=prev2;"
+      }
+    },
+    {
+      "id": 75,
+      "hint": "Observation: For each product, select the most recent change_date not later than 2019-08-16. Use 10 when no row qualifies.\n\nPlan: Correlated latest-row lookup. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The correlated lookup selects the latest eligible price; a missing prior change uses the default.",
+      "approach": "Correlated latest-row lookup",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT ids.product_id,COALESCE((SELECT p.new_price FROM Products p WHERE p.product_id=ids.product_id AND p.change_date<='2019-08-16' ORDER BY p.change_date DESC LIMIT 1),10) AS price FROM (SELECT DISTINCT product_id FROM Products) ids ORDER BY ids.product_id;"
+      }
+    },
+    {
+      "id": 76,
+      "hint": "Observation: Calculate a running sum of weight ordered by turn. Keep rows at or below 1000 and select the greatest turn.\n\nPlan: Running SUM window. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The last qualifying row is the one with the greatest turn while cumulative weight remains within capacity.",
+      "approach": "Running SUM window",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT person_name FROM (SELECT person_name,turn,SUM(weight) OVER(ORDER BY turn) AS total_weight FROM Queue) q WHERE total_weight<=1000 ORDER BY turn DESC LIMIT 1;"
+      }
+    },
+    {
+      "id": 77,
+      "hint": "Observation: Use conditional COUNT queries for the three ranges and UNION ALL so even empty categories are returned.\n\nPlan: UNION ALL conditional counts. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Each UNION branch returns a category even when its filtered count is zero.",
+      "approach": "UNION ALL conditional counts",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT 'Low Salary' AS category,COUNT(*) AS accounts_count FROM Accounts WHERE income<20000 UNION ALL SELECT 'Average Salary',COUNT(*) FROM Accounts WHERE income BETWEEN 20000 AND 50000 UNION ALL SELECT 'High Salary',COUNT(*) FROM Accounts WHERE income>50000;"
+      }
+    },
+    {
+      "id": 78,
+      "hint": "Observation: LEFT JOIN an employee to their manager row. A missing manager match plus a non-NULL manager ID identifies a departed manager.\n\nPlan: LEFT anti-join. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: An employee's manager ID is present but no corresponding employee row exists.",
+      "approach": "LEFT anti-join",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT e.employee_id FROM Employees e LEFT JOIN Employees m ON m.employee_id=e.manager_id WHERE e.salary<30000 AND e.manager_id IS NOT NULL AND m.employee_id IS NULL ORDER BY e.employee_id;"
+      }
+    },
+    {
+      "id": 79,
+      "hint": "Observation: Use LEAD and LAG over id order to exchange adjacent student names. Handle the final odd ID separately.\n\nPlan: LEAD/LAG window functions. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Odd IDs take the next row's student; an even final row takes the previous row.",
+      "approach": "LEAD/LAG window functions",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT id,CASE WHEN id%2=1 THEN COALESCE(LEAD(student) OVER(ORDER BY id),student) ELSE LAG(student) OVER(ORDER BY id) END AS student FROM Seat ORDER BY id;"
+      }
+    },
+    {
+      "id": 80,
+      "hint": "Observation: Rank users by count of ratings and movies by average rating. Apply the February 2020 date window to movie ratings.\n\nPlan: Two ranked aggregations. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The first result row ranks reviewers by count; the second ranks February movies by average rating.",
+      "approach": "Two ranked aggregations",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT name AS results FROM (SELECT u.name,COUNT(*) AS rating_count FROM Users u JOIN MovieRating r ON r.user_id=u.user_id GROUP BY u.user_id,u.name ORDER BY rating_count DESC,u.name LIMIT 1) UNION ALL SELECT title AS results FROM (SELECT m.title,AVG(r.rating) AS avg_rating FROM Movies m JOIN MovieRating r ON r.movie_id=m.movie_id WHERE r.created_at>='2020-02-01' AND r.created_at<'2020-03-01' GROUP BY m.movie_id,m.title ORDER BY avg_rating DESC,m.title LIMIT 1);"
+      }
+    },
+    {
+      "id": 81,
+      "hint": "Observation: Aggregate sales by date first, then join each date to the six preceding calendar days and retain seven-day windows.\n\nPlan: Seven-day rolling aggregate. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The seven-day range is inclusive, and the query returns only windows containing all seven dates.",
+      "approach": "Seven-day rolling aggregate",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "WITH daily AS (SELECT visited_on,SUM(amount) AS amount FROM Customer GROUP BY visited_on) SELECT d1.visited_on,SUM(d2.amount) AS amount,ROUND(SUM(d2.amount)/7.0,2) AS average_amount FROM daily d1 JOIN daily d2 ON d2.visited_on BETWEEN DATE(d1.visited_on,'-6 day') AND d1.visited_on GROUP BY d1.visited_on HAVING COUNT(*)=7 ORDER BY d1.visited_on;"
+      }
+    },
+    {
+      "id": 82,
+      "hint": "Observation: UNION ALL requester and accepter IDs into one list, then count each ID's appearances.\n\nPlan: UNION ALL then count. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Both sides of each accepted relationship count as one friend connection.",
+      "approach": "UNION ALL then count",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT user_id AS id,COUNT(*) AS num FROM (SELECT requester_id AS user_id FROM RequestAccepted UNION ALL SELECT accepter_id AS user_id FROM RequestAccepted) f GROUP BY user_id ORDER BY num DESC,id ASC LIMIT 1;"
+      }
+    },
+    {
+      "id": 83,
+      "hint": "Observation: Keep TIV_2015 values that occur more than once, and locations (lat, lon) that occur exactly once.\n\nPlan: Grouped uniqueness subqueries. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Only shared 2015 TIV values and unique latitude/longitude pairs qualify.",
+      "approach": "Grouped uniqueness subqueries",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT ROUND(SUM(tiv_2016),2) AS tiv_2016 FROM Insurance WHERE tiv_2015 IN (SELECT tiv_2015 FROM Insurance GROUP BY tiv_2015 HAVING COUNT(*)>1) AND (lat,lon) IN (SELECT lat,lon FROM Insurance GROUP BY lat,lon HAVING COUNT(*)=1);"
+      }
+    },
+    {
+      "id": 84,
+      "hint": "Observation: Use DENSE_RANK partitioned by department and ordered by salary descending. Keep ranks 1 through 3.\n\nPlan: DENSE_RANK. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: DENSE_RANK keeps all ties within the three highest distinct salary values.",
+      "approach": "DENSE_RANK",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT department,employee,salary FROM (SELECT d.name AS department,e.name AS employee,e.salary,DENSE_RANK() OVER(PARTITION BY e.departmentId ORDER BY e.salary DESC) AS salary_rank FROM Employee e JOIN Department d ON d.id=e.departmentId) ranked WHERE salary_rank<=3 ORDER BY department,salary DESC,employee;"
+      }
+    },
+    {
+      "id": 85,
+      "hint": "Observation: Combine UPPER on the first character with LOWER on the remainder of the name.\n\nPlan: String case conversion. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: SQLite string functions normalize the first letter separately from the remaining letters.",
+      "approach": "String case conversion",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT user_id,UPPER(SUBSTR(name,1,1))||LOWER(SUBSTR(name,2)) AS name FROM Users ORDER BY user_id;"
+      }
+    },
+    {
+      "id": 86,
+      "hint": "Observation: Match DIAB1 at the beginning of the conditions string or after a space so it is a complete token prefix.\n\nPlan: Token-prefix matching. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: DIAB1 must start a token; matching only a middle substring would include invalid codes.",
+      "approach": "Token-prefix matching",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT * FROM Patients WHERE conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%';"
+      }
+    },
+    {
+      "id": 87,
+      "hint": "Observation: Delete every row whose ID is not the minimum ID for its email. The judge checks the remaining table contents.\n\nPlan: DELETE with minimum-ID retention. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The minimum ID is preserved for every email; every duplicate row is deleted.",
+      "approach": "DELETE with minimum-ID retention",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "DELETE FROM Person WHERE id NOT IN (SELECT MIN(id) FROM Person GROUP BY email);"
+      }
+    },
+    {
+      "id": 88,
+      "hint": "Observation: Select distinct salaries in descending order and return the item at offset one in a scalar subquery.\n\nPlan: DISTINCT plus OFFSET. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The scalar subquery yields a single NULL row when there is no second distinct salary.",
+      "approach": "DISTINCT plus OFFSET",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT (SELECT DISTINCT salary FROM Employee ORDER BY salary DESC LIMIT 1 OFFSET 1) AS SecondHighestSalary;"
+      }
+    },
+    {
+      "id": 89,
+      "hint": "Observation: Use GROUP BY sell_date and count distinct products. Build the sorted text list from a correlated subquery.\n\nPlan: Correlated GROUP_CONCAT. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The correlated subquery constructs an alphabetically sorted, distinct product list for each date.",
+      "approach": "Correlated GROUP_CONCAT",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT a.sell_date,COUNT(DISTINCT a.product) AS num_sold,(SELECT GROUP_CONCAT(product,',') FROM (SELECT DISTINCT product FROM Activities b WHERE b.sell_date=a.sell_date ORDER BY product)) AS products FROM Activities a GROUP BY a.sell_date ORDER BY a.sell_date;"
+      }
+    },
+    {
+      "id": 90,
+      "hint": "Observation: Join Products to Orders, restrict order_date to February 2020, then group by product and keep totals of at least 100.\n\nPlan: Date filter and HAVING. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: Only products whose February total reaches 100 units are retained.",
+      "approach": "Date filter and HAVING",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT p.product_name,SUM(o.unit) AS unit FROM Products p JOIN Orders o ON o.product_id=p.product_id WHERE o.order_date>='2020-02-01' AND o.order_date<'2020-03-01' GROUP BY p.product_id,p.product_name HAVING SUM(o.unit)>=100;"
+      }
+    },
+    {
+      "id": 91,
+      "hint": "Observation: Use a regular expression anchored at both ends: a letter first, allowed prefix characters only, and the exact domain.\n\nPlan: REGEXP anchored validation. Apply the required join, filter, grouping or window operation, then return only the requested columns.\n\nCheck: The regular expression enforces the prefix start, allowed characters and exact email domain.",
+      "approach": "REGEXP anchored validation",
+      "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
+      "solutions": {
+        "sql": "SELECT user_id,name,mail FROM Users WHERE mail REGEXP '^[A-Za-z][A-Za-z0-9_.-]*@leetcode[.]com$';"
       }
     }
   ]
