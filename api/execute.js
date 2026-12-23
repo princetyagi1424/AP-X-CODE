@@ -184,6 +184,22 @@ function formatResult(status, actual, runtimeMs, compileOutput, stderr, truncate
   };
 }
 
+async function runCasesWithConcurrency(cases, concurrency, runCase) {
+  const results = new Array(cases.length);
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.min(concurrency, cases.length) }, async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= cases.length) return;
+      results[index] = await runCase(cases[index], index);
+    }
+  });
+  const settled = await Promise.allSettled(workers);
+  const failed = settled.find(item => item.status === "rejected");
+  if (failed) throw failed.reason;
+  return results;
+}
+
 async function handleExecution(body) {
   const { Sandbox } = await import("@vercel/sandbox");
   const snapshotId = String(process.env.APX_RUNNER_SNAPSHOT_ID || "");
@@ -249,35 +265,20 @@ async function handleExecution(body) {
       }));
     }
 
-    const results = [];
-    for (const test of body.cases) {
-      let command;
+    return await runCasesWithConcurrency(body.cases, 3, async (test, index) => {
+      const caseDirectory = "/tmp/apx-case-" + index;
+      let script;
       if (language === "java") {
-        command = await runCommand(
-          runner,
-          "/bin/bash",
-          ["-lc", "ulimit -f 1024; ulimit -u 64; ulimit -c 0; exec /usr/bin/timeout --signal=KILL 2.5s /usr/bin/java -Xms16m -Xmx192m -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC Main"],
-          test.input,
-          COMMAND_TIMEOUT_MS
-        );
+        script = "mkdir -p " + caseDirectory + " && cp Main*.class " + caseDirectory + "/ && cd " + caseDirectory +
+          " && ulimit -f 1024; ulimit -u 64; ulimit -c 0; exec /usr/bin/timeout --signal=KILL 2.5s /usr/bin/java -Xms16m -Xmx192m -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -cp . Main";
       } else if (language === "c") {
-        command = await runCommand(
-          runner,
-          "/bin/bash",
-          ["-lc", "ulimit -v 524288; ulimit -f 1024; ulimit -u 64; ulimit -c 0; exec /usr/bin/timeout --signal=KILL 2.5s ./main"],
-          test.input,
-          COMMAND_TIMEOUT_MS
-        );
+        script = "mkdir -p " + caseDirectory + " && cp " + runner.homeDir + "/main " + caseDirectory + "/main && cd " + caseDirectory +
+          " && ulimit -v 524288; ulimit -f 1024; ulimit -u 64; ulimit -c 0; exec /usr/bin/timeout --signal=KILL 2.5s ./main";
       } else {
-        command = await runCommand(
-          runner,
-          "/bin/bash",
-          ["-lc", "ulimit -v 524288; ulimit -f 1024; ulimit -u 64; ulimit -c 0; exec /usr/bin/timeout --signal=KILL 2.5s /usr/bin/python3 -I Main.py"],
-          test.input,
-          COMMAND_TIMEOUT_MS
-        );
+        script = "mkdir -p " + caseDirectory + " && cp " + runner.homeDir + "/Main.py " + caseDirectory + "/Main.py && cd " + caseDirectory +
+          " && ulimit -v 524288; ulimit -f 1024; ulimit -u 64; ulimit -c 0; exec /usr/bin/timeout --signal=KILL 2.5s /usr/bin/python3 -I Main.py";
       }
-
+      const command = await runCommand(runner, "/bin/bash", ["-lc", script], test.input, COMMAND_TIMEOUT_MS);
       const actual = command.stdout;
       let status;
       let passed = false;
@@ -286,28 +287,17 @@ async function handleExecution(body) {
       } else if (command.stdoutTruncated || command.stderrTruncated) {
         status = "Output Limit Exceeded";
       } else if (command.exitCode === 0) {
-        passed = body.action === "custom"
-          ? true
-          : outputsMatch(actual, test.expected);
+        passed = body.action === "custom" ? true : outputsMatch(actual, test.expected);
         status = body.action === "custom" ? "Executed" : passed ? "Accepted" : "Wrong Answer";
       } else {
         status = "Runtime Error";
       }
-
-      results.push({
-        ...formatResult(
-          status,
-          actual,
-          command.durationMs,
-          "",
-          command.stderr,
-          command.stdoutTruncated || command.stderrTruncated
-        ),
+      return {
+        ...formatResult(status, actual, command.durationMs, "", command.stderr, command.stdoutTruncated || command.stderrTruncated),
         passed,
         expected: test.expected
-      });
-    }
-    return results;
+      };
+    });
   } finally {
     await sandbox.stop().catch(() => undefined);
   }
