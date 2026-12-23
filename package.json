@@ -8,6 +8,6 @@
   },
   "scripts": {
     "dev": "npx vercel dev",
-    "check": "node --check app.js && node --check api/execute.js && node scripts/check.js && node scripts/verify-solutions.js"
+    "check": "node --check app.js && node --check api/execute.js && node scripts/check.js && node scripts/verify-solutions.js && python3 scripts/verify-sql.py"
   }
 }
