@@ -1176,6 +1176,7 @@ function renderProfileDashboard(){
  const recent=Array.isArray(d.recentSubmissions)?d.recentSubmissions:[],recentHtml=recent.length?recent.map(item=>{const q=questions.find(x=>x.id===Number(item.questionId)),verdict=String(item.verdict||"Submitted"),ok=verdict==="Accepted",date=new Date(item.createdAt),dateText=Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleString(),lang=({java:"Java",python:"Python 3",c:"C"}[item.language]||item.language||"—");return '<button type="button" class="profile-recent-row" data-profile-question="'+Number(item.questionId)+'"><span class="profile-recent-q">Q'+String(item.questionId).padStart(2,"0")+'</span><span class="profile-recent-main"><b>'+escapeHtml(q?.title||("Question "+item.questionId))+'</b><small>'+escapeHtml(lang)+' · '+escapeHtml(dateText)+' · '+Number(item.passedTests||0)+'/'+Number(item.totalTests||10)+' tests</small></span><span class="profile-verdict '+(ok?"accepted":"failed")+'">'+escapeHtml(verdict)+'</span></button>'}).join(""):'<div class="profile-no-recent">No submissions yet. Submit a solution to start building your history.</div>';
  root.innerHTML='<div class="profile-page-head"><div><div class="eyebrow">YOUR CODING IDENTITY</div><h1>Profile<span>.</span></h1><p>Your practice dashboard and coding consistency.</p></div><div class="profile-page-actions"><button type="button" class="profile-continue-action" id="profileContinuePractice">Continue practice →</button><button type="button" class="profile-edit-action" id="profileEditAction">Edit profile</button></div></div>'+
  '<section class="profile-identity-card"><div class="profile-identity-avatar">'+(avatar?'<img src="'+escapeHtml(avatar)+'" alt="Profile photo">':escapeHtml(name.slice(0,1).toUpperCase()||"P"))+'</div><div class="profile-identity-copy"><h2>'+escapeHtml(name)+'</h2><p>'+escapeHtml(session.email||"Google account")+'</p><span class="profile-identity-tag">AP X CODE member</span></div><div class="profile-identity-rank"><small>LEADERBOARD</small><b>'+(rank?"#"+rank:"Unranked")+'</b><span>'+Math.max(0,Number(d.leaderboard?.score)||0).toLocaleString("en-IN")+' points</span></div></section>'+
+ '<section class="profile-social-identity"><div class="profile-handle-line"><span>@'+escapeHtml(d.username||"set_username")+'</span><button type="button" class="profile-copy-link" id="profileCopyLink">Copy profile link</button></div><p>'+escapeHtml(d.bio||"Add a short bio to introduce yourself to the AP X CODE community.")+'</p><div class="profile-social-meta">'+(d.location?'<span>⌖ '+escapeHtml(d.location)+'</span>':"")+(d.websiteUrl?'<a href="'+escapeHtml(d.websiteUrl)+'" target="_blank" rel="noopener noreferrer">Website ↗</a>':"")+(d.githubUrl?'<a href="'+escapeHtml(d.githubUrl)+'" target="_blank" rel="noopener noreferrer">GitHub ↗</a>':"")+(d.linkedinUrl?'<a href="'+escapeHtml(d.linkedinUrl)+'" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>':"")+'</div><div class="profile-connection-counts"><button type="button" id="profileFollowers"><b>'+Number(d.followersCount||0)+'</b><span>Followers</span></button><button type="button" id="profileFollowing"><b>'+Number(d.followingCount||0)+'</b><span>Following</span></button></div></section><section class="profile-section-card profile-find-people"><div class="profile-section-heading"><div><h2>Find developers</h2><p>Discover people in the AP X CODE community and follow their progress.</p></div></div><div class="profile-people-search"><input id="profilePeopleQuery" type="search" maxlength="24" placeholder="Search by name or username" aria-label="Search developers"><button type="button" id="profilePeopleSearch">Search</button></div><div id="profilePeopleResults" class="profile-people-results"><p class="profile-people-empty">Search for a developer to connect.</p></div></section>' +
  '<section class="profile-stat-grid"><article class="profile-stat-card"><small>PROBLEMS SOLVED</small><b>'+solvedCount+' <i>/ '+totalQuestions+'</i></b><span>Accepted questions</span></article><article class="profile-stat-card"><small>VERIFIED ONLINE</small><b>'+solvedCount+'</b><span>Server-verified solves</span></article><article class="profile-stat-card"><small>SUBMISSIONS</small><b>'+total+'</b><span>Completed attempts</span></article><article class="profile-stat-card"><small>ACCEPTANCE RATE</small><b>'+rate+'%</b><span>'+accepted+' accepted attempts</span></article><article class="profile-stat-card"><small>CURRENT STREAK</small><b>'+current+' <i>days</i></b><span>Consecutive active days</span></article><article class="profile-stat-card"><small>BEST STREAK</small><b>'+best+' <i>days</i></b><span>Longest recorded streak</span></article></section>'+
  '<section class="profile-section-card profile-activity-card"><div class="profile-section-heading"><div><h2>Consistency</h2><p>'+activityTotal+' submissions in the last 365 days · '+active+' active days</p></div><span class="profile-activity-count">'+active+' days</span></div><div class="profile-month-labels">'+monthLabels+'</div><div class="profile-heat-scroll"><div class="profile-heatmap">'+heat+'</div></div><div class="profile-heat-legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>More</span></div><p class="profile-activity-note">Daily activity uses your local timezone. Each square represents one day.</p></section>'+
  '<section class="profile-section-card profile-achievements-card"><div class="profile-section-heading"><div><h2>Achievements</h2><p>Milestones unlocked through accepted solutions</p></div></div><div class="profile-achievement-list">'+[{count:1,label:"First Accepted"},{count:5,label:"5 Problems Solved"},{count:10,label:"10 Problems Solved"},{count:25,label:"25 Problems Solved"},{count:40,label:"DSA Specialist"}].map(item=>'<span class="profile-achievement '+(solvedCount>=item.count?"unlocked":"locked")+'"><b>'+(solvedCount>=item.count?"✓":"🔒")+'</b>'+item.label+'</span>').join("")+'</div></section>'+
@@ -1183,10 +1184,67 @@ function renderProfileDashboard(){
  '<div class="profile-dashboard-columns"><section class="profile-section-card"><div class="profile-section-heading"><div><h2>Topics</h2><p>Accepted problems by topic</p></div></div><div class="profile-topic-list">'+topics+'</div></section><section class="profile-section-card profile-privacy-card"><div class="profile-section-heading"><div><h2>Leaderboard privacy</h2><p>Control whether your account appears in public rankings.</p></div></div><label class="profile-privacy-toggle"><input id="profileHideRanking" type="checkbox" '+(d.hideRanking?"checked":"")+'><span><b>Hide my ranking</b><small>Your profile and score will be hidden from the public leaderboard. Your private stats remain visible only to you.</small></span></label><button type="button" class="profile-save-privacy" id="saveProfilePrivacy">Save privacy setting</button><p id="profilePrivacyMessage" class="profile-privacy-message" role="status" aria-live="polite"></p><button type="button" class="profile-view-rankings" id="profileViewRankings">View rankings →</button></section></div>'+
  '<section class="profile-section-card profile-recent-card"><div class="profile-section-heading"><div><h2>Recent submissions</h2><p>Latest '+recent.length+' of your saved attempts</p></div></div><div class="profile-recent-list">'+recentHtml+'</div></section>';
  $("#profileEditAction")?.addEventListener("click",openProfileEditor);
+ $("#profileCopyLink")?.addEventListener("click",()=>{const link=location.origin+"/#profile/"+encodeURIComponent(d.username||"");if(!d.username){$("#profileCopyLink").textContent="Set username first";return}navigator.clipboard?.writeText(link).then(()=>$("#profileCopyLink").textContent="Copied!").catch(()=>$("#profileCopyLink").textContent=link)});
+ $("#profileFollowers")?.addEventListener("click",()=>openSocialList("followers"));
+ $("#profileFollowing")?.addEventListener("click",()=>openSocialList("following"));
+ $("#profilePeopleSearch")?.addEventListener("click",searchSocialProfiles);
+ $("#profilePeopleQuery")?.addEventListener("keydown",event=>{if(event.key==="Enter")searchSocialProfiles()});
  $("#profileContinuePractice")?.addEventListener("click",()=>{history.pushState({apxRoute:"problems"},"","#problems");showView("problems")});
  $("#profileViewRankings")?.addEventListener("click",()=>{history.pushState({apxRoute:"leaderboard"},"","#leaderboard");showView("leaderboard")});
  $("#saveProfilePrivacy")?.addEventListener("click",saveProfilePrivacy);
  root.querySelectorAll("[data-profile-question]").forEach(button=>button.addEventListener("click",()=>openQuestion(Number(button.dataset.profileQuestion))));
+}
+
+async function socialApi(payload){
+ if(!session)throw new Error("Sign in to use profile connections.");
+ const token=await session.getIdToken();
+ const response=await fetch(SUPABASE_URL+"/functions/v1/judge",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_KEY},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"Could not load profile connections.");
+ return data;
+}
+function socialProfileCard(profile){
+ const name=String(profile.displayName||"Coder"),initial=escapeHtml(name.slice(0,1).toUpperCase()),avatar=profile.avatarUrl?'<img src="'+escapeHtml(profile.avatarUrl)+'" alt="">':initial;
+ return '<article class="profile-person-card"><button type="button" class="profile-person-open" data-open-profile="'+escapeHtml(profile.username||"")+'"><span class="profile-person-avatar">'+avatar+'</span><span class="profile-person-copy"><b>'+escapeHtml(name)+'</b><small>@'+escapeHtml(profile.username||"")+' · '+Number(profile.followersCount||0)+' followers</small></span></button>'+(profile.isMe?'<span class="profile-you-tag">You</span>':'<button type="button" class="profile-follow-btn '+(profile.isFollowing?"following":"")+'" data-follow-user="'+escapeHtml(profile.username||"")+'" data-following="'+String(profile.isFollowing===true)+'">'+(profile.isFollowing?"Following":"Follow")+'</button>')+'</article>';
+}
+function renderSocialResults(container,profiles,emptyText){
+ if(!container)return;
+ container.innerHTML=profiles.length?profiles.map(socialProfileCard).join(""):'<p class="profile-people-empty">'+escapeHtml(emptyText)+'</p>';
+ container.querySelectorAll("[data-open-profile]").forEach(button=>button.addEventListener("click",()=>openPublicProfile(button.dataset.openProfile)));
+ container.querySelectorAll("[data-follow-user]").forEach(button=>button.addEventListener("click",()=>toggleSocialFollow(button.dataset.followUser,button.dataset.following!=="true",button)));
+}
+async function searchSocialProfiles(){
+ const query=$("#profilePeopleQuery")?.value.trim()||"",container=$("#profilePeopleResults");
+ if(query.length<2){container.innerHTML='<p class="profile-people-empty">Enter at least 2 characters.</p>';return}
+ container.innerHTML='<p class="profile-people-empty">Searching…</p>';
+ try{const data=await socialApi({action:"socialSearch",query});renderSocialResults(container,data.profiles||[],"No matching public profiles found.")}
+ catch(error){container.innerHTML='<p class="profile-people-empty">'+escapeHtml(error.message)+'</p>'}
+}
+async function toggleSocialFollow(username,follow,button){
+ if(!button||button.disabled)return;button.disabled=true;
+ try{const data=await socialApi({action:"socialFollow",username,follow});button.textContent=data.following?"Following":"Follow";button.classList.toggle("following",data.following);button.dataset.following=String(data.following);
+  const delta=data.following?1:-1;profileDashboardSnapshot={...(profileDashboardSnapshot||{}),followingCount:Math.max(0,Number(profileDashboardSnapshot?.followingCount||0)+delta)};
+  const count=$("#profileFollowing b");if(count)count.textContent=String(profileDashboardSnapshot.followingCount);
+ }catch(error){button.textContent=error.message;setTimeout(()=>{button.textContent=follow?"Follow":"Following"},2200)}finally{button.disabled=false}
+}
+async function openSocialList(kind){
+ const root=$("#profileDashboard");if(!root)return;
+ let overlay=root.querySelector("#profileSocialOverlay");if(!overlay){overlay=document.createElement("div");overlay.id="profileSocialOverlay";overlay.className="profile-social-overlay";root.append(overlay)}
+ overlay.innerHTML='<section class="profile-social-dialog"><div class="profile-social-dialog-head"><h2>'+ (kind==="followers"?"Followers":"Following")+'</h2><button type="button" id="closeSocialOverlay" aria-label="Close">×</button></div><div id="profileSocialList" class="profile-people-results"><p class="profile-people-empty">Loading…</p></div></section>';
+ overlay.classList.add("open");overlay.querySelector("#closeSocialOverlay").onclick=()=>overlay.classList.remove("open");
+ try{const data=await socialApi({action:"socialList",kind});renderSocialResults(overlay.querySelector("#profileSocialList"),data.profiles||[],"No connections yet. Search for developers to follow.")}
+ catch(error){overlay.querySelector("#profileSocialList").innerHTML='<p class="profile-people-empty">'+escapeHtml(error.message)+'</p>'}
+}
+async function openPublicProfile(username){
+ const root=$("#profileDashboard");if(!root||!username)return;
+ let overlay=root.querySelector("#profileSocialOverlay");if(!overlay){overlay=document.createElement("div");overlay.id="profileSocialOverlay";overlay.className="profile-social-overlay";root.append(overlay)}
+ overlay.innerHTML='<section class="profile-social-dialog"><div class="profile-social-dialog-head"><h2>Developer profile</h2><button type="button" id="closeSocialOverlay" aria-label="Close">×</button></div><p class="profile-people-empty">Loading public profile…</p></section>';
+ overlay.classList.add("open");overlay.querySelector("#closeSocialOverlay").onclick=()=>overlay.classList.remove("open");
+ try{const data=await socialApi({action:"socialProfile",username}),p=data.profile;
+  overlay.querySelector(".profile-social-dialog").innerHTML='<div class="profile-social-dialog-head"><h2>Developer profile</h2><button type="button" id="closeSocialOverlay" aria-label="Close">×</button></div><div class="profile-public-head"><span class="profile-person-avatar">'+(p.avatarUrl?'<img src="'+escapeHtml(p.avatarUrl)+'" alt="">':escapeHtml(String(p.displayName||"C").slice(0,1)))+'</span><div><h3>'+escapeHtml(p.displayName)+'</h3><small>@'+escapeHtml(p.username)+'</small></div></div><p>'+escapeHtml(p.bio||"No bio added yet.")+'</p><div class="profile-public-stats"><span><b>'+p.solvedCount+'</b> solved</span><span><b>'+p.submissionsCount+'</b> submissions</span><span><b>'+p.followersCount+'</b> followers</span><span><b>'+p.followingCount+'</b> following</span></div><p class="profile-public-location">'+escapeHtml(p.location||"")+'</p><div class="profile-social-meta">'+(p.websiteUrl?'<a href="'+escapeHtml(p.websiteUrl)+'" target="_blank" rel="noopener noreferrer">Website ↗</a>':"")+(p.githubUrl?'<a href="'+escapeHtml(p.githubUrl)+'" target="_blank" rel="noopener noreferrer">GitHub ↗</a>':"")+(p.linkedinUrl?'<a href="'+escapeHtml(p.linkedinUrl)+'" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>':"")+'</div>'+(p.isMe?"":'<button type="button" id="publicFollowButton" class="profile-follow-btn '+(p.isFollowing?"following":"")+'" data-follow-user="'+escapeHtml(p.username)+'" data-following="'+String(p.isFollowing)+'">'+(p.isFollowing?"Following":"Follow")+'</button>');
+  overlay.querySelector("#closeSocialOverlay").onclick=()=>overlay.classList.remove("open");
+  overlay.querySelector("#publicFollowButton")?.addEventListener("click",event=>toggleSocialFollow(username,!p.isFollowing,event.currentTarget));
+ }catch(error){overlay.querySelector(".profile-social-dialog").innerHTML='<div class="profile-social-dialog-head"><h2>Developer profile</h2><button type="button" id="closeSocialOverlay">×</button></div><p class="profile-people-empty">'+escapeHtml(error.message)+'</p>';overlay.querySelector("#closeSocialOverlay").onclick=()=>overlay.classList.remove("open")}
 }
 async function saveProfilePrivacy(){
  const button=$("#saveProfilePrivacy"),message=$("#profilePrivacyMessage"),input=$("#profileHideRanking");if(!session||!input||!button||!message)return;
@@ -1780,6 +1838,12 @@ function openProfileEditor(){
  profileAvatarDraft=null;profileAvatarChanged=false;profileRemoveAvatar=false;
  $("#profileEmail").value=session.email||"";
  $("#profileName").value=profileDisplayName||session.displayName||"";
+ $("#profileUsername").value=profileDashboardSnapshot?.username||"";
+ $("#profileBio").value=profileDashboardSnapshot?.bio||"";
+ $("#profileLocation").value=profileDashboardSnapshot?.location||"";
+ $("#profileWebsite").value=profileDashboardSnapshot?.websiteUrl||"";
+ $("#profileGithub").value=profileDashboardSnapshot?.githubUrl||"";
+ $("#profileLinkedin").value=profileDashboardSnapshot?.linkedinUrl||"";
  $("#profileImageFile").value="";
  $("#profileMessage").textContent="";
  $("#saveProfile").disabled=false;
@@ -1818,7 +1882,7 @@ async function saveProfile(){
  button.disabled=true;message.textContent="Saving profile…";
  try{
   const token=await session.getIdToken();
-  const payload={action:"profile",displayName};
+  const payload={action:"profile",displayName,username:$("#profileUsername").value.trim(),bio:$("#profileBio").value.trim(),location:$("#profileLocation").value.trim(),websiteUrl:$("#profileWebsite").value.trim(),githubUrl:$("#profileGithub").value.trim(),linkedinUrl:$("#profileLinkedin").value.trim()};
   if(profileAvatarChanged){
    if(profileRemoveAvatar)payload.removeAvatar=true;
    else if(profileAvatarDraft)payload.avatarDataUrl=profileAvatarDraft;
@@ -1839,6 +1903,7 @@ async function saveProfile(){
   profileAvatarUrl=typeof data.avatarUrl==="string"?data.avatarUrl:"";
   profileDashboardSnapshot={...(profileDashboardSnapshot||{}),displayName:savedName,avatarUrl:profileAvatarUrl};
   profileAvatarDraft=null;profileAvatarChanged=false;profileRemoveAvatar=false;
+  profileDashboardSnapshot={...(profileDashboardSnapshot||{}),username:data.username,bio:data.bio||"",location:data.location||"",websiteUrl:data.websiteUrl||"",githubUrl:data.githubUrl||"",linkedinUrl:data.linkedinUrl||""};
   applyUserIdentity(session,savedName);
   if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
   $("#userMini").querySelector("small").textContent="Profile updated · progress synced";
