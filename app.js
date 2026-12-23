@@ -1520,12 +1520,23 @@ async function runCode(submit=false,customInput=null){
   const lang=isSql?{language:"sql"}:languageInfo();
   const payload=isSql?{action:submit?"submit":"run",questionId:requestQuestionId,code:requestCode}:{action:submit?"submit":"run",questionId:requestQuestionId,language:lang.language,code:requestCode};
   if(customRun)payload.customInput=customInput;
-  const response=await fetch(isSql?SQL_JUDGE_URL:JUDGE_URL,{
+  const judgeUrl=isSql?SQL_JUDGE_URL:JUDGE_URL;
+  const judgeRequestOptions=()=>({
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,"apikey":SUPABASE_KEY},
    body:JSON.stringify(payload),
    signal:AbortSignal.timeout(submit?120000:60000)
   });
+  let response;
+  try{
+   response=await fetch(judgeUrl,await judgeRequestOptions());
+  }catch(networkError){
+   // Run is read-only and can safely retry once after a transient connection reset.
+   // Submit is intentionally never retried to avoid duplicate saved submissions.
+   if(submit||!(networkError instanceof TypeError))throw networkError;
+   await new Promise(resolve=>setTimeout(resolve,650));
+   response=await fetch(judgeUrl,await judgeRequestOptions());
+  }
 
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Judge service returned an unexpected response.");
@@ -1588,7 +1599,7 @@ async function runCode(submit=false,customInput=null){
    $("#editorStatus").textContent=data.accepted?(isSql?"SQL testcase accepted":"All 10 test cases passed"):"Some test cases failed";
   }
  }catch(error){
-  const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"Could not reach the code runner. Check your internet connection and retry.":(error?.message||"Judge service is unavailable.");
+  const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"The judge service could not be reached after an automatic retry. No verdict was recorded. Refresh the page or check your connection and retry.":(error?.message||"Judge service is unavailable.");
   if(current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey){
    setResultSummary("Execution error","The judge could not complete this run.","failed");
    setResultConsole(message);
