@@ -1553,6 +1553,7 @@ async function prepareProfileAvatar(file){
  throw new Error("This image could not be compressed below 90 KB. Try a simpler image.");
 }
 async function updateUser(user,revision){
+ profileDashboardSnapshot=null;
  setProfileSyncing(Boolean(user));
  applyActivityStreak(0);
  profileDisplayName=user?.displayName||"";
