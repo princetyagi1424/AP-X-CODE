@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
 
+// Git-connected production deployments can still be switching aliases immediately after a push.
+await new Promise((resolve) => setTimeout(resolve, 30000));
+
 const appSource = readFileSync("app.js", "utf8");
 const supabaseUrl = appSource.match(/const SUPABASE_URL="([^"]+)"/)?.[1];
 const supabaseKey = appSource.match(/const SUPABASE_KEY="([^"]+)"/)?.[1];
