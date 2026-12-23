@@ -41,7 +41,7 @@ for line in open("scripts/sql-more.txt"):
     P.append((t,{"E":"Easy","M":"Medium","H":"Hard"}[d],{"E":E_,"O":O_}[sc],"Return "+st+". Print Empty if there are no rows.",q))
 # Hidden data is salted with a secret so the public repo cannot reproduce it
 SALT = os.environ.get("SQL_SEED") or secrets.token_hex(16)
-probs, hidden = [], []
+probs, hidden, sql_hidden = [], [], []
 for k,(title,diff,s,stmt,q) in enumerate(P):
     qid, cases = 42+k, []
     for c in range(10):
@@ -51,6 +51,7 @@ for k,(title,diff,s,stmt,q) in enumerate(P):
     probs.append(dict(id=qid,title=title,topic="SQL",difficulty=diff,statement=stmt,tables=s,schema=SCHEMA[s],solution=q+";",
         examples=[dict(input=i,output=o) for i,o in cases[:3]]))
     hidden += [f"({qid},{n},$t${i}$t$,$t${o}$t$)" for n,(i,o) in enumerate(cases[3:],4)]
+    sql_hidden += [f"({qid},{n},$seed$" + i + "$seed$)" for n,(i,o) in enumerate(cases[3:],4)]
     if len({o for _,o in cases})<2: print("WEAK",qid,title)
 for problem in probs:
     problem.update(_sql_meta.get(problem["id"], {}))
@@ -58,4 +59,5 @@ json.dump(dict(version=2, plan=_sql_plan, problems=probs),
           open("data/sql-problems.json","w",encoding="utf-8"),indent=1,ensure_ascii=False)
 # Hidden cases are secret: written outside the public repo
 open("/tmp/sql-hidden-cases.sql","w").write("insert into hidden_judge_cases(question_id,case_number,stdin,expected_output) values\n"+",\n".join(hidden)+";\n")
+open("/tmp/sql-hidden-judge-cases.sql","w").write("insert into public.sql_hidden_judge_cases(question_id,case_number,setup_sql) values\\n"+",\\n".join(sql_hidden)+" on conflict(question_id,case_number) do update set setup_sql=excluded.setup_sql;\\n")
 print(len(probs),"problems",len(hidden),"hidden cases")
