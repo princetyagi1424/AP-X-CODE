@@ -63,7 +63,25 @@ async function readBody(req) {
 }
 
 function normalizeOutput(value) {
-  return String(value ?? "").trim().split(/\s+/).filter(Boolean).join(" ");
+  return String(value ?? "").trim().split(/\\s+/).filter(Boolean).join(" ");
+}
+
+function outputsMatch(actual, expected) {
+  const left = normalizeOutput(actual);
+  const right = normalizeOutput(expected);
+  if (left === right) return true;
+  const actualTokens = left ? left.split(" ") : [];
+  const expectedTokens = right ? right.split(" ") : [];
+  if (actualTokens.length !== expectedTokens.length) return false;
+  return actualTokens.every((token, index) => {
+    if (token === expectedTokens[index]) return true;
+    if (!/^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(token) ||
+        !/^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(expectedTokens[index])) return false;
+    const actualNumber = Number(token);
+    const expectedNumber = Number(expectedTokens[index]);
+    return Number.isFinite(actualNumber) && Number.isFinite(expectedNumber) &&
+      Math.abs(actualNumber - expectedNumber) <= 1e-5;
+  });
 }
 
 function checkRateLimit(ip, action) {
@@ -270,7 +288,7 @@ async function handleExecution(body) {
       } else if (command.exitCode === 0) {
         passed = body.action === "custom"
           ? true
-          : normalizeOutput(actual) === normalizeOutput(test.expected);
+          : outputsMatch(actual, test.expected);
         status = body.action === "custom" ? "Executed" : passed ? "Accepted" : "Wrong Answer";
       } else {
         status = "Runtime Error";
