@@ -86,7 +86,7 @@ const dsaMatch=dsaEdge.match(/const visibleTestBank = JSON\.parse\(("(?:\\.|[^"\
 assert(dsaMatch,"Original DSA public test bank is missing.");
 const dsaCases=JSON.parse(JSON.parse(dsaMatch[1]));
 assert(Object.keys(dsaCases).length===41&&Object.values(dsaCases).every(cases=>cases.length===3),"Original DSA sample testcases were altered.");
-assert(dsaEdge.includes('question_id: questionId')&&dsaEdge.includes("sqlSolvedQuestionIds"),"Existing profile SQL badge integration was removed.");
+assert(dsaEdge.includes('from("sql50_problem_progress_v3")')&&dsaEdge.includes("sqlSolvedQuestionIds"),"Existing profile SQL badge integration was removed.");
 assert(read("supabase/functions/judge/index.ts").includes('from("sql50_problem_progress_v3")'),"Private/public profile API must read the official SQL badge table.");
 assert(migration.includes("sql50_problem_progress_v3")&&schema.includes("sql50_problem_progress_v3"),"Official SQL progress migration/schema is missing.");
 
