@@ -1582,7 +1582,7 @@ async function runCode(submit=false,customInput=null){
    const diagnostics=data.results.filter(item=>!item.hidden).flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\\n\\n");
    setResultConsole(sourceNote+diagnostics);
    $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/"+requiredCases+" PASSED";
-   $("#editorStatus").textContent=data.accepted?(isSql?"SQL testcase accepted":"All 10 test cases passed")
+   $("#editorStatus").textContent=data.accepted?(isSql?"SQL testcase accepted":"All 10 test cases passed"):"Some test cases failed";
   }
  }catch(error){
   const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"Could not reach the code runner. Check your internet connection and retry.":(error?.message||"Judge service is unavailable.");
