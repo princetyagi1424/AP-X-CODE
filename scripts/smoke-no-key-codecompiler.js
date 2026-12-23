@@ -57,6 +57,26 @@ if (wrong.results.some((item) => item.passed === true) || wrong.results.some((it
 }
 console.log("[PASS] Native Wrong Answer classification");
 
+const decimal = await callNative({
+  action: "run",
+  language: "java",
+  code: 'public class Main { public static void main(String[] args) { System.out.println("12.75"); } }',
+  cases: Array.from({ length: 3 }, () => ({ input: "", expected: "12.75000" }))
+});
+if (decimal.results.some((item) => item.passed !== true)) {
+  throw new Error("Native runner must accept numerically equivalent decimal output such as 12.75 and 12.75000.");
+}
+const wrongDecimal = await callNative({
+  action: "run",
+  language: "java",
+  code: 'public class Main { public static void main(String[] args) { System.out.println("12.7501"); } }',
+  cases: Array.from({ length: 3 }, () => ({ input: "", expected: "12.75000" }))
+});
+if (wrongDecimal.results.some((item) => item.passed === true)) {
+  throw new Error("Native runner must reject decimal output outside the 1e-5 absolute tolerance.");
+}
+console.log("[PASS] Floating-point output tolerance and precision rejection");
+
 const compileError = await callNative({
   action: "run",
   language: "java",
