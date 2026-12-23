@@ -1,0 +1,37 @@
+name: AP X CODE SQL 50 Edge Smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/execute.js"
+      - "app.js"
+      - "data/sql-problems.json"
+      - "supabase/functions/sql-judge/**"
+      - "scripts/smoke-sql-edge.js"
+      - ".github/workflows/sql-judge-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apx-sql-judge-edge-smoke
+  cancel-in-progress: true
+
+jobs:
+  sql-edge-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Test SQL 50 Edge and Native Runner integration
+        run: node scripts/smoke-sql-edge.js
