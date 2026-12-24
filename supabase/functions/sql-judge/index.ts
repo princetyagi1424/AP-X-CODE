@@ -127,7 +127,7 @@ async function executeSql(code: string, referenceSolution: string, cases: any[],
       postQuery,
       cases
     }),
-    signal: AbortSignal.timeout(120000)
+    signal: AbortSignal.any([req.signal, AbortSignal.timeout(120000)])
   });
   const payload: any = await response.json().catch(() => null);
   if (!response.ok || !payload || !Array.isArray(payload.results) || payload.results.length !== cases.length) {
