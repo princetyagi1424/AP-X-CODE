@@ -265,7 +265,7 @@ async function handleSqlExecution(runner, body) {
   }));
 }
 
-async function handleExecution(body) {
+async function handleExecution(body, signal) {
   const { Sandbox } = await import("@vercel/sandbox");
   const snapshotId = String(process.env.APX_RUNNER_SNAPSHOT_ID || "");
   if (!/^snap_[A-Za-z0-9]+$/.test(snapshotId)) {
@@ -283,6 +283,26 @@ async function handleExecution(body) {
     tags: { app: "ap-x-code", purpose: "judge" }
   });
   logExecutionStage(body.action, body.language, "sandbox_create", sandboxCreateStartedAt);
+
+  let sandboxStopPromise = null;
+  const stopSandbox = () => {
+    if (!sandboxStopPromise) {
+      sandboxStopPromise = sandbox.stop().catch(error => {
+        console.warn("[apx-native-judge] sandbox cleanup failed", {
+          action: body.action,
+          language: body.language,
+          message: String(error?.message || error).slice(0, 300)
+        });
+      });
+    }
+    return sandboxStopPromise;
+  };
+  const abortSandbox = () => { void stopSandbox(); };
+  signal?.addEventListener("abort", abortSandbox, { once: true });
+  if (signal?.aborted) {
+    await stopSandbox();
+    throw new Error("Execution cancelled because the client disconnected.");
+  }
 
   const executionStartedAt = Date.now();
   try {
@@ -382,14 +402,9 @@ async function handleExecution(body) {
     });
     return results;
   } finally {
+    signal?.removeEventListener("abort", abortSandbox);
     const stopStartedAt = Date.now();
-    const stopPromise = sandbox.stop().catch(error => {
-      console.warn("[apx-native-judge] sandbox cleanup failed", {
-        action: body.action,
-        language: body.language,
-        message: String(error?.message || error).slice(0, 300)
-      });
-    });
+    const stopPromise = stopSandbox();
     // Sandbox cleanup is not part of the verdict. Defer it so the user receives
     // the completed Run/Submit result without waiting several seconds for stop().
     try {
@@ -467,10 +482,17 @@ module.exports = async function handler(req, res) {
     return send(res, 429, { error: "Runner rate limit reached. Wait one minute and retry." });
   }
 
+  const requestAbortController = new AbortController();
+  const onResponseClose = () => {
+    if (!res.writableEnded) requestAbortController.abort("client-disconnected");
+  };
+  res.on("close", onResponseClose);
   try {
-    const results = await handleExecution({ action, language, code, cases, referenceSolution: body.referenceSolution, judgeMode: body.judgeMode, postQuery: body.postQuery });
+    const results = await handleExecution({ action, language, code, cases, referenceSolution: body.referenceSolution, judgeMode: body.judgeMode, postQuery: body.postQuery }, requestAbortController.signal);
+    if (requestAbortController.signal.aborted || res.destroyed) return;
     return send(res, 200, { engine: "APX Native Judge", results });
   } catch (error) {
+    if (requestAbortController.signal.aborted || res.destroyed) return;
     const message = String(error && error.message || error || "Unknown runner failure");
     console.error("[apx-native-judge] execution failed", {
       action,
@@ -480,5 +502,7 @@ module.exports = async function handler(req, res) {
     return send(res, 503, {
       error: "AP X CODE Native Runner could not start or complete this execution. No verdict was recorded. Please retry."
     });
+  } finally {
+    res.off("close", onResponseClose);
   }
 };
