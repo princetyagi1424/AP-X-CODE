@@ -85,7 +85,13 @@ let solved=new Set(),sqlSolved=new Set(),authRevision=0,judgeRequestActive=false
 let editorFormatProviders=[];
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submissionsQuestionId=null;
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
-const templates={sql:"-- Write your SQL query below.\n",java:"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}",python:"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n",c:"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
+const legacyDefaultTemplates={java:"import java.util.*;\\n\\npublic class Main {\\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n        // Read input and print your answer\\n    }\\n}",python:"import sys\\n\\ndata = sys.stdin.read().strip().split()\\n# Read input and print your answer\\n",c:"#include <stdio.h>\\n\\nint main(void) {\\n    // Read input and print your answer\\n    return 0;\\n}"};
+const templates={
+ sql:"-- Write your SQL query below.\\n",
+ java:"import java.util.*;\\n\\npublic class Main {\\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n\\n        // Starter example: first read n, then read n array elements.\\n        // Change this input section to match the problem's Input format.\\n        if (!sc.hasNextInt()) return;\\n        int n = sc.nextInt();\\n        int[] arr = new int[n];\\n        for (int i = 0; i < n; i++) {\\n            arr[i] = sc.nextInt();\\n        }\\n\\n        // TODO: Write your logic here.\\n\\n        // Example output: print the array on one line.\\n        for (int i = 0; i < n; i++) {\\n            if (i > 0) System.out.print(\\" \\");\\n            System.out.print(arr[i]);\\n        }\\n        System.out.println();\\n    }\\n}",
+ python:"import sys\\n\\ndata = list(map(int, sys.stdin.buffer.read().split()))\\nif not data:\\n    raise SystemExit\\n\\n# Starter example: first read n, then read n array elements.\\n# Change this input section to match the problem's Input format.\\nn = data[0]\\narr = data[1:1 + n]\\n\\n# TODO: Write your logic here.\\n\\n# Example output: print the array on one line.\\nprint(*arr)\\n",
+ c:"#include <stdio.h>\\n#include <stdlib.h>\\n\\nint main(void) {\\n    // Starter example: first read n, then read n array elements.\\n    // Change this input section to match the problem's Input format.\\n    int n;\\n    if (scanf(\\"%d\\", &n) != 1 || n < 0) return 0;\\n\\n    int *arr = n > 0 ? malloc((size_t)n * sizeof(int)) : NULL;\\n    if (n > 0 && arr == NULL) return 1;\\n\\n    for (int i = 0; i < n; i++) {\\n        if (scanf(\\"%d\\", &arr[i]) != 1) {\\n            free(arr);\\n            return 0;\\n        }\\n    }\\n\\n    // TODO: Write your logic here.\\n\\n    // Example output: print the array on one line.\\n    for (int i = 0; i < n; i++) {\\n        printf(\\"%s%d\\", i ? \\" \\" : \\"\\", arr[i]);\\n    }\\n    printf(\\"\\n\\");\\n    free(arr);\\n    return 0;\\n}"
+};
 const DEFAULT_EDITOR_FONT_SIZE=17;
 const MIN_EDITOR_FONT_SIZE=16;
 const MAX_EDITOR_FONT_SIZE=24;
@@ -774,6 +780,10 @@ function readDraft(id,language){
  try{
   const saved=localStorage.getItem(draftKey(id,language));
   if(saved===null)return starter;
+  if(legacyDefaultTemplates[language]&&saved===legacyDefaultTemplates[language]){
+   try{localStorage.setItem(draftKey(id,language),starter)}catch(error){console.warn("Could not migrate the old default starter template:",error)}
+   return starter;
+  }
   const cleaned=cleanLegacyStarterCode(saved);
   const legacyHashes=legacyLinkedListStarterHashes[id+":"+language];
   if(legacyHashes&&legacyHashes.includes(starterDraftHash(cleaned))){
