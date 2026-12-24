@@ -46,6 +46,8 @@ assert(html.includes('id="guestModeBanner"') && html.includes("Sign in to save p
 assert(html.includes('id="progressEmptyState"') && html.includes('id="leaderboardView"'), "Progress and leaderboard empty states must have dedicated containers.");
 assert(html.includes('data-view="patterns"') && html.includes('id="patternsView"'), "Patterns must be available as a dedicated learning section.");
 assert(app.includes("AbortController") && app.includes("cancelJudgeBtn") && executor.includes("onResponseClose") && dsaEdge.includes("req.signal") && sqlEdge.includes("req.signal"), "Judge cancellation must propagate from the client to both runners.");
+assert(app.includes("data-recommend-question") && app.includes("consistencyScore") && app.includes("attemptDays"), "Progress must include a daily focus list and locally tracked consistency.");
+assert(app.includes("data-dry-run-step") && app.includes("dry-run-step active"), "Problem pages must support interactive dry-run step highlighting.");
 assert(problems.length === 91, "Shared problem bank must contain exactly 91 problems.");
 assert(solutions.length === 91, "Shared study bank must contain exactly 91 entries.");
 assert(problems.slice(0,41).every((q,i)=>q.id===i+1&&q.samples?.length===3), "The original 41 DSA questions or 3+7 case shape changed.");
