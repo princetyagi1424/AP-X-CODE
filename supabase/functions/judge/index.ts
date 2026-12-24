@@ -186,7 +186,8 @@ async function executeBatch(
   tests: Pair[],
   action: "run" | "submit" | "custom",
   authorization: string,
-  clientIp: string
+  clientIp: string,
+  requestSignal: AbortSignal
 ) {
   const response = await fetch(APX_EXECUTOR_URL, {
     method: "POST",
@@ -201,7 +202,7 @@ async function executeBatch(
       code,
       cases: tests.map(([input, expected]) => ({ input, expected }))
     }),
-    signal: AbortSignal.timeout(180000)
+    signal: AbortSignal.any([requestSignal, AbortSignal.timeout(180000)])
   });
 
   const payload = await response.json().catch(() => null);
@@ -766,7 +767,7 @@ Deno.serve(async (req: Request) => {
     const authorization = req.headers.get("Authorization") || "";
     const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
     const executorAction = isCustomRun ? "custom" : action as "run" | "submit";
-    results = await executeBatch(language, code, selectedTests, executorAction, authorization, clientIp);
+    results = await executeBatch(language, code, selectedTests, executorAction, authorization, clientIp, req.signal);
   } catch (error) {
     console.error("[judge] AP X CODE Native Runner failed", {
       questionId: q,

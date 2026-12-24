@@ -85,6 +85,42 @@ let solved=new Set(),sqlSolved=new Set(),authRevision=0,judgeRequestActive=false
 let editorFormatProviders=[];
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submissionsQuestionId=null;
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
+
+let attemptsByQuestion={};
+let activeJudgeAbortController=null,activeJudgeTimeoutId=null;
+const GUEST_ATTEMPTS_KEY="apx-question-attempts-guest";
+function attemptStorageKey(userId=session?.uid){return userId?"apx-question-attempts-"+userId:GUEST_ATTEMPTS_KEY}
+function readAttemptStore(userId=null){
+ try{const value=JSON.parse(localStorage.getItem(attemptStorageKey(userId))||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}
+ catch(error){console.warn("Could not read local attempt history:",error);return {}}
+}
+function persistAttemptStore(){
+ try{localStorage.setItem(attemptStorageKey(),JSON.stringify(attemptsByQuestion))}
+ catch(error){console.warn("Could not save local attempt history:",error)}
+}
+function mergeGuestAttempts(userId){
+ const guest=readAttemptStore(null),account=readAttemptStore(userId),merged={...account};
+ for(const [id,value] of Object.entries(guest))merged[id]=Math.max(Number(merged[id])||0,Number(value)||0);
+ attemptsByQuestion=merged;
+ try{localStorage.setItem(attemptStorageKey(userId),JSON.stringify(merged))}catch(error){console.warn("Could not merge guest attempts:",error)}
+}
+function recordQuestionAttempt(questionId){
+ const id=String(Number(questionId));
+ if(!/^\d+$/.test(id)||Number(id)<1||Number(id)>91)return;
+ attemptsByQuestion[id]=(Number(attemptsByQuestion[id])||0)+1;
+ persistAttemptStore();
+ if(current?.id===Number(id)&&activeStudyPanel==="solution")renderStudyPanel();
+}
+function hasAttemptedQuestion(questionId){return (Number(attemptsByQuestion[String(Number(questionId))])||0)>0}
+function patternForId(id){return patternBank.find(pattern=>pattern.id===id)||null}
+function patternsForQuestion(question){return (Array.isArray(question?.patterns)?question.patterns:[]).map(patternForId).filter(Boolean)}
+function getPatternProgress(pattern){
+ const ids=Array.isArray(pattern.questionIds)?pattern.questionIds:[];
+ const done=ids.filter(id=>isQuestionSolved(questions.find(question=>question.id===id))).length;
+ const total=ids.length,percent=total?Math.round(done/total*100):0;
+ const mastered=total>0&&percent>=80&&done>=Math.min(2,total);
+ return {done,total,percent,mastered};
+}
 const legacyDefaultTemplates={"java":"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}","python":"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n","c":"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 const templates={"sql":"-- Write your SQL query below.\n","java":"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n\n        // Starter example: first read n, then read n array elements.\n        // Change this input section to match the problem's Input format.\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        int[] arr = new int[n];\n        for (int i = 0; i < n; i++) {\n            arr[i] = sc.nextInt();\n        }\n\n        // TODO: Write your logic here.\n\n        // Example output: print the array on one line.\n        for (int i = 0; i < n; i++) {\n            if (i > 0) System.out.print(\" \");\n            System.out.print(arr[i]);\n        }\n        System.out.println();\n    }\n}","python":"import sys\n\ndata = list(map(int, sys.stdin.buffer.read().split()))\nif not data:\n    raise SystemExit\n\n# Starter example: first read n, then read n array elements.\n# Change this input section to match the problem's Input format.\nn = data[0]\narr = data[1:1 + n]\n\n# TODO: Write your logic here.\n\n# Example output: print the array on one line.\nprint(*arr)\n","c":"#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    // Starter example: first read n, then read n array elements.\n    // Change this input section to match the problem's Input format.\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 0) return 0;\n\n    int *arr = n > 0 ? malloc((size_t)n * sizeof(int)) : NULL;\n    if (n > 0 && arr == NULL) return 1;\n\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &arr[i]) != 1) {\n            free(arr);\n            return 0;\n        }\n    }\n\n    // TODO: Write your logic here.\n\n    // Example output: print the array on one line.\n    for (int i = 0; i < n; i++) {\n        printf(\"%s%d\", i ? \" \" : \"\", arr[i]);\n    }\n    printf(\"\\n\");\n    free(arr);\n    return 0;\n}"};
 const DEFAULT_EDITOR_FONT_SIZE=17;
@@ -296,7 +332,7 @@ function renderPyqHub(){
 function renderProblems(){
  const searchEl=$("#searchInput"),topicEl=$("#topicFilter"),statusEl=$("#statusFilter"),list=$("#topicList");
  if(!searchEl||!topicEl||!statusEl||!list)return;
- const query=searchEl.value.trim().toLowerCase(),topicFilter=topicEl.value,statusFilter=statusEl.value;
+ const query=searchEl.value.trim().toLowerCase(),topicFilter=topicEl.value,statusFilter=statusEl.value,patternFilter=$("#patternFilter")?.value||"all";
  const collapsedTopics=new Set([...list.querySelectorAll("details.topic-card:not([open])")].map(card=>card.dataset.topic));
  let visibleCount=0,visibleTopics=0;
  const sections=groups.map(([topic])=>{
@@ -306,9 +342,13 @@ function renderProblems(){
    const isSolved=isQuestionSolved(q);
    if(statusFilter==="solved"&&!isSolved)return false;
    if(statusFilter==="unsolved"&&isSolved)return false;
-   if(!query)return true;
+   if(statusFilter==="attempted"&&!hasAttemptedQuestion(q.id))return false;
    const spec=problemBank.find(problem=>problem.id===q.id);
-   const haystack=[q.title,q.topic,spec?.statement,spec?.inputFormat,spec?.outputFormat].filter(Boolean).join(" ").toLowerCase();
+   if(patternFilter!=="all"&&!spec?.patterns?.includes(patternFilter))return false;
+   if(!query)return true;
+   const tagNames=(spec?.patterns||[]).map(id=>patternForId(id)?.name||id).join(" ");
+   const companyNames=Array.isArray(spec?.companies)?spec.companies.join(" "):"";
+   const haystack=[q.title,q.topic,tagNames,companyNames,spec?.statement,spec?.inputFormat,spec?.outputFormat].filter(Boolean).join(" ").toLowerCase();
    return haystack.includes(query);
   });
   if(!items.length)return "";
@@ -318,8 +358,9 @@ function renderProblems(){
   const percent=Math.round(completed/items.length*100);
   const rows=items.map(q=>{
    const solvedQuestion=isQuestionSolved(q);
-   const status=solvedQuestion?'<span class="problem-status completed">✓ Solved</span>':'<span class="problem-status pending">Solve <span aria-hidden="true">→</span></span>';
-   return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+status+'</button>';
+   const status=solvedQuestion?'<span class="problem-status completed">✓ Solved</span>':hasAttemptedQuestion(q.id)?'<span class="problem-status attempted">◌ Attempted</span>':'<span class="problem-status pending">Solve <span aria-hidden="true">→</span></span>';
+   const pattern=patternsForQuestion(problemBank.find(problem=>problem.id===q.id))[0];
+   return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+(pattern?'<span class="problem-pattern-pill">'+escapeHtml(pattern.name)+'</span>':"")+status+'</button>';
   }).join("");
   const isOpen=!collapsedTopics.has(topic);
   const topicIcons={"Arrays":"▦","Strings":"Aa","Recursion":"↻","Stack":"▤","Monotonic Stack":"↗","Sliding Window":"▱","Two Pointers":"⇄","Binary Search":"⌕","Linked List":"⛓","Maths / Number Problems":"∑","Dynamic Programming":"◫"};
@@ -330,7 +371,7 @@ function renderProblems(){
  if(summary)summary.textContent=visibleCount+" questions · "+visibleTopics+" topics · "+(solved.size+sqlSolved.size)+" solved";
  const clear=$("#clearProblemFilters");
  if(clear)clear.onclick=()=>{
-  searchEl.value="";topicEl.value="all";statusEl.value="all";
+  searchEl.value="";topicEl.value="all";statusEl.value="all";if($("#patternFilter"))$("#patternFilter").value="all";
   renderProblems();searchEl.focus();
  };
  const clearSearch=$("#clearSearchBtn");
@@ -658,7 +699,7 @@ let questionStarterTemplates={};
 const questionStarterTemplatesReady=fetch("/data/question-starters.json",{cache:"no-cache"})
  .then(r=>{if(!r.ok)throw new Error("Question starter templates request failed ("+r.status+").");return r.json()})
  .then(data=>{
-  const ids=["9","10","11","12","13","29","30","31","32","33","35"];
+  const ids=Array.from({length:41},(_,index)=>String(index+1));
   if(!data.questions||!ids.every(id=>["java","python","c"].every(lang=>typeof data.questions[id]?.[lang]==="string")))throw new Error("Question starter templates are incomplete.");
   questionStarterTemplates=data.questions;
   return questionStarterTemplates;
@@ -752,6 +793,7 @@ function getStarterCode(id,language){
 function updateJudgeActionAvailability(){
  const hasQuestion=Boolean(current&&problemBank.some(problem=>problem.id===current.id));
  const available=Boolean(editor&&!editorQuestionLoading&&hasQuestion&&!judgeRequestActive);
+ const cancel=$("#cancelJudgeBtn");if(cancel)cancel.classList.toggle("hidden",!judgeRequestActive);
  for(const id of ["runBtn","submitBtn","runCustomBtn"]){
   const button=$("#"+id);
   if(button)button.disabled=!available;
@@ -910,6 +952,11 @@ function renderStudyPanel(){
   panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">HINT</span><b>Think about the approach</b></div></div><p class="study-hint">'+escapeHtml(item.hint)+'</p><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div>';
  }else{
   const language=$("#languageSelect").value;
+  if(!hasAttemptedQuestion(current.id)){
+   panel.innerHTML='<div class="solution-lock-card"><span class="solution-lock-icon" aria-hidden="true">⌑</span><span class="study-kicker">SOLUTION LOCKED</span><h3>Try the problem before viewing the answer</h3><p>Make at least one Run or Submit attempt to unlock the complete explanation and code. Hints remain available.</p><div class="solution-lock-progress"><span>Attempts recorded</span><b>'+(Number(attemptsByQuestion[String(current.id)])||0)+' / 1</b></div><button type="button" id="solutionLockTry" class="study-tool-btn primary">Back to problem</button></div>';
+   $("#solutionLockTry")?.addEventListener("click",()=>{setStudyPanel(null);$("#editor")?.scrollIntoView({behavior:"smooth",block:"center"});editor?.focus()});
+   panel.classList.remove("hidden");return;
+  }
   const guidedSolution=current?.topic==="Linked List"&&typeof item.functionSolutions?.[language]==="string";
   const code=guidedSolution?item.functionSolutions[language]:item.solutions?.[language];
   if(typeof code!=="string"||!code.trim()){panel.innerHTML='<div class="study-error">The selected language solution is unavailable.</div>';panel.classList.remove("hidden");return}
@@ -965,6 +1012,38 @@ function setStudyPanel(kind){
  renderStudyPanel();
 }
 
+function questionLearningMarkup(spec,study){
+ const linked=patternsForQuestion(spec),primary=linked[0];
+ const similar=primary?primary.questionIds.filter(id=>id!==spec.id).slice(0,4).map(id=>problemBank.find(item=>item.id===id)).filter(Boolean):[];
+ const tags=linked.map(pattern=>'<button type="button" class="learning-pattern-chip" data-open-pattern="'+escapeHtml(pattern.id)+'">'+escapeHtml(pattern.name)+'</button>').join("");
+ const progression=primary?'<section class="learning-progression"><h4>Brute force → Better → Optimal</h4><div><b>Brute force</b><p>'+escapeHtml(primary.bruteForce)+'</p></div><div><b>Better</b><p>'+escapeHtml(primary.better)+'</p></div><div><b>Optimal</b><p>'+escapeHtml(primary.optimal)+'</p></div></section>':"";
+ const mistakes=primary?'<section class="learning-subsection"><h4>Common mistakes</h4><ul>'+primary.commonMistakes.map(item=>'<li>'+escapeHtml(item)+'</li>').join("")+'</ul></section>':"";
+ const sample=Array.isArray(spec.samples)?spec.samples[0]:null;
+ const dryRun=sample?'<section class="learning-subsection dry-run-card"><div class="dry-run-head"><h4>Visual dry-run guide</h4><span>Example 1</span></div><p>Input</p><pre>'+escapeHtml(sample.input)+'</pre><div class="dry-run-steps">'+(primary?.steps||[]).map((step,index)=>'<div><span>'+(index+1)+'</span><p>'+escapeHtml(step)+'</p></div>').join("")+'</div><p class="dry-run-output"><b>Expected output</b><code>'+escapeHtml(sample.output)+'</code></p><p class="dry-run-explanation">'+escapeHtml(sample.explanation||"Trace the state after each step.")+'</p></section>':"";
+ const similarHtml=similar.length?'<section class="learning-subsection"><h4>Similar problems in this pattern</h4><div class="similar-problem-list">'+similar.map(item=>'<button type="button" data-similar-question="'+item.id+'"><span>Q'+String(displayQuestionNumber(item.id)).padStart(2,"0")+'</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.difficulty)+'</small></button>').join("")+'</div></section>':"";
+ return '<section class="problem-learning-section"><div class="learning-section-heading"><span class="learning-eyebrow">PATTERN MASTERY</span><h3>This problem teaches</h3><div class="learning-pattern-tags">'+(tags||'<span>Core problem-solving</span>')+'</div></div>'+(primary?'<p class="learning-pattern-summary">'+escapeHtml(primary.summary)+'</p>':"")+'<section class="learning-subsection"><h4>Approach / intuition</h4><p>'+escapeHtml(study?.approach||"Read the constraints, identify the invariant, and choose the simplest correct strategy.")+'</p><p>'+escapeHtml(study?.hint||"Start with a small example and track how the state changes.")+'</p></section>'+progression+mistakes+'<section class="learning-subsection"><h4>Time & space complexity</h4><p>'+escapeHtml(study?.complexity||"Analyse the number of passes and the extra state used.")+'</p></section>'+dryRun+similarHtml+'</section>';
+}
+function renderPatterns(){
+ const root=$("#patternsGrid"),summary=$("#patternsSummary");if(!root)return;
+ if(!patternBank.length){root.innerHTML='<div class="empty-state">Learning patterns are unavailable. Reload the page to retry.</div>';return;}
+ root.innerHTML=patternBank.map(pattern=>{
+  const progress=getPatternProgress(pattern);
+  return '<article class="pattern-learning-card"><div class="pattern-card-top"><span class="pattern-category">'+escapeHtml(pattern.category)+'</span><span class="pattern-mastery '+(progress.mastered?"mastered":"")+'">'+(progress.mastered?"Mastered":"In progress")+'</span></div><h3>'+escapeHtml(pattern.name)+'</h3><p>'+escapeHtml(pattern.summary)+'</p><div class="pattern-progress-meta"><b>'+progress.done+' / '+progress.total+' solved</b><span>'+progress.percent+'%</span></div><div class="pattern-progress-track"><i style="width:'+progress.percent+'%"></i></div><button type="button" data-pattern-open="'+escapeHtml(pattern.id)+'">Explore pattern <span aria-hidden="true">→</span></button></article>';
+ }).join("");
+ const mastered=patternBank.filter(pattern=>getPatternProgress(pattern).mastered).length;
+ if(summary)summary.textContent=mastered+" / "+patternBank.length+" patterns mastered";
+ root.querySelectorAll("[data-pattern-open]").forEach(button=>button.addEventListener("click",()=>{
+  const filter=$("#patternFilter");if(filter)filter.value=button.dataset.patternOpen;
+  const search=$("#searchInput");if(search)search.value="";
+  showView("problems");renderProblems();window.scrollTo({top:0,left:0,behavior:"auto"});
+ }));
+}
+function populatePatternFilter(){
+ const select=$("#patternFilter");if(!select||!patternBank.length)return;
+ const selected=select.value;
+ select.innerHTML='<option value="all">All patterns</option>'+patternBank.map(pattern=>'<option value="'+escapeHtml(pattern.id)+'">'+escapeHtml(pattern.name)+'</option>').join("");
+ if(patternBank.some(pattern=>pattern.id===selected))select.value=selected;
+}
 async function openQuestion(id,options={}){
  const nextQuestion=questions.find(q=>q.id===id);
  if(!nextQuestion)return;
@@ -1022,7 +1101,7 @@ async function openQuestion(id,options={}){
  $("#runBtn").disabled=true;$("#submitBtn").disabled=true;$("#runCustomBtn").disabled=true;
  setOutputTab("testcase");
  showView("workspace");
- await Promise.all([problemBankReady,solutionBankReady,questionStarterTemplatesReady]);
+ await Promise.all([problemBankReady,solutionBankReady,questionStarterTemplatesReady,patternBankReady]);
  if(revision!==openQuestionRevision||current?.id!==id)return;
  const spec=problemBank.find(q=>q.id===id);
  if(problemBankError||!spec){
@@ -1056,7 +1135,10 @@ async function openQuestion(id,options={}){
  const constraintsHtml=Array.isArray(spec.constraints)?'<ul class="constraint-list">'+spec.constraints.map(item=>'<li>'+escapeHtml(item)+'</li>').join("")+'</ul>':"";
  const sqlSchemaHtml=isSqlQuestion&&spec.schema?'<section class="description-section sql-table-definitions"><h4>Table definitions</h4>'+[...spec.schema.matchAll(/CREATE\s+TABLE\s+(\w+)\s*\(([\s\S]*?)\);/gi)].map(match=>{const tableName=match[1];const columns=match[2].split(",").map(line=>line.trim()).filter(Boolean).map(line=>{const parts=line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+([A-Za-z0-9_]+(?:\([^)]*\))?)/);return parts?{name:parts[1],type:parts[2]}:null}).filter(Boolean);return '<div class="sql-table-card"><b>Table: '+escapeHtml(tableName)+'</b><table class="sql-schema-table"><thead><tr><th>Column Name</th><th>Type</th></tr></thead><tbody>'+columns.map(column=>'<tr><td><code>'+escapeHtml(column.name)+'</code></td><td>'+escapeHtml(column.type)+'</td></tr>').join("")+'</tbody></table></div>'}).join("")+'</section>':"";
  const samplesHtml=sampleList.map((sample,i)=>'<article class="sample-card"><div class="sample-card-head"><b>Example '+(i+1)+'</b><span>Sample testcase</span></div><div class="sample-io"><div><label>'+(isSqlQuestion?"Database setup":"Input")+'</label><pre>'+escapeHtml(sample.input)+'</pre></div><div><label>Output</label><pre>'+escapeHtml(sample.output)+'</pre></div></div><p class="sample-explanation"><b>Explanation</b>'+escapeHtml(sample.explanation||"This output follows the rules described above.")+'</p></article>').join("");
- $("#description").innerHTML='<section class="statement-block"><h3>Problem statement</h3><p>'+escapeHtml(spec.statement)+'</p>'+sqlSchemaHtml+sectionsHtml+'<section class="description-section constraints-section"><h4>Constraints</h4>'+constraintsHtml+'</section><div class="statement-formats"><div class="format-card"><b>Input format</b><span>'+escapeHtml(spec.inputFormat)+'</span></div><div class="format-card"><b>Output format</b><span>'+escapeHtml(spec.outputFormat)+'</span></div></div></section><section class="samples-section"><div class="samples-heading"><h3>Example</h3><span>'+(isSqlQuestion?"1 testcase only":"All 3 visible test cases")+'</span></div><div class="sample-list">'+samplesHtml+'</div></section><p class="problem-note">'+(isSqlQuestion?"This SQL problem has exactly one testcase. Run and Submit both evaluate this single sample in an isolated SQLite database.":"These standalone input/output conventions are authored for AP X CODE. Run checks the 3 visible examples; Run Custom tests your own input; Submit checks all 10 cases.")+'</p>';
+ const learningItem=solutionBank.find(item=>item.id===id);
+ $("#description").innerHTML='<section class="statement-block"><h3>Problem statement</h3><p>'+escapeHtml(spec.statement)+'</p>'+sqlSchemaHtml+sectionsHtml+'</section><section class="samples-section"><div class="samples-heading"><h3>Examples</h3><span>'+(isSqlQuestion?"1 testcase only":"3 visible examples")+'</span></div><div class="sample-list">'+samplesHtml+'</div></section><section class="description-section constraints-section"><h4>Constraints</h4>'+constraintsHtml+'</section><div class="statement-formats"><div class="format-card"><b>Input format</b><span>'+escapeHtml(spec.inputFormat)+'</span></div><div class="format-card"><b>Output format</b><span>'+escapeHtml(spec.outputFormat)+'</span></div></div>'+questionLearningMarkup(spec,learningItem)+'<p class="problem-note">'+(isSqlQuestion?"This SQL problem has exactly one testcase. Run and Submit both evaluate this sample in an isolated SQLite database.":"Run checks 3 visible examples; Run Custom checks your own input; Submit checks all 10 test cases.")+'</p>';
+ $("#description").querySelectorAll("[data-open-pattern]").forEach(button=>button.addEventListener("click",()=>{const filter=$("#patternFilter");if(filter)filter.value=button.dataset.openPattern;showView("problems");renderProblems()}));
+ $("#description").querySelectorAll("[data-similar-question]").forEach(button=>button.addEventListener("click",()=>openQuestion(Number(button.dataset.similarQuestion))));
  renderTestRows();
  restoreCustomInputDraft();
  renderTestRows();
@@ -1105,11 +1187,12 @@ function renderSql50StudyPlan(){
 function showView(view){
  if(view!=="workspace")openQuestionRevision++;
  document.body.classList.toggle("workspace-mode",view==="workspace");
- ["problems","workspace","leaderboard","progress","pyq","submissions","profile","studyplan"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
+ ["problems","workspace","leaderboard","progress","patterns","pyq","submissions","profile","studyplan"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("#pageTitle").textContent=view==="submissions"?"QUESTION SUBMISSIONS":view==="studyplan"?"STUDY PLAN":view.toUpperCase();
  if(view==="leaderboard")loadLeaderboard();
  if(view==="progress")renderProgress();
+ if(view==="patterns")renderPatterns();
  if(view==="profile")renderProfileDashboard();
  if(view==="pyq")renderPyqHub();
  if(view==="studyplan")renderSql50StudyPlan();
@@ -1168,7 +1251,7 @@ function routeFromLocation(){
  const profileMatch=location.hash.match(/^#profile\/([a-z0-9_]{3,20})$/i);
  if(profileMatch)return {view:"profile",username:profileMatch[1]};
  const view=location.hash.replace(/^#/,"");
- const routeViews={"leaderboard":"leaderboard","progress":"progress","pyq":"pyq","profile":"profile","study-plan":"studyplan"};
+ const routeViews={"leaderboard":"leaderboard","progress":"progress","patterns":"patterns","pyq":"pyq","profile":"profile","study-plan":"studyplan"};
  return {view:routeViews[view]||"problems"};
 }
 function handleAppPopState(event){
@@ -1228,6 +1311,23 @@ function initializeAppRoute(){
  if(route.username)openPublicProfile(route.username);
 }
 function renderProgress(){
+ const solvedCount=solved.size+sqlSolved.size;
+ const attempted=Object.values(attemptsByQuestion).filter(value=>Number(value)>0).length;
+ const mastered=patternBank.filter(pattern=>getPatternProgress(pattern).mastered).length;
+ const overview=$("#progressOverview");
+ if(overview)overview.innerHTML='<div class="progress-overview-card"><span>PROBLEMS SOLVED</span><b>'+solvedCount+' <small>/ 91</small></b></div><div class="progress-overview-card"><span>QUESTIONS ATTEMPTED</span><b>'+attempted+'</b></div><div class="progress-overview-card"><span>PATTERNS MASTERED</span><b>'+mastered+' <small>/ '+patternBank.length+'</small></b></div>';
+ const empty=$("#progressEmptyState");
+ if(empty){
+  empty.classList.toggle("hidden",solvedCount>0||attempted>0);
+  empty.innerHTML='<span class="learning-eyebrow">START WITH ONE GOOD PROBLEM</span><h2>Your progress starts here</h2><p>Choose a problem, make an attempt, and build mastery one pattern at a time. Your accepted solutions and learning history will appear here.</p><button type="button" id="progressStartSolving" class="study-tool-btn primary">Start solving</button>';
+  $("#progressStartSolving")?.addEventListener("click",()=>{showView("problems");const next=questions.find(question=>!isQuestionSolved(question));if(next)openQuestion(next.id)});
+ }
+ const patternRoot=$("#progressPatterns");
+ if(patternRoot){
+  const weakest=patternBank.map(pattern=>({pattern,progress:getPatternProgress(pattern)})).filter(item=>!item.progress.mastered).sort((a,b)=>a.progress.percent-b.progress.percent).slice(0,3);
+  patternRoot.innerHTML='<div class="progress-pattern-heading"><div><span class="learning-eyebrow">PATTERN MASTERY</span><h2>Where to focus next</h2></div><button type="button" id="progressExplorePatterns">Explore all patterns →</button></div>'+(weakest.length?weakest.map(({pattern,progress})=>'<article class="progress-pattern-row"><div><b>'+escapeHtml(pattern.name)+'</b><small>'+progress.done+' / '+progress.total+' problems accepted</small></div><span>'+progress.percent+'%</span><div class="pattern-progress-track"><i style="width:'+progress.percent+'%"></i></div></article>').join(""):'<p class="progress-all-mastered">All available learning patterns are mastered. Continue practising to retain them.</p>');
+  $("#progressExplorePatterns")?.addEventListener("click",()=>showView("patterns"));
+ }
  const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑","DP","▤","⛓","∑","▦","↗","{}","Aa"];
  $("#progressTopics").innerHTML=groups.map(([name],index)=>{
   const all=questions.filter(q=>q.topic===name),done=all.filter(isQuestionSolved).length,percent=all.length?Math.round(done/all.length*100):0;
@@ -1567,11 +1667,18 @@ async function runCode(submit=false,customInput=null){
  }
  if(!customRun)warmVerdictAudio();
  judgeRequestActive=true;
+ const requestAbortController=new AbortController();
+ activeJudgeAbortController=requestAbortController;
+ const timeoutMs=submit?120000:60000;
+ activeJudgeTimeoutId=window.setTimeout(()=>requestAbortController.abort("timeout"),timeoutMs);
+ $("#cancelJudgeBtn")?.classList.remove("hidden");
  const runBtn=$("#runBtn"),submitBtn=$("#submitBtn"),customBtn=$("#runCustomBtn");
  runBtn.disabled=true;submitBtn.disabled=true;if(customBtn)customBtn.disabled=true;
  $("#runStatus").textContent=customRun?"RUNNING CUSTOM INPUT":isSql?(submit?"JUDGING 1 TEST":"RUNNING 1 SAMPLE"):submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
  $("#editorStatus").textContent=customRun?"Running your custom input…":isSql?"Running the single SQL testcase…":submit?"Running visible and hidden tests…":"Running visible samples…";
- setResultSummary(customRun?"Running custom input":submit?"Submitting solution":"Running sample cases","Your code is being executed.","running");
+ setResultSummary(customRun?"Running custom input":submit?"Submitting solution":"Running sample cases","Preparing the isolated runner and executing test cases…","running");
+ const runningCases=isSql?1:3;
+ $("#testRows").innerHTML=Array.from({length:runningCases},(_,index)=>'<article class="test-result-card running"><div class="test-result-card-head"><div class="test-case-label"><span class="test-case-number">'+(index+1)+'</span><b>Case '+(index+1)+'</b></div><span class="test-result-badge running">◌ Running</span></div><div class="test-result-pair"><div class="test-result-value"><label>Status</label><pre>Waiting for execution result…</pre></div></div></article>').join("")+(submit&&!isSql?'<div class="hidden-test-summary"><span>Hidden test cases</span><b>7 queued · details hidden</b></div>':"");
  setResultConsole("");
  setOutputTab("result");
  try{
@@ -1583,7 +1690,7 @@ async function runCode(submit=false,customInput=null){
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,"apikey":SUPABASE_KEY},
    body:JSON.stringify(payload),
-   signal:AbortSignal.timeout(submit?120000:60000)
+   signal:requestAbortController.signal
   });
   let response;
   try{
@@ -1598,6 +1705,8 @@ async function runCode(submit=false,customInput=null){
 
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Judge service returned an unexpected response.");
+  recordQuestionAttempt(requestQuestionId);
+  if(!$("#progressView").classList.contains("hidden"))renderProgress();
   if(customRun){
    if(data.mode!=="custom-run"||!data.result||typeof data.result!=="object")throw new Error("Custom execution returned an incomplete result. Please retry.");
   }else if(!Array.isArray(data.results)||data.results.length!==requiredCases){
@@ -1658,7 +1767,9 @@ async function runCode(submit=false,customInput=null){
    $("#editorStatus").textContent=data.accepted?(isSql?"SQL testcase accepted":"All 10 test cases passed"):"Some test cases failed";
   }
  }catch(error){
-  const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"The judge service could not be reached after an automatic retry. No verdict was recorded. Refresh the page or check your connection and retry.":(error?.message||"Judge service is unavailable.");
+  const wasCancelled=requestAbortController.signal.aborted&&requestAbortController.signal.reason!=="timeout";
+  const wasTimedOut=requestAbortController.signal.aborted&&requestAbortController.signal.reason==="timeout";
+  const message=wasCancelled?"Execution request cancelled. No verdict was recorded.":wasTimedOut?"The judge took too long to respond. No verdict was recorded; please retry.":error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"The judge service could not be reached after an automatic retry. No verdict was recorded. Refresh the page or check your connection and retry.":(error?.message||"Judge service is unavailable.");
   if(current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey){
    setResultSummary("Execution error","The judge could not complete this run.","failed");
    setResultConsole(message);
@@ -1667,6 +1778,8 @@ async function runCode(submit=false,customInput=null){
    setOutputTab("result");
   }
  }finally{
+  if(activeJudgeTimeoutId!==null){window.clearTimeout(activeJudgeTimeoutId);activeJudgeTimeoutId=null;}
+  if(activeJudgeAbortController===requestAbortController)activeJudgeAbortController=null;
   judgeRequestActive=false;
   updateJudgeActionAvailability();
  }
@@ -1674,9 +1787,14 @@ async function runCode(submit=false,customInput=null){
 
 
 let problemBank=[];
+let patternBank=[];
+const patternBankReady=fetch("/data/patterns.json",{cache:"no-cache"})
+ .then(response=>{if(!response.ok)throw new Error("Pattern catalogue request failed ("+response.status+").");return response.json()})
+ .then(data=>{if(!Array.isArray(data.patterns)||!data.patterns.length||data.patterns.some(pattern=>!pattern.id||!pattern.name||!Array.isArray(pattern.questionIds)))throw new Error("Pattern catalogue is incomplete.");patternBank=data.patterns;return patternBank})
+ .catch(error=>{console.error("Pattern catalogue failed to load:",error);return []});
 const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Problem bank request failed ("+response.status+").");return response.json()})
- .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==91||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==(problem.id>=42?1:3)))throw new Error("Problem bank must contain exactly 41 DSA problems and 50 SQL problems with one SQL testcase each.");problemBank=data.problems;questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}));rebuildQuestionDisplayNumbers();if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();return problemBank})
+ .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==91||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==(problem.id>=42?1:3)||!Array.isArray(problem.patterns)||!problem.patterns.length))throw new Error("Problem bank must contain 91 questions and pattern tags for every question.");problemBank=data.problems;questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty,patterns:problem.patterns}));rebuildQuestionDisplayNumbers();if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();return problemBank})
  .catch(error=>{problemBankError=error;console.error("Problem bank failed to load:",error);return []});
 let solutionBank=[];
 let solutionBankError=null;
@@ -1688,7 +1806,7 @@ const solutionBankReady=fetch("/data/solutions.json",{cache:"no-cache"})
   solutionBank=data.solutions;return solutionBank;
  })
  .catch(error=>{solutionBankError=error;console.error("Solution bank failed to load:",error);return []});
-const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const SQL_JUDGE_URL=SUPABASE_URL+"/functions/v1/sql-judge";const JUDGE_URL=/(^|\.)ap-x-code\.pages\.dev$/.test(location.hostname)?location.origin+"/api/judge":SUPABASE_URL+"/functions/v1/judge";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
+const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const IS_CLOUDFLARE_PAGES=/(^|\.)ap-x-code\.pages\.dev$/.test(location.hostname);const SQL_JUDGE_URL=IS_CLOUDFLARE_PAGES?location.origin+"/api/sql-judge":SUPABASE_URL+"/functions/v1/sql-judge";const JUDGE_URL=IS_CLOUDFLARE_PAGES?location.origin+"/api/judge":SUPABASE_URL+"/functions/v1/judge";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
 const FIREBASE_CONFIG={apiKey:"AIzaSyDIOwpWHr5CLICxaYmEbql_Cj8BeY5U4KE",authDomain:"ap-x-code.firebaseapp.com",projectId:"ap-x-code",storageBucket:"ap-x-code.firebasestorage.app",messagingSenderId:"235116501709",appId:"1:235116501709:web:06a5e0f077acd8ffc0e784"};
 async function configureSupabase(){
  try{
@@ -1770,7 +1888,8 @@ async function updateUser(user,revision){
  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
  applyLeaderboardSnapshot(null);
- solved=readStoredSolved(user?.uid);sqlSolved=new Set();updateStats();renderProblems();
+ solved=readStoredSolved(user?.uid);sqlSolved=new Set();attemptsByQuestion=user?readAttemptStore(user.uid):readAttemptStore(null);if(user)mergeGuestAttempts(user.uid);updateStats();renderProblems();
+ $("#guestModeBanner")?.classList.toggle("hidden",Boolean(user));
  if(!user){
   profileDashboardSnapshot=null;
   if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
@@ -1899,7 +2018,9 @@ async function loadLeaderboard(){
   if(session)applyLeaderboardSnapshot(data.currentUser||null);
   else applyLeaderboardSnapshot(null);
   if(!rows.length&&!ownPosition){
-   container.innerHTML='<div class="empty-state">No scores yet. Be the first to claim the top spot.</div>';
+   container.innerHTML='<div class="leaderboard-empty-state"><span class="leaderboard-empty-icon">♜</span><span class="learning-eyebrow">LEADERBOARD OPEN</span><h2>Be the first to appear here</h2><p>Accepted solutions earn points. Solve your first problem and start building your public coding record.</p><div class="leaderboard-empty-actions"><button type="button" id="leaderboardStart" class="study-tool-btn primary">Start solving</button>'+(!session?'<button type="button" id="leaderboardSignIn" class="study-tool-btn">Sign in with Google</button>':"")+'</div></div>';
+   $("#leaderboardStart")?.addEventListener("click",()=>{showView("problems");const next=questions.find(question=>!isQuestionSolved(question));if(next)openQuestion(next.id)});
+   $("#leaderboardSignIn")?.addEventListener("click",()=>modal("authModal",true));
    return;
   }
   const topRows=rows.map(user=>renderLeaderboardRow(user,user.rank)).join("");
@@ -2218,6 +2339,8 @@ $("#googleAuth").onclick=async()=>{
  }finally{button.disabled=false}
 };
 $("#hintToggle").onclick=()=>setStudyPanel("hint");
+$("#guestSignInBtn")?.addEventListener("click",()=>modal("authModal",true));
+$("#patternFilter")?.addEventListener("change",renderProblems);
 $("#solutionToggle").onclick=()=>setStudyPanel("solution");
 $("#languageSelect").onchange=()=>{
  if(editorQuestionLoading)return;
@@ -2243,6 +2366,7 @@ initializeWorkspaceResizers();
 $("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft();focusStarterCodeArea()}};
 $("#soundToggle").onclick=()=>setVerdictSoundsEnabled(!soundEnabled);
 updateVerdictSoundToggle();
+$("#cancelJudgeBtn")?.addEventListener("click",()=>{if(judgeRequestActive&&activeJudgeAbortController){activeJudgeAbortController.abort("user-cancel");$("#editorStatus").textContent="Cancelling request…";}});
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 $("#formatCode").onclick=formatCurrentCode;
@@ -2261,7 +2385,7 @@ document.addEventListener("keydown",event=>{
   else if(target===$("#searchInput")&&$("#searchInput").value){$("#searchInput").value="";renderProblems();$("#searchInput").blur();}
  }
 });
-problemBankReady.then(()=>{renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan()});
+Promise.all([problemBankReady,patternBankReady]).then(()=>{populatePatternFilter();renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#patternsView").classList.contains("hidden"))renderPatterns();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan()});
 renderProblems();
 applyTheme(activeTheme);
 window.addEventListener("popstate",handleAppPopState);
@@ -2325,14 +2449,14 @@ function initializeMicroInteractions(){
  };
  observeReveal(document);
 
- ["problems","workspace","leaderboard","progress","pyq","submissions","profile"].forEach(name=>{
+ ["problems","workspace","leaderboard","progress","patterns","pyq","submissions","profile"].forEach(name=>{
   const view=document.getElementById(name+"View");
   if(!view)return;
   new MutationObserver(()=>{
    if(!view.classList.contains("hidden"))observeReveal(view);
   }).observe(view,{attributes:true,attributeFilter:["class"]});
  });
- for(const id of ["topicList","leaderRows","progressTopics","profileDashboard","testRows","submissionList","submissionRows"]){
+ for(const id of ["topicList","leaderRows","progressTopics","progressPatterns","patternsGrid","profileDashboard","testRows","submissionList","submissionRows"]){
   const root=document.getElementById(id);
   if(root)new MutationObserver(()=>observeReveal(root)).observe(root,{childList:true,subtree:true});
  }

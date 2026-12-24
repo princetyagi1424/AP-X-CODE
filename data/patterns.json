@@ -1,0 +1,687 @@
+{
+  "version": 1,
+  "patterns": [
+    {
+      "id": "two-pointers",
+      "name": "Two Pointers",
+      "category": "DSA",
+      "summary": "Move two indices through a sequence to compare, compact, or converge without repeatedly scanning every pair.",
+      "whenToUse": [
+        "The input is an array or string and order matters.",
+        "A pair of ends or a read/write boundary can move monotonically."
+      ],
+      "steps": [
+        "Choose what each pointer represents.",
+        "Move one or both pointers only when the current condition proves it safe.",
+        "Maintain the required invariant and stop when the pointers meet or cross."
+      ],
+      "bruteForce": "Try every candidate pair or rebuild the sequence, often taking O(n²).",
+      "better": "Sort or pre-process when the problem allows it, then reduce repeated scans.",
+      "optimal": "Use a monotonic two-pointer pass for O(n) time and O(1) extra space when the invariant supports it.",
+      "commonMistakes": [
+        "Moving the wrong pointer after a comparison.",
+        "Losing relative order during in-place compaction.",
+        "Forgetting duplicate or boundary cases."
+      ],
+      "questionIds": [
+        1,
+        7,
+        13,
+        24,
+        38
+      ]
+    },
+    {
+      "id": "sliding-window",
+      "name": "Sliding Window",
+      "category": "DSA",
+      "summary": "Maintain a contiguous range and update its state as the left and right boundaries move.",
+      "whenToUse": [
+        "The problem asks about a contiguous subarray or substring.",
+        "A fixed length or a condition on a moving range is present."
+      ],
+      "steps": [
+        "Expand the right boundary and add the new value.",
+        "Update the window state (sum, frequency, or last-seen position).",
+        "Shrink from the left when required, then update the best answer."
+      ],
+      "bruteForce": "Enumerate all contiguous ranges and recompute their contents.",
+      "better": "Use prefix sums or precomputed frequencies to avoid repeated work.",
+      "optimal": "Update the window incrementally, usually in O(n) time.",
+      "commonMistakes": [
+        "Shrinking before updating the state correctly.",
+        "Failing to remove the outgoing element.",
+        "Confusing fixed-size and variable-size windows."
+      ],
+      "questionIds": [
+        8,
+        22,
+        23,
+        36,
+        41
+      ]
+    },
+    {
+      "id": "hashing-frequency",
+      "name": "Hashing & Frequency Maps",
+      "category": "DSA",
+      "summary": "Store counts or last-seen positions to answer membership and frequency questions efficiently.",
+      "whenToUse": [
+        "The statement asks about duplicates, uniqueness, counts, or previously seen values.",
+        "Repeated linear searches would be expensive."
+      ],
+      "steps": [
+        "Choose a key: value, character, or index-related value.",
+        "Update a count or last-seen position while scanning.",
+        "Use the stored state to decide whether the current item qualifies."
+      ],
+      "bruteForce": "For each item, scan the remaining input to count or find matches.",
+      "better": "Sort the data and process equal values in groups when sorting is acceptable.",
+      "optimal": "Use a hash map or frequency array for expected O(n) time.",
+      "commonMistakes": [
+        "Treating any duplicate as exactly-twice frequency.",
+        "Not updating the last-seen index.",
+        "Ignoring null/empty or repeated maximum cases."
+      ],
+      "questionIds": [
+        3,
+        5,
+        23,
+        36
+      ]
+    },
+    {
+      "id": "stack",
+      "name": "Stack",
+      "category": "DSA",
+      "summary": "Use last-in, first-out state to model nested structures, undo operations, and adjacent cancellation.",
+      "whenToUse": [
+        "The most recent unresolved item must be handled first.",
+        "The problem contains matching brackets, backspaces, or undo-like operations."
+      ],
+      "steps": [
+        "Push an item when it becomes unresolved.",
+        "Inspect or remove the top when a matching event arrives.",
+        "Read the remaining stack as the final state."
+      ],
+      "bruteForce": "Repeatedly rescan or rebuild the sequence after each operation.",
+      "better": "Use a counter when only a simple depth or balance is needed.",
+      "optimal": "Use an explicit stack for O(n) time when previous unresolved items must be retained.",
+      "commonMistakes": [
+        "Popping an empty stack.",
+        "Checking only the count of brackets instead of their order.",
+        "Forgetting that adjacent cancellations can cascade."
+      ],
+      "questionIds": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        39
+      ]
+    },
+    {
+      "id": "monotonic-stack",
+      "name": "Monotonic Stack",
+      "category": "DSA",
+      "summary": "Keep candidate indices in increasing or decreasing value order to find the next greater or smaller element.",
+      "whenToUse": [
+        "The task asks for the next greater/smaller value or distance to it.",
+        "Each element should be resolved by a later element."
+      ],
+      "steps": [
+        "Scan in the required direction.",
+        "Pop candidates while the current value resolves their condition.",
+        "Push the current index and compute answers for popped indices."
+      ],
+      "bruteForce": "Scan forward from every position, taking O(n²).",
+      "better": "Precompute suffix/prefix extrema for special variants.",
+      "optimal": "Use a monotonic stack for O(n) total pushes and pops.",
+      "commonMistakes": [
+        "Using the wrong increasing/decreasing order.",
+        "Storing values when indices are needed for distance.",
+        "Using >= instead of > when duplicates matter."
+      ],
+      "questionIds": [
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "id": "binary-search",
+      "name": "Binary Search",
+      "category": "DSA",
+      "summary": "Eliminate half of a sorted or monotonic search space at each step.",
+      "whenToUse": [
+        "The input is sorted, or a predicate changes monotonically.",
+        "The answer can be expressed as the first or last valid position."
+      ],
+      "steps": [
+        "Define the search interval and the predicate precisely.",
+        "Choose a midpoint and decide which half cannot contain the answer.",
+        "Keep interval updates consistent and verify the boundary after the loop."
+      ],
+      "bruteForce": "Scan every position, taking O(n).",
+      "better": "Use lower-bound or upper-bound library operations when available.",
+      "optimal": "Use a carefully defined O(log n) boundary search.",
+      "commonMistakes": [
+        "Infinite loops from inconsistent inclusive/exclusive bounds.",
+        "Overflow in midpoint calculation.",
+        "Returning an arbitrary match when the first/last match is required."
+      ],
+      "questionIds": [
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "id": "recursion",
+      "name": "Recursion",
+      "category": "DSA",
+      "summary": "Break a problem into a smaller instance of the same problem, with a correct base case.",
+      "whenToUse": [
+        "The task naturally repeats on a smaller input.",
+        "A recurrence is easier to express than an iterative state machine."
+      ],
+      "steps": [
+        "Define the function's meaning.",
+        "Write the base case that stops progress.",
+        "Make a recursive call on a strictly smaller input and combine its result."
+      ],
+      "bruteForce": "Apply the definition directly, even if repeated subproblems cause extra work.",
+      "better": "Use iteration or memoization when call overhead or repeated work becomes large.",
+      "optimal": "Use a recurrence with a decreasing measure and avoid repeated computation.",
+      "commonMistakes": [
+        "Missing or incorrect base cases.",
+        "Recursive calls that do not make progress.",
+        "Forgetting stack-depth and overflow constraints."
+      ],
+      "questionIds": [
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "linked-list-pointers",
+      "name": "Linked List Pointers",
+      "category": "DSA",
+      "summary": "Change node references carefully while preserving access to the remaining list.",
+      "whenToUse": [
+        "The input is a linked list rather than an indexable array.",
+        "The task inserts, deletes, reverses, or detects a cycle."
+      ],
+      "steps": [
+        "Identify the head and any previous/current/next references needed.",
+        "Save the next reference before overwriting a link.",
+        "Update the head or links, then handle empty and single-node lists."
+      ],
+      "bruteForce": "Copy nodes into an array, modify the array, and rebuild the list.",
+      "better": "Use one traversal with a small number of pointers.",
+      "optimal": "Use O(1) extra-space pointer updates; use fast/slow pointers for cycle detection.",
+      "commonMistakes": [
+        "Losing the rest of the list by overwriting next too early.",
+        "Forgetting to update the head.",
+        "Dereferencing null at the tail or on an empty list."
+      ],
+      "questionIds": [
+        29,
+        30,
+        31,
+        32,
+        33,
+        35
+      ]
+    },
+    {
+      "id": "dynamic-programming",
+      "name": "Dynamic Programming",
+      "category": "DSA",
+      "summary": "Reuse results of overlapping subproblems while respecting the dependency order.",
+      "whenToUse": [
+        "A problem has overlapping subproblems and optimal substructure.",
+        "A state can be defined from smaller states."
+      ],
+      "steps": [
+        "Define the state and what it represents.",
+        "Write the transition and base values.",
+        "Choose memoization or tabulation and evaluate states in dependency order."
+      ],
+      "bruteForce": "Enumerate recursive choices, which may repeat the same subproblems.",
+      "better": "Memoize repeated states to avoid recomputation.",
+      "optimal": "Use bottom-up DP and reduce memory when only a small set of prior states is needed.",
+      "commonMistakes": [
+        "An incomplete state definition.",
+        "Incorrect transition boundaries.",
+        "Updating a state in an order that overwrites needed values."
+      ],
+      "questionIds": [
+        40
+      ]
+    },
+    {
+      "id": "array-scan",
+      "name": "Array Scanning & Invariants",
+      "category": "DSA",
+      "summary": "Maintain a compact summary while making one or more predictable passes over an array.",
+      "whenToUse": [
+        "The answer depends on extrema, a missing value, or a simple transformation.",
+        "A running invariant can replace sorting or nested scans."
+      ],
+      "steps": [
+        "Define the information that must be maintained.",
+        "Scan once and update that information for each value.",
+        "Handle edge cases and emit the result in the required order."
+      ],
+      "bruteForce": "Sort or repeatedly scan the array for each decision.",
+      "better": "Use a second pass or a simple mathematical identity.",
+      "optimal": "Maintain the invariant in O(n) time and O(1) extra space where possible.",
+      "commonMistakes": [
+        "Not distinguishing equal values from distinct values.",
+        "Integer overflow in sums or products.",
+        "Forgetting empty or boundary inputs."
+      ],
+      "questionIds": [
+        2,
+        4,
+        37
+      ]
+    },
+    {
+      "id": "string-traversal",
+      "name": "String Traversal",
+      "category": "DSA",
+      "summary": "Process characters in a controlled pass while preserving case, index, and character rules.",
+      "whenToUse": [
+        "The task asks to count, classify, or transform characters.",
+        "A character-level invariant is sufficient."
+      ],
+      "steps": [
+        "Decide whether comparison is case-sensitive.",
+        "Scan characters and update counts or positions.",
+        "Build the output without changing characters that should be preserved."
+      ],
+      "bruteForce": "Re-scan the full string for every character or candidate.",
+      "better": "Use a fixed frequency array for a known alphabet.",
+      "optimal": "Use one or two O(n) passes with O(1) or O(k) state.",
+      "commonMistakes": [
+        "Mixing uppercase and lowercase rules.",
+        "Treating punctuation as a letter.",
+        "Forgetting empty strings or repeated characters."
+      ],
+      "questionIds": [
+        5,
+        6,
+        7,
+        13
+      ]
+    },
+    {
+      "id": "pair-enumeration",
+      "name": "Pair Enumeration",
+      "category": "DSA",
+      "summary": "Check candidate pairs when the specification requires a particular pair order or the input is small.",
+      "whenToUse": [
+        "The output contract fixes which valid pair must be selected.",
+        "A direct nested scan is acceptable under the stated constraints."
+      ],
+      "steps": [
+        "Fix the first index in ascending order.",
+        "Scan later indices in the specified order.",
+        "Stop at the first pair that satisfies the condition."
+      ],
+      "bruteForce": "Enumerate all pairs in the required order.",
+      "better": "Use a hash map only when any valid pair is acceptable.",
+      "optimal": "Respect the exact output contract; asymptotic optimisation must not change which pair is returned.",
+      "commonMistakes": [
+        "Returning a different valid pair than the specification expects.",
+        "Using a map when first-pair order matters."
+      ],
+      "questionIds": [
+        25
+      ]
+    },
+    {
+      "id": "math-number-theory",
+      "name": "Math & Number Properties",
+      "category": "DSA",
+      "summary": "Use number representations and mathematical identities to avoid unnecessary simulation.",
+      "whenToUse": [
+        "The problem is about digits, divisibility, or a numeric invariant.",
+        "A formula can replace repeated transformations."
+      ],
+      "steps": [
+        "Translate the operation into a numeric property.",
+        "Check sign, zero, and boundary cases.",
+        "Apply the identity and validate it against a small example."
+      ],
+      "bruteForce": "Simulate every transformation step.",
+      "better": "Simplify the repeated operation algebraically.",
+      "optimal": "Use the direct mathematical property when it is equivalent to the requested process.",
+      "commonMistakes": [
+        "Ignoring zero or negative values.",
+        "Assuming a formula without checking its domain.",
+        "Integer overflow."
+      ],
+      "questionIds": [
+        34
+      ]
+    },
+    {
+      "id": "sql-filtering",
+      "name": "SQL Filtering & Predicates",
+      "category": "SQL",
+      "summary": "Express row-level conditions with WHERE, NULL-safe predicates, boolean logic, and CASE.",
+      "whenToUse": [
+        "Rows must be included or excluded by column values.",
+        "The problem describes multiple conditions or NULL behaviour."
+      ],
+      "steps": [
+        "Translate each sentence into a predicate.",
+        "Choose AND/OR and explicit NULL handling.",
+        "Select only required columns and apply ordering if requested."
+      ],
+      "bruteForce": "Fetch broadly and filter rows in application code.",
+      "better": "Push predicates into WHERE and use DISTINCT only when required.",
+      "optimal": "Use a selective SQL predicate and return only the requested columns.",
+      "commonMistakes": [
+        "Comparing NULL with = instead of IS NULL.",
+        "Mixing AND and OR without parentheses.",
+        "Using DISTINCT to hide an incorrect join."
+      ],
+      "questionIds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        73,
+        85,
+        86,
+        91
+      ]
+    },
+    {
+      "id": "sql-joins",
+      "name": "SQL Joins & Anti-Joins",
+      "category": "SQL",
+      "summary": "Combine related tables with explicit keys; use LEFT JOIN and NULL checks to find missing matches.",
+      "whenToUse": [
+        "The answer needs columns from multiple tables.",
+        "The task asks for unmatched rows or all combinations."
+      ],
+      "steps": [
+        "Identify the relationship and join keys.",
+        "Choose INNER, LEFT, or CROSS JOIN based on required row preservation.",
+        "Aggregate after joining only when the row cardinality is understood."
+      ],
+      "bruteForce": "Use correlated lookups for each row.",
+      "better": "Join once on the correct key and filter unmatched rows.",
+      "optimal": "Use the join type that preserves exactly the required rows, then aggregate at the right grain.",
+      "commonMistakes": [
+        "Accidental row multiplication from non-unique keys.",
+        "Filtering the right table in WHERE after a LEFT JOIN.",
+        "Joining on the wrong date or identifier."
+      ],
+      "questionIds": [
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        71,
+        72,
+        78
+      ]
+    },
+    {
+      "id": "sql-aggregation",
+      "name": "SQL Aggregation & GROUP BY",
+      "category": "SQL",
+      "summary": "Summarise rows with COUNT, SUM, AVG, conditional aggregation, and HAVING.",
+      "whenToUse": [
+        "The task asks for counts, totals, averages, percentages, or per-group results.",
+        "Conditions apply to whole groups rather than individual rows."
+      ],
+      "steps": [
+        "Choose the correct grouping grain.",
+        "Aggregate the required rows and use CASE for conditional metrics.",
+        "Use HAVING for group-level conditions and guard division by zero."
+      ],
+      "bruteForce": "Compute each group's result with repeated correlated scans.",
+      "better": "Group once and calculate multiple aggregates together.",
+      "optimal": "Use a single grouped query with correct row grain and conditional aggregates.",
+      "commonMistakes": [
+        "Using WHERE for aggregate conditions.",
+        "Counting duplicated join rows.",
+        "Computing an unweighted average when a weighted average is required."
+      ],
+      "questionIds": [
+        57,
+        58,
+        59,
+        60,
+        61,
+        64,
+        67,
+        68,
+        69,
+        70,
+        80,
+        82,
+        83
+      ]
+    },
+    {
+      "id": "sql-window-functions",
+      "name": "SQL Window Functions",
+      "category": "SQL",
+      "summary": "Rank or compare rows while retaining row-level detail with OVER, PARTITION BY, and ORDER BY.",
+      "whenToUse": [
+        "The task asks for ranking, previous/next rows, running totals, or rolling values.",
+        "Grouping would collapse rows that must remain visible."
+      ],
+      "steps": [
+        "Choose the partition that defines each independent group.",
+        "Choose the ordering and tie behaviour.",
+        "Apply the window function, then filter its result in an outer query or CTE."
+      ],
+      "bruteForce": "Use multiple self-joins or correlated subqueries to compare rows.",
+      "better": "Use a window function to calculate row-relative values.",
+      "optimal": "Use the correct window frame and ranking function, then filter in a CTE.",
+      "commonMistakes": [
+        "Using RANK when DENSE_RANK is required.",
+        "Omitting ORDER BY in an order-dependent window.",
+        "Confusing ROWS and RANGE frames."
+      ],
+      "questionIds": [
+        62,
+        74,
+        76,
+        79,
+        84
+      ]
+    },
+    {
+      "id": "sql-dates",
+      "name": "SQL Dates & Time Windows",
+      "category": "SQL",
+      "summary": "Compare dates, group by time periods, and calculate rolling or first/last date metrics.",
+      "whenToUse": [
+        "The statement references previous days, months, or a specific date.",
+        "Rows must be compared across dates or filtered to a period."
+      ],
+      "steps": [
+        "Confirm whether the date boundary is inclusive.",
+        "Use date functions consistently with the stored format.",
+        "Group, join, or rank by the required date grain."
+      ],
+      "bruteForce": "Convert dates in application code or compare formatted strings inconsistently.",
+      "better": "Use SQLite date functions and indexed date comparisons.",
+      "optimal": "Filter and group at the correct date grain, avoiding unnecessary conversions.",
+      "commonMistakes": [
+        "Off-by-one date windows.",
+        "Comparing timestamps as if they were dates.",
+        "Ignoring the requested timezone or date format."
+      ],
+      "questionIds": [
+        50,
+        61,
+        65,
+        66,
+        75,
+        81,
+        90
+      ]
+    },
+    {
+      "id": "sql-subqueries",
+      "name": "SQL Subqueries & CTEs",
+      "category": "SQL",
+      "summary": "Break a complex query into named intermediate results or compare rows against derived sets.",
+      "whenToUse": [
+        "The result depends on a prior aggregate or filtered set.",
+        "A multi-step query becomes clearer as a CTE."
+      ],
+      "steps": [
+        "Define the intermediate result and its columns.",
+        "Use it in the outer query with explicit join or comparison logic.",
+        "Check whether duplicates and NULL values affect the result."
+      ],
+      "bruteForce": "Repeat the same correlated calculation for many rows.",
+      "better": "Use a CTE or derived table to express the intermediate result once.",
+      "optimal": "Use a clear CTE/subquery plan that preserves the correct cardinality.",
+      "commonMistakes": [
+        "Returning multiple rows from a scalar subquery.",
+        "Not handling empty result sets.",
+        "Using NOT IN when NULL values can change its semantics."
+      ],
+      "questionIds": [
+        63,
+        66,
+        75,
+        78,
+        80,
+        83,
+        88
+      ]
+    },
+    {
+      "id": "sql-strings",
+      "name": "SQL String Functions & Regex",
+      "category": "SQL",
+      "summary": "Transform, split, concatenate, and validate text values using SQL string functions and regular expressions.",
+      "whenToUse": [
+        "The task describes text formatting, token matching, or email validation.",
+        "A value must be grouped into a combined string."
+      ],
+      "steps": [
+        "Identify whitespace, case, and token-boundary rules.",
+        "Choose built-in functions or REGEXP for validation.",
+        "Test leading/trailing spaces and malformed values."
+      ],
+      "bruteForce": "Read all text into application code and transform it there.",
+      "better": "Use SQL string functions for deterministic transformations.",
+      "optimal": "Apply the narrowest SQL expression that matches the exact format and token rules.",
+      "commonMistakes": [
+        "Matching a substring when a token boundary is required.",
+        "Ignoring case and whitespace rules.",
+        "Using a pattern that accepts partial email addresses."
+      ],
+      "questionIds": [
+        85,
+        86,
+        89,
+        91
+      ]
+    },
+    {
+      "id": "sql-set-operations",
+      "name": "SQL Set Operations",
+      "category": "SQL",
+      "summary": "Combine compatible result sets with UNION or UNION ALL and control duplicate semantics.",
+      "whenToUse": [
+        "The answer combines rows from different roles or categories.",
+        "Multiple queries produce the same column shape."
+      ],
+      "steps": [
+        "Make the selected columns and types compatible.",
+        "Choose UNION for deduplication or UNION ALL to preserve rows.",
+        "Aggregate or order the combined result when required."
+      ],
+      "bruteForce": "Write separate queries and combine results outside SQL.",
+      "better": "Combine query branches with UNION/UNION ALL.",
+      "optimal": "Use the correct set operator and perform downstream aggregation once.",
+      "commonMistakes": [
+        "Using UNION when duplicate rows are meaningful.",
+        "Mismatched column order.",
+        "Forgetting to aggregate after combining both directions."
+      ],
+      "questionIds": [
+        77,
+        82
+      ]
+    },
+    {
+      "id": "sql-ordering-limit",
+      "name": "SQL Sorting, LIMIT & DISTINCT",
+      "category": "SQL",
+      "summary": "Control result order, remove duplicates intentionally, and select top or offset rows.",
+      "whenToUse": [
+        "The statement asks for top, bottom, second, or unique results.",
+        "The order of rows affects the returned answer."
+      ],
+      "steps": [
+        "Define a deterministic ORDER BY.",
+        "Apply DISTINCT only to the intended expression or row.",
+        "Use LIMIT/OFFSET after sorting."
+      ],
+      "bruteForce": "Sort and deduplicate the entire result in application code.",
+      "better": "Use ORDER BY and DISTINCT in SQL.",
+      "optimal": "Use an explicit deterministic ordering with LIMIT/OFFSET or an appropriate ranking function.",
+      "commonMistakes": [
+        "Missing ORDER BY before LIMIT/OFFSET.",
+        "Applying DISTINCT to too many columns.",
+        "Not handling ties."
+      ],
+      "questionIds": [
+        56,
+        88
+      ]
+    },
+    {
+      "id": "sql-mutation",
+      "name": "SQL DELETE & Data Modification",
+      "category": "SQL",
+      "summary": "Change rows safely while preserving the required survivors and verifying the resulting table.",
+      "whenToUse": [
+        "The prompt explicitly asks to delete or update rows.",
+        "A deterministic survivor rule is supplied."
+      ],
+      "steps": [
+        "Identify the duplicate group and survivor rule.",
+        "Write a mutation that targets only rows that should change.",
+        "Verify the final table state, not merely the affected-row count."
+      ],
+      "bruteForce": "Select duplicate rows manually and delete them one by one.",
+      "better": "Use a subquery to identify non-surviving rows.",
+      "optimal": "Use a deterministic DELETE predicate with a verification query.",
+      "commonMistakes": [
+        "Deleting every row in a duplicate group.",
+        "Assuming row order is guaranteed.",
+        "Not preserving the smallest or required identifier."
+      ],
+      "questionIds": [
+        87
+      ]
+    }
+  ]
+}

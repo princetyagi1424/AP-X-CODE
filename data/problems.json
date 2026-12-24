@@ -55,6 +55,9 @@
       "constraints": [
         "1 ≤ n ≤ 100000",
         "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "two-pointers"
       ]
     },
     {
@@ -109,6 +112,9 @@
       "constraints": [
         "1 ≤ n ≤ 100000",
         "-1000000000 ≤ nums[i] ≤ 1000000000"
+      ],
+      "patterns": [
+        "array-scan"
       ]
     },
     {
@@ -163,6 +169,9 @@
       "constraints": [
         "1 ≤ n ≤ 100000",
         "-1000000000 ≤ nums[i] ≤ 1000000000"
+      ],
+      "patterns": [
+        "hashing-frequency"
       ]
     },
     {
@@ -218,6 +227,9 @@
         "1 ≤ n ≤ 100000",
         "-1000000000 ≤ k ≤ 1000000000",
         "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "array-scan"
       ]
     },
     {
@@ -272,6 +284,10 @@
       "constraints": [
         "1 ≤ length of s ≤ 1000000",
         "The input contains non-whitespace ASCII characters."
+      ],
+      "patterns": [
+        "hashing-frequency",
+        "string-traversal"
       ]
     },
     {
@@ -324,6 +340,9 @@
       "constraints": [
         "0 ≤ line length ≤ 1000000",
         "Only ASCII English letters are counted."
+      ],
+      "patterns": [
+        "string-traversal"
       ]
     },
     {
@@ -378,6 +397,10 @@
       "constraints": [
         "0 ≤ line length ≤ 1000000",
         "The comparison uses ASCII letters and digits only."
+      ],
+      "patterns": [
+        "two-pointers",
+        "string-traversal"
       ]
     },
     {
@@ -432,6 +455,9 @@
       "constraints": [
         "1 ≤ length of s ≤ 1000000",
         "The input contains non-whitespace characters."
+      ],
+      "patterns": [
+        "sliding-window"
       ]
     },
     {
@@ -485,6 +511,9 @@
       ],
       "constraints": [
         "0 ≤ n ≤ 9000000000000000000"
+      ],
+      "patterns": [
+        "recursion"
       ]
     },
     {
@@ -537,6 +566,9 @@
       "constraints": [
         "0 ≤ n ≤ 20",
         "The result fits in an unsigned 64-bit integer."
+      ],
+      "patterns": [
+        "recursion"
       ]
     },
     {
@@ -591,6 +623,9 @@
       "constraints": [
         "-2^63 ≤ n ≤ 2^63 - 1",
         "The exponent k may be zero."
+      ],
+      "patterns": [
+        "recursion"
       ]
     },
     {
@@ -645,6 +680,9 @@
       "constraints": [
         "0 ≤ n ≤ 1000",
         "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "recursion"
       ]
     },
     {
@@ -699,6 +737,10 @@
       "constraints": [
         "0 ≤ line length ≤ 1000000",
         "Only a, e, i, o, u and their uppercase forms are vowels."
+      ],
+      "patterns": [
+        "two-pointers",
+        "string-traversal"
       ]
     },
     {
@@ -753,6 +795,9 @@
       "constraints": [
         "0 ≤ length of either line ≤ 1000000",
         "The character # is reserved as the backspace command."
+      ],
+      "patterns": [
+        "stack"
       ]
     },
     {
@@ -807,6 +852,9 @@
       "constraints": [
         "1 ≤ length of s ≤ 1000000",
         "Only the six bracket characters are present."
+      ],
+      "patterns": [
+        "stack"
       ]
     },
     {
@@ -861,6 +909,9 @@
       "constraints": [
         "1 ≤ length of s ≤ 1000000",
         "The input contains no whitespace."
+      ],
+      "patterns": [
+        "stack"
       ]
     },
     {
@@ -916,6 +967,9 @@
         "1 ≤ n ≤ 100000",
         "Every operation is valid when processed.",
         "All intermediate scores and the final sum fit in a signed 64-bit integer."
+      ],
+      "patterns": [
+        "stack"
       ]
     },
     {
@@ -970,6 +1024,9 @@
       "constraints": [
         "1 ≤ expression length ≤ 1000000",
         "All round parentheses in the expression are balanced."
+      ],
+      "patterns": [
+        "stack"
       ]
     },
     {
@@ -1024,6 +1081,9 @@
       "constraints": [
         "1 ≤ n ≤ 100000",
         "-1000000000 ≤ temperature[i] ≤ 1000000000"
+      ],
+      "patterns": [
+        "monotonic-stack"
       ]
     },
     {
@@ -1078,6 +1138,9 @@
       "constraints": [
         "1 ≤ n ≤ 100000",
         "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "monotonic-stack"
       ]
     },
     {
@@ -1132,6 +1195,9 @@
       "constraints": [
         "1 ≤ n ≤ 100000",
         "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "monotonic-stack"
       ]
     },
     {
@@ -1186,6 +1252,9 @@
       "constraints": [
         "1 ≤ k ≤ n ≤ 100000",
         "-1000000000 ≤ nums[i] ≤ 1000000000"
+      ],
+      "patterns": [
+        "sliding-window"
       ]
     },
     {
@@ -1240,6 +1309,10 @@
       "constraints": [
         "1 ≤ k ≤ n ≤ 100000",
         "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "sliding-window",
+        "hashing-frequency"
       ]
     },
     {
@@ -1294,6 +1367,9 @@
       "constraints": [
         "2 ≤ n ≤ 100000",
         "0 ≤ height[i] ≤ 1000000000"
+      ],
+      "patterns": [
+        "two-pointers"
       ]
     },
     {
@@ -1348,6 +1424,9 @@
       "constraints": [
         "0 ≤ n ≤ 5000",
         "-1000000000 ≤ nums[i], target ≤ 1000000000"
+      ],
+      "patterns": [
+        "pair-enumeration"
       ]
     },
     {
@@ -1403,6 +1482,9 @@
         "0 ≤ n ≤ 100000",
         "-2^31 ≤ nums[i], target ≤ 2^31 - 1",
         "The array is sorted in non-decreasing order."
+      ],
+      "patterns": [
+        "binary-search"
       ]
     },
     {
@@ -1458,6 +1540,9 @@
         "0 ≤ n ≤ 100000",
         "-2^31 ≤ nums[i], target ≤ 2^31 - 1",
         "The array is sorted in non-decreasing order."
+      ],
+      "patterns": [
+        "binary-search"
       ]
     },
     {
@@ -1513,6 +1598,9 @@
         "1 ≤ n ≤ 100000",
         "1 ≤ k ≤ 1000000000",
         "1 ≤ nums[i] ≤ 1000000000"
+      ],
+      "patterns": [
+        "binary-search"
       ]
     },
     {
@@ -1567,6 +1655,9 @@
       "constraints": [
         "0 ≤ n ≤ 100000",
         "-2^31 ≤ node value ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "linked-list-pointers"
       ]
     },
     {
@@ -1619,6 +1710,9 @@
       "constraints": [
         "0 ≤ n ≤ 100000",
         "-2^31 ≤ node value ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "linked-list-pointers"
       ]
     },
     {
@@ -1671,6 +1765,9 @@
       "constraints": [
         "0 ≤ n ≤ 100000",
         "-2^31 ≤ x, node value ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "linked-list-pointers"
       ]
     },
     {
@@ -1726,6 +1823,9 @@
         "0 ≤ n ≤ 100000",
         "pos = -1 or 0 ≤ pos < n",
         "-2^31 ≤ node value ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "linked-list-pointers"
       ]
     },
     {
@@ -1780,6 +1880,9 @@
       "constraints": [
         "0 ≤ n ≤ 100000",
         "-2^31 ≤ node value ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "linked-list-pointers"
       ]
     },
     {
@@ -1834,6 +1937,9 @@
       "constraints": [
         "The input contains 1 to 1000000 decimal digits.",
         "The input represents a non-negative integer."
+      ],
+      "patterns": [
+        "math-number-theory"
       ]
     },
     {
@@ -1886,6 +1992,9 @@
         "0 ≤ n ≤ 100000",
         "A valid deletion has 1 ≤ k ≤ n; out-of-range k leaves the list unchanged.",
         "-2^31 ≤ node value ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "linked-list-pointers"
       ]
     },
     {
@@ -1938,6 +2047,10 @@
       "constraints": [
         "0 ≤ length of s ≤ 1000000",
         "s contains only lowercase English letters a-z; the empty string is allowed."
+      ],
+      "patterns": [
+        "sliding-window",
+        "hashing-frequency"
       ]
     },
     {
@@ -1992,6 +2105,9 @@
         "1 ≤ n ≤ 1000000",
         "0 ≤ nums[i] ≤ n - 1",
         "All supplied values are distinct."
+      ],
+      "patterns": [
+        "array-scan"
       ]
     },
     {
@@ -2042,6 +2158,9 @@
       "constraints": [
         "0 ≤ n ≤ 100000",
         "-2^31 ≤ nums[i] ≤ 2^31 - 1"
+      ],
+      "patterns": [
+        "two-pointers"
       ]
     },
     {
@@ -2094,6 +2213,9 @@
       "constraints": [
         "1 ≤ length of s ≤ 1000000",
         "The input contains non-whitespace characters."
+      ],
+      "patterns": [
+        "stack"
       ]
     },
     {
@@ -2148,6 +2270,9 @@
       "constraints": [
         "1 ≤ length of S ≤ 1000",
         "S contains only lowercase English letters a-z."
+      ],
+      "patterns": [
+        "dynamic-programming"
       ]
     },
     {
@@ -2203,6 +2328,9 @@
       "constraints": [
         "1 ≤ k ≤ n ≤ 100000",
         "-10000 ≤ nums[i] ≤ 10000"
+      ],
+      "patterns": [
+        "sliding-window"
       ]
     },
     {
@@ -2245,7 +2373,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Products (product_id INTEGER, low_fats TEXT, recyclable TEXT);"
+      "schema": "CREATE TABLE Products (product_id INTEGER, low_fats TEXT, recyclable TEXT);",
+      "patterns": [
+        "sql-filtering"
+      ]
     },
     {
       "id": 43,
@@ -2287,7 +2418,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Customer (id INTEGER, name TEXT, referee_id INTEGER);"
+      "schema": "CREATE TABLE Customer (id INTEGER, name TEXT, referee_id INTEGER);",
+      "patterns": [
+        "sql-filtering"
+      ]
     },
     {
       "id": 44,
@@ -2329,7 +2463,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE World (name TEXT, continent TEXT, area INTEGER, population INTEGER, gdp INTEGER);"
+      "schema": "CREATE TABLE World (name TEXT, continent TEXT, area INTEGER, population INTEGER, gdp INTEGER);",
+      "patterns": [
+        "sql-filtering"
+      ]
     },
     {
       "id": 45,
@@ -2371,7 +2508,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Views (article_id INTEGER, author_id INTEGER, viewer_id INTEGER, view_date TEXT);"
+      "schema": "CREATE TABLE Views (article_id INTEGER, author_id INTEGER, viewer_id INTEGER, view_date TEXT);",
+      "patterns": [
+        "sql-filtering"
+      ]
     },
     {
       "id": 46,
@@ -2413,7 +2553,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Tweets (tweet_id INTEGER, content TEXT);"
+      "schema": "CREATE TABLE Tweets (tweet_id INTEGER, content TEXT);",
+      "patterns": [
+        "sql-filtering"
+      ]
     },
     {
       "id": 47,
@@ -2455,7 +2598,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Employees (id INTEGER, name TEXT);\nCREATE TABLE EmployeeUNI (id INTEGER, unique_id INTEGER);"
+      "schema": "CREATE TABLE Employees (id INTEGER, name TEXT);\nCREATE TABLE EmployeeUNI (id INTEGER, unique_id INTEGER);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 48,
@@ -2497,7 +2643,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Sales (sale_id INTEGER, product_id INTEGER, year INTEGER, quantity INTEGER, price INTEGER);\nCREATE TABLE Product (product_id INTEGER, product_name TEXT);"
+      "schema": "CREATE TABLE Sales (sale_id INTEGER, product_id INTEGER, year INTEGER, quantity INTEGER, price INTEGER);\nCREATE TABLE Product (product_id INTEGER, product_name TEXT);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 49,
@@ -2539,7 +2688,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Visits (visit_id INTEGER, customer_id INTEGER);\nCREATE TABLE Transactions (transaction_id INTEGER, visit_id INTEGER, amount INTEGER);"
+      "schema": "CREATE TABLE Visits (visit_id INTEGER, customer_id INTEGER);\nCREATE TABLE Transactions (transaction_id INTEGER, visit_id INTEGER, amount INTEGER);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 50,
@@ -2581,7 +2733,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Weather (id INTEGER, recordDate TEXT, temperature INTEGER);"
+      "schema": "CREATE TABLE Weather (id INTEGER, recordDate TEXT, temperature INTEGER);",
+      "patterns": [
+        "sql-joins",
+        "sql-dates"
+      ]
     },
     {
       "id": 51,
@@ -2623,7 +2779,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Activity (machine_id INTEGER, process_id INTEGER, activity_type TEXT, timestamp REAL);"
+      "schema": "CREATE TABLE Activity (machine_id INTEGER, process_id INTEGER, activity_type TEXT, timestamp REAL);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 52,
@@ -2665,7 +2824,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Employee (empId INTEGER, name TEXT, supervisor INTEGER, salary INTEGER);\nCREATE TABLE Bonus (empId INTEGER, bonus INTEGER);"
+      "schema": "CREATE TABLE Employee (empId INTEGER, name TEXT, supervisor INTEGER, salary INTEGER);\nCREATE TABLE Bonus (empId INTEGER, bonus INTEGER);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 53,
@@ -2707,7 +2869,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Students (student_id INTEGER, student_name TEXT);\nCREATE TABLE Subjects (subject_name TEXT);\nCREATE TABLE Examinations (student_id INTEGER, subject_name TEXT);"
+      "schema": "CREATE TABLE Students (student_id INTEGER, student_name TEXT);\nCREATE TABLE Subjects (subject_name TEXT);\nCREATE TABLE Examinations (student_id INTEGER, subject_name TEXT);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 54,
@@ -2749,7 +2914,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Employee (id INTEGER, name TEXT, department TEXT, managerId INTEGER);"
+      "schema": "CREATE TABLE Employee (id INTEGER, name TEXT, department TEXT, managerId INTEGER);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 55,
@@ -2791,7 +2959,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Signups (user_id INTEGER, time_stamp TEXT);\nCREATE TABLE Confirmations (user_id INTEGER, time_stamp TEXT, action TEXT);"
+      "schema": "CREATE TABLE Signups (user_id INTEGER, time_stamp TEXT);\nCREATE TABLE Confirmations (user_id INTEGER, time_stamp TEXT, action TEXT);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 56,
@@ -2833,7 +3004,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Cinema (id INTEGER, movie TEXT, description TEXT, rating REAL);"
+      "schema": "CREATE TABLE Cinema (id INTEGER, movie TEXT, description TEXT, rating REAL);",
+      "patterns": [
+        "sql-ordering-limit"
+      ]
     },
     {
       "id": 57,
@@ -2875,7 +3049,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Prices (product_id INTEGER, start_date TEXT, end_date TEXT, price INTEGER);\nCREATE TABLE UnitsSold (product_id INTEGER, purchase_date TEXT, units INTEGER);"
+      "schema": "CREATE TABLE Prices (product_id INTEGER, start_date TEXT, end_date TEXT, price INTEGER);\nCREATE TABLE UnitsSold (product_id INTEGER, purchase_date TEXT, units INTEGER);",
+      "patterns": [
+        "sql-aggregation"
+      ]
     },
     {
       "id": 58,
@@ -2917,7 +3094,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Project (project_id INTEGER, employee_id INTEGER);\nCREATE TABLE Employee (employee_id INTEGER, name TEXT, experience_years INTEGER);"
+      "schema": "CREATE TABLE Project (project_id INTEGER, employee_id INTEGER);\nCREATE TABLE Employee (employee_id INTEGER, name TEXT, experience_years INTEGER);",
+      "patterns": [
+        "sql-aggregation"
+      ]
     },
     {
       "id": 59,
@@ -2959,7 +3139,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Users (user_id INTEGER, user_name TEXT);\nCREATE TABLE Register (contest_id INTEGER, user_id INTEGER);"
+      "schema": "CREATE TABLE Users (user_id INTEGER, user_name TEXT);\nCREATE TABLE Register (contest_id INTEGER, user_id INTEGER);",
+      "patterns": [
+        "sql-aggregation"
+      ]
     },
     {
       "id": 60,
@@ -3001,7 +3184,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Queries (query_name TEXT, result TEXT, position INTEGER, rating INTEGER);"
+      "schema": "CREATE TABLE Queries (query_name TEXT, result TEXT, position INTEGER, rating INTEGER);",
+      "patterns": [
+        "sql-aggregation"
+      ]
     },
     {
       "id": 61,
@@ -3043,7 +3229,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Transactions (id INTEGER, country TEXT, state TEXT, amount INTEGER, trans_date TEXT);"
+      "schema": "CREATE TABLE Transactions (id INTEGER, country TEXT, state TEXT, amount INTEGER, trans_date TEXT);",
+      "patterns": [
+        "sql-aggregation",
+        "sql-dates"
+      ]
     },
     {
       "id": 62,
@@ -3085,7 +3275,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Delivery (delivery_id INTEGER, customer_id INTEGER, order_date TEXT, customer_pref_delivery_date TEXT);"
+      "schema": "CREATE TABLE Delivery (delivery_id INTEGER, customer_id INTEGER, order_date TEXT, customer_pref_delivery_date TEXT);",
+      "patterns": [
+        "sql-window-functions"
+      ]
     },
     {
       "id": 63,
@@ -3127,7 +3320,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Activity (player_id INTEGER, device_id INTEGER, event_date TEXT, games_played INTEGER);"
+      "schema": "CREATE TABLE Activity (player_id INTEGER, device_id INTEGER, event_date TEXT, games_played INTEGER);",
+      "patterns": [
+        "sql-subqueries"
+      ]
     },
     {
       "id": 64,
@@ -3169,7 +3365,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Teacher (teacher_id INTEGER, subject_id INTEGER, dept_id INTEGER);"
+      "schema": "CREATE TABLE Teacher (teacher_id INTEGER, subject_id INTEGER, dept_id INTEGER);",
+      "patterns": [
+        "sql-aggregation"
+      ]
     },
     {
       "id": 65,
@@ -3211,7 +3410,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Activity (user_id INTEGER, session_id INTEGER, activity_date TEXT, activity_type TEXT);"
+      "schema": "CREATE TABLE Activity (user_id INTEGER, session_id INTEGER, activity_date TEXT, activity_type TEXT);",
+      "patterns": [
+        "sql-dates"
+      ]
     },
     {
       "id": 66,
@@ -3253,7 +3455,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Sales (sale_id INTEGER, product_id INTEGER, year INTEGER, quantity INTEGER, price INTEGER);\nCREATE TABLE Product (product_id INTEGER, product_name TEXT);"
+      "schema": "CREATE TABLE Sales (sale_id INTEGER, product_id INTEGER, year INTEGER, quantity INTEGER, price INTEGER);\nCREATE TABLE Product (product_id INTEGER, product_name TEXT);",
+      "patterns": [
+        "sql-dates",
+        "sql-subqueries"
+      ]
     },
     {
       "id": 67,
@@ -3295,7 +3501,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Courses (student TEXT, class TEXT);"
+      "schema": "CREATE TABLE Courses (student TEXT, class TEXT);",
+      "patterns": [
+        "sql-aggregation"
+      ]
     },
     {
       "id": 68,
@@ -3337,7 +3546,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Followers (user_id INTEGER, follower_id INTEGER);"
+      "schema": "CREATE TABLE Followers (user_id INTEGER, follower_id INTEGER);",
+      "patterns": [
+        "sql-aggregation"
+      ]
     },
     {
       "id": 69,
@@ -3379,7 +3591,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE MyNumbers (num INTEGER);"
+      "schema": "CREATE TABLE MyNumbers (num INTEGER);",
+      "patterns": [
+        "sql-aggregation"
+      ]
     },
     {
       "id": 70,
@@ -3421,7 +3636,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Customer (customer_id INTEGER, product_key INTEGER);\nCREATE TABLE Product (product_key INTEGER);"
+      "schema": "CREATE TABLE Customer (customer_id INTEGER, product_key INTEGER);\nCREATE TABLE Product (product_key INTEGER);",
+      "patterns": [
+        "sql-aggregation"
+      ]
     },
     {
       "id": 71,
@@ -3463,7 +3681,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Employees (employee_id INTEGER, name TEXT, reports_to INTEGER, age INTEGER);"
+      "schema": "CREATE TABLE Employees (employee_id INTEGER, name TEXT, reports_to INTEGER, age INTEGER);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 72,
@@ -3505,7 +3726,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Employee (employee_id INTEGER, department_id INTEGER, primary_flag TEXT);"
+      "schema": "CREATE TABLE Employee (employee_id INTEGER, department_id INTEGER, primary_flag TEXT);",
+      "patterns": [
+        "sql-joins"
+      ]
     },
     {
       "id": 73,
@@ -3547,7 +3771,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Triangle (x INTEGER, y INTEGER, z INTEGER);"
+      "schema": "CREATE TABLE Triangle (x INTEGER, y INTEGER, z INTEGER);",
+      "patterns": [
+        "sql-filtering"
+      ]
     },
     {
       "id": 74,
@@ -3589,7 +3816,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Logs (id INTEGER, num TEXT);"
+      "schema": "CREATE TABLE Logs (id INTEGER, num TEXT);",
+      "patterns": [
+        "sql-window-functions"
+      ]
     },
     {
       "id": 75,
@@ -3631,7 +3861,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Products (product_id INTEGER, new_price INTEGER, change_date TEXT);"
+      "schema": "CREATE TABLE Products (product_id INTEGER, new_price INTEGER, change_date TEXT);",
+      "patterns": [
+        "sql-dates",
+        "sql-subqueries"
+      ]
     },
     {
       "id": 76,
@@ -3673,7 +3907,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Queue (person_id INTEGER, person_name TEXT, weight INTEGER, turn INTEGER);"
+      "schema": "CREATE TABLE Queue (person_id INTEGER, person_name TEXT, weight INTEGER, turn INTEGER);",
+      "patterns": [
+        "sql-window-functions"
+      ]
     },
     {
       "id": 77,
@@ -3715,7 +3952,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Accounts (account_id INTEGER, income INTEGER);"
+      "schema": "CREATE TABLE Accounts (account_id INTEGER, income INTEGER);",
+      "patterns": [
+        "sql-set-operations"
+      ]
     },
     {
       "id": 78,
@@ -3757,7 +3997,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Employees (employee_id INTEGER, name TEXT, manager_id INTEGER, salary INTEGER);"
+      "schema": "CREATE TABLE Employees (employee_id INTEGER, name TEXT, manager_id INTEGER, salary INTEGER);",
+      "patterns": [
+        "sql-joins",
+        "sql-subqueries"
+      ]
     },
     {
       "id": 79,
@@ -3799,7 +4043,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Seat (id INTEGER, student TEXT);"
+      "schema": "CREATE TABLE Seat (id INTEGER, student TEXT);",
+      "patterns": [
+        "sql-window-functions"
+      ]
     },
     {
       "id": 80,
@@ -3841,7 +4088,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Movies (movie_id INTEGER, title TEXT);\nCREATE TABLE Users (user_id INTEGER, name TEXT);\nCREATE TABLE MovieRating (movie_id INTEGER, user_id INTEGER, rating INTEGER, created_at TEXT);"
+      "schema": "CREATE TABLE Movies (movie_id INTEGER, title TEXT);\nCREATE TABLE Users (user_id INTEGER, name TEXT);\nCREATE TABLE MovieRating (movie_id INTEGER, user_id INTEGER, rating INTEGER, created_at TEXT);",
+      "patterns": [
+        "sql-aggregation",
+        "sql-subqueries"
+      ]
     },
     {
       "id": 81,
@@ -3883,7 +4134,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Customer (customer_id INTEGER, name TEXT, visited_on TEXT, amount INTEGER);"
+      "schema": "CREATE TABLE Customer (customer_id INTEGER, name TEXT, visited_on TEXT, amount INTEGER);",
+      "patterns": [
+        "sql-dates"
+      ]
     },
     {
       "id": 82,
@@ -3925,7 +4179,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE RequestAccepted (requester_id INTEGER, accepter_id INTEGER, accept_date TEXT);"
+      "schema": "CREATE TABLE RequestAccepted (requester_id INTEGER, accepter_id INTEGER, accept_date TEXT);",
+      "patterns": [
+        "sql-aggregation",
+        "sql-set-operations"
+      ]
     },
     {
       "id": 83,
@@ -3967,7 +4225,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Insurance (pid INTEGER, tiv_2015 REAL, tiv_2016 REAL, lat REAL, lon REAL);"
+      "schema": "CREATE TABLE Insurance (pid INTEGER, tiv_2015 REAL, tiv_2016 REAL, lat REAL, lon REAL);",
+      "patterns": [
+        "sql-aggregation",
+        "sql-subqueries"
+      ]
     },
     {
       "id": 84,
@@ -4009,7 +4271,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Employee (id INTEGER, name TEXT, salary INTEGER, departmentId INTEGER);\nCREATE TABLE Department (id INTEGER, name TEXT);"
+      "schema": "CREATE TABLE Employee (id INTEGER, name TEXT, salary INTEGER, departmentId INTEGER);\nCREATE TABLE Department (id INTEGER, name TEXT);",
+      "patterns": [
+        "sql-window-functions"
+      ]
     },
     {
       "id": 85,
@@ -4051,7 +4316,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Users (user_id INTEGER, name TEXT);"
+      "schema": "CREATE TABLE Users (user_id INTEGER, name TEXT);",
+      "patterns": [
+        "sql-filtering",
+        "sql-strings"
+      ]
     },
     {
       "id": 86,
@@ -4093,7 +4362,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Patients (patient_id INTEGER, patient_name TEXT, conditions TEXT);"
+      "schema": "CREATE TABLE Patients (patient_id INTEGER, patient_name TEXT, conditions TEXT);",
+      "patterns": [
+        "sql-filtering",
+        "sql-strings"
+      ]
     },
     {
       "id": 87,
@@ -4135,7 +4408,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Person (id INTEGER, email TEXT);"
+      "schema": "CREATE TABLE Person (id INTEGER, email TEXT);",
+      "patterns": [
+        "sql-mutation"
+      ]
     },
     {
       "id": 88,
@@ -4177,7 +4453,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Employee (id INTEGER, salary INTEGER);"
+      "schema": "CREATE TABLE Employee (id INTEGER, salary INTEGER);",
+      "patterns": [
+        "sql-subqueries",
+        "sql-ordering-limit"
+      ]
     },
     {
       "id": 89,
@@ -4219,7 +4499,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Activities (sell_date TEXT, product TEXT);"
+      "schema": "CREATE TABLE Activities (sell_date TEXT, product TEXT);",
+      "patterns": [
+        "sql-strings"
+      ]
     },
     {
       "id": 90,
@@ -4261,7 +4544,10 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Products (product_id INTEGER, product_name TEXT, product_category TEXT);\nCREATE TABLE Orders (product_id INTEGER, order_date TEXT, unit INTEGER);"
+      "schema": "CREATE TABLE Products (product_id INTEGER, product_name TEXT, product_category TEXT);\nCREATE TABLE Orders (product_id INTEGER, order_date TEXT, unit INTEGER);",
+      "patterns": [
+        "sql-dates"
+      ]
     },
     {
       "id": 91,
@@ -4303,7 +4589,11 @@
         "Use SQLite 3-compatible SQL.",
         "Only the supplied single sample testcase is executed for this question."
       ],
-      "schema": "CREATE TABLE Users (user_id INTEGER, name TEXT, mail TEXT);"
+      "schema": "CREATE TABLE Users (user_id INTEGER, name TEXT, mail TEXT);",
+      "patterns": [
+        "sql-filtering",
+        "sql-strings"
+      ]
     }
   ]
 }

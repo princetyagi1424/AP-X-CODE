@@ -33,6 +33,19 @@ const difficulties = [
 "Easy","Easy","Easy","Medium","Medium","Medium","Medium","Easy","Medium","Medium","Medium","Medium","Medium","Hard",
 "Easy","Easy","Easy","Medium","Easy","Easy","Easy"
 ];
+const patternBank = JSON.parse(read("data/patterns.json")).patterns;
+const starterBank = JSON.parse(read("data/question-starters.json")).questions;
+assert(patternBank.length >= 20, "Pattern catalogue must include DSA and SQL learning paths.");
+const patternIds = new Set(patternBank.map(pattern => pattern.id));
+assert(problems.every(problem => Array.isArray(problem.patterns) && problem.patterns.length > 0 && problem.patterns.every(id => patternIds.has(id))), "Every problem must have at least one valid pattern tag.");
+assert(patternBank.every(pattern => pattern.questionIds.every(id => problems.find(problem => problem.id === id)?.patterns.includes(pattern.id))), "Pattern-to-question mappings must be bidirectional.");
+assert(Array.from({length:41},(_,i)=>String(i+1)).every(id => ["java","python","c"].every(language => typeof starterBank[id]?.[language] === "string" && starterBank[id][language].trim().length > 0)), "All 41 DSA problems need Java, Python, and C input-aware starter templates.");
+assert(app.includes("SOLUTION LOCKED") && app.includes("hasAttemptedQuestion(current.id)"), "Full solutions must remain locked until the first attempt.");
+assert(app.includes("recordQuestionAttempt(requestQuestionId)") && app.includes("GUEST_ATTEMPTS_KEY"), "Question attempts must be persisted locally for guests.");
+assert(html.includes('id="guestModeBanner"') && html.includes("Sign in to save progress and appear on leaderboard"), "Guest mode banner and sign-in message are required.");
+assert(html.includes('id="progressEmptyState"') && html.includes('id="leaderboardView"'), "Progress and leaderboard empty states must have dedicated containers.");
+assert(html.includes('data-view="patterns"') && html.includes('id="patternsView"'), "Patterns must be available as a dedicated learning section.");
+assert(app.includes("AbortController") && app.includes("cancelJudgeBtn") && executor.includes("onResponseClose") && dsaEdge.includes("req.signal") && sqlEdge.includes("req.signal"), "Judge cancellation must propagate from the client to both runners.");
 assert(problems.length === 91, "Shared problem bank must contain exactly 91 problems.");
 assert(solutions.length === 91, "Shared study bank must contain exactly 91 entries.");
 assert(problems.slice(0,41).every((q,i)=>q.id===i+1&&q.samples?.length===3), "The original 41 DSA questions or 3+7 case shape changed.");
@@ -114,13 +127,13 @@ assert(!fs.existsSync(path.join(root,"assets","sql.html")),"Standalone SQL page 
 assert(html.includes('data-view="studyplan"')&&html.includes('id="sql50PlanContent"'),"Study Plan navigation and SQL 50 content container are missing.");
 assert(html.includes('id="studyplanView"')&&html.includes('id="sql50PlanContent"'),"SQL 50 Study Plan view is missing.");
 assert(app.includes("function renderSql50StudyPlan()")&&app.includes("data-sql-question-id"),"SQL 50 section list is not rendered from question data.");
-assert(app.includes("sql-plan-section-card")&&app.includes("data-sql-section-name")&&app.includes("sqlPlanBackToSections"),"SQL 50 must use clickable section cards with a return-to-sections flow.");
-assert(css.includes(".sql-plan-section-grid")&&css.includes(".sql-plan-section-card")&&css.includes("font-size:17px"),"SQL 50 section cards must have a responsive layout and readable typography.");
+assert(app.includes("sql50-plan-tile")&&app.includes("sql50PlanOpened")&&app.includes("backToStudyPlans")&&app.includes("sql-study-topic")&&app.includes("data-sql-question-id"),"SQL 50 must show a study-plan tile, question groups, and a return-to-plans flow.");
+assert(css.includes(".sql50-plan-tile")&&css.includes(".sql-plan-back-sections")&&css.includes("font-size:17px"),"SQL 50 study-plan tile and question list must have responsive styling and readable typography.");
 assert(html.includes('rel="preconnect" href="https://nzxmpzswpffceptefyjz.supabase.co"'),"Judge API preconnect hint is missing.");
 assert(app.includes('questionId>91'),"Shared workspace routes must accept all 91 question IDs, including SQL 50.");
 assert(app.includes('fromView==="studyplan"')&&app.includes('"#study-plan"'),"Opening a SQL question from its Study Plan must preserve the Study Plan return route.");
-assert(app.includes('view==="studyplan"')&&app.includes('setStudyPlanMenuExpanded(true)'),"Study Plan routing must expand and activate its sidebar menu.");
-assert((app.match(/href="#study-plan" data-open-study-plan/g)||[]).length===2,"Private and public SQL 50 profile badges must open the Study Plan page.");
-assert(app.includes('event.target?.closest?.("[data-open-study-plan]")'),"SQL 50 profile badge click routing to the Study Plan is missing.");
-assert(css.includes("grid-template-columns:repeat(6,minmax(0,1fr))")&&css.includes("bottom:calc(100% + 8px)"),"Mobile Study Plan navigation must fit the six-tab bottom bar and use an anchored SQL 50 popover.");
+assert(app.includes('if(view==="studyplan")renderSql50StudyPlan()')&&app.includes('backToStudyPlans'),"Study Plan routing and return-to-plan navigation are missing.");
+assert(app.includes('$("#openSql50Plan")')&&app.includes('$("#openSql50Featured")'),"SQL 50 plan tiles must open the shared question list.");
+assert(app.includes('root.querySelectorAll("[data-sql-question-id]")'),"SQL 50 question rows must open the shared coding workspace.");
+assert(css.includes(".sql50-plan-tile")&&css.includes(".sql-plan-banner-art"),"Study Plan cards and SQL 50 hero must have dedicated styling.");
 console.log("AP X CODE checks passed: 41 original DSA + exactly 50 SQL questions, one SQL testcase, shared workspace, secure SQLite judge and versioned SQL badge progress.");
