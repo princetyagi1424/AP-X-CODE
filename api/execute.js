@@ -270,52 +270,24 @@ async function handleExecution(body) {
     throw new Error("AP X CODE Native Runner is not configured with a compiler snapshot.");
   }
 
-  const fallbackSnapshotId = String(process.env.APX_RUNNER_FALLBACK_SNAPSHOT_ID || "");
-  const createOptions = {
+  const sandboxCreateStartedAt = Date.now();
+  const sandbox = await Sandbox.create({
+    source: { type: "snapshot", snapshotId },
     region: "bom1",
     resources: { vcpus: 1 },
     timeout: 65000,
     persistent: false,
     networkPolicy: "deny-all",
     tags: { app: "ap-x-code", purpose: "judge" }
-  };
-
-  const sandboxCreateStartedAt = Date.now();
-  let sandbox;
-  let hasPrecreatedRunner = true;
-  try {
-    sandbox = await Sandbox.create({
-      ...createOptions,
-      source: { type: "snapshot", snapshotId }
-    });
-  } catch (primaryError) {
-    // Keep the previous compiler snapshot as a safe rollback path. It has no
-    // pre-created user, so the slower createUser() path is used only on fallback.
-    if (!/^snap_[A-Za-z0-9]+$/.test(fallbackSnapshotId) || fallbackSnapshotId === snapshotId) {
-      throw primaryError;
-    }
-    console.warn("[apx-native-judge] optimized snapshot unavailable; using fallback", {
-      message: String(primaryError?.message || primaryError).slice(0, 250)
-    });
-    hasPrecreatedRunner = false;
-    sandbox = await Sandbox.create({
-      ...createOptions,
-      source: { type: "snapshot", snapshotId: fallbackSnapshotId }
-    });
-  }
-  logExecutionStage(body.action, body.language, "sandbox_create", sandboxCreateStartedAt, {
-    optimizedSnapshot: hasPrecreatedRunner
   });
+  logExecutionStage(body.action, body.language, "sandbox_create", sandboxCreateStartedAt);
 
   const executionStartedAt = Date.now();
   try {
-    const userHandleStartedAt = Date.now();
-    // The optimized snapshot already contains this locked-down Linux account.
-    // asUser() is local; only the fallback snapshot needs a remote createUser call.
-    const runner = hasPrecreatedRunner
-      ? sandbox.asUser("apxrunner")
-      : await sandbox.createUser("apxrunner");
-    logExecutionStage(body.action, body.language, hasPrecreatedRunner ? "sandbox_user_handle" : "sandbox_user_create_fallback", userHandleStartedAt);
+    const userCreateStartedAt = Date.now();
+    // Keep every submission under its own unprivileged Linux user.
+    const runner = await sandbox.createUser("apxrunner");
+    logExecutionStage(body.action, body.language, "sandbox_user_create", userCreateStartedAt);
     const language = body.language;
     const source = body.code;
     if (language === "sql") return await handleSqlExecution(runner, body);
