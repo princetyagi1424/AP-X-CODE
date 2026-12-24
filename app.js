@@ -342,6 +342,7 @@ function renderProblems(){
    const isSolved=isQuestionSolved(q);
    if(statusFilter==="solved"&&!isSolved)return false;
    if(statusFilter==="unsolved"&&isSolved)return false;
+   if(statusFilter==="attempted"&&!hasAttemptedQuestion(q.id))return false;
    const spec=problemBank.find(problem=>problem.id===q.id);
    if(patternFilter!=="all"&&!spec?.patterns?.includes(patternFilter))return false;
    if(!query)return true;
@@ -357,7 +358,7 @@ function renderProblems(){
   const percent=Math.round(completed/items.length*100);
   const rows=items.map(q=>{
    const solvedQuestion=isQuestionSolved(q);
-   const status=solvedQuestion?'<span class="problem-status completed">✓ Solved</span>':'<span class="problem-status pending">Solve <span aria-hidden="true">→</span></span>';
+   const status=solvedQuestion?'<span class="problem-status completed">✓ Solved</span>':hasAttemptedQuestion(q.id)?'<span class="problem-status attempted">◌ Attempted</span>':'<span class="problem-status pending">Solve <span aria-hidden="true">→</span></span>';
    const pattern=patternsForQuestion(problemBank.find(problem=>problem.id===q.id))[0];
    return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+(pattern?'<span class="problem-pattern-pill">'+escapeHtml(pattern.name)+'</span>':"")+status+'</button>';
   }).join("");
@@ -1670,6 +1671,7 @@ async function runCode(submit=false,customInput=null){
  activeJudgeAbortController=requestAbortController;
  const timeoutMs=submit?120000:60000;
  activeJudgeTimeoutId=window.setTimeout(()=>requestAbortController.abort("timeout"),timeoutMs);
+ $("#cancelJudgeBtn")?.classList.remove("hidden");
  const runBtn=$("#runBtn"),submitBtn=$("#submitBtn"),customBtn=$("#runCustomBtn");
  runBtn.disabled=true;submitBtn.disabled=true;if(customBtn)customBtn.disabled=true;
  $("#runStatus").textContent=customRun?"RUNNING CUSTOM INPUT":isSql?(submit?"JUDGING 1 TEST":"RUNNING 1 SAMPLE"):submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
