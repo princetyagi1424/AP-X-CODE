@@ -1687,7 +1687,7 @@ async function runCode(submit=false,customInput=null){
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":submit?"Bearer "+await session.getIdToken():"Bearer "+SUPABASE_KEY,"apikey":SUPABASE_KEY},
    body:JSON.stringify(payload),
-   signal:AbortSignal.timeout(submit?120000:60000)
+   signal:requestAbortController.signal
   });
   let response;
   try{
@@ -1702,6 +1702,8 @@ async function runCode(submit=false,customInput=null){
 
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Judge service returned an unexpected response.");
+  recordQuestionAttempt(requestQuestionId);
+  if(!$("#progressView").classList.contains("hidden"))renderProgress();
   if(customRun){
    if(data.mode!=="custom-run"||!data.result||typeof data.result!=="object")throw new Error("Custom execution returned an incomplete result. Please retry.");
   }else if(!Array.isArray(data.results)||data.results.length!==requiredCases){
