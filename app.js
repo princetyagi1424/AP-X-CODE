@@ -1665,6 +1665,10 @@ async function runCode(submit=false,customInput=null){
  }
  if(!customRun)warmVerdictAudio();
  judgeRequestActive=true;
+ const requestAbortController=new AbortController();
+ activeJudgeAbortController=requestAbortController;
+ const timeoutMs=submit?120000:60000;
+ activeJudgeTimeoutId=window.setTimeout(()=>requestAbortController.abort("timeout"),timeoutMs);
  const runBtn=$("#runBtn"),submitBtn=$("#submitBtn"),customBtn=$("#runCustomBtn");
  runBtn.disabled=true;submitBtn.disabled=true;if(customBtn)customBtn.disabled=true;
  $("#runStatus").textContent=customRun?"RUNNING CUSTOM INPUT":isSql?(submit?"JUDGING 1 TEST":"RUNNING 1 SAMPLE"):submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
