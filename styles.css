@@ -2370,3 +2370,12 @@ html,body{font-size:16px}
  .progress-pattern-heading{align-items:flex-start}
  .progress-topic-heading{align-items:flex-start;flex-direction:column;gap:4px}
 }
+
+.problem-status.attempted{color:var(--warning);background:var(--warning-soft);padding:4px 7px;border-radius:999px;font-size:10px;font-weight:750}
+@media(max-width:760px){
+ .filters{flex-wrap:wrap}
+ .filters select{min-width:0;flex:1}
+ .topbar{height:auto;min-height:66px;align-items:flex-start;flex-wrap:wrap;gap:8px;padding:9px 0}
+ .top-actions{gap:8px;flex-wrap:wrap}
+ .guest-mode-banner{order:3;flex-basis:100%;max-width:none}
+}
