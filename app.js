@@ -1710,9 +1710,14 @@ async function runCode(submit=false,customInput=null){
 
 
 let problemBank=[];
+let patternBank=[];
+const patternBankReady=fetch("/data/patterns.json",{cache:"no-cache"})
+ .then(response=>{if(!response.ok)throw new Error("Pattern catalogue request failed ("+response.status+").");return response.json()})
+ .then(data=>{if(!Array.isArray(data.patterns)||!data.patterns.length||data.patterns.some(pattern=>!pattern.id||!pattern.name||!Array.isArray(pattern.questionIds)))throw new Error("Pattern catalogue is incomplete.");patternBank=data.patterns;return patternBank})
+ .catch(error=>{console.error("Pattern catalogue failed to load:",error);return []});
 const problemBankReady=fetch("/data/problems.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Problem bank request failed ("+response.status+").");return response.json()})
- .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==91||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==(problem.id>=42?1:3)))throw new Error("Problem bank must contain exactly 41 DSA problems and 50 SQL problems with one SQL testcase each.");problemBank=data.problems;questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty}));rebuildQuestionDisplayNumbers();if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();return problemBank})
+ .then(data=>{if(!Array.isArray(data.problems)||data.problems.length!==91||data.problems.some(problem=>!Array.isArray(problem.samples)||problem.samples.length!==(problem.id>=42?1:3)||!Array.isArray(problem.patterns)||!problem.patterns.length))throw new Error("Problem bank must contain 91 questions and pattern tags for every question.");problemBank=data.problems;questions=problemBank.map(problem=>({id:problem.id,topic:problem.topic,title:problem.title,difficulty:problem.difficulty,patterns:problem.patterns}));rebuildQuestionDisplayNumbers();if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();return problemBank})
  .catch(error=>{problemBankError=error;console.error("Problem bank failed to load:",error);return []});
 let solutionBank=[];
 let solutionBankError=null;
