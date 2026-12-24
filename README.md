@@ -1,10 +1,14 @@
 # AP X CODE
 
-A self-contained DSA practice platform for Java, Python 3 and C.
+A free-first coding education platform for Indian students and interview preparation. The primary site is [ap-x-code.pages.dev](https://ap-x-code.pages.dev/).
 
-## Study material
-- 41 questions across 11 topic collections.
-- Every question includes a problem statement, input/output contract, 3 visible examples, a focused hint, an approach summary, complexity, and a complete start-to-finish solution in Java, Python 3 and C.
+## Learning experience
+- 91 questions in one workspace: 41 DSA problems and 50 SQL problems.
+- 23 curated learning patterns span DSA and SQL. Every question has at least one pattern tag, with dedicated learning paths, mastery tracking, pattern filtering, and related-problem discovery.
+- Problem pages present the statement, examples, constraints, approach, brute-force/better/optimal progression, common mistakes, complexity, guided dry-run steps, and similar questions.
+- Hints remain open. Full solutions unlock after the first Run or Submit attempt; the unlocked solution can be loaded into the editor.
+- Java, Python 3 and C have input-aware starter templates for all 41 DSA questions. SQL uses the shared SQLite workspace.
+- Guest attempts are saved locally and merged into the signed-in browser's local attempt history. Accepted progress, submission history, and leaderboard records remain account-backed.
 - The supplied DSA end-term PDF provided question titles only. The standalone statements, I/O formats, hints, sample data and worked solutions are platform-authored study material, not official university wording.
 - No external problem-platform link is required to read the hint or solution. Use the in-page Copy code or Load in editor actions.
 
