@@ -87,8 +87,23 @@ let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submis
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
 
 let attemptsByQuestion={};
+let attemptDays=[];
 let activeJudgeAbortController=null,activeJudgeTimeoutId=null;
 const GUEST_ATTEMPTS_KEY="apx-question-attempts-guest";
+const GUEST_ATTEMPT_DAYS_KEY="apx-attempt-days-guest";
+function attemptDaysStorageKey(userId=null){return userId?"apx-attempt-days-"+userId:GUEST_ATTEMPT_DAYS_KEY}
+function localDateKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}
+function readAttemptDays(userId=null){
+ try{const value=JSON.parse(localStorage.getItem(attemptDaysStorageKey(userId))||"[]");return Array.isArray(value)?value.filter(day=>/^\\d{4}-\\d{2}-\\d{2}$/.test(day)).slice(-365):[]}
+ catch(error){console.warn("Could not read local activity days:",error);return []}
+}
+function persistAttemptDays(){
+ try{localStorage.setItem(attemptDaysStorageKey(),JSON.stringify(attemptDays))}
+ catch(error){console.warn("Could not save local activity days:",error)}
+}
+function recordAttemptDay(){
+ const today=localDateKey();if(!attemptDays.includes(today)){attemptDays.push(today);attemptDays.sort();attemptDays=attemptDays.slice(-365);persistAttemptDays()}
+}
 function attemptStorageKey(userId=session?.uid){return userId?"apx-question-attempts-"+userId:GUEST_ATTEMPTS_KEY}
 function readAttemptStore(userId=null){
  try{const value=JSON.parse(localStorage.getItem(attemptStorageKey(userId))||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}
@@ -103,12 +118,15 @@ function mergeGuestAttempts(userId){
  for(const [id,value] of Object.entries(guest))merged[id]=Math.max(Number(merged[id])||0,Number(value)||0);
  attemptsByQuestion=merged;
  try{localStorage.setItem(attemptStorageKey(userId),JSON.stringify(merged))}catch(error){console.warn("Could not merge guest attempts:",error)}
+ attemptDays=[...new Set([...readAttemptDays(userId),...readAttemptDays(null)])].sort().slice(-365);
+ try{localStorage.setItem(attemptDaysStorageKey(userId),JSON.stringify(attemptDays))}catch(error){console.warn("Could not merge guest activity days:",error)}
 }
 function recordQuestionAttempt(questionId){
  const id=String(Number(questionId));
  if(!/^\d+$/.test(id)||Number(id)<1||Number(id)>91)return;
  attemptsByQuestion[id]=(Number(attemptsByQuestion[id])||0)+1;
  persistAttemptStore();
+ recordAttemptDay();
  if(current?.id===Number(id)&&activeStudyPanel==="solution")renderStudyPanel();
 }
 function hasAttemptedQuestion(questionId){return (Number(attemptsByQuestion[String(Number(questionId))])||0)>0}
@@ -1888,7 +1906,7 @@ async function updateUser(user,revision){
  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
  applyLeaderboardSnapshot(null);
- solved=readStoredSolved(user?.uid);sqlSolved=new Set();attemptsByQuestion=user?readAttemptStore(user.uid):readAttemptStore(null);if(user)mergeGuestAttempts(user.uid);updateStats();renderProblems();
+ solved=readStoredSolved(user?.uid);sqlSolved=new Set();attemptsByQuestion=user?readAttemptStore(user.uid):readAttemptStore(null);attemptDays=user?readAttemptDays(user.uid):readAttemptDays(null);if(user)mergeGuestAttempts(user.uid);updateStats();renderProblems();
  $("#guestModeBanner")?.classList.toggle("hidden",Boolean(user));
  if(!user){
   profileDashboardSnapshot=null;
