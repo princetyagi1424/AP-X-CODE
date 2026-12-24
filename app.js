@@ -1185,11 +1185,12 @@ function renderSql50StudyPlan(){
 function showView(view){
  if(view!=="workspace")openQuestionRevision++;
  document.body.classList.toggle("workspace-mode",view==="workspace");
- ["problems","workspace","leaderboard","progress","pyq","submissions","profile","studyplan"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
+ ["problems","workspace","leaderboard","progress","patterns","pyq","submissions","profile","studyplan"].forEach(v=>$("#"+v+"View").classList.toggle("hidden",v!==view));
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("#pageTitle").textContent=view==="submissions"?"QUESTION SUBMISSIONS":view==="studyplan"?"STUDY PLAN":view.toUpperCase();
  if(view==="leaderboard")loadLeaderboard();
  if(view==="progress")renderProgress();
+ if(view==="patterns")renderPatterns();
  if(view==="profile")renderProfileDashboard();
  if(view==="pyq")renderPyqHub();
  if(view==="studyplan")renderSql50StudyPlan();
@@ -1308,6 +1309,23 @@ function initializeAppRoute(){
  if(route.username)openPublicProfile(route.username);
 }
 function renderProgress(){
+ const solvedCount=solved.size+sqlSolved.size;
+ const attempted=Object.values(attemptsByQuestion).filter(value=>Number(value)>0).length;
+ const mastered=patternBank.filter(pattern=>getPatternProgress(pattern).mastered).length;
+ const overview=$("#progressOverview");
+ if(overview)overview.innerHTML='<div class="progress-overview-card"><span>PROBLEMS SOLVED</span><b>'+solvedCount+' <small>/ 91</small></b></div><div class="progress-overview-card"><span>QUESTIONS ATTEMPTED</span><b>'+attempted+'</b></div><div class="progress-overview-card"><span>PATTERNS MASTERED</span><b>'+mastered+' <small>/ '+patternBank.length+'</small></b></div>';
+ const empty=$("#progressEmptyState");
+ if(empty){
+  empty.classList.toggle("hidden",solvedCount>0||attempted>0);
+  empty.innerHTML='<span class="learning-eyebrow">START WITH ONE GOOD PROBLEM</span><h2>Your progress starts here</h2><p>Choose a problem, make an attempt, and build mastery one pattern at a time. Your accepted solutions and learning history will appear here.</p><button type="button" id="progressStartSolving" class="study-tool-btn primary">Start solving</button>';
+  $("#progressStartSolving")?.addEventListener("click",()=>{showView("problems");const next=questions.find(question=>!isQuestionSolved(question));if(next)openQuestion(next.id)});
+ }
+ const patternRoot=$("#progressPatterns");
+ if(patternRoot){
+  const weakest=patternBank.map(pattern=>({pattern,progress:getPatternProgress(pattern)})).filter(item=>!item.progress.mastered).sort((a,b)=>a.progress.percent-b.progress.percent).slice(0,3);
+  patternRoot.innerHTML='<div class="progress-pattern-heading"><div><span class="learning-eyebrow">PATTERN MASTERY</span><h2>Where to focus next</h2></div><button type="button" id="progressExplorePatterns">Explore all patterns →</button></div>'+(weakest.length?weakest.map(({pattern,progress})=>'<article class="progress-pattern-row"><div><b>'+escapeHtml(pattern.name)+'</b><small>'+progress.done+' / '+progress.total+' problems accepted</small></div><span>'+progress.percent+'%</span><div class="pattern-progress-track"><i style="width:'+progress.percent+'%"></i></div></article>').join(""):'<p class="progress-all-mastered">All available learning patterns are mastered. Continue practising to retain them.</p>');
+  $("#progressExplorePatterns")?.addEventListener("click",()=>showView("patterns"));
+ }
  const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑","DP","▤","⛓","∑","▦","↗","{}","Aa"];
  $("#progressTopics").innerHTML=groups.map(([name],index)=>{
   const all=questions.filter(q=>q.topic===name),done=all.filter(isQuestionSolved).length,percent=all.length?Math.round(done/all.length*100):0;
@@ -2410,14 +2428,14 @@ function initializeMicroInteractions(){
  };
  observeReveal(document);
 
- ["problems","workspace","leaderboard","progress","pyq","submissions","profile"].forEach(name=>{
+ ["problems","workspace","leaderboard","progress","patterns","pyq","submissions","profile"].forEach(name=>{
   const view=document.getElementById(name+"View");
   if(!view)return;
   new MutationObserver(()=>{
    if(!view.classList.contains("hidden"))observeReveal(view);
   }).observe(view,{attributes:true,attributeFilter:["class"]});
  });
- for(const id of ["topicList","leaderRows","progressTopics","profileDashboard","testRows","submissionList","submissionRows"]){
+ for(const id of ["topicList","leaderRows","progressTopics","progressPatterns","patternsGrid","profileDashboard","testRows","submissionList","submissionRows"]){
   const root=document.getElementById(id);
   if(root)new MutationObserver(()=>observeReveal(root)).observe(root,{childList:true,subtree:true});
  }
