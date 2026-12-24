@@ -285,9 +285,21 @@ async function handleExecution(body) {
   const executionStartedAt = Date.now();
   try {
     const userCreateStartedAt = Date.now();
-    // Keep every submission under its own unprivileged Linux user.
-    const runner = await sandbox.createUser("apxrunner");
-    logExecutionStage(body.action, body.language, "sandbox_user_create", userCreateStartedAt);
+    // Create a fresh unprivileged OS account inside this submission's isolated
+    // microVM. This avoids the slower SDK createUser control-plane round trip.
+    const userSetup = await sandbox.runCommand({
+      cmd: "/bin/bash",
+      args: ["-lc", "useradd --create-home --shell /bin/bash apxrunner && chmod 700 /home/apxrunner"],
+      timeoutMs: 10000
+    });
+    if (userSetup.exitCode !== 0) {
+      throw new Error("Could not prepare the isolated AP X CODE runner user.");
+    }
+    const runner = sandbox.asUser("apxrunner");
+    logExecutionStage(body.action, body.language, "sandbox_user_setup", userCreateStartedAt, {
+      commandDurationMs: userSetup.durationMs,
+      exitCode: userSetup.exitCode
+    });
     const language = body.language;
     const source = body.code;
     if (language === "sql") return await handleSqlExecution(runner, body);
