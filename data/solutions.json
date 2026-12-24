@@ -16,7 +16,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n\n        int write = 0;\n        for (int x : a) {\n            if (x != 0) a[write++] = x;\n        }\n        while (write < n) a[write++] = 0;\n\n        for (int i = 0; i < n; i++) {\n            if (i > 0) System.out.print(\" \");\n            System.out.print(a[i]);\n        }\n        System.out.println();\n    }\n}",
         "python": "n = int(input())\na = list(map(int, input().split()))\nwrite = 0\nfor x in a:\n    if x != 0:\n        a[write] = x\n        write += 1\nwhile write < n:\n    a[write] = 0\n    write += 1\nprint(*a)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n * sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int write = 0;\n    for (int i = 0; i < n; i++) if (a[i] != 0) a[write++] = a[i];\n    while (write < n) a[write++] = 0;\n    for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", a[i]);\n    printf(\"\\n\");\n    free(a);\n    return 0;\n}"
-      }
+      },
+      "title": "Move Zeroes"
     },
     {
       "id": 2,
@@ -27,7 +28,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long first = Long.MIN_VALUE, second = Long.MIN_VALUE;\n        for (int i = 0; i < n; i++) {\n            long x = sc.nextLong();\n            if (x > first) {\n                second = first;\n                first = x;\n            } else if (x < first && x > second) {\n                second = x;\n            }\n        }\n        System.out.println(second == Long.MIN_VALUE ? -1 : second);\n    }\n}",
         "python": "n = int(input())\na = list(map(int, input().split()))\nfirst = second = None\nfor x in a:\n    if first is None or x > first:\n        if x != first:\n            second = first\n        first = x\n    elif x < first and (second is None or x > second):\n        second = x\nprint(second if second is not None else -1)",
         "c": "#include <stdio.h>\n#include <limits.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    long long first = LLONG_MIN, second = LLONG_MIN, x;\n    for (int i = 0; i < n; i++) {\n        scanf(\"%lld\", &x);\n        if (x > first) { second = first; first = x; }\n        else if (x < first && x > second) second = x;\n    }\n    printf(\"%lld\\n\", second == LLONG_MIN ? -1LL : second);\n    return 0;\n}"
-      }
+      },
+      "title": "Second Largest Element"
     },
     {
       "id": 3,
@@ -38,7 +40,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Arrays.sort(a);\n        StringBuilder out = new StringBuilder();\n        for (int i = 0; i < n;) {\n            int j = i + 1;\n            while (j < n && a[j] == a[i]) j++;\n            if (j - i == 2) {\n                if (out.length() > 0) out.append(' ');\n                out.append(a[i]);\n            }\n            i = j;\n        }\n        System.out.println(out.length() == 0 ? \"-1\" : out);\n    }\n}",
         "python": "from collections import Counter\nn = int(input())\na = list(map(int, input().split()))\nans = sorted(x for x, count in Counter(a).items() if count == 2)\nprint(*(ans if ans else [-1]))",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint cmp(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n * sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    qsort(a, (size_t)n, sizeof(int), cmp);\n    int printed = 0;\n    for (int i = 0; i < n;) {\n        int j = i + 1;\n        while (j < n && a[j] == a[i]) j++;\n        if (j - i == 2) printf(\"%s%d\", printed++ ? \" \" : \"\", a[i]);\n        i = j;\n    }\n    if (!printed) printf(\"-1\");\n    printf(\"\\n\");\n    free(a);\n    return 0;\n}"
-      }
+      },
+      "title": "Find All Numbers Appearing Twice in an Array"
     },
     {
       "id": 4,
@@ -49,7 +52,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long k = sc.nextLong();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        if (n > 0) {\n            int shift = (int)(((k % n) + n) % n);\n            int[] result = new int[n];\n            for (int i = 0; i < n; i++) result[(i + shift) % n] = a[i];\n            a = result;\n        }\n        for (int i = 0; i < n; i++) System.out.print((i > 0 ? \" \" : \"\") + a[i]);\n        System.out.println();\n    }\n}",
         "python": "n, k = map(int, input().split())\na = list(map(int, input().split()))\nif n:\n    k %= n\n    a = a[-k:] + a[:-k] if k else a\nprint(*a)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    long long k;\n    if (scanf(\"%d %lld\", &n, &k) != 2) return 0;\n    int *a = malloc((size_t)n * sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    if (n > 0) {\n        int shift = (int)((k % n + n) % n);\n        for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", a[(i - shift + n) % n]);\n    }\n    printf(\"\\n\");\n    free(a);\n    return 0;\n}"
-      }
+      },
+      "title": "Rotate Array"
     },
     {
       "id": 5,
@@ -60,7 +64,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int[] freq = new int[65536];\n        for (int i = 0; i < s.length(); i++) freq[s.charAt(i)]++;\n        for (int i = 0; i < s.length(); i++) {\n            if (freq[s.charAt(i)] == 1) {\n                System.out.println(s.charAt(i));\n                return;\n            }\n        }\n        System.out.println(\"-1\");\n    }\n}",
         "python": "from collections import Counter\ns = input().strip()\nfreq = Counter(s)\nfor ch in s:\n    if freq[ch] == 1:\n        print(ch)\n        break\nelse:\n    print(-1)",
         "c": "#include <stdio.h>\nint main(void) {\n    char s[1000005];\n    int freq[256] = {0};\n    if (scanf(\"%1000000s\", s) != 1) return 0;\n    for (int i = 0; s[i]; i++) freq[(unsigned char)s[i]]++;\n    for (int i = 0; s[i]; i++) {\n        if (freq[(unsigned char)s[i]] == 1) { printf(\"%c\\n\", s[i]); return 0; }\n    }\n    printf(\"-1\\n\");\n    return 0;\n}"
-      }
+      },
+      "title": "Find First Unique Character in a Given String"
     },
     {
       "id": 6,
@@ -71,7 +76,8 @@
         "java": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        String text = scanner.nextLine();\n        int vowels = 0;\n        int consonants = 0;\n\n        for (int i = 0; i < text.length(); i++) {\n            char ch = text.charAt(i);\n            if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {\n                char lower = Character.toLowerCase(ch);\n                if (\"aeiou\".indexOf(lower) >= 0) {\n                    vowels++;\n                } else {\n                    consonants++;\n                }\n            }\n        }\n\n        System.out.println(vowels + \" \" + consonants);\n    }\n}",
         "python": "s = input()\nvowels = consonants = 0\nfor ch in s:\n    if ch.isascii() and ch.isalpha():\n        if ch.lower() in \"aeiou\":\n            vowels += 1\n        else:\n            consonants += 1\nprint(vowels, consonants)",
         "c": "#include <stdio.h>\n#include <ctype.h>\nint main(void) {\n    char s[1000005];\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    int vowels = 0, consonants = 0;\n    for (int i = 0; s[i]; i++) {\n        unsigned char ch = (unsigned char)s[i];\n        if (isalpha(ch)) {\n            ch = (unsigned char)tolower(ch);\n            if (ch=='a'||ch=='e'||ch=='i'||ch=='o'||ch=='u') vowels++;\n            else consonants++;\n        }\n    }\n    printf(\"%d %d\\n\", vowels, consonants);\n    return 0;\n}"
-      }
+      },
+      "title": "Count Vowels and Consonants"
     },
     {
       "id": 7,
@@ -82,7 +88,8 @@
         "java": "import java.io.BufferedReader;\nimport java.io.IOException;\nimport java.io.InputStreamReader;\n\npublic class Main {\n    static boolean isAsciiLetterOrDigit(char ch) {\n        return (ch >= 'a' && ch <= 'z')\n            || (ch >= 'A' && ch <= 'Z')\n            || (ch >= '0' && ch <= '9');\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));\n        String text = reader.readLine();\n        if (text == null) {\n            text = \"\";\n        }\n\n        int left = 0;\n        int right = text.length() - 1;\n        boolean palindrome = true;\n\n        while (left < right) {\n            while (left < right && !isAsciiLetterOrDigit(text.charAt(left))) {\n                left++;\n            }\n            while (left < right && !isAsciiLetterOrDigit(text.charAt(right))) {\n                right--;\n            }\n\n            char a = Character.toLowerCase(text.charAt(left));\n            char b = Character.toLowerCase(text.charAt(right));\n            if (a != b) {\n                palindrome = false;\n                break;\n            }\n\n            left++;\n            right--;\n        }\n\n        System.out.println(palindrome ? \"true\" : \"false\");\n    }\n}",
         "python": "import re\ns = re.sub(r\"[^A-Za-z0-9]\", \"\", input().lower())\nprint(\"true\" if s == s[::-1] else \"false\")",
         "c": "#include <stdio.h>\n#include <string.h>\n\nint isAsciiLetterOrDigit(unsigned char ch) {\n    return (ch >= 'a' && ch <= 'z') ||\n           (ch >= 'A' && ch <= 'Z') ||\n           (ch >= '0' && ch <= '9');\n}\n\nint main(void) {\n    char text[1000005];\n    if (fgets(text, sizeof(text), stdin) == NULL) {\n        puts(\"true\");\n        return 0;\n    }\n\n    int left = 0;\n    int right = (int)strcspn(text, \"\\r\\n\") - 1;\n    int palindrome = 1;\n\n    while (left < right) {\n        while (left < right && !isAsciiLetterOrDigit((unsigned char)text[left])) {\n            left++;\n        }\n        while (left < right && !isAsciiLetterOrDigit((unsigned char)text[right])) {\n            right--;\n        }\n\n        unsigned char a = (unsigned char)text[left];\n        unsigned char b = (unsigned char)text[right];\n        if (a >= 'A' && a <= 'Z') a = (unsigned char)(a - 'A' + 'a');\n        if (b >= 'A' && b <= 'Z') b = (unsigned char)(b - 'A' + 'a');\n\n        if (a != b) {\n            palindrome = 0;\n            break;\n        }\n\n        left++;\n        right--;\n    }\n\n    puts(palindrome ? \"true\" : \"false\");\n    return 0;\n}"
-      }
+      },
+      "title": "Valid Palindrome"
     },
     {
       "id": 8,
@@ -93,7 +100,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        int count = 0;\n        for (int i = 0; i + 2 < s.length(); i++) {\n            char a = s.charAt(i), b = s.charAt(i + 1), c = s.charAt(i + 2);\n            if (a != b && a != c && b != c) count++;\n        }\n        System.out.println(count);\n    }\n}",
         "python": "s = input().strip()\ncount = 0\nfor i in range(len(s) - 2):\n    if len(set(s[i:i + 3])) == 3:\n        count += 1\nprint(count)",
         "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[1000005];\n    if (scanf(\"%1000000s\", s) != 1) return 0;\n    int n = (int)strlen(s), count = 0;\n    for (int i = 0; i + 2 < n; i++)\n        if (s[i] != s[i+1] && s[i] != s[i+2] && s[i+1] != s[i+2]) count++;\n    printf(\"%d\\n\", count);\n    return 0;\n}"
-      }
+      },
+      "title": "Substring of Size 3 with Distinct Characters"
     },
     {
       "id": 9,
@@ -104,7 +112,8 @@
         "java": "import java.util.*;\npublic class Main {\n    static long addDigits(long n) {\n        if (n < 10) return n;\n        long sum = 0;\n        while (n > 0) { sum += n % 10; n /= 10; }\n        return addDigits(sum);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(addDigits(sc.nextLong()));\n    }\n}",
         "python": "def add_digits(n):\n    if n < 10:\n        return n\n    return add_digits(sum(int(d) for d in str(n)))\nprint(add_digits(int(input())))",
         "c": "#include <stdio.h>\nlong long addDigits(long long n) {\n    if (n < 10) return n;\n    long long sum = 0;\n    while (n > 0) { sum += n % 10; n /= 10; }\n    return addDigits(sum);\n}\nint main(void) {\n    long long n;\n    if (scanf(\"%lld\", &n) != 1) return 0;\n    printf(\"%lld\\n\", addDigits(n));\n    return 0;\n}"
-      }
+      },
+      "title": "Add Digits"
     },
     {
       "id": 10,
@@ -115,7 +124,8 @@
         "java": "import java.util.*;\npublic class Main {\n    static long factorial(int n) {\n        if (n <= 1) return 1L;\n        return n * factorial(n - 1);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(factorial(sc.nextInt()));\n    }\n}",
         "python": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\nprint(factorial(int(input())))",
         "c": "#include <stdio.h>\nunsigned long long factorial(int n) {\n    if (n <= 1) return 1ULL;\n    return (unsigned long long)n * factorial(n - 1);\n}\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    printf(\"%llu\\n\", factorial(n));\n    return 0;\n}"
-      }
+      },
+      "title": "Factorial Using Recursion"
     },
     {
       "id": 11,
@@ -126,7 +136,8 @@
         "java": "import java.util.*;\npublic class Main {\n    static boolean isPowerOfThree(long n) {\n        if (n == 1) return true;\n        if (n <= 0 || n % 3 != 0) return false;\n        return isPowerOfThree(n / 3);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(isPowerOfThree(sc.nextLong()) ? \"true\" : \"false\");\n    }\n}",
         "python": "def is_power_of_three(n):\n    if n == 1:\n        return True\n    if n <= 0 or n % 3 != 0:\n        return False\n    return is_power_of_three(n // 3)\nprint(str(is_power_of_three(int(input()))).lower())",
         "c": "#include <stdio.h>\nint isPowerOfThree(long long n) {\n    if (n == 1) return 1;\n    if (n <= 0 || n % 3 != 0) return 0;\n    return isPowerOfThree(n / 3);\n}\nint main(void) {\n    long long n;\n    if (scanf(\"%lld\", &n) != 1) return 0;\n    printf(\"%s\\n\", isPowerOfThree(n) ? \"true\" : \"false\");\n    return 0;\n}"
-      }
+      },
+      "title": "Power of 3 Using Recursion"
     },
     {
       "id": 12,
@@ -137,7 +148,8 @@
         "java": "import java.util.*;\npublic class Main {\n    static boolean sorted(int[] a, int i) {\n        if (i >= a.length - 1) return true;\n        if (a[i] > a[i + 1]) return false;\n        return sorted(a, i + 1);\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        System.out.println(sorted(a, 0) ? \"true\" : \"false\");\n    }\n}",
         "python": "def is_sorted(a, i=0):\n    if i >= len(a) - 1:\n        return True\n    if a[i] > a[i + 1]:\n        return False\n    return is_sorted(a, i + 1)\nn = int(input())\na = list(map(int, input().split())) if n else []\nprint(str(is_sorted(a)).lower())",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint isSorted(const int *a, int n, int i) {\n    if (i >= n - 1) return 1;\n    if (a[i] > a[i + 1]) return 0;\n    return isSorted(a, n, i + 1);\n}\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n * sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%s\\n\", isSorted(a, n, 0) ? \"true\" : \"false\");\n    free(a);\n    return 0;\n}"
-      }
+      },
+      "title": "Array Sorted or Not (Normal / Recursive Approach)"
     },
     {
       "id": 13,
@@ -148,7 +160,8 @@
         "java": "import java.util.*;\npublic class Main {\n    static boolean vowel(char c) { return \"aeiouAEIOU\".indexOf(c) >= 0; }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        char[] a = sc.nextLine().toCharArray();\n        int l = 0, r = a.length - 1;\n        while (l < r) {\n            while (l < r && !vowel(a[l])) l++;\n            while (l < r && !vowel(a[r])) r--;\n            char temp = a[l]; a[l] = a[r]; a[r] = temp;\n            l++; r--;\n        }\n        System.out.println(new String(a));\n    }\n}",
         "python": "s = list(input())\nvowels = set(\"aeiouAEIOU\")\nleft, right = 0, len(s) - 1\nwhile left < right:\n    while left < right and s[left] not in vowels:\n        left += 1\n    while left < right and s[right] not in vowels:\n        right -= 1\n    s[left], s[right] = s[right], s[left]\n    left += 1\n    right -= 1\nprint(\"\".join(s))",
         "c": "#include <stdio.h>\n#include <string.h>\nint vowel(char c) {\n    return c=='a'||c=='e'||c=='i'||c=='o'||c=='u'||\n           c=='A'||c=='E'||c=='I'||c=='O'||c=='U';\n}\nint main(void) {\n    char s[1000005];\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    size_t len = strcspn(s, \"\\r\\n\");\n    s[len] = '\\0';\n    int l = 0, r = (int)len - 1;\n    while (l < r) {\n        while (l < r && !vowel(s[l])) l++;\n        while (l < r && !vowel(s[r])) r--;\n        char temp = s[l]; s[l] = s[r]; s[r] = temp;\n        l++; r--;\n    }\n    puts(s);\n    return 0;\n}"
-      }
+      },
+      "title": "Reverse Vowels"
     },
     {
       "id": 14,
@@ -159,7 +172,8 @@
         "java": "import java.util.*;\npublic class Main {\n    static String build(String s) {\n        StringBuilder st = new StringBuilder();\n        for (char c : s.toCharArray()) {\n            if (c == '#') {\n                if (st.length() > 0) st.deleteCharAt(st.length() - 1);\n            } else st.append(c);\n        }\n        return st.toString();\n    }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String a = sc.nextLine();\n        String b = sc.nextLine();\n        System.out.println(build(a).equals(build(b)) ? \"true\" : \"false\");\n    }\n}",
         "python": "def build(s):\n    stack = []\n    for ch in s:\n        if ch == \"#\":\n            if stack:\n                stack.pop()\n        else:\n            stack.append(ch)\n    return \"\".join(stack)\na = input()\nb = input()\nprint(str(build(a) == build(b)).lower())",
         "c": "#include <stdio.h>\n#include <string.h>\nvoid build(const char *s, char *out) {\n    int top = 0;\n    for (int i = 0; s[i]; i++) {\n        if (s[i] == '\\n' || s[i] == '\\r') continue;\n        if (s[i] == '#') { if (top > 0) top--; }\n        else out[top++] = s[i];\n    }\n    out[top] = '\\0';\n}\nint main(void) {\n    char a[1000005], b[1000005], x[1000005], y[1000005];\n    if (!fgets(a, sizeof(a), stdin)) return 0;\n    if (!fgets(b, sizeof(b), stdin)) b[0] = '\\0';\n    build(a, x); build(b, y);\n    printf(\"%s\\n\", strcmp(x, y) == 0 ? \"true\" : \"false\");\n    return 0;\n}"
-      }
+      },
+      "title": "Backspace String Compare"
     },
     {
       "id": 15,
@@ -170,7 +184,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        Deque<Character> st = new ArrayDeque<>();\n        boolean ok = true;\n        for (char c : s.toCharArray()) {\n            if (c == '(' || c == '[' || c == '{') st.push(c);\n            else {\n                if (st.isEmpty()) { ok = false; break; }\n                char open = st.pop();\n                if ((c == ')' && open != '(') || (c == ']' && open != '[') || (c == '}' && open != '{')) {\n                    ok = false; break;\n                }\n            }\n        }\n        System.out.println(ok && st.isEmpty() ? \"true\" : \"false\");\n    }\n}",
         "python": "s = input().strip()\nstack = []\nmatch = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\nvalid = True\nfor ch in s:\n    if ch in \"([{\":\n        stack.append(ch)\n    elif not stack or stack.pop() != match.get(ch):\n        valid = False\n        break\nprint(\"true\" if valid and not stack else \"false\")",
         "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[1000005], st[1000005];\n    if (scanf(\"%1000000s\", s) != 1) return 0;\n    int top = 0, ok = 1;\n    for (int i = 0; s[i]; i++) {\n        char c = s[i];\n        if (c=='('||c=='['||c=='{') st[top++] = c;\n        else {\n            if (top == 0) { ok = 0; break; }\n            char o = st[--top];\n            if (!((c==')'&&o=='(')||(c==']'&&o=='[')||(c=='}'&&o=='{'))) { ok = 0; break; }\n        }\n    }\n    printf(\"%s\\n\", ok && top == 0 ? \"true\" : \"false\");\n    return 0;\n}"
-      }
+      },
+      "title": "Valid Parentheses"
     },
     {
       "id": 16,
@@ -181,7 +196,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n        StringBuilder st = new StringBuilder();\n        for (char c : s.toCharArray()) {\n            int len = st.length();\n            if (len > 0 && st.charAt(len - 1) == c) st.deleteCharAt(len - 1);\n            else st.append(c);\n        }\n        System.out.println(st.length() == 0 ? \"Empty\" : st.toString());\n    }\n}",
         "python": "s = input().strip()\nstack = []\nfor ch in s:\n    if stack and stack[-1] == ch:\n        stack.pop()\n    else:\n        stack.append(ch)\nprint(\"\".join(stack) if stack else \"Empty\")",
         "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[1000005], st[1000005];\n    if (scanf(\"%1000000s\", s) != 1) return 0;\n    int top = 0;\n    for (int i = 0; s[i]; i++) {\n        if (top > 0 && st[top - 1] == s[i]) top--;\n        else st[top++] = s[i];\n    }\n    if (top == 0) puts(\"Empty\");\n    else { st[top] = '\\0'; puts(st); }\n    return 0;\n}"
-      }
+      },
+      "title": "Adjacent Duplicate Characters"
     },
     {
       "id": 17,
@@ -192,7 +208,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        Deque<Long> st = new ArrayDeque<>();\n        for (int i = 0; i < n; i++) {\n            String op = sc.next();\n            if (op.equals(\"C\")) st.pop();\n            else if (op.equals(\"D\")) st.push(st.peek() * 2);\n            else if (op.equals(\"+\")) {\n                long first = st.pop();\n                long second = st.peek();\n                st.push(first);\n                st.push(first + second);\n            } else st.push(Long.parseLong(op));\n        }\n        long sum = 0;\n        for (long x : st) sum += x;\n        System.out.println(sum);\n    }\n}",
         "python": "import sys\ndata = sys.stdin.read().split()\nn = int(data[0])\nstack = []\nfor op in data[1:1 + n]:\n    if op == \"C\":\n        stack.pop()\n    elif op == \"D\":\n        stack.append(2 * stack[-1])\n    elif op == \"+\":\n        stack.append(stack[-1] + stack[-2])\n    else:\n        stack.append(int(op))\nprint(sum(stack))",
         "c": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    long long *st = malloc((size_t)(n + 2) * sizeof(long long));\n    if (!st) return 1;\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        char op[64]; scanf(\"%63s\", op);\n        if (strcmp(op, \"C\") == 0) top--;\n        else if (strcmp(op, \"D\") == 0) st[top] = 2 * st[top - 1], top++;\n        else if (strcmp(op, \"+\") == 0) st[top] = st[top - 1] + st[top - 2], top++;\n        else st[top++] = atoll(op);\n    }\n    long long sum = 0;\n    for (int i = 0; i < top; i++) sum += st[i];\n    printf(\"%lld\\n\", sum);\n    free(st);\n    return 0;\n}"
-      }
+      },
+      "title": "Baseball Game"
     },
     {
       "id": 18,
@@ -203,7 +220,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine();\n        int depth = 0, maxDepth = 0;\n        for (char c : s.toCharArray()) {\n            if (c == '(') maxDepth = Math.max(maxDepth, ++depth);\n            else if (c == ')') depth--;\n        }\n        System.out.println(maxDepth);\n    }\n}",
         "python": "s = input()\ndepth = maximum = 0\nfor ch in s:\n    if ch == \"(\":\n        depth += 1\n        maximum = max(maximum, depth)\n    elif ch == \")\":\n        depth -= 1\nprint(maximum)",
         "c": "#include <stdio.h>\nint main(void) {\n    char s[1000005];\n    if (!fgets(s, sizeof(s), stdin)) return 0;\n    int depth = 0, maximum = 0;\n    for (int i = 0; s[i]; i++) {\n        if (s[i] == '(') { depth++; if (depth > maximum) maximum = depth; }\n        else if (s[i] == ')') depth--;\n    }\n    printf(\"%d\\n\", maximum);\n    return 0;\n}"
-      }
+      },
+      "title": "Maximum Depth of Parentheses"
     },
     {
       "id": 19,
@@ -214,7 +232,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] t = new int[n], ans = new int[n], st = new int[n];\n        for (int i = 0; i < n; i++) t[i] = sc.nextInt();\n        int top = 0;\n        for (int i = 0; i < n; i++) {\n            while (top > 0 && t[i] > t[st[top - 1]]) {\n                int idx = st[--top];\n                ans[idx] = i - idx;\n            }\n            st[top++] = i;\n        }\n        for (int i = 0; i < n; i++) System.out.print((i > 0 ? \" \" : \"\") + ans[i]);\n        System.out.println();\n    }\n}",
         "python": "n = int(input())\ntemps = list(map(int, input().split()))\nans = [0] * n\nstack = []\nfor i, temp in enumerate(temps):\n    while stack and temp > temps[stack[-1]]:\n        j = stack.pop()\n        ans[j] = i - j\n    stack.append(i)\nprint(*ans)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *t = malloc((size_t)n*sizeof(int)), *ans = calloc((size_t)n,sizeof(int)), *st = malloc((size_t)n*sizeof(int));\n    if ((!t || !ans || !st) && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &t[i]);\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        while (top > 0 && t[i] > t[st[top-1]]) { int idx = st[--top]; ans[idx] = i - idx; }\n        st[top++] = i;\n    }\n    for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", ans[i]);\n    printf(\"\\n\");\n    free(t); free(ans); free(st);\n    return 0;\n}"
-      }
+      },
+      "title": "Daily Temperatures"
     },
     {
       "id": 20,
@@ -225,7 +244,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n], ans = new int[n], st = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int top = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            while (top > 0 && st[top - 1] <= a[i]) top--;\n            ans[i] = top == 0 ? -1 : st[top - 1];\n            st[top++] = a[i];\n        }\n        for (int i = 0; i < n; i++) System.out.print((i > 0 ? \" \" : \"\") + ans[i]);\n        System.out.println();\n    }\n}",
         "python": "n = int(input())\na = list(map(int, input().split()))\nans = [-1] * n\nstack = []\nfor i in range(n - 1, -1, -1):\n    while stack and stack[-1] <= a[i]:\n        stack.pop()\n    if stack:\n        ans[i] = stack[-1]\n    stack.append(a[i])\nprint(*ans)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n*sizeof(int)), *ans = malloc((size_t)n*sizeof(int)), *st = malloc((size_t)n*sizeof(int));\n    if ((!a || !ans || !st) && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int top = 0;\n    for (int i = n - 1; i >= 0; i--) {\n        while (top > 0 && st[top-1] <= a[i]) top--;\n        ans[i] = top ? st[top-1] : -1;\n        st[top++] = a[i];\n    }\n    for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", ans[i]);\n    printf(\"\\n\");\n    free(a); free(ans); free(st);\n    return 0;\n}"
-      }
+      },
+      "title": "Next Greater Element"
     },
     {
       "id": 21,
@@ -236,7 +256,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int[] a = new int[n], ans = new int[n], st = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int top = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            while (top > 0 && st[top - 1] >= a[i]) top--;\n            ans[i] = top == 0 ? -1 : st[top - 1];\n            st[top++] = a[i];\n        }\n        for (int i = 0; i < n; i++) System.out.print((i > 0 ? \" \" : \"\") + ans[i]);\n        System.out.println();\n    }\n}",
         "python": "n = int(input())\na = list(map(int, input().split()))\nans = [-1] * n\nstack = []\nfor i in range(n - 1, -1, -1):\n    while stack and stack[-1] >= a[i]:\n        stack.pop()\n    if stack:\n        ans[i] = stack[-1]\n    stack.append(a[i])\nprint(*ans)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int *a = malloc((size_t)n*sizeof(int)), *ans = malloc((size_t)n*sizeof(int)), *st = malloc((size_t)n*sizeof(int));\n    if ((!a || !ans || !st) && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int top = 0;\n    for (int i = n - 1; i >= 0; i--) {\n        while (top > 0 && st[top-1] >= a[i]) top--;\n        ans[i] = top ? st[top-1] : -1;\n        st[top++] = a[i];\n    }\n    for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", ans[i]);\n    printf(\"\\n\");\n    free(a); free(ans); free(st);\n    return 0;\n}"
-      }
+      },
+      "title": "Next Smaller Element"
     },
     {
       "id": 22,
@@ -247,7 +268,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), k = sc.nextInt();\n        long sum = 0;\n        long[] a = new long[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextLong();\n        for (int i = 0; i < k; i++) sum += a[i];\n        long best = sum;\n        for (int i = k; i < n; i++) {\n            sum += a[i] - a[i - k];\n            best = Math.max(best, sum);\n        }\n        System.out.println(best);\n    }\n}",
         "python": "n, k = map(int, input().split())\na = list(map(int, input().split()))\nwindow_sum = sum(a[:k])\nbest = window_sum\nfor i in range(k, n):\n    window_sum += a[i] - a[i - k]\n    best = max(best, window_sum)\nprint(best)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    long long *a = malloc((size_t)n*sizeof(long long));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%lld\", &a[i]);\n    long long sum = 0;\n    for (int i = 0; i < k; i++) sum += a[i];\n    long long best = sum;\n    for (int i = k; i < n; i++) { sum += a[i] - a[i-k]; if (sum > best) best = sum; }\n    printf(\"%lld\\n\", best);\n    free(a);\n    return 0;\n}"
-      }
+      },
+      "title": "Maximum Sum of Subarray of Size K"
     },
     {
       "id": 23,
@@ -258,7 +280,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), k = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Map<Integer, Integer> freq = new HashMap<>();\n        for (int i = 0; i < k; i++) freq.put(a[i], freq.getOrDefault(a[i], 0) + 1);\n        StringBuilder out = new StringBuilder().append(freq.size());\n        for (int i = k; i < n; i++) {\n            int old = a[i-k], count = freq.get(old);\n            if (count == 1) freq.remove(old); else freq.put(old, count - 1);\n            freq.put(a[i], freq.getOrDefault(a[i], 0) + 1);\n            out.append(' ').append(freq.size());\n        }\n        System.out.println(out);\n    }\n}",
         "python": "from collections import defaultdict\nn, k = map(int, input().split())\na = list(map(int, input().split()))\nfreq = defaultdict(int)\nfor x in a[:k]:\n    freq[x] += 1\nans = [len(freq)]\nfor i in range(k, n):\n    old = a[i-k]\n    freq[old] -= 1\n    if freq[old] == 0:\n        del freq[old]\n    freq[a[i]] += 1\n    ans.append(len(freq))\nprint(*ans)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint cmp(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint lowerBound(const int *a, int n, int x) {\n    int l = 0, r = n;\n    while (l < r) { int m = l + (r-l)/2; if (a[m] < x) l = m+1; else r = m; }\n    return l;\n}\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int *a = malloc((size_t)n*sizeof(int)), *sorted = malloc((size_t)n*sizeof(int));\n    if ((!a || !sorted) && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]), sorted[i] = a[i];\n    qsort(sorted, (size_t)n, sizeof(int), cmp);\n    int m = 0;\n    for (int i = 0; i < n; i++) if (m == 0 || sorted[i] != sorted[m-1]) sorted[m++] = sorted[i];\n    int *freq = calloc((size_t)m, sizeof(int));\n    if (!freq && m) return 1;\n    int distinct = 0;\n    for (int i = 0; i < k; i++) { int id = lowerBound(sorted,m,a[i]); if (freq[id]++ == 0) distinct++; }\n    printf(\"%d\", distinct);\n    for (int i = k; i < n; i++) {\n        int oldId = lowerBound(sorted,m,a[i-k]);\n        if (--freq[oldId] == 0) distinct--;\n        int newId = lowerBound(sorted,m,a[i]);\n        if (freq[newId]++ == 0) distinct++;\n        printf(\" %d\", distinct);\n    }\n    printf(\"\\n\");\n    free(a); free(sorted); free(freq);\n    return 0;\n}"
-      }
+      },
+      "title": "Distinct Numbers in a Sliding Window"
     },
     {
       "id": 24,
@@ -269,7 +292,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long[] h = new long[n];\n        for (int i = 0; i < n; i++) h[i] = sc.nextLong();\n        int l = 0, r = n - 1;\n        long best = 0;\n        while (l < r) {\n            best = Math.max(best, Math.min(h[l], h[r]) * (r - l));\n            if (h[l] < h[r]) l++;\n            else r--;\n        }\n        System.out.println(best);\n    }\n}",
         "python": "n = int(input())\nh = list(map(int, input().split()))\nleft, right = 0, n - 1\nbest = 0\nwhile left < right:\n    best = max(best, min(h[left], h[right]) * (right - left))\n    if h[left] < h[right]:\n        left += 1\n    else:\n        right -= 1\nprint(best)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    long long *h = malloc((size_t)n*sizeof(long long));\n    if (!h && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%lld\", &h[i]);\n    int l = 0, r = n - 1;\n    long long best = 0;\n    while (l < r) {\n        long long height = h[l] < h[r] ? h[l] : h[r];\n        long long area = height * (r - l);\n        if (area > best) best = area;\n        if (h[l] < h[r]) l++; else r--;\n    }\n    printf(\"%lld\\n\", best);\n    free(h);\n    return 0;\n}"
-      }
+      },
+      "title": "Container With Most Water"
     },
     {
       "id": 25,
@@ -280,7 +304,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long target = sc.nextLong();\n        long[] a = new long[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextLong();\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                if (a[i] + a[j] == target) {\n                    System.out.println(i + \" \" + j);\n                    return;\n                }\n            }\n        }\n        System.out.println(\"-1 -1\");\n    }\n}",
         "python": "n, target = map(int, input().split())\na = list(map(int, input().split()))\nfor i in range(n):\n    for j in range(i + 1, n):\n        if a[i] + a[j] == target:\n            print(i, j)\n            raise SystemExit\nprint(-1, -1)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    long long target;\n    if (scanf(\"%d %lld\", &n, &target) != 2) return 0;\n    long long *a = malloc((size_t)n*sizeof(long long));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%lld\", &a[i]);\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if (a[i] + a[j] == target) { printf(\"%d %d\\n\", i, j); free(a); return 0; }\n        }\n    }\n    printf(\"-1 -1\\n\");\n    free(a);\n    return 0;\n}"
-      }
+      },
+      "title": "Two Sum"
     },
     {
       "id": 26,
@@ -291,7 +316,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), target = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = l + (r - l) / 2;\n            if (a[mid] < target) l = mid + 1;\n            else r = mid;\n        }\n        System.out.println(l);\n    }\n}",
         "python": "n, target = map(int, input().split())\na = list(map(int, input().split()))\nleft, right = 0, n\nwhile left < right:\n    mid = (left + right) // 2\n    if a[mid] < target:\n        left = mid + 1\n    else:\n        right = mid\nprint(left)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n, target;\n    if (scanf(\"%d %d\", &n, &target) != 2) return 0;\n    int *a = malloc((size_t)n*sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int l = 0, r = n;\n    while (l < r) {\n        int mid = l + (r-l)/2;\n        if (a[mid] < target) l = mid+1;\n        else r = mid;\n    }\n    printf(\"%d\\n\", l);\n    free(a);\n    return 0;\n}"
-      }
+      },
+      "title": "Search Insert Position"
     },
     {
       "id": 27,
@@ -302,7 +328,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), target = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = l + (r-l)/2;\n            if (a[mid] < target) l = mid+1; else r = mid;\n        }\n        int first = l;\n        if (first == n || a[first] != target) {\n            System.out.println(\"-1 -1\");\n            return;\n        }\n        l = 0; r = n;\n        while (l < r) {\n            int mid = l + (r-l)/2;\n            if (a[mid] <= target) l = mid+1; else r = mid;\n        }\n        System.out.println(first + \" \" + (l - 1));\n    }\n}",
         "python": "import sys\ndata = list(map(int, sys.stdin.read().split()))\nn, target = data[0], data[1]\na = data[2:2 + n]\nleft, right = 0, n\nwhile left < right:\n    mid = (left + right) // 2\n    if a[mid] < target:\n        left = mid + 1\n    else:\n        right = mid\nfirst = left\nif first == n or a[first] != target:\n    print(-1, -1)\nelse:\n    left, right = 0, n\n    while left < right:\n        mid = (left + right) // 2\n        if a[mid] <= target:\n            left = mid + 1\n        else:\n            right = mid\n    print(first, left - 1)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n, target;\n    if (scanf(\"%d %d\", &n, &target) != 2) return 0;\n    int *a = malloc((size_t)n*sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int l = 0, r = n;\n    while (l < r) { int mid = l+(r-l)/2; if (a[mid] < target) l=mid+1; else r=mid; }\n    int first = l;\n    if (first == n || a[first] != target) { puts(\"-1 -1\"); free(a); return 0; }\n    l = 0; r = n;\n    while (l < r) { int mid = l+(r-l)/2; if (a[mid] <= target) l=mid+1; else r=mid; }\n    printf(\"%d %d\\n\", first, l-1);\n    free(a);\n    return 0;\n}"
-      }
+      },
+      "title": "Find First and Last Position of an Element in a Sorted Array"
     },
     {
       "id": 28,
@@ -313,7 +340,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt(), k = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = l + (r-l)/2;\n            int missing = a[mid] - (mid + 1);\n            if (missing < k) l = mid + 1;\n            else r = mid;\n        }\n        System.out.println(l + k);\n    }\n}",
         "python": "n, k = map(int, input().split())\na = list(map(int, input().split()))\nleft, right = 0, n\nwhile left < right:\n    mid = (left + right) // 2\n    missing = a[mid] - (mid + 1)\n    if missing < k:\n        left = mid + 1\n    else:\n        right = mid\nprint(left + k)",
         "c": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int *a = malloc((size_t)n*sizeof(int));\n    if (!a && n) return 1;\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    int l = 0, r = n;\n    while (l < r) {\n        int mid = l + (r-l)/2;\n        int missing = a[mid] - (mid + 1);\n        if (missing < k) l = mid+1;\n        else r = mid;\n    }\n    printf(\"%d\\n\", l+k);\n    free(a);\n    return 0;\n}"
-      }
+      },
+      "title": "Kth Missing Positive Number"
     },
     {
       "id": 29,
@@ -329,7 +357,8 @@
         "java": "if (head == null) {\n    return null;\n}\nreturn head.next;",
         "python": "if head is None:\n    return None\nreturn head.next",
         "c": "if (head == NULL) {\n    return NULL;\n}\nNode *newHead = head->next;\nfree(head);\nreturn newHead;"
-      }
+      },
+      "title": "Delete the Head Node of a Linked List"
     },
     {
       "id": 30,
@@ -345,7 +374,8 @@
         "java": "int count = 0;\nNode current = head;\n\nwhile (current != null) {\n    count++;\n    current = current.next;\n}\n\nreturn count;",
         "python": "count = 0\ncurrent = head\n\nwhile current is not None:\n    count += 1\n    current = current.next\n\nreturn count",
         "c": "int count = 0;\nNode *current = head;\n\nwhile (current != NULL) {\n    count++;\n    current = current->next;\n}\n\nreturn count;"
-      }
+      },
+      "title": "Find the Length of a Linked List"
     },
     {
       "id": 31,
@@ -361,7 +391,8 @@
         "java": "Node newNode = new Node(value);\nnewNode.next = head;\nreturn newNode;",
         "python": "new_node = Node(value)\nnew_node.next = head\nreturn new_node",
         "c": "Node *newNode = (Node *)malloc(sizeof(Node));\nif (newNode == NULL) {\n    return head;\n}\n\nnewNode->value = value;\nnewNode->next = head;\nreturn newNode;"
-      }
+      },
+      "title": "Insert a Node at the Beginning of a Linked List"
     },
     {
       "id": 32,
@@ -377,7 +408,8 @@
         "java": "Node slow = head;\nNode fast = head;\n\nwhile (fast != null && fast.next != null) {\n    slow = slow.next;\n    fast = fast.next.next;\n\n    if (slow == fast) {\n        return true;\n    }\n}\n\nreturn false;",
         "python": "slow = head\nfast = head\n\nwhile fast is not None and fast.next is not None:\n    slow = slow.next\n    fast = fast.next.next\n\n    if slow is fast:\n        return True\n\nreturn False",
         "c": "Node *slow = head;\nNode *fast = head;\n\nwhile (fast != NULL && fast->next != NULL) {\n    slow = slow->next;\n    fast = fast->next->next;\n\n    if (slow == fast) {\n        return 1;\n    }\n}\n\nreturn 0;"
-      }
+      },
+      "title": "Linked List Cycle Detection"
     },
     {
       "id": 33,
@@ -393,7 +425,8 @@
         "java": "Node previous = null;\nNode current = head;\n\nwhile (current != null) {\n    Node nextNode = current.next;\n    current.next = previous;\n    previous = current;\n    current = nextNode;\n}\n\nreturn previous;",
         "python": "previous = None\ncurrent = head\n\nwhile current is not None:\n    next_node = current.next\n    current.next = previous\n    previous = current\n    current = next_node\n\nreturn previous",
         "c": "Node *previous = NULL;\nNode *current = head;\n\nwhile (current != NULL) {\n    Node *nextNode = current->next;\n    current->next = previous;\n    previous = current;\n    current = nextNode;\n}\n\nreturn previous;"
-      }
+      },
+      "title": "Reverse Linked List"
     },
     {
       "id": 34,
@@ -404,7 +437,8 @@
         "java": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String n = sc.next();\n        int first = 0;\n        while (first < n.length() - 1 && n.charAt(first) == '0') first++;\n        n = n.substring(first);\n        boolean reversible = n.equals(\"0\") || n.charAt(n.length() - 1) != '0';\n        System.out.println(reversible ? \"true\" : \"false\");\n    }\n}",
         "python": "number = input().strip().lstrip(\"0\") or \"0\"\n\nfirst_reversal = number[::-1].lstrip(\"0\") or \"0\"\nsecond_reversal = first_reversal[::-1].lstrip(\"0\") or \"0\"\n\nprint(\"true\" if second_reversal == number else \"false\")\n",
         "c": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char n[1000005];\n    if (scanf(\"%1000000s\", n) != 1) return 0;\n    char *value = n;\n    while (value[0] == '0' && value[1] != '\\0') value++;\n    size_t len = strlen(value);\n    int reversible = strcmp(value, \"0\") == 0 || value[len - 1] != '0';\n    printf(\"%s\\n\", reversible ? \"true\" : \"false\");\n    return 0;\n}"
-      }
+      },
+      "title": "Double Reverse Number"
     },
     {
       "id": 35,
@@ -420,7 +454,8 @@
         "java": "import java.util.*;\n\nclass Node {\n    int data;\n    Node next;\n\n    Node(int data) {\n        this.data = data;\n    }\n}\n\npublic class Main {\n    static Node deleteNthNode(Node head, int k) {\n        if (head == null || k <= 0) {\n            return head;\n        }\n        if (k == 1) {\n            return head.next;\n        }\n\n        Node current = head;\n        for (int position = 1; position < k - 1 && current.next != null; position++) {\n            current = current.next;\n        }\n        if (current.next != null) {\n            current.next = current.next.next;\n        }\n        return head;\n    }\n\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        if (!scanner.hasNextInt()) {\n            return;\n        }\n\n        int n = scanner.nextInt();\n        int k = scanner.nextInt();\n        Node head = null;\n        Node tail = null;\n\n        for (int i = 0; i < n; i++) {\n            Node node = new Node(scanner.nextInt());\n            if (head == null) {\n                head = node;\n            } else {\n                tail.next = node;\n            }\n            tail = node;\n        }\n\n        head = deleteNthNode(head, k);\n        if (head == null) {\n            System.out.println(\"Empty\");\n            return;\n        }\n\n        StringBuilder output = new StringBuilder();\n        while (head != null) {\n            if (output.length() > 0) {\n                output.append(' ');\n            }\n            output.append(head.data);\n            head = head.next;\n        }\n        System.out.println(output);\n    }\n}\n",
         "python": "class Node:\n def __init__(self,d):self.data=d;self.next=None\ndef delete_nth_node(head,k):\n if head is None or k <= 0:\n     return head\n if k == 1:\n     return head.next\n current = head\n for _ in range(k - 2):\n     if current.next is None:\n         break\n     current = current.next\n if current.next is not None:\n     current.next = current.next.next\n return head\nimport sys\nv=list(map(int,sys.stdin.read().split()))\nif v:\n n,k=v[0],v[1];h=t=None\n for x in v[2:2+n]:\n  p=Node(x)\n  if h is None:h=p\n  else:t.next=p\n  t=p\n h=delete_nth_node(h,k)\n if h is None:print(\"Empty\")\n else:\n  o=[]\n  while h:o.append(str(h.data));h=h.next\n  print(\" \".join(o))",
         "c": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    int data;\n    struct Node *next;\n} Node;\n\nNode *deleteNthNode(Node *head, int k) {\n    if (head == NULL || k <= 0) {\n        return head;\n    }\n    if (k == 1) {\n        Node *deleted = head;\n        head = head->next;\n        free(deleted);\n        return head;\n    }\n\n    Node *current = head;\n    for (int position = 1; position < k - 1 && current->next != NULL; position++) {\n        current = current->next;\n    }\n    if (current->next != NULL) {\n        Node *deleted = current->next;\n        current->next = deleted->next;\n        free(deleted);\n    }\n    return head;\n}\n\nvoid freeList(Node *head) {\n    while (head != NULL) {\n        Node *next = head->next;\n        free(head);\n        head = next;\n    }\n}\n\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2 || n < 0) {\n        return 0;\n    }\n\n    Node *head = NULL;\n    Node *tail = NULL;\n\n    for (int i = 0; i < n; i++) {\n        int value;\n        if (scanf(\"%d\", &value) != 1) {\n            freeList(head);\n            return 0;\n        }\n\n        Node *node = malloc(sizeof(Node));\n        if (node == NULL) {\n            freeList(head);\n            return 1;\n        }\n        node->data = value;\n        node->next = NULL;\n\n        if (head == NULL) {\n            head = node;\n        } else {\n            tail->next = node;\n        }\n        tail = node;\n    }\n\n    head = deleteNthNode(head, k);\n    if (head == NULL) {\n        puts(\"Empty\");\n        return 0;\n    }\n\n    int first = 1;\n    Node *current = head;\n    while (current != NULL) {\n        printf(\"%s%d\", first ? \"\" : \" \", current->data);\n        first = 0;\n        current = current->next;\n    }\n    putchar('\\n');\n\n    freeList(head);\n    return 0;\n}\n"
-      }
+      },
+      "title": "Delete the Nth Node from a Linked List"
     },
     {
       "id": 36,
@@ -431,7 +466,8 @@
         "java": "import java.io.BufferedReader;\nimport java.io.IOException;\nimport java.io.InputStreamReader;\nimport java.util.HashMap;\nimport java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));\n        String text = reader.readLine();\n        if (text == null) {\n            text = \"\";\n        }\n\n        Map<Character, Integer> lastSeen = new HashMap<>();\n        int left = 0;\n        int best = 0;\n\n        for (int right = 0; right < text.length(); right++) {\n            char current = text.charAt(right);\n            if (lastSeen.containsKey(current)) {\n                left = Math.max(left, lastSeen.get(current) + 1);\n            }\n            lastSeen.put(current, right);\n            best = Math.max(best, right - left + 1);\n        }\n\n        System.out.println(best);\n    }\n}\n",
         "python": "import sys\ns = sys.stdin.readline().rstrip(\"\\n\")\nlast = {}\nleft = best = 0\nfor right, ch in enumerate(s):\n    if ch in last:\n        left = max(left, last[ch] + 1)\n    last[ch] = right\n    best = max(best, right - left + 1)\nprint(best)",
         "c": "#include <stdio.h>\n\nint main(void) {\n    char text[1000005];\n    if (fgets(text, sizeof(text), stdin) == NULL) {\n        puts(\"0\");\n        return 0;\n    }\n\n    int lastSeen[256];\n    for (int i = 0; i < 256; i++) {\n        lastSeen[i] = -1;\n    }\n\n    int left = 0;\n    int best = 0;\n\n    for (int right = 0; text[right] != '\\0' && text[right] != '\\n' && text[right] != '\\r'; right++) {\n        unsigned char current = (unsigned char)text[right];\n        if (lastSeen[current] >= left) {\n            left = lastSeen[current] + 1;\n        }\n\n        lastSeen[current] = right;\n        int length = right - left + 1;\n        if (length > best) {\n            best = length;\n        }\n    }\n\n    printf(\"%d\\n\", best);\n    return 0;\n}\n"
-      }
+      },
+      "title": "Longest Substring Without Repeating Characters"
     },
     {
       "id": 37,
@@ -442,7 +478,8 @@
         "java": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        if (!scanner.hasNextInt()) {\n            return;\n        }\n\n        int n = scanner.nextInt();\n        long sum = 0;\n        for (int i = 0; i < n - 1; i++) {\n            sum += scanner.nextLong();\n        }\n\n        long expectedSum = (long) n * (n - 1) / 2;\n        System.out.println(expectedSum - sum);\n    }\n}\n",
         "python": "import sys\n\nvalues = list(map(int, sys.stdin.read().split()))\nif values:\n    n = values[0]\n    present_sum = sum(values[1:n])\n    expected_sum = n * (n - 1) // 2\n    print(expected_sum - present_sum)\n",
         "c": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 1) {\n        return 0;\n    }\n\n    long long presentSum = 0;\n    for (int i = 0; i < n - 1; i++) {\n        long long value;\n        if (scanf(\"%lld\", &value) != 1) {\n            return 0;\n        }\n        presentSum += value;\n    }\n\n    long long expectedSum = (long long) n * (n - 1) / 2;\n    printf(\"%lld\\n\", expectedSum - presentSum);\n    return 0;\n}\n"
-      }
+      },
+      "title": "Missing Number"
     },
     {
       "id": 38,
@@ -453,7 +490,8 @@
         "java": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        if (!scanner.hasNextInt()) {\n            return;\n        }\n\n        int n = scanner.nextInt();\n        int[] values = new int[n];\n        int[] result = new int[n];\n\n        for (int i = 0; i < n; i++) {\n            values[i] = scanner.nextInt();\n        }\n\n        int index = 0;\n        for (int value : values) {\n            if (value < 0) {\n                result[index++] = value;\n            }\n        }\n        for (int value : values) {\n            if (value >= 0) {\n                result[index++] = value;\n            }\n        }\n\n        for (int i = 0; i < n; i++) {\n            if (i > 0) {\n                System.out.print(\" \");\n            }\n            System.out.print(result[i]);\n        }\n        System.out.println();\n    }\n}\n",
         "python": "import sys\n\nvalues = list(map(int, sys.stdin.read().split()))\nif values:\n    n = values[0]\n    numbers = values[1:1 + n]\n\n    negatives = [value for value in numbers if value < 0]\n    non_negatives = [value for value in numbers if value >= 0]\n\n    result = negatives + non_negatives\n    print(*result)\n",
         "c": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 0) {\n        return 0;\n    }\n\n    size_t capacity = (size_t)(n > 0 ? n : 1);\n    int *values = malloc(capacity * sizeof(int));\n    int *result = malloc(capacity * sizeof(int));\n\n    if (values == NULL || result == NULL) {\n        free(values);\n        free(result);\n        return 1;\n    }\n\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &values[i]) != 1) {\n            free(values);\n            free(result);\n            return 0;\n        }\n    }\n\n    int index = 0;\n    for (int i = 0; i < n; i++) {\n        if (values[i] < 0) {\n            result[index++] = values[i];\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        if (values[i] >= 0) {\n            result[index++] = values[i];\n        }\n    }\n\n    for (int i = 0; i < n; i++) {\n        printf(\"%s%d\", i == 0 ? \"\" : \" \", result[i]);\n    }\n    putchar('\\n');\n\n    free(values);\n    free(result);\n    return 0;\n}\n"
-      }
+      },
+      "title": "Move Negative Numbers to the Beginning"
     },
     {
       "id": 39,
@@ -464,7 +502,8 @@
         "java": "import java.io.BufferedReader;\nimport java.io.IOException;\nimport java.io.InputStreamReader;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));\n        String text = reader.readLine();\n        if (text == null) {\n            text = \"\";\n        }\n\n        StringBuilder stack = new StringBuilder();\n        for (int i = 0; i < text.length(); i++) {\n            char current = text.charAt(i);\n            int size = stack.length();\n\n            if (size > 0 && stack.charAt(size - 1) == current) {\n                stack.deleteCharAt(size - 1);\n            } else {\n                stack.append(current);\n            }\n        }\n\n        System.out.println(stack.length() == 0 ? \"Empty\" : stack);\n    }\n}\n",
         "python": "s = input().strip()\nstack = []\nfor ch in s:\n    if stack and stack[-1] == ch:\n        stack.pop()\n    else:\n        stack.append(ch)\nprint(\"\".join(stack) if stack else \"Empty\")",
         "c": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\n\nint main(void) {\n    char text[1000005];\n    if (fgets(text, sizeof(text), stdin) == NULL) {\n        puts(\"Empty\");\n        return 0;\n    }\n\n    text[strcspn(text, \"\\r\\n\")] = '\\0';\n    size_t length = strlen(text);\n    char *stack = malloc(length + 1);\n    if (stack == NULL) {\n        return 1;\n    }\n\n    size_t top = 0;\n    for (size_t i = 0; i < length; i++) {\n        if (top > 0 && stack[top - 1] == text[i]) {\n            top--;\n        } else {\n            stack[top++] = text[i];\n        }\n    }\n\n    if (top == 0) {\n        puts(\"Empty\");\n    } else {\n        stack[top] = '\\0';\n        puts(stack);\n    }\n\n    free(stack);\n    return 0;\n}\n"
-      }
+      },
+      "title": "Remove Adjacent Duplicates"
     },
     {
       "id": 40,
@@ -475,7 +514,8 @@
         "java": "import java.util.*;\n\npublic class Main {\n    static int minCuts(String s) {\n        int n = s.length();\n        int[] dp = new int[n + 1];\n        Arrays.fill(dp, Integer.MAX_VALUE);\n        dp[0] = -1;\n\n        for (int center = 0; center < n; center++) {\n            int left = center, right = center;\n            while (left >= 0 && right < n && s.charAt(left) == s.charAt(right)) {\n                dp[right + 1] = Math.min(dp[right + 1], dp[left] + 1);\n                left--;\n                right++;\n            }\n\n            left = center - 1;\n            right = center;\n            while (left >= 0 && right < n && s.charAt(left) == s.charAt(right)) {\n                dp[right + 1] = Math.min(dp[right + 1], dp[left] + 1);\n                left--;\n                right++;\n            }\n        }\n        return dp[n];\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.nextLine().trim();\n        System.out.println(minCuts(s));\n    }\n}",
         "python": "s = input().strip()\nn = len(s)\ndp = [10**9] * (n + 1)\ndp[0] = -1\n\nfor center in range(n):\n    left = right = center\n    while left >= 0 and right < n and s[left] == s[right]:\n        dp[right + 1] = min(dp[right + 1], dp[left] + 1)\n        left -= 1\n        right += 1\n\n    left, right = center - 1, center\n    while left >= 0 and right < n and s[left] == s[right]:\n        dp[right + 1] = min(dp[right + 1], dp[left] + 1)\n        left -= 1\n        right += 1\n\nprint(dp[n])",
         "c": "#include <stdio.h>\n#include <string.h>\n#include <limits.h>\n\nint main(void) {\n    char s[1005];\n    if (fgets(s, sizeof(s), stdin) == NULL) return 0;\n    int n = (int)strcspn(s, \"\\r\\n\");\n    int dp[1006];\n\n    for (int i = 0; i <= n; i++) dp[i] = INT_MAX / 2;\n    dp[0] = -1;\n\n    for (int center = 0; center < n; center++) {\n        int left = center, right = center;\n        while (left >= 0 && right < n && s[left] == s[right]) {\n            if (dp[left] + 1 < dp[right + 1]) dp[right + 1] = dp[left] + 1;\n            left--;\n            right++;\n        }\n\n        left = center - 1;\n        right = center;\n        while (left >= 0 && right < n && s[left] == s[right]) {\n            if (dp[left] + 1 < dp[right + 1]) dp[right + 1] = dp[left] + 1;\n            left--;\n            right++;\n        }\n    }\n\n    printf(\"%d\\n\", dp[n]);\n    return 0;\n}"
-      }
+      },
+      "title": "Palindrome Partition Count"
     },
     {
       "id": 41,
@@ -486,7 +526,8 @@
         "java": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        int k = sc.nextInt();\n        int[] nums = new int[n];\n        for (int i = 0; i < n; i++) nums[i] = sc.nextInt();\n\n        long windowSum = 0;\n        for (int i = 0; i < k; i++) windowSum += nums[i];\n        long bestSum = windowSum;\n\n        for (int i = k; i < n; i++) {\n            windowSum += nums[i] - nums[i - k];\n            bestSum = Math.max(bestSum, windowSum);\n        }\n\n        System.out.printf(Locale.US, \"%.5f%n\", (double) bestSum / k);\n    }\n}",
         "python": "import sys\n\ndata = list(map(int, sys.stdin.read().split()))\nn, k = data[0], data[1]\nnums = data[2:2 + n]\n\nwindow_sum = sum(nums[:k])\nbest_sum = window_sum\n\nfor i in range(k, n):\n    window_sum += nums[i] - nums[i - k]\n    best_sum = max(best_sum, window_sum)\n\nprint(f\"{best_sum / k:.5f}\")",
         "c": "#include <stdio.h>\n\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n\n    int nums[100005];\n    for (int i = 0; i < n; i++) scanf(\"%d\", &nums[i]);\n\n    long long windowSum = 0;\n    for (int i = 0; i < k; i++) windowSum += nums[i];\n    long long bestSum = windowSum;\n\n    for (int i = k; i < n; i++) {\n        windowSum += (long long)nums[i] - nums[i - k];\n        if (windowSum > bestSum) bestSum = windowSum;\n    }\n\n    printf(\"%.5f\\n\", (double)bestSum / k);\n    return 0;\n}"
-      }
+      },
+      "title": "Maximum Average Subarray I"
     },
     {
       "id": 42,
@@ -495,7 +536,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT product_id FROM Products WHERE low_fats = 'Y' AND recyclable = 'Y';"
-      }
+      },
+      "title": "Recyclable and Low Fat Products"
     },
     {
       "id": 43,
@@ -504,7 +546,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT name FROM Customer WHERE referee_id IS NULL OR referee_id <> 2;"
-      }
+      },
+      "title": "Find Customer Referee"
     },
     {
       "id": 44,
@@ -513,7 +556,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT name, population, area FROM World WHERE area >= 3000000 OR population >= 25000000;"
-      }
+      },
+      "title": "Big Countries"
     },
     {
       "id": 45,
@@ -522,7 +566,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT DISTINCT author_id AS id FROM Views WHERE author_id = viewer_id ORDER BY id;"
-      }
+      },
+      "title": "Article Views I"
     },
     {
       "id": 46,
@@ -531,7 +576,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT tweet_id FROM Tweets WHERE LENGTH(content) > 15;"
-      }
+      },
+      "title": "Invalid Tweets"
     },
     {
       "id": 47,
@@ -540,7 +586,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT u.unique_id, e.name FROM Employees e LEFT JOIN EmployeeUNI u ON e.id = u.id;"
-      }
+      },
+      "title": "Replace Employee ID With The Unique Identifier"
     },
     {
       "id": 48,
@@ -549,7 +596,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT p.product_name, s.year, s.price FROM Sales s JOIN Product p ON p.product_id = s.product_id;"
-      }
+      },
+      "title": "Product Sales Analysis I"
     },
     {
       "id": 49,
@@ -558,7 +606,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT v.customer_id, COUNT(*) AS count_no_trans FROM Visits v LEFT JOIN Transactions t ON t.visit_id = v.visit_id WHERE t.transaction_id IS NULL GROUP BY v.customer_id;"
-      }
+      },
+      "title": "Customer Who Visited but Did Not Make Any Transactions"
     },
     {
       "id": 50,
@@ -567,7 +616,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT w.id FROM Weather w JOIN Weather p ON DATE(w.recordDate) = DATE(p.recordDate, '+1 day') WHERE w.temperature > p.temperature;"
-      }
+      },
+      "title": "Rising Temperature"
     },
     {
       "id": 51,
@@ -576,7 +626,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT a.machine_id, ROUND(AVG(b.timestamp - a.timestamp), 3) AS processing_time FROM Activity a JOIN Activity b ON a.machine_id=b.machine_id AND a.process_id=b.process_id WHERE a.activity_type='start' AND b.activity_type='end' GROUP BY a.machine_id;"
-      }
+      },
+      "title": "Average Time of Process per Machine"
     },
     {
       "id": 52,
@@ -585,7 +636,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT e.name, b.bonus FROM Employee e LEFT JOIN Bonus b ON e.empId=b.empId WHERE b.bonus < 1000 OR b.bonus IS NULL;"
-      }
+      },
+      "title": "Employee Bonus"
     },
     {
       "id": 53,
@@ -594,7 +646,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT s.student_id, s.student_name, sub.subject_name, COUNT(ex.subject_name) AS attended_exams FROM Students s CROSS JOIN Subjects sub LEFT JOIN Examinations ex ON ex.student_id=s.student_id AND ex.subject_name=sub.subject_name GROUP BY s.student_id,s.student_name,sub.subject_name ORDER BY s.student_id,sub.subject_name;"
-      }
+      },
+      "title": "Students and Examinations"
     },
     {
       "id": 54,
@@ -603,7 +656,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT m.name FROM Employee m JOIN Employee e ON e.managerId=m.id GROUP BY m.id,m.name HAVING COUNT(*) >= 5;"
-      }
+      },
+      "title": "Managers with at Least 5 Direct Reports"
     },
     {
       "id": 55,
@@ -612,7 +666,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT s.user_id, ROUND(AVG(CASE WHEN c.action='confirmed' THEN 1.0 ELSE 0.0 END), 2) AS confirmation_rate FROM Signups s LEFT JOIN Confirmations c ON c.user_id=s.user_id GROUP BY s.user_id;"
-      }
+      },
+      "title": "Confirmation Rate"
     },
     {
       "id": 56,
@@ -621,7 +676,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT * FROM Cinema WHERE id % 2 = 1 AND description <> 'boring' ORDER BY rating DESC;"
-      }
+      },
+      "title": "Not Boring Movies"
     },
     {
       "id": 57,
@@ -630,7 +686,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT p.product_id, ROUND(COALESCE(SUM(p.price*u.units)*1.0/NULLIF(SUM(u.units),0),0),2) AS average_price FROM Prices p LEFT JOIN UnitsSold u ON u.product_id=p.product_id AND u.purchase_date BETWEEN p.start_date AND p.end_date GROUP BY p.product_id;"
-      }
+      },
+      "title": "Average Selling Price"
     },
     {
       "id": 58,
@@ -639,7 +696,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT p.project_id, ROUND(AVG(e.experience_years),2) AS average_years FROM Project p JOIN Employee e ON e.employee_id=p.employee_id GROUP BY p.project_id;"
-      }
+      },
+      "title": "Project Employees I"
     },
     {
       "id": 59,
@@ -648,7 +706,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT r.contest_id, ROUND(COUNT(DISTINCT r.user_id)*100.0/(SELECT COUNT(*) FROM Users),2) AS percentage FROM Register r GROUP BY r.contest_id ORDER BY percentage DESC,r.contest_id ASC;"
-      }
+      },
+      "title": "Percentage of Users Attended a Contest"
     },
     {
       "id": 60,
@@ -657,7 +716,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT query_name, ROUND(AVG(1.0*rating/position),2) AS quality, ROUND(100.0*SUM(CASE WHEN rating<3 THEN 1 ELSE 0 END)/COUNT(*),2) AS poor_query_percentage FROM Queries WHERE query_name IS NOT NULL GROUP BY query_name;"
-      }
+      },
+      "title": "Queries Quality and Percentage"
     },
     {
       "id": 61,
@@ -666,7 +726,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT strftime('%Y-%m',trans_date) AS month,country,COUNT(*) AS trans_count,SUM(CASE WHEN state='approved' THEN 1 ELSE 0 END) AS approved_count,SUM(amount) AS trans_total_amount,SUM(CASE WHEN state='approved' THEN amount ELSE 0 END) AS approved_total_amount FROM Transactions GROUP BY month,country;"
-      }
+      },
+      "title": "Monthly Transactions I"
     },
     {
       "id": 62,
@@ -675,7 +736,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "WITH RankedDelivery AS (SELECT d.*,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_date,delivery_id) AS rn FROM Delivery d) SELECT ROUND(AVG(CASE WHEN order_date=customer_pref_delivery_date THEN 1.0 ELSE 0.0 END)*100,2) AS immediate_percentage FROM RankedDelivery WHERE rn=1;"
-      }
+      },
+      "title": "Immediate Food Delivery II"
     },
     {
       "id": 63,
@@ -684,7 +746,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT ROUND(COUNT(DISTINCT a.player_id)*1.0/(SELECT COUNT(DISTINCT player_id) FROM Activity),2) AS fraction FROM Activity a WHERE EXISTS (SELECT 1 FROM Activity f WHERE f.player_id=a.player_id AND f.event_date=DATE((SELECT MIN(x.event_date) FROM Activity x WHERE x.player_id=a.player_id),'+1 day'));"
-      }
+      },
+      "title": "Game Play Analysis IV"
     },
     {
       "id": 64,
@@ -693,7 +756,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT teacher_id,COUNT(DISTINCT subject_id) AS cnt FROM Teacher GROUP BY teacher_id;"
-      }
+      },
+      "title": "Number of Unique Subjects Taught by Each Teacher"
     },
     {
       "id": 65,
@@ -702,7 +766,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT activity_date AS day,COUNT(DISTINCT user_id) AS active_users FROM Activity WHERE activity_date BETWEEN '2019-06-28' AND '2019-07-27' GROUP BY activity_date ORDER BY day;"
-      }
+      },
+      "title": "User Activity for the Past 30 Days I"
     },
     {
       "id": 66,
@@ -711,7 +776,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT s.product_id,s.year AS first_year,s.quantity,s.price FROM Sales s JOIN (SELECT product_id,MIN(year) AS first_year FROM Sales GROUP BY product_id) f ON f.product_id=s.product_id AND f.first_year=s.year;"
-      }
+      },
+      "title": "Product Sales Analysis III"
     },
     {
       "id": 67,
@@ -720,7 +786,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT class FROM Courses GROUP BY class HAVING COUNT(DISTINCT student) >= 5;"
-      }
+      },
+      "title": "Classes With at Least 5 Students"
     },
     {
       "id": 68,
@@ -729,7 +796,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT user_id,COUNT(*) AS followers_count FROM Followers GROUP BY user_id ORDER BY user_id;"
-      }
+      },
+      "title": "Find Followers Count"
     },
     {
       "id": 69,
@@ -738,7 +806,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT MAX(num) AS num FROM (SELECT num FROM MyNumbers GROUP BY num HAVING COUNT(*)=1);"
-      }
+      },
+      "title": "Biggest Single Number"
     },
     {
       "id": 70,
@@ -747,7 +816,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT customer_id FROM Customer GROUP BY customer_id HAVING COUNT(DISTINCT product_key)=(SELECT COUNT(*) FROM Product);"
-      }
+      },
+      "title": "Customers Who Bought All Products"
     },
     {
       "id": 71,
@@ -756,7 +826,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT m.employee_id,m.name,COUNT(e.employee_id) AS reports_count,ROUND(AVG(e.age)) AS average_age FROM Employees m JOIN Employees e ON e.reports_to=m.employee_id GROUP BY m.employee_id,m.name ORDER BY m.employee_id;"
-      }
+      },
+      "title": "The Number of Employees Which Report to Each Employee"
     },
     {
       "id": 72,
@@ -765,7 +836,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT employee_id,department_id FROM Employee WHERE primary_flag='Y' OR employee_id IN (SELECT employee_id FROM Employee GROUP BY employee_id HAVING COUNT(*)=1) ORDER BY employee_id;"
-      }
+      },
+      "title": "Primary Department for Each Employee"
     },
     {
       "id": 73,
@@ -774,7 +846,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT x,y,z,CASE WHEN x+y>z AND x+z>y AND y+z>x THEN 'Yes' ELSE 'No' END AS triangle FROM Triangle;"
-      }
+      },
+      "title": "Triangle Judgement"
     },
     {
       "id": 74,
@@ -783,7 +856,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT DISTINCT num AS ConsecutiveNums FROM (SELECT num,LAG(num,1) OVER(ORDER BY id) AS prev1,LAG(num,2) OVER(ORDER BY id) AS prev2 FROM Logs) WHERE num=prev1 AND num=prev2;"
-      }
+      },
+      "title": "Consecutive Numbers"
     },
     {
       "id": 75,
@@ -792,7 +866,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT ids.product_id,COALESCE((SELECT p.new_price FROM Products p WHERE p.product_id=ids.product_id AND p.change_date<='2019-08-16' ORDER BY p.change_date DESC LIMIT 1),10) AS price FROM (SELECT DISTINCT product_id FROM Products) ids ORDER BY ids.product_id;"
-      }
+      },
+      "title": "Product Price at a Given Date"
     },
     {
       "id": 76,
@@ -801,7 +876,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT person_name FROM (SELECT person_name,turn,SUM(weight) OVER(ORDER BY turn) AS total_weight FROM Queue) q WHERE total_weight<=1000 ORDER BY turn DESC LIMIT 1;"
-      }
+      },
+      "title": "Last Person to Fit in the Bus"
     },
     {
       "id": 77,
@@ -810,7 +886,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT 'Low Salary' AS category,COUNT(*) AS accounts_count FROM Accounts WHERE income<20000 UNION ALL SELECT 'Average Salary',COUNT(*) FROM Accounts WHERE income BETWEEN 20000 AND 50000 UNION ALL SELECT 'High Salary',COUNT(*) FROM Accounts WHERE income>50000;"
-      }
+      },
+      "title": "Count Salary Categories"
     },
     {
       "id": 78,
@@ -819,7 +896,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT e.employee_id FROM Employees e LEFT JOIN Employees m ON m.employee_id=e.manager_id WHERE e.salary<30000 AND e.manager_id IS NOT NULL AND m.employee_id IS NULL ORDER BY e.employee_id;"
-      }
+      },
+      "title": "Employees Whose Manager Left the Company"
     },
     {
       "id": 79,
@@ -828,7 +906,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT id,CASE WHEN id%2=1 THEN COALESCE(LEAD(student) OVER(ORDER BY id),student) ELSE LAG(student) OVER(ORDER BY id) END AS student FROM Seat ORDER BY id;"
-      }
+      },
+      "title": "Exchange Seats"
     },
     {
       "id": 80,
@@ -837,7 +916,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT name AS results FROM (SELECT u.name,COUNT(*) AS rating_count FROM Users u JOIN MovieRating r ON r.user_id=u.user_id GROUP BY u.user_id,u.name ORDER BY rating_count DESC,u.name LIMIT 1) UNION ALL SELECT title AS results FROM (SELECT m.title,AVG(r.rating) AS avg_rating FROM Movies m JOIN MovieRating r ON r.movie_id=m.movie_id WHERE r.created_at>='2020-02-01' AND r.created_at<'2020-03-01' GROUP BY m.movie_id,m.title ORDER BY avg_rating DESC,m.title LIMIT 1);"
-      }
+      },
+      "title": "Movie Rating"
     },
     {
       "id": 81,
@@ -846,7 +926,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "WITH daily AS (SELECT visited_on,SUM(amount) AS amount FROM Customer GROUP BY visited_on) SELECT d1.visited_on,SUM(d2.amount) AS amount,ROUND(SUM(d2.amount)/7.0,2) AS average_amount FROM daily d1 JOIN daily d2 ON d2.visited_on BETWEEN DATE(d1.visited_on,'-6 day') AND d1.visited_on GROUP BY d1.visited_on HAVING COUNT(*)=7 ORDER BY d1.visited_on;"
-      }
+      },
+      "title": "Restaurant Growth"
     },
     {
       "id": 82,
@@ -855,7 +936,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT user_id AS id,COUNT(*) AS num FROM (SELECT requester_id AS user_id FROM RequestAccepted UNION ALL SELECT accepter_id AS user_id FROM RequestAccepted) f GROUP BY user_id ORDER BY num DESC,id ASC LIMIT 1;"
-      }
+      },
+      "title": "Friend Requests II: Who Has the Most Friends"
     },
     {
       "id": 83,
@@ -864,7 +946,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT ROUND(SUM(tiv_2016),2) AS tiv_2016 FROM Insurance WHERE tiv_2015 IN (SELECT tiv_2015 FROM Insurance GROUP BY tiv_2015 HAVING COUNT(*)>1) AND (lat,lon) IN (SELECT lat,lon FROM Insurance GROUP BY lat,lon HAVING COUNT(*)=1);"
-      }
+      },
+      "title": "Investments in 2016"
     },
     {
       "id": 84,
@@ -873,7 +956,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT department,employee,salary FROM (SELECT d.name AS department,e.name AS employee,e.salary,DENSE_RANK() OVER(PARTITION BY e.departmentId ORDER BY e.salary DESC) AS salary_rank FROM Employee e JOIN Department d ON d.id=e.departmentId) ranked WHERE salary_rank<=3 ORDER BY department,salary DESC,employee;"
-      }
+      },
+      "title": "Department Top Three Salaries"
     },
     {
       "id": 85,
@@ -882,7 +966,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT user_id,UPPER(SUBSTR(name,1,1))||LOWER(SUBSTR(name,2)) AS name FROM Users ORDER BY user_id;"
-      }
+      },
+      "title": "Fix Names in a Table"
     },
     {
       "id": 86,
@@ -891,7 +976,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT * FROM Patients WHERE conditions LIKE 'DIAB1%' OR conditions LIKE '% DIAB1%';"
-      }
+      },
+      "title": "Patients With a Condition"
     },
     {
       "id": 87,
@@ -900,7 +986,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "DELETE FROM Person WHERE id NOT IN (SELECT MIN(id) FROM Person GROUP BY email);"
-      }
+      },
+      "title": "Delete Duplicate Emails"
     },
     {
       "id": 88,
@@ -909,7 +996,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT (SELECT DISTINCT salary FROM Employee ORDER BY salary DESC LIMIT 1 OFFSET 1) AS SecondHighestSalary;"
-      }
+      },
+      "title": "Second Highest Salary"
     },
     {
       "id": 89,
@@ -918,7 +1006,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT a.sell_date,COUNT(DISTINCT a.product) AS num_sold,(SELECT GROUP_CONCAT(product,',') FROM (SELECT DISTINCT product FROM Activities b WHERE b.sell_date=a.sell_date ORDER BY product)) AS products FROM Activities a GROUP BY a.sell_date ORDER BY a.sell_date;"
-      }
+      },
+      "title": "Group Sold Products By The Date"
     },
     {
       "id": 90,
@@ -927,7 +1016,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT p.product_name,SUM(o.unit) AS unit FROM Products p JOIN Orders o ON o.product_id=p.product_id WHERE o.order_date>='2020-02-01' AND o.order_date<'2020-03-01' GROUP BY p.product_id,p.product_name HAVING SUM(o.unit)>=100;"
-      }
+      },
+      "title": "List the Products Ordered in a Period"
     },
     {
       "id": 91,
@@ -936,7 +1026,8 @@
       "complexity": "Time and space depend on the table sizes, join strategy and grouping operation.",
       "solutions": {
         "sql": "SELECT user_id,name,mail FROM Users WHERE mail REGEXP '^[A-Za-z][A-Za-z0-9_.-]*@leetcode[.]com$';"
-      }
+      },
+      "title": "Find Users With Valid E-Mails"
     }
   ]
 }
