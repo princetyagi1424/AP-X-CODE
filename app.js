@@ -332,7 +332,7 @@ function renderPyqHub(){
 function renderProblems(){
  const searchEl=$("#searchInput"),topicEl=$("#topicFilter"),statusEl=$("#statusFilter"),list=$("#topicList");
  if(!searchEl||!topicEl||!statusEl||!list)return;
- const query=searchEl.value.trim().toLowerCase(),topicFilter=topicEl.value,statusFilter=statusEl.value;
+ const query=searchEl.value.trim().toLowerCase(),topicFilter=topicEl.value,statusFilter=statusEl.value,patternFilter=$("#patternFilter")?.value||"all";
  const collapsedTopics=new Set([...list.querySelectorAll("details.topic-card:not([open])")].map(card=>card.dataset.topic));
  let visibleCount=0,visibleTopics=0;
  const sections=groups.map(([topic])=>{
@@ -342,9 +342,12 @@ function renderProblems(){
    const isSolved=isQuestionSolved(q);
    if(statusFilter==="solved"&&!isSolved)return false;
    if(statusFilter==="unsolved"&&isSolved)return false;
-   if(!query)return true;
    const spec=problemBank.find(problem=>problem.id===q.id);
-   const haystack=[q.title,q.topic,spec?.statement,spec?.inputFormat,spec?.outputFormat].filter(Boolean).join(" ").toLowerCase();
+   if(patternFilter!=="all"&&!spec?.patterns?.includes(patternFilter))return false;
+   if(!query)return true;
+   const tagNames=(spec?.patterns||[]).map(id=>patternForId(id)?.name||id).join(" ");
+   const companyNames=Array.isArray(spec?.companies)?spec.companies.join(" "):"";
+   const haystack=[q.title,q.topic,tagNames,companyNames,spec?.statement,spec?.inputFormat,spec?.outputFormat].filter(Boolean).join(" ").toLowerCase();
    return haystack.includes(query);
   });
   if(!items.length)return "";
@@ -355,7 +358,8 @@ function renderProblems(){
   const rows=items.map(q=>{
    const solvedQuestion=isQuestionSolved(q);
    const status=solvedQuestion?'<span class="problem-status completed">✓ Solved</span>':'<span class="problem-status pending">Solve <span aria-hidden="true">→</span></span>';
-   return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+status+'</button>';
+   const pattern=patternsForQuestion(problemBank.find(problem=>problem.id===q.id))[0];
+   return '<button type="button" class="problem-row" data-id="'+q.id+'" aria-label="Open '+escapeHtml(q.title)+'"><span class="problem-index">'+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</span><span class="problem-row-title"><b>'+escapeHtml(q.title)+'</b><small>Question '+String(displayQuestionNumber(q.id)).padStart(2,"0")+'</small></span><span class="difficulty-badge '+q.difficulty.toLowerCase()+'">'+q.difficulty+'</span>'+(pattern?'<span class="problem-pattern-pill">'+escapeHtml(pattern.name)+'</span>':"")+status+'</button>';
   }).join("");
   const isOpen=!collapsedTopics.has(topic);
   const topicIcons={"Arrays":"▦","Strings":"Aa","Recursion":"↻","Stack":"▤","Monotonic Stack":"↗","Sliding Window":"▱","Two Pointers":"⇄","Binary Search":"⌕","Linked List":"⛓","Maths / Number Problems":"∑","Dynamic Programming":"◫"};
@@ -366,7 +370,7 @@ function renderProblems(){
  if(summary)summary.textContent=visibleCount+" questions · "+visibleTopics+" topics · "+(solved.size+sqlSolved.size)+" solved";
  const clear=$("#clearProblemFilters");
  if(clear)clear.onclick=()=>{
-  searchEl.value="";topicEl.value="all";statusEl.value="all";
+  searchEl.value="";topicEl.value="all";statusEl.value="all";if($("#patternFilter"))$("#patternFilter").value="all";
   renderProblems();searchEl.focus();
  };
  const clearSearch=$("#clearSearchBtn");
