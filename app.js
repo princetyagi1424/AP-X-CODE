@@ -946,6 +946,11 @@ function renderStudyPanel(){
   panel.innerHTML='<div class="study-panel-head"><div><span class="study-kicker">HINT</span><b>Think about the approach</b></div></div><p class="study-hint">'+escapeHtml(item.hint)+'</p><div class="study-meta"><span><b>Approach</b>'+escapeHtml(item.approach)+'</span><span><b>Complexity</b>'+escapeHtml(item.complexity)+'</span></div>';
  }else{
   const language=$("#languageSelect").value;
+  if(!hasAttemptedQuestion(current.id)){
+   panel.innerHTML='<div class="solution-lock-card"><span class="solution-lock-icon" aria-hidden="true">⌑</span><span class="study-kicker">SOLUTION LOCKED</span><h3>Try the problem before viewing the answer</h3><p>Make at least one Run or Submit attempt to unlock the complete explanation and code. Hints remain available.</p><div class="solution-lock-progress"><span>Attempts recorded</span><b>'+(Number(attemptsByQuestion[String(current.id)])||0)+' / 1</b></div><button type="button" id="solutionLockTry" class="study-tool-btn primary">Back to problem</button></div>';
+   $("#solutionLockTry")?.addEventListener("click",()=>{setStudyPanel(null);$("#editor")?.scrollIntoView({behavior:"smooth",block:"center"});editor?.focus()});
+   panel.classList.remove("hidden");return;
+  }
   const guidedSolution=current?.topic==="Linked List"&&typeof item.functionSolutions?.[language]==="string";
   const code=guidedSolution?item.functionSolutions[language]:item.solutions?.[language];
   if(typeof code!=="string"||!code.trim()){panel.innerHTML='<div class="study-error">The selected language solution is unavailable.</div>';panel.classList.remove("hidden");return}
