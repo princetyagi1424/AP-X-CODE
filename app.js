@@ -1332,8 +1332,15 @@ function renderProgress(){
  const solvedCount=solved.size+sqlSolved.size;
  const attempted=Object.values(attemptsByQuestion).filter(value=>Number(value)>0).length;
  const mastered=patternBank.filter(pattern=>getPatternProgress(pattern).mastered).length;
+ const daySet=new Set(attemptDays);
+ const today=new Date(),windowStart=new Date(today);windowStart.setDate(windowStart.getDate()-29);
+ const activeDays30=attemptDays.filter(day=>new Date(day+"T00:00:00")>=windowStart).length;
+ const consistencyScore=Math.round(activeDays30/30*100);
+ let streakCursor=new Date(today),streak=0;
+ if(!daySet.has(localDateKey(streakCursor)))streakCursor.setDate(streakCursor.getDate()-1);
+ while(daySet.has(localDateKey(streakCursor))&&streak<365){streak++;streakCursor.setDate(streakCursor.getDate()-1)}
  const overview=$("#progressOverview");
- if(overview)overview.innerHTML='<div class="progress-overview-card"><span>PROBLEMS SOLVED</span><b>'+solvedCount+' <small>/ 91</small></b></div><div class="progress-overview-card"><span>QUESTIONS ATTEMPTED</span><b>'+attempted+'</b></div><div class="progress-overview-card"><span>PATTERNS MASTERED</span><b>'+mastered+' <small>/ '+patternBank.length+'</small></b></div>';
+ if(overview)overview.innerHTML='<div class="progress-overview-card"><span>PROBLEMS SOLVED</span><b>'+solvedCount+' <small>/ 91</small></b></div><div class="progress-overview-card"><span>QUESTIONS ATTEMPTED</span><b>'+attempted+'</b></div><div class="progress-overview-card"><span>PATTERNS MASTERED</span><b>'+mastered+' <small>/ '+patternBank.length+'</small></b></div><div class="progress-overview-card"><span>CONSISTENCY · LAST 30 DAYS</span><b>'+consistencyScore+'% <small>· '+streak+' day streak</small></b></div>';
  const empty=$("#progressEmptyState");
  if(empty){
   empty.classList.toggle("hidden",solvedCount>0||attempted>0);
@@ -1343,8 +1350,10 @@ function renderProgress(){
  const patternRoot=$("#progressPatterns");
  if(patternRoot){
   const weakest=patternBank.map(pattern=>({pattern,progress:getPatternProgress(pattern)})).filter(item=>!item.progress.mastered).sort((a,b)=>a.progress.percent-b.progress.percent).slice(0,3);
-  patternRoot.innerHTML='<div class="progress-pattern-heading"><div><span class="learning-eyebrow">PATTERN MASTERY</span><h2>Where to focus next</h2></div><button type="button" id="progressExplorePatterns">Explore all patterns →</button></div>'+(weakest.length?weakest.map(({pattern,progress})=>'<article class="progress-pattern-row"><div><b>'+escapeHtml(pattern.name)+'</b><small>'+progress.done+' / '+progress.total+' problems accepted</small></div><span>'+progress.percent+'%</span><div class="pattern-progress-track"><i style="width:'+progress.percent+'%"></i></div></article>').join(""):'<p class="progress-all-mastered">All available learning patterns are mastered. Continue practising to retain them.</p>');
+  const recommendations=weakest.flatMap(({pattern})=>pattern.questionIds).map(id=>problemBank.find(problem=>problem.id===id)).filter(problem=>problem&&!isQuestionSolved(problem)).filter((problem,index,array)=>array.findIndex(item=>item.id===problem.id)===index).slice(0,3);
+  patternRoot.innerHTML='<div class="progress-pattern-heading"><div><span class="learning-eyebrow">PATTERN MASTERY</span><h2>Where to focus next</h2></div><button type="button" id="progressExplorePatterns">Explore all patterns →</button></div>'+(weakest.length?weakest.map(({pattern,progress})=>'<article class="progress-pattern-row"><div><b>'+escapeHtml(pattern.name)+'</b><small>'+progress.done+' / '+progress.total+' problems accepted</small></div><span>'+progress.percent+'%</span><div class="pattern-progress-track"><i style="width:'+progress.percent+'%"></i></div></article>').join(""):'<p class="progress-all-mastered">All available learning patterns are mastered. Continue practising to retain them.</p>')+'<div class="progress-recommendations"><span class="learning-eyebrow">DAILY FOCUS</span><h3>Today’s 3-problem focus</h3>'+(recommendations.length?recommendations.map((problem,index)=>'<button type="button" data-recommend-question="'+problem.id+'"><span>'+(index+1)+'</span><b>'+escapeHtml(problem.title)+'</b><small>'+escapeHtml(problem.difficulty)+'</small></button>').join(""):'<p>No remaining questions in the current focus set. Explore another pattern.</p>')+'</div>';
   $("#progressExplorePatterns")?.addEventListener("click",()=>showView("patterns"));
+  patternRoot.querySelectorAll("[data-recommend-question]").forEach(button=>button.addEventListener("click",()=>openQuestion(Number(button.dataset.recommendQuestion))));
  }
  const icons=["▦","Aa","↻","▤","↗","▱","⇄","⌕","⛓","∑","DP","▤","⛓","∑","▦","↗","{}","Aa"];
  $("#progressTopics").innerHTML=groups.map(([name],index)=>{
