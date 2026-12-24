@@ -284,9 +284,11 @@ async function handleExecution(body) {
 
   const executionStartedAt = Date.now();
   try {
-    const userCreateStartedAt = Date.now();
-    const runner = await sandbox.createUser("apxrunner");
-    logExecutionStage(body.action, body.language, "sandbox_user_create", userCreateStartedAt);
+    const userHandleStartedAt = Date.now();
+    // apxrunner is baked into the trusted compiler snapshot. asUser() returns
+    // its handle locally and avoids a remote create-user round trip per request.
+    const runner = sandbox.asUser("apxrunner");
+    logExecutionStage(body.action, body.language, "sandbox_user_handle", userHandleStartedAt);
     const language = body.language;
     const source = body.code;
     if (language === "sql") return await handleSqlExecution(runner, body);
@@ -382,8 +384,26 @@ async function handleExecution(body) {
     return results;
   } finally {
     const stopStartedAt = Date.now();
-    await sandbox.stop().catch(() => undefined);
-    logExecutionStage(body.action, body.language, "sandbox_stop", stopStartedAt);
+    const stopPromise = sandbox.stop().catch(error => {
+      console.warn("[apx-native-judge] sandbox cleanup failed", {
+        action: body.action,
+        language: body.language,
+        message: String(error?.message || error).slice(0, 300)
+      });
+    });
+    // Sandbox cleanup is not part of the verdict. Defer it so the user receives
+    // the completed Run/Submit result without waiting several seconds for stop().
+    try {
+      const { waitUntil } = await import("@vercel/functions");
+      waitUntil(stopPromise);
+      logExecutionStage(body.action, body.language, "sandbox_stop_deferred", stopStartedAt);
+    } catch (error) {
+      // Local/non-Vercel fallback: preserve deterministic cleanup.
+      await stopPromise;
+      logExecutionStage(body.action, body.language, "sandbox_stop", stopStartedAt, {
+        deferredCleanupUnavailable: true
+      });
+    }
     logExecutionStage(body.action, body.language, "request_execution_total", executionStartedAt);
   }
 }
