@@ -94,7 +94,7 @@ const GUEST_ATTEMPT_DAYS_KEY="apx-attempt-days-guest";
 function attemptDaysStorageKey(userId=null){return userId?"apx-attempt-days-"+userId:GUEST_ATTEMPT_DAYS_KEY}
 function localDateKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}
 function readAttemptDays(userId=null){
- try{const value=JSON.parse(localStorage.getItem(attemptDaysStorageKey(userId))||"[]");return Array.isArray(value)?value.filter(day=>/^\\d{4}-\\d{2}-\\d{2}$/.test(day)).slice(-365):[]}
+ try{const value=JSON.parse(localStorage.getItem(attemptDaysStorageKey(userId))||"[]");return Array.isArray(value)?value.filter(day=>/^\d{4}-\d{2}-\d{2}$/.test(day)).slice(-365):[]}
  catch(error){console.warn("Could not read local activity days:",error);return []}
 }
 function persistAttemptDays(){
