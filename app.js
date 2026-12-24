@@ -2016,7 +2016,9 @@ async function loadLeaderboard(){
   if(session)applyLeaderboardSnapshot(data.currentUser||null);
   else applyLeaderboardSnapshot(null);
   if(!rows.length&&!ownPosition){
-   container.innerHTML='<div class="empty-state">No scores yet. Be the first to claim the top spot.</div>';
+   container.innerHTML='<div class="leaderboard-empty-state"><span class="leaderboard-empty-icon">♜</span><span class="learning-eyebrow">LEADERBOARD OPEN</span><h2>Be the first to appear here</h2><p>Accepted solutions earn points. Solve your first problem and start building your public coding record.</p><div class="leaderboard-empty-actions"><button type="button" id="leaderboardStart" class="study-tool-btn primary">Start solving</button>'+(!session?'<button type="button" id="leaderboardSignIn" class="study-tool-btn">Sign in with Google</button>':"")+'</div></div>';
+   $("#leaderboardStart")?.addEventListener("click",()=>{showView("problems");const next=questions.find(question=>!isQuestionSolved(question));if(next)openQuestion(next.id)});
+   $("#leaderboardSignIn")?.addEventListener("click",()=>modal("authModal",true));
    return;
   }
   const topRows=rows.map(user=>renderLeaderboardRow(user,user.rank)).join("");
