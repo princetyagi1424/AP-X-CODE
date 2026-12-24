@@ -2259,3 +2259,13 @@ html,body{font-size:16px}
 .sql-study-problem-row .problem-row-title b{font-size:14px}
 .sql-study-problem-row .problem-row-title small{font-size:12px}
 @media(max-width:680px){.sql-plan-library-hero{padding:21px 18px}.sql-plan-library-hero h1{font-size:29px}.sql50-plan-tile{min-height:102px;padding:11px;gap:11px}.sql50-plan-art{width:68px;height:68px}.sql50-plan-tile-copy>b{font-size:16px}.sql50-featured-card{width:100%;min-height:200px}.sql-study-problem-row{grid-template-columns:30px minmax(0,1fr) 58px 66px;gap:7px;padding:12px 8px}.sql-study-problem-row .problem-row-title b{font-size:13px}.sql-study-problem-row .problem-status{font-size:11px}}
+
+/* SQL 50 schema tables styled like a clean database problem statement */
+.sql-table-definitions{display:grid;gap:12px}
+.sql-table-card{max-width:100%;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.sql-table-card>b{display:block;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--text)}
+.sql-schema-table{width:100%;border-collapse:collapse;font-size:13px}
+.sql-schema-table th,.sql-schema-table td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);color:var(--text-soft)}
+.sql-schema-table th{background:var(--surface-muted);font-weight:750;color:var(--text);font-size:11px}
+.sql-schema-table tr:last-child td{border-bottom:0}
+.sql-schema-table code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);font-size:12px}
