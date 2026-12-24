@@ -1673,7 +1673,9 @@ async function runCode(submit=false,customInput=null){
  runBtn.disabled=true;submitBtn.disabled=true;if(customBtn)customBtn.disabled=true;
  $("#runStatus").textContent=customRun?"RUNNING CUSTOM INPUT":isSql?(submit?"JUDGING 1 TEST":"RUNNING 1 SAMPLE"):submit?"JUDGING 10 TESTS":"RUNNING 3 SAMPLES";
  $("#editorStatus").textContent=customRun?"Running your custom input…":isSql?"Running the single SQL testcase…":submit?"Running visible and hidden tests…":"Running visible samples…";
- setResultSummary(customRun?"Running custom input":submit?"Submitting solution":"Running sample cases","Your code is being executed.","running");
+ setResultSummary(customRun?"Running custom input":submit?"Submitting solution":"Running sample cases","Preparing the isolated runner and executing test cases…","running");
+ const runningCases=isSql?1:3;
+ $("#testRows").innerHTML=Array.from({length:runningCases},(_,index)=>'<article class="test-result-card running"><div class="test-result-card-head"><div class="test-case-label"><span class="test-case-number">'+(index+1)+'</span><b>Case '+(index+1)+'</b></div><span class="test-result-badge running">◌ Running</span></div><div class="test-result-pair"><div class="test-result-value"><label>Status</label><pre>Waiting for execution result…</pre></div></div></article>').join("")+(submit&&!isSql?'<div class="hidden-test-summary"><span>Hidden test cases</span><b>7 queued · details hidden</b></div>':"");
  setResultConsole("");
  setOutputTab("result");
  try{
