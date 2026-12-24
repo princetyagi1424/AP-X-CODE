@@ -922,7 +922,7 @@
       "inputFormat": "n followed by n operation tokens",
       "outputFormat": "The sum of all valid scores.",
       "exampleInput": "5\n5 2 C D +",
-      "exampleOutput": "15",
+      "exampleOutput": "30",
       "difficulty": "Easy",
       "samples": [
         {
@@ -1995,7 +1995,9 @@
       ],
       "patterns": [
         "linked-list-pointers"
-      ]
+      ],
+      "exampleInput": "5 3\n10 20 30 40 50",
+      "exampleOutput": "10 20 40 50"
     },
     {
       "id": 36,
@@ -2051,7 +2053,9 @@
       "patterns": [
         "sliding-window",
         "hashing-frequency"
-      ]
+      ],
+      "exampleInput": "abcabcbb",
+      "exampleOutput": "3"
     },
     {
       "id": 37,
@@ -2108,7 +2112,9 @@
       ],
       "patterns": [
         "array-scan"
-      ]
+      ],
+      "exampleInput": "5\n0 1 3 4",
+      "exampleOutput": "2"
     },
     {
       "id": 38,
@@ -2161,7 +2167,9 @@
       ],
       "patterns": [
         "two-pointers"
-      ]
+      ],
+      "exampleInput": "7\n-1 2 -3 4 5 -6 7",
+      "exampleOutput": "-1 -3 -6 2 4 5 7"
     },
     {
       "id": 39,
@@ -2216,7 +2224,9 @@
       ],
       "patterns": [
         "stack"
-      ]
+      ],
+      "exampleInput": "abbaca",
+      "exampleOutput": "ca"
     },
     {
       "id": 40,
@@ -2225,8 +2235,8 @@
       "statement": "Given a lowercase string, split it into non-empty contiguous substrings so each piece is a palindrome. Find the minimum number of cuts required.",
       "inputFormat": "One line containing the string S (1 ≤ |S| ≤ 1000).",
       "outputFormat": "Print the minimum number of cuts required.",
-      "exampleInput": "ababbbabbababa",
-      "exampleOutput": "3",
+      "exampleInput": "nitin",
+      "exampleOutput": "0",
       "difficulty": "Hard",
       "testCaseCount": 10,
       "visibleTestCount": 3,
