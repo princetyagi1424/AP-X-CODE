@@ -1831,8 +1831,10 @@ let solutionBankError=null;
 let activeStudyPanel=null;
 const solutionBankReady=fetch("/data/solutions.json",{cache:"no-cache"})
  .then(response=>{if(!response.ok)throw new Error("Solution bank request failed ("+response.status+").");return response.json()})
- .then(data=>{
-  if(!Array.isArray(data.solutions)||data.solutions.length!==91||data.solutions.some((item,index)=>item.id!==index+1||!item.hint||!item.approach||!item.complexity||(index<41?!["java","python","c"].every(language=>typeof item.solutions?.[language]==="string"&&item.solutions[language].trim()):typeof item.solutions?.sql!=="string"||!item.solutions.sql.trim())))throw new Error("Hints or SQL/reference solutions are incomplete.");
+ .then(async data=>{
+  await problemBankReady;
+  if(problemBankError||problemBank.length!==91)throw new Error("Problem bank must load before solution-title verification.");
+  if(!Array.isArray(data.solutions)||data.solutions.length!==91||data.solutions.some((item,index)=>item.id!==index+1||item.title!==problemBank[index]?.title||!item.hint||!item.approach||!item.complexity||(index<41?!["java","python","c"].every(language=>typeof item.solutions?.[language]==="string"&&item.solutions[language].trim()):typeof item.solutions?.sql!=="string"||!item.solutions.sql.trim())))throw new Error("Question titles, hints or SQL/reference solutions do not match the problem bank.");
   solutionBank=data.solutions;return solutionBank;
  })
  .catch(error=>{solutionBankError=error;console.error("Solution bank failed to load:",error);return []});
