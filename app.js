@@ -1764,7 +1764,9 @@ async function runCode(submit=false,customInput=null){
    $("#editorStatus").textContent=data.accepted?(isSql?"SQL testcase accepted":"All 10 test cases passed"):"Some test cases failed";
   }
  }catch(error){
-  const message=error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"The judge service could not be reached after an automatic retry. No verdict was recorded. Refresh the page or check your connection and retry.":(error?.message||"Judge service is unavailable.");
+  const wasCancelled=requestAbortController.signal.aborted&&requestAbortController.signal.reason!=="timeout";
+  const wasTimedOut=requestAbortController.signal.aborted&&requestAbortController.signal.reason==="timeout";
+  const message=wasCancelled?"Execution request cancelled. No verdict was recorded.":wasTimedOut?"The judge took too long to respond. No verdict was recorded; please retry.":error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"The judge service could not be reached after an automatic retry. No verdict was recorded. Refresh the page or check your connection and retry.":(error?.message||"Judge service is unavailable.");
   if(current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey){
    setResultSummary("Execution error","The judge could not complete this run.","failed");
    setResultConsole(message);
@@ -1773,6 +1775,8 @@ async function runCode(submit=false,customInput=null){
    setOutputTab("result");
   }
  }finally{
+  if(activeJudgeTimeoutId!==null){window.clearTimeout(activeJudgeTimeoutId);activeJudgeTimeoutId=null;}
+  if(activeJudgeAbortController===requestAbortController)activeJudgeAbortController=null;
   judgeRequestActive=false;
   updateJudgeActionAvailability();
  }
