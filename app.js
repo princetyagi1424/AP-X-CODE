@@ -1886,7 +1886,8 @@ async function updateUser(user,revision){
  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
  applyLeaderboardSnapshot(null);
- solved=readStoredSolved(user?.uid);sqlSolved=new Set();updateStats();renderProblems();
+ solved=readStoredSolved(user?.uid);sqlSolved=new Set();attemptsByQuestion=user?readAttemptStore(user.uid):readAttemptStore(null);if(user)mergeGuestAttempts(user.uid);updateStats();renderProblems();
+ $("#guestModeBanner")?.classList.toggle("hidden",Boolean(user));
  if(!user){
   profileDashboardSnapshot=null;
   if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
@@ -2334,6 +2335,7 @@ $("#googleAuth").onclick=async()=>{
  }finally{button.disabled=false}
 };
 $("#hintToggle").onclick=()=>setStudyPanel("hint");
+$("#patternFilter")?.addEventListener("change",renderProblems);
 $("#solutionToggle").onclick=()=>setStudyPanel("solution");
 $("#languageSelect").onchange=()=>{
  if(editorQuestionLoading)return;
@@ -2378,7 +2380,7 @@ document.addEventListener("keydown",event=>{
   else if(target===$("#searchInput")&&$("#searchInput").value){$("#searchInput").value="";renderProblems();$("#searchInput").blur();}
  }
 });
-problemBankReady.then(()=>{renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan()});
+Promise.all([problemBankReady,patternBankReady]).then(()=>{populatePatternFilter();renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#patternsView").classList.contains("hidden"))renderPatterns();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan()});
 renderProblems();
 applyTheme(activeTheme);
 window.addEventListener("popstate",handleAppPopState);
