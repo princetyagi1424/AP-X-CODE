@@ -213,17 +213,19 @@ async function runCasesWithConcurrency(cases, concurrency, runCase) {
 const SQL_RUNNER_SCRIPT = "import json, sys, sqlite3, time, re\n\npayload = json.load(sys.stdin)\nquery = str(payload.get(\"query\") or \"\").strip()\nreference = str(payload.get(\"referenceSolution\") or \"\").strip()\ncases = payload.get(\"cases\") or []\njudge_mode = str(payload.get(\"judgeMode\") or \"select\")\npost_query = str(payload.get(\"postQuery\") or \"SELECT 1;\").strip()\nDENY = sqlite3.SQLITE_DENY\nOK = sqlite3.SQLITE_OK\n\nDDL_AND_DANGEROUS = {\n    getattr(sqlite3, name) for name in (\n        \"SQLITE_INSERT\", \"SQLITE_UPDATE\",\n        \"SQLITE_CREATE_INDEX\", \"SQLITE_CREATE_TABLE\", \"SQLITE_CREATE_TEMP_INDEX\",\n        \"SQLITE_CREATE_TEMP_TABLE\", \"SQLITE_CREATE_TEMP_TRIGGER\", \"SQLITE_CREATE_TEMP_VIEW\",\n        \"SQLITE_CREATE_TRIGGER\", \"SQLITE_CREATE_VIEW\", \"SQLITE_DROP_INDEX\",\n        \"SQLITE_DROP_TABLE\", \"SQLITE_DROP_TEMP_INDEX\", \"SQLITE_DROP_TEMP_TABLE\",\n        \"SQLITE_DROP_TEMP_TRIGGER\", \"SQLITE_DROP_TEMP_VIEW\", \"SQLITE_DROP_TRIGGER\",\n        \"SQLITE_DROP_VIEW\", \"SQLITE_ALTER_TABLE\", \"SQLITE_ATTACH\", \"SQLITE_DETACH\",\n        \"SQLITE_PRAGMA\", \"SQLITE_TRANSACTION\", \"SQLITE_SAVEPOINT\", \"SQLITE_REINDEX\",\n        \"SQLITE_ANALYZE\"\n    ) if hasattr(sqlite3, name)\n}\n\ndef make_authorizer(allow_delete):\n    def authorizer(action, arg1, arg2, database, trigger):\n        if action in DDL_AND_DANGEROUS:\n            return DENY\n        if action == getattr(sqlite3, \"SQLITE_DELETE\", -1) and not allow_delete:\n            return DENY\n        if action == getattr(sqlite3, \"SQLITE_FUNCTION\", -1):\n            fn = str(arg2 or arg1 or \"\").lower()\n            if fn in (\"load_extension\", \"writefile\", \"readfile\"):\n                return DENY\n        return OK\n    return authorizer\n\ndef cell_text(value):\n    if value is None:\n        return \"null\"\n    if isinstance(value, float):\n        if value != value or value in (float(\"inf\"), float(\"-inf\")):\n            return str(value)\n        return format(value, \".12g\")\n    if isinstance(value, bytes):\n        return value.hex()\n    return str(value)\n\ndef strip_leading_comments(sql):\n    prefix = str(sql or \"\").strip()\n    while True:\n        if prefix.startswith(\"--\"):\n            newline = prefix.find(\"\\n\")\n            if newline < 0:\n                return \"\"\n            prefix = prefix[newline + 1:].lstrip()\n            continue\n        if prefix.startswith(\"/*\"):\n            comment_end = prefix.find(\"*/\", 2)\n            if comment_end < 0:\n                return \"\"\n            prefix = prefix[comment_end + 2:].lstrip()\n            continue\n        return prefix\n\ndef run_query(setup, sql, mutation=False, inspect_query=\"\"):\n    sql = str(sql or \"\").strip()\n    prefix = strip_leading_comments(sql)\n    if mutation:\n        if not re.match(r\"^DELETE\\s+FROM\\b\", prefix, re.I):\n            raise ValueError(\"This problem accepts only a DELETE FROM statement.\")\n    elif not re.match(r\"^(SELECT|WITH)\\b\", prefix, re.I):\n        raise ValueError(\"Only read-only SELECT queries and CTEs are allowed.\")\n\n    connection = sqlite3.connect(\":memory:\", isolation_level=None)\n    connection.create_function(\"REGEXP\", 2, lambda pattern, value: 1 if value is not None and re.search(str(pattern), str(value)) else 0)\n    try:\n        connection.executescript(str(setup or \"\"))\n        connection.set_authorizer(make_authorizer(mutation))\n        started = time.perf_counter()\n        steps = [0]\n        def progress():\n            steps[0] += 1000\n            return 1 if (time.perf_counter() - started) > 0.25 or steps[0] > 300000 else 0\n        connection.set_progress_handler(progress, 1000)\n        cursor = connection.execute(sql)\n        if mutation:\n            cursor = connection.execute(inspect_query)\n        if cursor.description is None:\n            raise ValueError(\"Your query must return a result set.\")\n        if len(cursor.description) > 20:\n            raise RuntimeError(\"OUTPUT_LIMIT\")\n        rows = cursor.fetchmany(301)\n        elapsed = (time.perf_counter() - started) * 1000\n        if len(rows) > 300:\n            raise RuntimeError(\"OUTPUT_LIMIT\")\n        normalized = [[cell_text(value) for value in row] for row in rows]\n        return normalized, elapsed\n    finally:\n        connection.close()\n\ndef show(rows):\n    if not rows:\n        return \"Empty\"\n    return \"\\n\".join(\"|\".join(row) for row in rows)\n\ndef cell_equal(left, right):\n    if str(left).lower() == \"null\" and str(right).lower() == \"null\":\n        return True\n    try:\n        from decimal import Decimal\n        return abs(Decimal(str(left)) - Decimal(str(right))) <= Decimal(\"0.00001\")\n    except Exception:\n        return str(left) == str(right)\n\ndef rows_equal(actual, expected, ignore_order=False):\n    if len(actual) != len(expected):\n        return False\n    if not ignore_order:\n        return all(len(a) == len(e) and all(cell_equal(x, y) for x, y in zip(a, e)) for a, e in zip(actual, expected))\n    remaining = list(expected)\n    for row in actual:\n        match_index = next((i for i, candidate in enumerate(remaining)\n                            if len(row) == len(candidate) and all(cell_equal(x, y) for x, y in zip(row, candidate))), None)\n        if match_index is None:\n            return False\n        remaining.pop(match_index)\n    return not remaining\n\ndef main():\n    if not query or len(query) > 20000 or not reference or len(reference) > 20000:\n        raise ValueError(\"SQL source or reference solution is invalid.\")\n    if len(cases) != 1:\n        raise ValueError(\"SQL judge requires exactly one testcase.\")\n    if judge_mode not in (\"select\", \"mutation\"):\n        raise ValueError(\"SQL judge mode is invalid.\")\n    if judge_mode == \"mutation\" and not re.match(r\"^SELECT\\b\", strip_leading_comments(post_query), re.I):\n        raise ValueError(\"Mutation comparison query is invalid.\")\n\n    results = []\n    test = cases[0]\n    setup = str(test.get(\"input\") or \"\")\n    try:\n        if judge_mode == \"mutation\":\n            expected_rows, _ = run_query(setup, reference, True, post_query)\n            actual_rows, elapsed = run_query(setup, query, True, post_query)\n        else:\n            expected_rows, _ = run_query(setup, reference)\n            actual_rows, elapsed = run_query(setup, query)\n        actual_output = show(actual_rows)\n        expected_output = show(expected_rows)\n        if len(actual_output) > 800 or len(expected_output) > 800:\n            raise RuntimeError(\"OUTPUT_LIMIT\")\n        passed = rows_equal(actual_rows, expected_rows, ignore_order=not bool(re.search(r\"\\bORDER\\s+BY\\b\", reference, re.I)))\n        results.append({\n            \"case\": 1, \"passed\": passed,\n            \"status\": \"Accepted\" if passed else \"Wrong Answer\",\n            \"actual\": actual_output, \"expected\": expected_output,\n            \"runtimeMs\": round(elapsed, 3), \"memoryMb\": None,\n            \"stderr\": \"\", \"compileOutput\": \"\", \"unavailable\": False, \"error\": None\n        })\n    except Exception as error:\n        message = str(error)\n        status = \"Output Limit Exceeded\" if message == \"OUTPUT_LIMIT\" else (\n            \"Time Limit Exceeded\" if \"interrupted\" in message.lower() else \"SQL Error\"\n        )\n        if \"interrupted\" in message.lower():\n            message = \"Query exceeded the SQL execution budget.\"\n        if status == \"SQL Error\":\n            message = message[:1200]\n        results.append({\n            \"case\": 1, \"passed\": False, \"status\": status,\n            \"actual\": \"\", \"expected\": \"\", \"runtimeMs\": None, \"memoryMb\": None,\n            \"stderr\": message, \"compileOutput\": \"\", \"unavailable\": False, \"error\": None\n        })\n    print(json.dumps({\"results\": results}, separators=(\",\", \":\")))\n\ntry:\n    main()\nexcept Exception as error:\n    print(json.dumps({\"error\": str(error)[:1000], \"results\": []}, separators=(\",\", \":\")))\n    sys.exit(2)\n";
 
 async function handleSqlExecution(runner, body) {
-  const writeStartedAt = Date.now();
-  await runner.writeFiles([{ path: "sql_judge.py", content: Buffer.from(SQL_RUNNER_SCRIPT, "utf8") }]);
-  logExecutionStage(body.action, "sql", "write_runner", writeStartedAt);
   const input = JSON.stringify({ query: body.code, referenceSolution: body.referenceSolution, cases: body.cases, judgeMode: body.judgeMode, postQuery: body.postQuery });
-  // Keep the command timeout comfortably below the Sandbox command timeout. The old
-  // 12s/13s pairing could kill Python before its JSON diagnostic was flushed.
+  // Send the trusted runner program as an argv value and the SQL payload on stdin.
+  // This removes a separate Sandbox filesystem upload from every SQL execution.
   const commandStartedAt = Date.now();
   const command = await runCommand(
     runner,
     "/bin/bash",
-    ["-lc", "ulimit -v 524288 && ulimit -f 2048 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=TERM --kill-after=2s 18s /usr/bin/python3 -I -u sql_judge.py"],
+    [
+      "-lc",
+      "ulimit -v 524288 && ulimit -f 2048 && ulimit -u 64 && ulimit -c 0 && exec /usr/bin/timeout --signal=TERM --kill-after=2s 18s /usr/bin/python3 -I -u -c \"$1\"",
+      "apx-sql-runner",
+      SQL_RUNNER_SCRIPT
+    ],
     input,
     23000
   );
@@ -304,45 +306,31 @@ async function handleExecution(body) {
     const source = body.code;
     if (language === "sql") return await handleSqlExecution(runner, body);
 
-    const files = language === "java"
-      ? [{ path: "Main.java", content: Buffer.from(source, "utf8") }]
-      : language === "python"
-        ? [{ path: "Main.py", content: Buffer.from(source, "utf8") }]
-        : [{ path: "main.c", content: Buffer.from(source, "utf8") }];
-
-    const writeStartedAt = Date.now();
-    await runner.writeFiles(files);
-    logExecutionStage(body.action, language, "write_source", writeStartedAt);
-
-    let compilation = null;
-    const compilationStartedAt = Date.now();
+    let compileScript;
+    let compileTimeoutMs;
     if (language === "java") {
-      compilation = await runCommand(
-        runner,
-        "javac",
-        ["--release", "21", "-encoding", "UTF-8", "-proc:none", "-J-Xmx512m", "Main.java"],
-        "",
-        25000
-      );
+      compileScript = "cat > Main.java && javac --release 21 -encoding UTF-8 -proc:none -J-Xmx512m Main.java";
+      compileTimeoutMs = 25000;
     } else if (language === "c") {
-      compilation = await runCommand(
-        runner,
-        "gcc",
-        ["-std=c11", "-O2", "-pipe", "-Wall", "-Wextra", "-fstack-protector-strong", "main.c", "-lm", "-o", "main"],
-        "",
-        20000
-      );
+      compileScript = "cat > main.c && gcc -std=c11 -O2 -pipe -Wall -Wextra -fstack-protector-strong main.c -lm -o main";
+      compileTimeoutMs = 20000;
     } else {
-      compilation = await runCommand(
-        runner,
-        "python3",
-        ["-I", "-m", "py_compile", "Main.py"],
-        "",
-        12000
-      );
+      compileScript = "cat > Main.py && python3 -I -m py_compile Main.py";
+      compileTimeoutMs = 12000;
     }
 
-    logExecutionStage(body.action, language, "compile", compilationStartedAt, {
+    // Upload source through stdin and compile in the same Sandbox command. This
+    // avoids an extra remote writeFiles round trip while preserving compile errors.
+    const compilationStartedAt = Date.now();
+    const compilation = await runCommand(
+      runner,
+      "/bin/bash",
+      ["-lc", compileScript],
+      source,
+      compileTimeoutMs
+    );
+
+    logExecutionStage(body.action, language, "source_compile", compilationStartedAt, {
       commandDurationMs: compilation.durationMs,
       exitCode: compilation.exitCode
     });
