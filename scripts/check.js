@@ -111,7 +111,7 @@ assert(sqlSmoke.includes("examples.length !== 1")&&sqlSmoke.includes("total !== 
 assert(!fs.existsSync(path.join(root,"assets","sql.html")),"Standalone SQL page should not exist.");
 
 
-assert(html.includes('id="studyPlanToggle"')&&html.includes('id="sql50PlanLink"'),"Study Plan navigation with the SQL 50 child link is missing.");
+assert(html.includes('data-view="studyplan"')&&html.includes('id="sql50PlanContent"'),"Study Plan navigation and SQL 50 content container are missing.");
 assert(html.includes('id="studyplanView"')&&html.includes('id="sql50PlanContent"'),"SQL 50 Study Plan view is missing.");
 assert(app.includes("function renderSql50StudyPlan()")&&app.includes("data-sql-question-id"),"SQL 50 section list is not rendered from question data.");
 assert(app.includes("sql-plan-section-card")&&app.includes("data-sql-section-name")&&app.includes("sqlPlanBackToSections"),"SQL 50 must use clickable section cards with a return-to-sections flow.");
