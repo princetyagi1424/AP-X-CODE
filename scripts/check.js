@@ -95,6 +95,9 @@ assert(dsaEdge.includes('from("sql50_problem_progress_v3")')&&dsaEdge.includes("
 assert(read("supabase/functions/judge/index.ts").includes('from("sql50_problem_progress_v3")'),"Private/public profile API must read the official SQL badge table.");
 assert(migration.includes("sql50_problem_progress_v3")&&schema.includes("sql50_problem_progress_v3"),"Official SQL progress migration/schema is missing.");
 
+assert(app.includes("Starter example: first read n, then read n array elements.")&&app.includes("Change this input section to match the problem's Input format."),"Default Java/Python/C starter templates must demonstrate n + array input and output.");
+assert(app.includes("legacyDefaultTemplates[language]&&saved===legacyDefaultTemplates[language]"),"Untouched legacy default drafts must migrate to the improved starter template.");
+assert(app.includes("editorLanguage=nextLanguage;")&&app.includes("restoreCurrentDraft();")&&app.includes("getQuestionEditorModel(id,language)"),"Language changes must restore the correct per-question, per-language editor model.");
 assert(app.includes("const judgeUrl=isSql?SQL_JUDGE_URL:JUDGE_URL")&&app.includes("fetch(judgeUrl"),"Shared Run/Submit controls are not routed to the SQL judge.");
 assert(app.includes("const judgeRequestOptions=async()=>")&&app.includes("networkError instanceof TypeError")&&app.includes("No verdict was recorded"),"Run must retry one transient network failure while Submit must never be retried.");
 assert(app.includes("requiredCases=isSql?1:submit?10:3"),"Shared workspace case-count split is not 1 SQL / 3+7 DSA.");
