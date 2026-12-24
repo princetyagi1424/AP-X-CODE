@@ -1001,6 +1001,38 @@ function setStudyPanel(kind){
  renderStudyPanel();
 }
 
+function questionLearningMarkup(spec,study){
+ const linked=patternsForQuestion(spec),primary=linked[0];
+ const similar=primary?primary.questionIds.filter(id=>id!==spec.id).slice(0,4).map(id=>problemBank.find(item=>item.id===id)).filter(Boolean):[];
+ const tags=linked.map(pattern=>'<button type="button" class="learning-pattern-chip" data-open-pattern="'+escapeHtml(pattern.id)+'">'+escapeHtml(pattern.name)+'</button>').join("");
+ const progression=primary?'<section class="learning-progression"><h4>Brute force → Better → Optimal</h4><div><b>Brute force</b><p>'+escapeHtml(primary.bruteForce)+'</p></div><div><b>Better</b><p>'+escapeHtml(primary.better)+'</p></div><div><b>Optimal</b><p>'+escapeHtml(primary.optimal)+'</p></div></section>':"";
+ const mistakes=primary?'<section class="learning-subsection"><h4>Common mistakes</h4><ul>'+primary.commonMistakes.map(item=>'<li>'+escapeHtml(item)+'</li>').join("")+'</ul></section>':"";
+ const sample=Array.isArray(spec.samples)?spec.samples[0]:null;
+ const dryRun=sample?'<section class="learning-subsection dry-run-card"><div class="dry-run-head"><h4>Visual dry-run guide</h4><span>Example 1</span></div><p>Input</p><pre>'+escapeHtml(sample.input)+'</pre><div class="dry-run-steps">'+(primary?.steps||[]).map((step,index)=>'<div><span>'+(index+1)+'</span><p>'+escapeHtml(step)+'</p></div>').join("")+'</div><p class="dry-run-output"><b>Expected output</b><code>'+escapeHtml(sample.output)+'</code></p><p class="dry-run-explanation">'+escapeHtml(sample.explanation||"Trace the state after each step.")+'</p></section>':"";
+ const similarHtml=similar.length?'<section class="learning-subsection"><h4>Similar problems in this pattern</h4><div class="similar-problem-list">'+similar.map(item=>'<button type="button" data-similar-question="'+item.id+'"><span>Q'+String(displayQuestionNumber(item.id)).padStart(2,"0")+'</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.difficulty)+'</small></button>').join("")+'</div></section>':"";
+ return '<section class="problem-learning-section"><div class="learning-section-heading"><span class="learning-eyebrow">PATTERN MASTERY</span><h3>This problem teaches</h3><div class="learning-pattern-tags">'+(tags||'<span>Core problem-solving</span>')+'</div></div>'+(primary?'<p class="learning-pattern-summary">'+escapeHtml(primary.summary)+'</p>':"")+'<section class="learning-subsection"><h4>Approach / intuition</h4><p>'+escapeHtml(study?.approach||"Read the constraints, identify the invariant, and choose the simplest correct strategy.")+'</p><p>'+escapeHtml(study?.hint||"Start with a small example and track how the state changes.")+'</p></section>'+progression+mistakes+'<section class="learning-subsection"><h4>Time & space complexity</h4><p>'+escapeHtml(study?.complexity||"Analyse the number of passes and the extra state used.")+'</p></section>'+dryRun+similarHtml+'</section>';
+}
+function renderPatterns(){
+ const root=$("#patternsGrid"),summary=$("#patternsSummary");if(!root)return;
+ if(!patternBank.length){root.innerHTML='<div class="empty-state">Learning patterns are unavailable. Reload the page to retry.</div>';return;}
+ root.innerHTML=patternBank.map(pattern=>{
+  const progress=getPatternProgress(pattern);
+  return '<article class="pattern-learning-card"><div class="pattern-card-top"><span class="pattern-category">'+escapeHtml(pattern.category)+'</span><span class="pattern-mastery '+(progress.mastered?"mastered":"")+'">'+(progress.mastered?"Mastered":"In progress")+'</span></div><h3>'+escapeHtml(pattern.name)+'</h3><p>'+escapeHtml(pattern.summary)+'</p><div class="pattern-progress-meta"><b>'+progress.done+' / '+progress.total+' solved</b><span>'+progress.percent+'%</span></div><div class="pattern-progress-track"><i style="width:'+progress.percent+'%"></i></div><button type="button" data-pattern-open="'+escapeHtml(pattern.id)+'">Explore pattern <span aria-hidden="true">→</span></button></article>';
+ }).join("");
+ const mastered=patternBank.filter(pattern=>getPatternProgress(pattern).mastered).length;
+ if(summary)summary.textContent=mastered+" / "+patternBank.length+" patterns mastered";
+ root.querySelectorAll("[data-pattern-open]").forEach(button=>button.addEventListener("click",()=>{
+  const filter=$("#patternFilter");if(filter)filter.value=button.dataset.patternOpen;
+  const search=$("#searchInput");if(search)search.value="";
+  showView("problems");renderProblems();window.scrollTo({top:0,left:0,behavior:"auto"});
+ }));
+}
+function populatePatternFilter(){
+ const select=$("#patternFilter");if(!select||!patternBank.length)return;
+ const selected=select.value;
+ select.innerHTML='<option value="all">All patterns</option>'+patternBank.map(pattern=>'<option value="'+escapeHtml(pattern.id)+'">'+escapeHtml(pattern.name)+'</option>').join("");
+ if(patternBank.some(pattern=>pattern.id===selected))select.value=selected;
+}
 async function openQuestion(id,options={}){
  const nextQuestion=questions.find(q=>q.id===id);
  if(!nextQuestion)return;
