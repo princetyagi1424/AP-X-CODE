@@ -792,6 +792,7 @@ function getStarterCode(id,language){
 function updateJudgeActionAvailability(){
  const hasQuestion=Boolean(current&&problemBank.some(problem=>problem.id===current.id));
  const available=Boolean(editor&&!editorQuestionLoading&&hasQuestion&&!judgeRequestActive);
+ const cancel=$("#cancelJudgeBtn");if(cancel)cancel.classList.toggle("hidden",!judgeRequestActive);
  for(const id of ["runBtn","submitBtn","runCustomBtn"]){
   const button=$("#"+id);
   if(button)button.disabled=!available;
@@ -2358,6 +2359,7 @@ initializeWorkspaceResizers();
 $("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft();focusStarterCodeArea()}};
 $("#soundToggle").onclick=()=>setVerdictSoundsEnabled(!soundEnabled);
 updateVerdictSoundToggle();
+$("#cancelJudgeBtn")?.addEventListener("click",()=>{if(judgeRequestActive&&activeJudgeAbortController){activeJudgeAbortController.abort("user-cancel");$("#editorStatus").textContent="Cancelling request…";}});
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
 $("#formatCode").onclick=formatCurrentCode;
