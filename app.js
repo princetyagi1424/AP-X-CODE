@@ -698,7 +698,7 @@ let questionStarterTemplates={};
 const questionStarterTemplatesReady=fetch("/data/question-starters.json",{cache:"no-cache"})
  .then(r=>{if(!r.ok)throw new Error("Question starter templates request failed ("+r.status+").");return r.json()})
  .then(data=>{
-  const ids=["9","10","11","12","13","29","30","31","32","33","35"];
+  const ids=Array.from({length:41},(_,index)=>String(index+1));
   if(!data.questions||!ids.every(id=>["java","python","c"].every(lang=>typeof data.questions[id]?.[lang]==="string")))throw new Error("Question starter templates are incomplete.");
   questionStarterTemplates=data.questions;
   return questionStarterTemplates;
