@@ -1250,7 +1250,7 @@ function routeFromLocation(){
  const profileMatch=location.hash.match(/^#profile\/([a-z0-9_]{3,20})$/i);
  if(profileMatch)return {view:"profile",username:profileMatch[1]};
  const view=location.hash.replace(/^#/,"");
- const routeViews={"leaderboard":"leaderboard","progress":"progress","pyq":"pyq","profile":"profile","study-plan":"studyplan"};
+ const routeViews={"leaderboard":"leaderboard","progress":"progress","patterns":"patterns","pyq":"pyq","profile":"profile","study-plan":"studyplan"};
  return {view:routeViews[view]||"problems"};
 }
 function handleAppPopState(event){
@@ -2337,6 +2337,7 @@ $("#googleAuth").onclick=async()=>{
  }finally{button.disabled=false}
 };
 $("#hintToggle").onclick=()=>setStudyPanel("hint");
+$("#guestSignInBtn")?.addEventListener("click",()=>modal("authModal",true));
 $("#patternFilter")?.addEventListener("change",renderProblems);
 $("#solutionToggle").onclick=()=>setStudyPanel("solution");
 $("#languageSelect").onchange=()=>{
