@@ -1806,7 +1806,7 @@ const solutionBankReady=fetch("/data/solutions.json",{cache:"no-cache"})
   solutionBank=data.solutions;return solutionBank;
  })
  .catch(error=>{solutionBankError=error;console.error("Solution bank failed to load:",error);return []});
-const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const SQL_JUDGE_URL=SUPABASE_URL+"/functions/v1/sql-judge";const JUDGE_URL=/(^|\.)ap-x-code\.pages\.dev$/.test(location.hostname)?location.origin+"/api/judge":SUPABASE_URL+"/functions/v1/judge";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
+const SUPABASE_URL="https://nzxmpzswpffceptefyjz.supabase.co";const IS_CLOUDFLARE_PAGES=/(^|\.)ap-x-code\.pages\.dev$/.test(location.hostname);const SQL_JUDGE_URL=IS_CLOUDFLARE_PAGES?location.origin+"/api/sql-judge":SUPABASE_URL+"/functions/v1/sql-judge";const JUDGE_URL=IS_CLOUDFLARE_PAGES?location.origin+"/api/judge":SUPABASE_URL+"/functions/v1/judge";const SUPABASE_KEY="sb_publishable_31weF0i_wYSRfVnw__UPBg_R1P9VYzv";
 const FIREBASE_CONFIG={apiKey:"AIzaSyDIOwpWHr5CLICxaYmEbql_Cj8BeY5U4KE",authDomain:"ap-x-code.firebaseapp.com",projectId:"ap-x-code",storageBucket:"ap-x-code.firebasestorage.app",messagingSenderId:"235116501709",appId:"1:235116501709:web:06a5e0f077acd8ffc0e784"};
 async function configureSupabase(){
  try{
