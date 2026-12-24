@@ -85,6 +85,42 @@ let solved=new Set(),sqlSolved=new Set(),authRevision=0,judgeRequestActive=false
 let editorFormatProviders=[];
 let submissionsOffset=0,submissionsHasMore=false,submissionsLoading=false,submissionsQuestionId=null;
 let leaderboardUserId=null,leaderboardUserRank=null,leaderboardUserScore=0,leaderboardUserSolved=0,leaderboardLoadRevision=0;
+
+let attemptsByQuestion={};
+let activeJudgeAbortController=null,activeJudgeTimeoutId=null;
+const GUEST_ATTEMPTS_KEY="apx-question-attempts-guest";
+function attemptStorageKey(userId=session?.uid){return userId?"apx-question-attempts-"+userId:GUEST_ATTEMPTS_KEY}
+function readAttemptStore(userId=null){
+ try{const value=JSON.parse(localStorage.getItem(attemptStorageKey(userId))||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}
+ catch(error){console.warn("Could not read local attempt history:",error);return {}}
+}
+function persistAttemptStore(){
+ try{localStorage.setItem(attemptStorageKey(),JSON.stringify(attemptsByQuestion))}
+ catch(error){console.warn("Could not save local attempt history:",error)}
+}
+function mergeGuestAttempts(userId){
+ const guest=readAttemptStore(null),account=readAttemptStore(userId),merged={...account};
+ for(const [id,value] of Object.entries(guest))merged[id]=Math.max(Number(merged[id])||0,Number(value)||0);
+ attemptsByQuestion=merged;
+ try{localStorage.setItem(attemptStorageKey(userId),JSON.stringify(merged))}catch(error){console.warn("Could not merge guest attempts:",error)}
+}
+function recordQuestionAttempt(questionId){
+ const id=String(Number(questionId));
+ if(!/^\d+$/.test(id)||Number(id)<1||Number(id)>91)return;
+ attemptsByQuestion[id]=(Number(attemptsByQuestion[id])||0)+1;
+ persistAttemptStore();
+ if(current?.id===Number(id)&&activeStudyPanel==="solution")renderStudyPanel();
+}
+function hasAttemptedQuestion(questionId){return (Number(attemptsByQuestion[String(Number(questionId))])||0)>0}
+function patternForId(id){return patternBank.find(pattern=>pattern.id===id)||null}
+function patternsForQuestion(question){return (Array.isArray(question?.patterns)?question.patterns:[]).map(patternForId).filter(Boolean)}
+function getPatternProgress(pattern){
+ const ids=Array.isArray(pattern.questionIds)?pattern.questionIds:[];
+ const done=ids.filter(id=>isQuestionSolved(questions.find(question=>question.id===id))).length;
+ const total=ids.length,percent=total?Math.round(done/total*100):0;
+ const mastered=total>0&&percent>=80&&done>=Math.min(2,total);
+ return {done,total,percent,mastered};
+}
 const legacyDefaultTemplates={"java":"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print your answer\n    }\n}","python":"import sys\n\ndata = sys.stdin.read().strip().split()\n# Read input and print your answer\n","c":"#include <stdio.h>\n\nint main(void) {\n    // Read input and print your answer\n    return 0;\n}"};
 const templates={"sql":"-- Write your SQL query below.\n","java":"import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n\n        // Starter example: first read n, then read n array elements.\n        // Change this input section to match the problem's Input format.\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        int[] arr = new int[n];\n        for (int i = 0; i < n; i++) {\n            arr[i] = sc.nextInt();\n        }\n\n        // TODO: Write your logic here.\n\n        // Example output: print the array on one line.\n        for (int i = 0; i < n; i++) {\n            if (i > 0) System.out.print(\" \");\n            System.out.print(arr[i]);\n        }\n        System.out.println();\n    }\n}","python":"import sys\n\ndata = list(map(int, sys.stdin.buffer.read().split()))\nif not data:\n    raise SystemExit\n\n# Starter example: first read n, then read n array elements.\n# Change this input section to match the problem's Input format.\nn = data[0]\narr = data[1:1 + n]\n\n# TODO: Write your logic here.\n\n# Example output: print the array on one line.\nprint(*arr)\n","c":"#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    // Starter example: first read n, then read n array elements.\n    // Change this input section to match the problem's Input format.\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n < 0) return 0;\n\n    int *arr = n > 0 ? malloc((size_t)n * sizeof(int)) : NULL;\n    if (n > 0 && arr == NULL) return 1;\n\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%d\", &arr[i]) != 1) {\n            free(arr);\n            return 0;\n        }\n    }\n\n    // TODO: Write your logic here.\n\n    // Example output: print the array on one line.\n    for (int i = 0; i < n; i++) {\n        printf(\"%s%d\", i ? \" \" : \"\", arr[i]);\n    }\n    printf(\"\\n\");\n    free(arr);\n    return 0;\n}"};
 const DEFAULT_EDITOR_FONT_SIZE=17;
