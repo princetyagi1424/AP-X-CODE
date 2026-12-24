@@ -138,4 +138,18 @@ assert(app.includes('if(view==="studyplan")renderSql50StudyPlan()')&&app.include
 assert(app.includes('$("#openSql50Plan")')&&app.includes('$("#openSql50Featured")'),"SQL 50 plan tiles must open the shared question list.");
 assert(app.includes('root.querySelectorAll("[data-sql-question-id]")'),"SQL 50 question rows must open the shared coding workspace.");
 assert(css.includes(".sql50-plan-tile")&&css.includes(".sql-plan-banner-art"),"Study Plan cards and SQL 50 hero must have dedicated styling.");
+
+assert(problems.every((problem,index)=>problem.id===index+1), "Unified problem IDs must remain continuous from 1 to 91.");
+assert(problems.every((problem,index)=>solutions[index]?.id===problem.id&&solutions[index]?.title===problem.title), "Every solution/hint record must match the same problem ID and exact title.");
+assert(problems.every(problem=>problem.title?.trim()&&problem.statement?.trim()&&problem.inputFormat?.trim()&&problem.outputFormat?.trim()&&problem.descriptionSections?.length>0&&problem.samples?.length>0), "Every problem needs a title, statement, input/output format, description and sample.");
+assert(problems.every(problem=>problem.samples.every(sample=>String(sample.input??"").trim()&&String(sample.output??"").trim())), "A problem contains an empty sample input or output.");
+assert(problems.every(problem=>problem.exampleInput===problem.samples[0].input&&problem.exampleOutput===problem.samples[0].output), "Example input/output metadata must match the first visible sample.");
+assert(problems.every(problem=>problem.descriptionSections.every(section=>section.heading?.trim()&&((section.paragraphs?.length||0)+(section.points?.length||0)>0))), "Every description section must have a heading and readable content.");
+assert(problems.slice(0,41).every(problem=>problem.samples.length===3&&problem.testCaseCount===10&&problem.visibleTestCount===3), "Each DSA question must retain 3 visible and 7 hidden cases.");
+assert(sqlBank.problems.every((problem,index)=>{
+ const shared=problems[index+41],study=solutions[index+41];
+ return shared.id===problem.id&&shared.title===problem.title&&shared.statement===problem.statement&&shared.schema===problem.schema&&shared.samples[0].input===problem.examples[0].input&&shared.samples[0].output===problem.examples[0].output&&study.title===problem.title&&study.solutions.sql===problem.solution;
+}), "SQL statement, schema, sample I/O, title and reference solution must match across all three banks.");
+assert(app.includes("item.title!==problemBank[index]?.title"), "Runtime must reject a solution record whose title does not match its problem ID.");
+
 console.log("AP X CODE checks passed: 41 original DSA + exactly 50 SQL questions, one SQL testcase, shared workspace, secure SQLite judge and versioned SQL badge progress.");
