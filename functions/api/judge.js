@@ -18,5 +18,6 @@ export async function onRequest({ request }) {
     method: request.method,
     headers,
     body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+    signal: request.signal,
   });
 }
