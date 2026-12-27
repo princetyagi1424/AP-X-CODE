@@ -1150,6 +1150,11 @@ function populatePatternFilter(){
 async function openQuestion(id,options={}){
  const nextQuestion=questions.find(q=>q.id===id);
  if(!nextQuestion)return;
+ latestSubmissionSnapshot=null;
+ $("#submissionDetailTab")?.classList.add("hidden");
+ $("#submissionDetailPanel")?.classList.add("hidden");
+ $("#descriptionPanel")?.classList.remove("hidden");
+ activeStudyPanel=null;
  if(!options.fromHistory){
   const activeView=document.querySelector(".view:not(.hidden)")?.id?.replace(/View$/,"")||"problems";
   const fromView=options.fromView||activeView;
