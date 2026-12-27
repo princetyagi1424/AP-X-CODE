@@ -599,6 +599,39 @@ function updateStats(){
  persistSolved();
 }
 
+
+let latestSubmissionSnapshot=null;
+function activateProblemTab(activeId){
+ ["descriptionTab","submissionDetailTab","hintToggle","solutionToggle"].forEach(id=>{const b=$("#"+id);if(b){const active=id===activeId;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));}});
+}
+function openSubmissionDetailTab(){
+ $("#descriptionPanel")?.classList.add("hidden");$("#studyPanel")?.classList.add("hidden");$("#submissionDetailPanel")?.classList.remove("hidden");activateProblemTab("submissionDetailTab");
+}
+function submissionMetric(value,suffix=""){return value==null||!Number.isFinite(Number(value))?"—":(Number(value)%1?Number(value).toFixed(2):Math.round(Number(value)))+suffix}
+function renderSubmissionDetail(state,result,code,language,questionId){
+ const panel=$("#submissionDetailPanel"),tab=$("#submissionDetailTab");if(!panel||!tab)return;
+ const question=questions.find(q=>q.id===Number(questionId)),sql=isSqlQuestionId(questionId),rows=Array.isArray(result?.results)?result.results:[];
+ const passed=Number(result?.passed)||rows.filter(x=>x.passed===true).length,total=Number(result?.total)||rows.length||(sql?1:10);
+ const timings=rows.map(x=>Number(x.runtimeMs)).filter(x=>Number.isFinite(x)&&x>=0);
+ const runtime=result?.runtimeMs!=null&&Number.isFinite(Number(result.runtimeMs))?Number(result.runtimeMs):(timings.length?timings.reduce((a,b)=>a+b,0)/timings.length:null);
+ const memory=result?.memoryMb!=null&&Number.isFinite(Number(result.memoryMb))?Number(result.memoryMb):null;
+ const accepted=state==="accepted",failed=state==="failed",status=accepted?"Accepted":failed?(result?.verdict||"Not Accepted"):"Pending…";
+ tab.classList.remove("hidden");tab.querySelector("span").textContent=status;tab.classList.toggle("submission-tab-accepted",accepted);tab.classList.toggle("submission-tab-failed",failed);
+ const bars=timings.length?'<div class="submission-runtime-chart">'+timings.map((v,i)=>'<div class="submission-runtime-bar-wrap"><span class="submission-runtime-bar" style="height:'+Math.max(5,v/Math.max(...timings,1)*100)+'%"></span><small>'+(i+1)+'</small></div>').join("")+'</div>':'<div class="submission-chart-empty">Per-testcase runtime data is not available.</div>';
+ const related=patternsForQuestion(question).flatMap(p=>p.questionIds).filter(id=>id!==Number(questionId)).slice(0,3).map(id=>{const q=questions.find(x=>x.id===id);return q?'<button type="button" class="submission-related-chip" data-related-question="'+id+'">• '+escapeHtml(displayQuestionNumber(id)+". "+q.title)+'</button>':""}).join("")||'<span class="submission-muted">No related challenges available.</span>';
+ const noteKey="apx-submission-note-"+questionId,tagsKey="apx-submission-tags-"+questionId;let note="",tags=[];
+ try{note=localStorage.getItem(noteKey)||"";tags=JSON.parse(localStorage.getItem(tagsKey)||"[]");if(!Array.isArray(tags))tags=[]}catch{}
+ const options=["Array","Hash Table","Two Pointers","Sorting","Dynamic Programming","SQL","Practice Again","Important"];
+ panel.innerHTML='<div class="submission-status-line '+(accepted?"accepted":failed?"failed":"pending")+'"><span class="submission-status-dot"></span><b>'+status+'</b><span>'+passed+' / '+total+' testcases passed</span>'+(accepted?'<strong class="submission-check">✓</strong>':"")+'</div><div class="submission-user-line"><span class="submission-avatar">P</span><span>Submitted by you</span><span>·</span><span>'+new Date().toLocaleString()+'</span></div>'+
+ (state==="pending"?'<div class="submission-pending-box"><span class="submission-spinner"></span><div><b>Preparing runtime environment</b><small>Your code is being compiled and checked against '+total+' testcases.</small></div></div>':
+ '<section class="submission-metrics"><div class="submission-metric-card"><span>◷ Runtime</span><b>'+submissionMetric(runtime," ms")+'</b><small>Average of available testcase timings</small></div><div class="submission-metric-card"><span>▣ Memory</span><b>'+submissionMetric(memory," MB")+'</b><small>'+(memory==null?"Not reported by current runner":"Measured memory")+'</small></div></section><section class="submission-chart-card"><div class="submission-chart-heading"><b>Runtime by testcase</b><span>'+timings.length+' timings</span></div>'+bars+'<p class="submission-muted">Percentile comparison is not available yet, so no rank is estimated.</p></section>')+
+ '<section class="submission-code-section"><div class="submission-section-heading"><b>Code</b><span>'+escapeHtml(({java:"Java",python:"Python 3",c:"C (GCC)",sql:"SQL"}[language]||language))+'</span></div><pre><code>'+escapeHtml(code||"")+'</code></pre></section><section class="submission-related-section"><b>More challenges</b><div class="submission-related-list">'+related+'</div></section><section class="submission-notes"><label for="submissionNote">Write your notes here</label><textarea id="submissionNote" maxlength="1200" placeholder="Record what you learned or what to improve…">'+escapeHtml(note)+'</textarea><div class="submission-tags-head"><span>Select related tags</span><small id="submissionTagCount">'+tags.length+'/5</small></div><div class="submission-tag-list">'+options.map(t=>'<label class="submission-tag-option"><input type="checkbox" value="'+t+'" '+(tags.includes(t)?"checked":"")+'><span>'+t+'</span></label>').join("")+'</div></section>';
+ $("#submissionNote")?.addEventListener("input",e=>{try{localStorage.setItem(noteKey,e.target.value)}catch{}});
+ panel.querySelectorAll(".submission-tag-option input").forEach(input=>input.addEventListener("change",()=>{const checked=[...panel.querySelectorAll(".submission-tag-option input:checked")];if(checked.length>5){input.checked=false;return}const selected=checked.map(x=>x.value);try{localStorage.setItem(tagsKey,JSON.stringify(selected))}catch{}$("#submissionTagCount").textContent=selected.length+"/5"}));
+ panel.querySelectorAll("[data-related-question]").forEach(b=>b.addEventListener("click",()=>openQuestion(Number(b.dataset.relatedQuestion))));
+ openSubmissionDetailTab();
+}
+
 function setResultSummary(title,detail,state="neutral"){
  const summary=$("#resultSummary");
  if(!summary)return;
@@ -1026,7 +1059,10 @@ function renderStudyPanel(){
 }
 function setStudyPanel(kind){
  if(kind==="solution"&&(!current||!hasAttemptedQuestion(current.id)))return;
+ $("#submissionDetailPanel")?.classList.add("hidden");
+ $("#descriptionPanel")?.classList.toggle("hidden",kind==="hint"||kind==="solution");
  activeStudyPanel=kind==="hint"||kind==="solution"?kind:null;
+ activateProblemTab(activeStudyPanel==="hint"?"hintToggle":activeStudyPanel==="solution"?"solutionToggle":"descriptionTab");
  const hint=$("#hintToggle"),solution=$("#solutionToggle"),descriptionTab=$("#descriptionTab");
  hint?.setAttribute("aria-pressed",String(activeStudyPanel==="hint"));
  solution?.setAttribute("aria-pressed",String(activeStudyPanel==="solution"));
@@ -1739,6 +1775,7 @@ async function runCode(submit=false,customInput=null){
  if(isSql&&customRun){setResultSummary("Custom input unavailable","SQL problems use the single database sample shown above.","failed");setResultConsole("SQL questions have exactly one testcase and do not support custom stdin.");setOutputTab("result");return;}
 
  const requestCode=editor.getValue();
+ if(submit){latestSubmissionSnapshot={questionId:requestQuestionId,code:requestCode,language:requestLanguage,state:"pending"};renderSubmissionDetail("pending",null,requestCode,requestLanguage,requestQuestionId);}
  setEditorDiagnostics("");
  if(typeof customInput==="string"&&customInput.length>10000){
   setResultSummary("Input too large","Keep custom input under 10,000 characters.","failed");
@@ -1842,7 +1879,9 @@ async function runCode(submit=false,customInput=null){
    const diagnosticText=data.results.filter(item=>!item.hidden).flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\n");
    setEditorDiagnostics(diagnosticText);
    renderTestRows(data,"submit");
-   if(data.accepted)openSubmissionSuccess(data,requestQuestionId);
+   latestSubmissionSnapshot={questionId:requestQuestionId,code:requestCode,language:requestLanguage,state:data.accepted?"accepted":"failed",result:data};
+   renderSubmissionDetail(data.accepted?"accepted":"failed",data,requestCode,requestLanguage,requestQuestionId);
+   closeSubmissionSuccess();
    const diagnostics=data.results.filter(item=>!item.hidden).flatMap(item=>[item.compile_output,item.stderr].filter(Boolean)).join("\\n\\n");
    setResultConsole(sourceNote+diagnostics);
    $("#runStatus").textContent=data.accepted?"ACCEPTED":data.passed+"/"+requiredCases+" PASSED";
@@ -1853,6 +1892,7 @@ async function runCode(submit=false,customInput=null){
   const wasTimedOut=requestAbortController.signal.aborted&&requestAbortController.signal.reason==="timeout";
   const message=wasCancelled?"Execution request cancelled. No verdict was recorded.":wasTimedOut?"The judge took too long to respond. No verdict was recorded; please retry.":error?.name==="TimeoutError"?"The judge took too long to respond. No verdict was recorded; please retry.":error instanceof TypeError?"The judge service could not be reached after an automatic retry. No verdict was recorded. Refresh the page or check your connection and retry.":(error?.message||"Judge service is unavailable.");
   if(current?.id===requestQuestionId&&activeEditorModelKey===requestEditorKey){
+   if(submit){const failedResult={passed:0,total:isSql?1:10,verdict:"Execution Error",results:[]};latestSubmissionSnapshot={questionId:requestQuestionId,code:requestCode,language:requestLanguage,state:"failed",result:failedResult};renderSubmissionDetail("failed",failedResult,requestCode,requestLanguage,requestQuestionId);}
    setResultSummary("Execution error","The judge could not complete this run.","failed");
    setResultConsole(message);
    $("#runStatus").textContent="ERROR";
@@ -2372,7 +2412,8 @@ document.querySelectorAll("[data-sample-case]").forEach(button=>button.onclick=(
 $("#clearCustomInput").onclick=()=>{$("#customInput").value="";saveCustomInputDraft();activateSampleTab("custom");$("#customInput").focus()};
 $("#problemSubmissionsLink").onclick=()=>openQuestionSubmissions();
 $("#backToQuestionBtn").onclick=returnToQuestion;
-$("#descriptionTab").onclick=()=>setStudyPanel(null);
+$("#descriptionTab").onclick=()=>{latestSubmissionSnapshot=null;$("#submissionDetailPanel")?.classList.add("hidden");$("#submissionDetailTab")?.classList.add("hidden");setStudyPanel(null)};
+$("#submissionDetailTab").onclick=openSubmissionDetailTab;
 $("#runCustomBtn").onclick=()=>runCode(false,$("#customInput").value);
 $("#backBtn").onclick=returnToProblems;
 document.querySelectorAll(".nav-item[data-view]").forEach(button=>button.onclick=()=>{
