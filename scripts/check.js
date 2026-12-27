@@ -166,6 +166,7 @@ assert(leaderboardMigration.includes("Backfill every existing account")&&leaderb
 assert(sqlEdge.includes('admin.rpc("refresh_leaderboard_user", { p_user_id: userId })'), "An accepted SQL 50 solution must refresh the combined leaderboard score.");
 assert(schema.includes("from public.sql50_problem_progress_v3")&&schema.includes("coalesce(dsa_count,0)+coalesce(sql_count,0)"), "The canonical Supabase schema must preserve combined DSA and SQL leaderboard scoring.");
 
+assert(!html.includes('id="soundToggle"')&&!app.includes("VERDICT_SOUND_URLS")&&!app.includes("playVerdictSound")&&!app.includes("warmVerdictAudio"),"Run/Submit sound effects and the mute toggle must be removed.");
 assert(html.includes('id="submissionDetailTab"')&&html.includes('id="submissionDetailPanel"')&&html.includes('<span>Editorial</span>'),"The workspace must provide Description, live Submission, Editorial and Solution tabs.");
 assert(app.includes("function renderSubmissionDetail(state,result,code,language,questionId)")&&app.includes("Preparing runtime environment")&&app.includes("Runtime by testcase"),"Submit must render pending and completed submission details from judge results.");
 assert(app.includes('id="submissionNote"')&&app.includes("submission-tag-option")&&app.includes("data-related-question"),"Submission details must include local notes, related tags and related challenges.");
