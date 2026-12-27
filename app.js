@@ -2482,6 +2482,7 @@ document.addEventListener("keydown",event=>{
   else if(target===$("#searchInput")&&$("#searchInput").value){$("#searchInput").value="";renderProblems();$("#searchInput").blur();}
  }
 });
+initializeHomeRail();
 Promise.all([problemBankReady,patternBankReady]).then(()=>{populatePatternFilter();renderProblems();if(!$("#progressView").classList.contains("hidden"))renderProgress();if(!$("#patternsView").classList.contains("hidden"))renderPatterns();if(!$("#pyqView").classList.contains("hidden"))renderPyqHub();if(!$("#studyplanView").classList.contains("hidden"))renderSql50StudyPlan()});
 renderProblems();
 applyTheme(activeTheme);
