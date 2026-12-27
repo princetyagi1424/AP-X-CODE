@@ -2598,3 +2598,54 @@ body.workspace-mode .workspace-head .run-btn:hover,body.workspace-mode .workspac
 @media(max-width:1180px){.problem-library-main .filters select{max-width:none;flex:1 1 125px}}
 @media(max-width:820px){.problem-library-main .filters select{flex:1 1 130px}.problem-library-main .filters .search-control{flex:1 1 100%}.library-list-actions{margin-left:auto}}
 @media(max-width:560px){.library-list-actions button{min-height:34px}.problem-library-main .filters select{min-height:42px;flex:1 1 calc(50% - 6px)}.problem-library-main .filters .search-control{min-height:44px}.active-filter-chip,.clear-all-filters{min-height:32px}}
+
+
+/* Reference-led home and profile refinement */
+.problems-page-heading{align-items:flex-end;gap:22px;margin-bottom:20px}
+.problems-page-heading h1{font-size:clamp(28px,3vw,36px);letter-spacing:-1.2px}
+.problems-page-heading p{max-width:620px;line-height:1.6}
+.problem-total{min-width:112px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+.problems-layout{align-items:start;gap:16px}
+.topics-sidebar,.home-rail-card{border:1px solid var(--line);box-shadow:var(--shadow)}
+.home-topic-link,.home-topic-item{transition:background .15s ease,color .15s ease}
+.home-topic-link:hover,.home-topic-item:hover{background:var(--surface-soft)}
+.problem-library-main{min-width:0}
+.problem-library-main .section-head{align-items:flex-start;gap:16px}
+.problem-library-main .section-head h2{font-size:18px;letter-spacing:-.35px}
+.filters{gap:8px}
+.search-control{min-width:min(100%,230px)}
+#topicList{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface)}
+.problems-right-rail{gap:12px}
+.home-rail-card{border-radius:13px;padding:15px}
+.daily-continue-btn{min-height:42px}
+.activity-calendar{gap:5px}
+.quick-filters-card button{min-height:38px}
+#profileDashboard{display:grid;grid-template-columns:minmax(245px,300px) minmax(0,1fr);grid-template-areas:"head head" "identity stats" "social activity" "people achievements" "difficulty difficulty" "language language" "columns columns" "recent recent";gap:14px;align-items:start}
+#profileDashboard>.profile-page-head{grid-area:head;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:2px}
+#profileDashboard>.profile-identity-card{grid-area:identity;min-width:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:17px;margin:0;height:100%}
+#profileDashboard>.profile-identity-card .profile-identity-avatar{width:64px;height:64px}
+#profileDashboard>.profile-identity-card .profile-identity-rank{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;text-align:left;padding-top:12px;border-top:1px solid var(--line)}
+#profileDashboard>.profile-social-identity{grid-area:social;margin:0;height:max-content}
+#profileDashboard>.profile-find-people{grid-area:people;margin:0}
+#profileDashboard>.profile-stat-grid{grid-area:stats;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+#profileDashboard>.profile-activity-card{grid-area:activity;margin:0;min-width:0}
+#profileDashboard>.profile-achievements-card{grid-area:achievements;margin:0;min-width:0}
+#profileDashboard>.profile-difficulty-card{grid-area:difficulty;margin:0}
+#profileDashboard>.profile-language-card{grid-area:language;margin:0}
+#profileDashboard>.profile-dashboard-columns{grid-area:columns;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+#profileDashboard>.profile-recent-card{grid-area:recent;margin:0}
+#profileDashboard .profile-section-card,#profileDashboard .profile-stat-card{border-radius:14px}
+#profileDashboard .profile-section-heading{gap:12px}
+#profileDashboard .profile-stat-card{min-height:104px;padding:14px}
+#profileDashboard .profile-stat-card>b{font-size:25px}
+#profileDashboard .profile-heat-scroll{padding-bottom:6px}
+#profileDashboard .profile-achievement-grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+#profileDashboard .profile-page-actions{flex-wrap:wrap}
+.profile-edit-action{border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--text);padding:10px 14px;font-size:12px;font-weight:750}
+.profile-edit-action:hover{border-color:var(--primary);color:var(--primary)}
+.profile-card{max-height:min(88vh,900px);overflow:auto}
+.profile-card #profileEditorContent>p{color:var(--muted);line-height:1.55}
+.profile-message{min-height:20px;line-height:1.45}
+.profile-card #saveProfile:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:1100px){#profileDashboard{grid-template-columns:minmax(220px,260px) minmax(0,1fr);gap:11px}#profileDashboard>.profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#profileDashboard{display:flex;flex-direction:column}#profileDashboard>*{width:100%;box-sizing:border-box}#profileDashboard>.profile-page-head{align-items:flex-start;flex-direction:column}#profileDashboard>.profile-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#profileDashboard>.profile-dashboard-columns{grid-template-columns:1fr}.problems-page-heading{align-items:flex-start}.problem-total{min-width:90px}.problem-library-main .section-head{flex-direction:column}.filters{width:100%}.search-control{width:100%}}
