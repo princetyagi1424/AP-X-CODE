@@ -2387,7 +2387,7 @@
    "patterns": [
     "sql-filtering"
    ],
-   "learningOrder": 2,
+   "learningOrder": 1,
    "learningStage": "01 · SQL Foundations",
    "learningLevel": "Beginner",
    "concept": "AND conditions",
@@ -2447,7 +2447,7 @@
    "patterns": [
     "sql-filtering"
    ],
-   "learningOrder": 4,
+   "learningOrder": 3,
    "learningStage": "01 · SQL Foundations",
    "learningLevel": "Beginner",
    "concept": "NULL handling",
@@ -2508,7 +2508,7 @@
    "patterns": [
     "sql-filtering"
    ],
-   "learningOrder": 3,
+   "learningOrder": 2,
    "learningStage": "01 · SQL Foundations",
    "learningLevel": "Beginner",
    "concept": "OR conditions",
@@ -3240,7 +3240,7 @@
    "patterns": [
     "sql-ordering-limit"
    ],
-   "learningOrder": 1,
+   "learningOrder": 4,
    "learningStage": "01 · SQL Foundations",
    "learningLevel": "Beginner",
    "concept": "WHERE + ORDER BY",
