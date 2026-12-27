@@ -2011,8 +2011,7 @@ async function updateUser(user,revision){
  profileDisplayName=user?.displayName||"";
  profileAvatarUrl="";
  applyUserIdentity(user,profileDisplayName);
- $("#profileBtn").classList.toggle("hidden",!user);
- $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
+  $("#userMini").querySelector("small").textContent=user?"Syncing progress…":"Sign in to sync progress";
  $("#loginBtn").textContent=user?"Sign out":"Sign in ↗";
  applyLeaderboardSnapshot(null);
  solved=readStoredSolved(user?.uid);sqlSolved=new Set();attemptsByQuestion=user?readAttemptStore(user.uid):readAttemptStore(null);attemptDays=user?readAttemptDays(user.uid):readAttemptDays(null);if(user)mergeGuestAttempts(user.uid);updateStats();renderProblems();
@@ -2444,7 +2443,6 @@ $("#loginBtn").onclick=async()=>{
  modal("authModal",true);
 };
 $("#loginSmall").onclick=()=>modal("authModal",true);
-$("#profileBtn").onclick=openProfileEditor;
 $("#closeSuccessDialog").onclick=closeSubmissionSuccess;
 $("#closeSuccessButton").onclick=closeSubmissionSuccess;
 $("#submissionSuccessModal").addEventListener("click",event=>{if(event.target===$("#submissionSuccessModal"))closeSubmissionSuccess()});
