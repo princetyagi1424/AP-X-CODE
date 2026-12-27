@@ -36,6 +36,7 @@
   <article class="problem-panel">
    <div class="problem-tabs" role="tablist" aria-label="Problem sections">
     <button type="button" id="descriptionTab" class="problem-tab active" role="tab" aria-selected="true" title="Show problem description">▤ <span>Description</span></button>
+    <button type="button" id="submissionDetailTab" class="problem-tab hidden" role="tab" aria-selected="false" title="Show latest submission">◷ <span>Pending…</span></button>
     <button type="button" class="problem-tab" id="hintToggle" role="tab" aria-pressed="false" aria-controls="studyPanel" title="Show hint">✧ <span>Hint</span></button>
     <button type="button" class="problem-tab" id="solutionToggle" role="tab" aria-pressed="false" aria-controls="studyPanel" title="Show solution">⌘ <span>Solution</span></button>
     <button type="button" class="problem-tab" id="problemSubmissionsLink" title="View submissions">↶ <span>Submissions</span></button>
@@ -46,6 +47,7 @@
      <div id="description" class="problem-copy"></div>
     </div>
     <section id="studyPanel" class="study-panel hidden" aria-live="polite"></section>
+    <section id="submissionDetailPanel" class="submission-detail-panel hidden" aria-live="polite"></section>
    </div>
   </article>
   <div id="problemEditorSplitter" class="pane-splitter pane-splitter-vertical problem-editor-splitter" role="separator" aria-orientation="vertical" aria-label="Resize problem statement and code editor" aria-valuemin="28" aria-valuemax="62" aria-valuenow="38" tabindex="0" title="Drag to resize problem statement and editor"><span aria-hidden="true"></span></div>
