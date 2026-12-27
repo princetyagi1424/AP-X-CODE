@@ -100,6 +100,16 @@ assert BANK.get("version") == 3, "SQL bank version must be 3"
 assert [p["title"] for p in BANK["problems"]] == EXPECTED, "SQL 50 title list or ordering differs from the requested official plan"
 assert [p["difficulty"] for p in BANK["problems"]] == DIFFICULTIES, "SQL 50 difficulty labels do not match the supplied list"
 assert len(BANK["problems"]) == 50 and len({p["id"] for p in BANK["problems"]}) == 50
+assert len(BANK["plan"]["learningPath"]) == 6, "SQL guided course must contain six progressive learning stages"
+LEARNING_IDS = [qid for stage in BANK["plan"]["learningPath"] for qid in stage["questionIds"]]
+assert len(LEARNING_IDS) == 50 and len(set(LEARNING_IDS)) == 50 and set(LEARNING_IDS) == {p["id"] for p in BANK["problems"]}, "Learning path must include all 50 SQL questions exactly once"
+assert [p["learningOrder"] for p in sorted(BANK["problems"], key=lambda item: item["learningOrder"])] == list(range(1, 51)), "SQL learning order must be continuous from 1 to 50"
+for stage in BANK["plan"]["learningPath"]:
+    assert stage.get("description") and stage.get("level") and stage["questionIds"], "Every SQL learning stage needs a level, description and questions"
+for problem in BANK["problems"]:
+    assert problem.get("learningStage") and problem.get("concept") and problem.get("prerequisite") and problem.get("queryPattern"), f'Q{problem["id"]} is missing learning metadata'
+    assert len(problem.get("learningSteps", [])) == 3 and problem.get("commonMistakes"), f'Q{problem["id"]} needs step-by-step guidance and common mistakes'
+assert BANK["plan"].get("queryWritingGuide") and len(BANK["plan"]["queryWritingGuide"].get("clauseOrder", [])) >= 7, "Beginner SQL query-writing guide is required"
 assert len(BANK["plan"]["sections"]) == 7
 assert [(s["name"], sum(p["section"] == s["name"] for p in BANK["problems"])) for s in BANK["plan"]["sections"]] == SECTIONS
 assert len(SHARED["problems"]) == 91, "Shared catalogue must contain 41 DSA + exactly 50 SQL questions"
