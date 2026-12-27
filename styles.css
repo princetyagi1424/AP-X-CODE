@@ -2459,3 +2459,56 @@ body.workspace-mode .submission-detail-panel{padding:18px 2px 28px;color:var(--t
 
 body.workspace-mode .test-result-pair:has(.test-result-value:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){body.workspace-mode .test-result-pair:has(.test-result-value:nth-child(3)){grid-template-columns:minmax(0,1fr)}}
+
+
+/* Refined submission dashboard */
+body.workspace-mode .submission-detail-panel{padding:22px 20px 34px;background:var(--surface-soft);min-height:100%;overflow:auto}
+body.workspace-mode .submission-status-line{display:flex;align-items:center;gap:10px;min-height:68px;padding:17px 20px;border:1px solid color-mix(in srgb,#16a34a 22%,var(--line));border-radius:13px 13px 0 0;background:linear-gradient(112deg,color-mix(in srgb,#16a34a 10%,var(--surface)),var(--surface) 70%);font-size:12px}
+body.workspace-mode .submission-status-line b{font-size:19px;font-weight:750;letter-spacing:-.035em;color:#15803d}
+body.workspace-mode .submission-status-line.failed{border-color:color-mix(in srgb,#dc2626 25%,var(--line));background:linear-gradient(112deg,color-mix(in srgb,#dc2626 9%,var(--surface)),var(--surface) 72%)}
+body.workspace-mode .submission-status-line.failed b{color:#dc2626}
+body.workspace-mode .submission-status-line.pending{border-color:color-mix(in srgb,#d97706 25%,var(--line));background:linear-gradient(112deg,color-mix(in srgb,#d97706 9%,var(--surface)),var(--surface) 72%)}
+body.workspace-mode .submission-status-line.pending b{color:#b45309}
+.submission-status-dot{width:9px;height:9px;box-shadow:0 0 0 4px color-mix(in srgb,#16a34a 14%,transparent)}
+.submission-status-line.failed .submission-status-dot{box-shadow:0 0 0 4px color-mix(in srgb,#dc2626 14%,transparent)}
+.submission-status-line.pending .submission-status-dot{box-shadow:0 0 0 4px color-mix(in srgb,#d97706 14%,transparent)}
+.submission-check{margin-left:auto;font-size:23px}
+body.workspace-mode .submission-user-line{margin:0 0 15px;padding:11px 15px;border:1px solid var(--line);border-top:0;border-radius:0 0 13px 13px;background:var(--surface);font-size:11px}
+.submission-avatar{width:22px;height:22px;border:1px solid var(--line);font-size:10px}
+body.workspace-mode .submission-pending-box{margin:18px 0;padding:22px;border:1px solid color-mix(in srgb,#d97706 24%,var(--line));border-radius:12px;background:linear-gradient(115deg,color-mix(in srgb,#d97706 8%,var(--surface)),var(--surface))}
+body.workspace-mode .submission-pending-box b{font-size:14px}
+body.workspace-mode .submission-pending-box small{font-size:12px}
+.submission-spinner{width:26px;height:26px;border-width:3px}
+body.workspace-mode .submission-metrics{gap:12px;margin:17px 0 13px}
+body.workspace-mode .submission-metric-card{position:relative;min-height:112px;gap:9px;padding:17px 18px;border-radius:12px;box-shadow:0 2px 8px rgba(15,23,42,.035);overflow:hidden}
+body.workspace-mode .submission-metric-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary)}
+body.workspace-mode .submission-metric-card:nth-child(2):before{background:#8b5cf6}
+body.workspace-mode .submission-metric-card span{font-size:11px;font-weight:650;letter-spacing:.02em}
+body.workspace-mode .submission-metric-card b{font-size:25px;letter-spacing:-.045em}
+body.workspace-mode .submission-metric-card small{font-size:10px;line-height:1.4}
+body.workspace-mode .submission-chart-card{padding:17px 18px 14px;border-radius:12px;box-shadow:0 2px 8px rgba(15,23,42,.035)}
+body.workspace-mode .submission-chart-heading{font-size:13px}
+body.workspace-mode .submission-chart-heading b{font-weight:700}
+body.workspace-mode .submission-chart-heading span{padding:4px 8px;border-radius:20px;background:var(--surface-soft);font-size:10px}
+body.workspace-mode .submission-runtime-chart{height:128px;gap:7px;margin-top:12px;padding:12px 8px 0;border-radius:8px 8px 0 0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,var(--line) 31px)}
+body.workspace-mode .submission-runtime-bar{width:min(13px,78%);border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--primary),color-mix(in srgb,var(--primary) 45%,#fff));box-shadow:0 1px 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+body.workspace-mode .submission-runtime-bar-wrap small{font-size:9px;font-weight:600}
+body.workspace-mode .submission-chart-empty{padding:30px 10px;text-align:center;border-radius:8px;background:var(--surface-soft)}
+body.workspace-mode .submission-code-section,body.workspace-mode .submission-related-section,body.workspace-mode .submission-notes{margin:17px 0;padding:16px 17px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 2px 8px rgba(15,23,42,.025)}
+body.workspace-mode .submission-section-heading{margin-bottom:12px;font-size:12px;color:var(--text)}
+body.workspace-mode .submission-section-heading b{font-size:13px}
+body.workspace-mode .submission-section-heading span:last-child{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface-soft);font-weight:600}
+body.workspace-mode .submission-code-section pre{max-height:300px;padding:15px 16px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);font-size:12px;line-height:1.75}
+body.workspace-mode .submission-related-section>b{font-size:13px}
+body.workspace-mode .submission-related-chip{padding:8px 11px;border-radius:8px;font-size:11px;transition:border-color .15s,background .15s,transform .15s}
+body.workspace-mode .submission-related-chip:hover{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 7%,var(--surface));transform:translateY(-1px)}
+body.workspace-mode .submission-notes{padding:17px}
+body.workspace-mode .submission-notes>label{font-size:12px;font-weight:650;color:var(--text)}
+body.workspace-mode .submission-notes textarea{min-height:96px;padding:10px 0;font-size:12px}
+body.workspace-mode .submission-tags-head{font-size:11px}
+body.workspace-mode .submission-tag-option span{padding:6px 10px;border-radius:8px;background:var(--surface-soft);font-size:10px;transition:all .15s}
+body.workspace-mode .submission-tag-option input:checked+span{background:color-mix(in srgb,var(--primary) 9%,var(--surface));font-weight:650}
+body.workspace-mode .workspace-head-actions{gap:10px}
+body.workspace-mode .workspace-head .run-btn,body.workspace-mode .workspace-head .submit-btn{min-height:40px;padding:9px 17px;border-radius:9px;box-shadow:0 1px 2px rgba(15,23,42,.08);transition:transform .15s,box-shadow .15s}
+body.workspace-mode .workspace-head .run-btn:hover,body.workspace-mode .workspace-head .submit-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.12)}
+@media(max-width:680px){body.workspace-mode .submission-detail-panel{padding:14px 12px 26px}body.workspace-mode .submission-status-line{padding:14px;min-height:60px}body.workspace-mode .submission-metrics{grid-template-columns:1fr 1fr;gap:8px}body.workspace-mode .submission-metric-card{min-height:98px;padding:13px}body.workspace-mode .submission-metric-card b{font-size:21px}body.workspace-mode .submission-chart-card,body.workspace-mode .submission-code-section,body.workspace-mode .submission-related-section,body.workspace-mode .submission-notes{padding:13px}}
