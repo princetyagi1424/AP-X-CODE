@@ -145,6 +145,41 @@ h1 em{font-style:normal;color:var(--primary)}
 .sample-io>div{min-width:0}
 .sample-io label{display:block;margin-bottom:6px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
 .sample-io pre{margin:0;min-height:38px;padding:9px 10px;background:#f8fafc;border:1px solid #edf1f5;border-radius:6px;color:#243247;font:12px/1.55 "JetBrains Mono","DM Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto}
+/* Clear, consistent problem-reading layout for all 91 DSA + SQL questions */
+.problem-guide{margin:0 0 18px;padding:17px 18px;border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:11px;background:var(--surface)}
+.problem-guide-title{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.guide-step-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:9px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:800}
+.problem-guide-title b,.format-guide-heading b{display:block;color:var(--text);font-size:15px;line-height:1.4}
+.problem-guide-title small{display:block;margin-top:2px;color:var(--muted);font-size:11px}
+.problem-guide-summary{margin:0 0 12px!important;color:var(--text);font-size:15px;line-height:1.8}
+.problem-guide-steps{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:guide}
+.problem-guide-steps li{position:relative;min-height:30px;padding:6px 10px 6px 38px;border-radius:7px;background:var(--surface-soft);color:var(--text-soft);font-size:13px;line-height:1.65;counter-increment:guide}
+.problem-guide-steps li:before{content:counter(guide);position:absolute;left:11px;top:7px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--surface);color:var(--primary);font-size:10px;font-weight:800}
+.problem-format-guide{margin:17px 0 20px}
+.format-guide-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
+.format-guide-heading span{color:var(--muted);font-size:11px}
+.problem-format-guide .statement-formats{margin:0}
+.problem-format-guide .format-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 15px;border-radius:10px}
+.format-card-kicker{display:inline-flex;align-items:center;padding:4px 7px;border-radius:5px;background:var(--surface);color:var(--primary);font-size:10px;font-weight:800;letter-spacing:.55px}
+.problem-format-guide .format-card b{font-size:14px}
+.problem-format-guide .format-card>span:not(.format-card-kicker){font-size:13px;line-height:1.7;color:var(--text-soft)}
+.problem-format-guide .format-card small{display:block;margin-top:3px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.6}
+.samples-heading>div p{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+.sample-card{box-shadow:0 1px 2px rgba(15,23,42,.035)}
+.sample-card-head{padding:11px 14px}
+.sample-card-head b{font-size:13px}
+.sample-io{gap:12px;padding:14px}
+.sample-io>div{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft)}
+.sample-io label{font-size:11px;letter-spacing:.5px;color:var(--text-soft)}
+.sample-io pre{min-height:54px;padding:11px 12px;font-size:13px;line-height:1.7}
+.sample-explanation{margin:0 14px 14px!important;padding:11px 13px;border-radius:8px;background:var(--surface-soft);color:var(--text-soft);font-size:13px;line-height:1.7}
+.sample-explanation b{display:block;margin-bottom:3px;color:var(--text);font-size:11px;text-transform:uppercase;letter-spacing:.45px}
+.statement-block h3,.samples-heading h3{font-size:17px}
+.description-section{margin-top:15px;padding:14px 15px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.description-section h4{margin:0 0 8px;font-size:14px}
+.description-section p,.description-section li{font-size:13px;line-height:1.75}
+.constraints-section{background:var(--surface-soft)}
+@media(max-width:680px){.problem-guide{padding:14px}.problem-guide-summary{font-size:14px}.problem-format-guide .statement-formats,.sample-io{grid-template-columns:1fr}.format-guide-heading{align-items:flex-start;flex-direction:column;gap:3px}.sample-io{padding:10px}.sample-io>div{padding:9px}.samples-heading{align-items:flex-start;gap:8px}}
 .reference-source{border-top:1px solid var(--line);margin-top:17px;padding-top:12px;color:var(--muted);font-size:12px}
 .reference-source a{color:var(--primary);text-decoration:none;font-weight:600}
 .reference-source a:hover{text-decoration:underline}
