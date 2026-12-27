@@ -15,6 +15,7 @@ const executor = read("api/execute.js");
 const sqlSmoke = read("scripts/smoke-sql-edge.js");
 const migration = read("supabase/migrations/20261223195000_sql50_official_bank_v3_progress.sql");
 const schema = read("supabase/schema.sql");
+const leaderboardMigration = read("supabase/migrations/20261227101000_leaderboard_all_91_questions.sql");
 
 const titles = [
 "Recyclable and Low Fat Products","Find Customer Referee","Big Countries","Article Views I","Invalid Tweets",
@@ -153,5 +154,10 @@ assert(sqlBank.problems.every((problem,index)=>{
 assert(app.includes("item.title!==problemBank[index]?.title"), "Runtime must reject a solution record whose title does not match its problem ID.");
 assert(problems.slice(41).every(problem=>problem.inputFormat.includes("SQLite 3 database")&&problem.inputFormat.includes("preloaded")&&problem.outputFormat.includes("columns requested")&&(problem.id!==87||problem.outputFormat.includes("DELETE exercise"))), "Every SQL problem must explain preloaded database input and the expected result; the DELETE exercise needs its own output instructions.");
 assert(app.includes("solutionButton.disabled=locked")&&app.includes("solutionButton.setAttribute(\"aria-disabled\",String(locked))")&&app.includes('if(kind==="solution"&&(!current||!hasAttemptedQuestion(current.id)))return;')&&app.includes("Input data · preloaded rows")&&app.includes("Expected output"), "Solutions must be disabled and guarded until the first attempt, and SQL examples must label input data and expected output clearly.");
+
+assert(leaderboardMigration.includes("from public.sql50_problem_progress_v3")&&leaderboardMigration.includes("from public.submissions")&&leaderboardMigration.includes("coalesce(dsa_count, 0) + coalesce(sql_count, 0)"), "Leaderboard aggregation must count unique accepted DSA and SQL 50 questions together.");
+assert(leaderboardMigration.includes("Backfill every existing account")&&leaderboardMigration.includes("on conflict (user_id) do update"), "Existing users' SQL 50 progress must be backfilled into leaderboard totals.");
+assert(sqlEdge.includes('admin.rpc("refresh_leaderboard_user", { p_user_id: userId })'), "An accepted SQL 50 solution must refresh the combined leaderboard score.");
+assert(schema.includes("from public.sql50_problem_progress_v3")&&schema.includes("coalesce(dsa_count,0)+coalesce(sql_count,0)"), "The canonical Supabase schema must preserve combined DSA and SQL leaderboard scoring.");
 
 console.log("AP X CODE checks passed: 41 original DSA + exactly 50 SQL questions, one SQL testcase, shared workspace, secure SQLite judge and versioned SQL badge progress.");
