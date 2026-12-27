@@ -121,7 +121,9 @@ assert(app.includes("data.problems.length!==91")&&app.includes("data.solutions.l
 assert(app.includes("isSqlQuestionId")&&app.includes('language==="sql"'),"SQL editor language mapping is missing.");
 assert(app.includes('isSqlQuestion?"1 sample":"3 visible examples"')&&app.includes("no hidden cases"),"SQL workspace must display exactly one testcase and no hidden cases.");
 assert(!app.includes("assets/sql.html")&&!html.includes("assets/sql.html")&&!css.includes("sql-study-page"),"Standalone SQL page UI must remain removed.");
-assert(html.includes("<strong>91</strong>")&&html.includes("18 <i>collections</i>")&&html.includes("Java · Python · C · SQL"),"Homepage catalogue totals/languages need to match the unified platform.");
+assert(html.includes('id="homeTotalProblems"')&&html.includes('id="homeTopicCount"')&&html.includes('id="homeAllTopicCount"')&&html.includes("91 curated problems, Java, Python, C and SQL practice"),"Homepage catalogue totals/languages need to match the unified platform.");
+assert(html.includes('id="difficultyFilter"')&&html.includes('id="sortFilter"')&&html.includes('id="activeFilterChips"')&&html.includes('id="expandAllTopics"')&&html.includes('id="collapseAllTopics"'),"Problem library must expose difficulty, sorting, active filter and topic controls.");
+assert(app.includes("function resetProblemFilters()")&&app.includes("questionNumber,q.title")&&app.includes("difficultyRank"),"Problem library search, filter reset and sorting logic are required.");
 for(const section of sections)assert(html.includes("<option>"+section+"</option>"),"SQL category filter is missing: "+section);
 assert(sqlSmoke.includes("examples.length !== 1")&&sqlSmoke.includes("total !== 1")&&sqlSmoke.includes("results.length !== 1"),"SQL Edge smoke test does not enforce the single testcase.");
 assert(!fs.existsSync(path.join(root,"assets","sql.html")),"Standalone SQL page should not exist.");
