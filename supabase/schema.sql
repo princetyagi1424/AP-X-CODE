@@ -96,19 +96,22 @@ grant all on table public.leaderboard_stats to service_role;
 create or replace function public.refresh_leaderboard_user(p_user_id uuid)
 returns void language plpgsql security definer set search_path = public
 as $$
-declare n text; c integer;
+declare n text; dsa_count integer; sql_count integer;
 begin
   select coalesce(display_name,'Coder') into n from public.profiles where id=p_user_id;
-  select count(distinct question_id)::integer into c
+  select count(distinct question_id)::integer into dsa_count
     from public.submissions where user_id=p_user_id and status='accepted';
+  select count(distinct question_id)::integer into sql_count
+    from public.sql50_problem_progress_v3 where user_id=p_user_id;
   insert into public.leaderboard_stats(user_id,display_name,solved_count,updated_at)
-  values(p_user_id,coalesce(n,'Coder'),coalesce(c,0),now())
+  values(p_user_id,coalesce(n,'Coder'),coalesce(dsa_count,0)+coalesce(sql_count,0),now())
   on conflict(user_id) do update set
     display_name=excluded.display_name,
     solved_count=excluded.solved_count,
     updated_at=now();
 end; $$;
 revoke all on function public.refresh_leaderboard_user(uuid) from public, anon, authenticated;
+grant execute on function public.refresh_leaderboard_user(uuid) to service_role;
 
 create or replace function public.on_accepted_submission_refresh()
 returns trigger language plpgsql security definer set search_path = public
@@ -135,12 +138,19 @@ create trigger profiles_refresh_leaderboard
   for each row execute function public.on_profile_refresh_leaderboard();
 
 insert into public.leaderboard_stats(user_id,display_name,solved_count)
-select p.id,coalesce(p.display_name,'Coder'),
-       count(distinct s.question_id)::integer
+select
+  p.id,
+  coalesce(p.display_name,'Coder'),
+  (
+    (select count(distinct s.question_id)::integer
+       from public.submissions s
+      where s.user_id=p.id and s.status='accepted')
+    +
+    (select count(distinct q.question_id)::integer
+       from public.sql50_problem_progress_v3 q
+      where q.user_id=p.id)
+  )::integer
 from public.profiles p
-left join public.submissions s
-  on s.user_id=p.id and s.status='accepted'
-group by p.id,p.display_name
 on conflict(user_id) do update set
   display_name=excluded.display_name,
   solved_count=excluded.solved_count,
