@@ -15,7 +15,7 @@ const executor = read("api/execute.js");
 const sqlSmoke = read("scripts/smoke-sql-edge.js");
 const migration = read("supabase/migrations/20261223195000_sql50_official_bank_v3_progress.sql");
 const schema = read("supabase/schema.sql");
-const leaderboardMigration = read("supabase/migrations/20261227101000_leaderboard_all_91_questions.sql");
+const leaderboardMigration = read("supabase/migrations/20261227055037_leaderboard_all_91_questions.sql");
 
 const titles = [
 "Recyclable and Low Fat Products","Find Customer Referee","Big Countries","Article Views I","Invalid Tweets",
