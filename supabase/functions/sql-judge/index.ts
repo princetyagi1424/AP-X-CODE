@@ -265,6 +265,11 @@ Deno.serve(async (req: Request) => {
       console.error("[sql-judge] progress save failed", progressError.message);
       return json(req, { error: "Your accepted query was saved, but SQL progress could not be updated. Refresh your progress." }, 500);
     }
+    const { error: leaderboardError } = await admin.rpc("refresh_leaderboard_user", { p_user_id: userId });
+    if (leaderboardError) {
+      console.error("[sql-judge] leaderboard refresh failed", leaderboardError.message);
+      return json(req, { error: "Your SQL solution was accepted and saved, but leaderboard points could not be refreshed. Please retry the leaderboard." }, 500);
+    }
   }
 
   const progress = await getProgress(admin, userId!);
