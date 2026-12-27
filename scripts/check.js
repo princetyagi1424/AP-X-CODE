@@ -166,4 +166,9 @@ assert(leaderboardMigration.includes("Backfill every existing account")&&leaderb
 assert(sqlEdge.includes('admin.rpc("refresh_leaderboard_user", { p_user_id: userId })'), "An accepted SQL 50 solution must refresh the combined leaderboard score.");
 assert(schema.includes("from public.sql50_problem_progress_v3")&&schema.includes("coalesce(dsa_count,0)+coalesce(sql_count,0)"), "The canonical Supabase schema must preserve combined DSA and SQL leaderboard scoring.");
 
+assert(html.includes('id="submissionDetailTab"')&&html.includes('id="submissionDetailPanel"')&&html.includes('<span>Editorial</span>'),"The workspace must provide Description, live Submission, Editorial and Solution tabs.");
+assert(app.includes("function renderSubmissionDetail(state,result,code,language,questionId)")&&app.includes("Preparing runtime environment")&&app.includes("Runtime by testcase"),"Submit must render pending and completed submission details from judge results.");
+assert(app.includes('id="submissionNote"')&&app.includes("submission-tag-option")&&app.includes("data-related-question"),"Submission details must include local notes, related tags and related challenges.");
+assert(app.includes("const input=sample&&typeof sample.input===")&&app.includes('<label>Expected output</label>')&&app.includes('<label>Your output</label>'),"Testcase results must show the original input, expected output and actual output.");
+assert(css.includes(".submission-detail-panel")&&css.includes(".submission-pending-box")&&css.includes(".submission-runtime-chart")&&css.includes(".submission-notes"),"Submission detail view needs pending, metrics, runtime chart and notes styling.");
 console.log("AP X CODE checks passed: 41 original DSA + exactly 50 SQL questions, one SQL testcase, shared workspace, secure SQLite judge and versioned SQL badge progress.");
