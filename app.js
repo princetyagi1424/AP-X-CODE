@@ -1859,7 +1859,7 @@ async function runCode(submit=false,customInput=null){
     :Number(data.passed)===requiredCases&&data.results.every(item=>item.passed===true);
 
    playVerdictSound(allTestsPassed?"success":"failed");
-   if(submit&&allTestsPassed)window.setTimeout(triggerSpideyCelebration,220);
+   /* Accepted submissions are shown inline in the submission detail panel. */
   }
   const sourceChanged=editorLanguage!==requestLanguage||editor.getValue()!==requestCode;
   const sourceNote=sourceChanged?"NOTE: These results are for the code snapshot sent when you clicked Run. Your editor has changed since then.\n\n":"";
