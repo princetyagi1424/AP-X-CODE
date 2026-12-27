@@ -1040,22 +1040,25 @@ function setStudyPanel(kind){
 }
 
 function parseSqlInsertRows(input){
- const match=String(input||"").match(/INSERT\s+INTO\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]+)\)\s*VALUES\s*([\s\S]*);?\s*$/i);
- if(!match)return null;
- const columns=match[2].split(",").map(value=>value.trim()).filter(Boolean);
- const source=match[3].replace(/;\s*$/,"");
- const rows=[];let row=null,cell="",quoted=false,depth=0;
- for(let i=0;i<source.length;i++){
-  const ch=source[i];
-  if(ch==="'"&&quoted&&source[i+1]==="'"){cell+="''";i++;continue;}
-  if(ch==="'"){quoted=!quoted;cell+=ch;continue;}
-  if(!quoted&&ch==="("){if(depth===0){row=[];cell="";}else cell+=ch;depth++;continue;}
-  if(!quoted&&ch===")"){depth--;if(depth===0){row.push(cell.trim());rows.push(row);row=null;cell="";}else cell+=ch;continue;}
-  if(!quoted&&depth===1&&ch===","){row.push(cell.trim());cell="";continue;}
-  if(depth>0)cell+=ch;
+ const statements=[...String(input||"").matchAll(/INSERT\s+INTO\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]+)\)\s*VALUES\s*([\s\S]*?);(?=\s*(?:INSERT\s+INTO|$))/gi)];
+ if(!statements.length)return null;
+ const tables=[];
+ for(const match of statements){
+  const columns=match[2].split(",").map(value=>value.trim()).filter(Boolean);
+  const source=match[3];
+  const rows=[];let row=null,cell="",quoted=false,depth=0;
+  for(let i=0;i<source.length;i++){
+   const ch=source[i];
+   if(ch==="'"&&quoted&&source[i+1]==="'"){cell+="''";i++;continue;}
+   if(ch==="'"){quoted=!quoted;cell+=ch;continue;}
+   if(!quoted&&ch==="("){if(depth===0){row=[];cell="";}else cell+=ch;depth++;continue;}
+   if(!quoted&&ch===")"){depth--;if(depth===0){row.push(cell.trim());rows.push(row);row=null;cell="";}else cell+=ch;continue;}
+   if(!quoted&&depth===1&&ch===","){row.push(cell.trim());cell="";continue;}
+   if(depth>0)cell+=ch;
+  }
+  if(columns.length&&rows.length&&rows.every(values=>values.length===columns.length))tables.push({table:match[1],columns,rows});
  }
- if(!columns.length||!rows.length||rows.some(values=>values.length!==columns.length))return null;
- return {table:match[1],columns,rows};
+ return tables.length?tables:null;
 }
 function sqlValueForCell(value){
  const text=String(value??"").trim();
@@ -1065,8 +1068,9 @@ function sqlValueForCell(value){
 }
 function sqlTableMarkup(input,kind){
  if(kind==="input"){
-  const parsed=parseSqlInsertRows(input);if(!parsed)return '<pre>'+escapeHtml(input)+'</pre>';
-  return '<div class="sql-example-table-wrap"><table class="sql-example-table"><thead><tr>'+parsed.columns.map(column=>'<th>'+escapeHtml(column)+'</th>').join("")+'</tr></thead><tbody>'+parsed.rows.map(row=>'<tr>'+row.map(value=>'<td>'+escapeHtml(sqlValueForCell(value))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><small class="sql-table-caption">'+parsed.rows.length+' rows · '+escapeHtml(parsed.table)+'</small>';
+  const tables=parseSqlInsertRows(input);
+  if(!tables)return '<pre>'+escapeHtml(input)+'</pre>';
+  return tables.map(parsed=>'<section class="sql-input-table-block"><b class="sql-input-table-name">'+escapeHtml(parsed.table)+'</b><div class="sql-example-table-wrap"><table class="sql-example-table"><thead><tr>'+parsed.columns.map(column=>'<th>'+escapeHtml(column)+'</th>').join("")+'</tr></thead><tbody>'+parsed.rows.map(row=>'<tr>'+row.map(value=>'<td>'+escapeHtml(sqlValueForCell(value))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><small class="sql-table-caption">'+parsed.rows.length+' rows</small></section>').join("");
  }
  const rows=String(input??"").replace(/\r/g,"").trim().split("\n").filter(line=>line.length>0).map(line=>line.split("|"));
  if(!rows.length)return '<div class="sql-example-table-wrap"><table class="sql-example-table"><tbody><tr><td>Empty result</td></tr></tbody></table></div>';
