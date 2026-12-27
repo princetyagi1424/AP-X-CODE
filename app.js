@@ -342,10 +342,53 @@ function renderPyqHub(){
   if(button.dataset.pyqId){openQuestion(Number(button.dataset.pyqId));}
  };
 }
+let homeCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+function renderHomeTopicNav(){
+ const root=$("#homeTopicNav");if(!root)return;
+ const active=$("#topicFilter")?.value||"all";
+ root.innerHTML=groups.map(([topic])=>{
+  const count=questions.filter(q=>q.topic===topic).length;
+  return '<button type="button" class="home-topic-link'+(active===topic?' active':'')+'" data-home-topic="'+escapeHtml(topic)+'"><span>'+escapeHtml(topic)+'</span><small>'+count+'</small></button>';
+ }).join("");
+ root.querySelectorAll("[data-home-topic]").forEach(button=>button.addEventListener("click",()=>{
+  $("#topicFilter").value=button.dataset.homeTopic;
+  renderProblems();
+  $("#topicList")?.scrollIntoView({behavior:"smooth",block:"start"});
+ }));
+ document.querySelectorAll('.home-topic-link[data-home-topic="all"]').forEach(button=>button.classList.toggle("active",active==="all"));
+}
+function renderHomeActivityCalendar(){
+ const root=$("#homeActivityCalendar");if(!root)return;
+ const year=homeCalendarMonth.getFullYear(),month=homeCalendarMonth.getMonth();
+ const today=new Date(),todayKey=localDateKey(today),first=new Date(year,month,1),days=new Date(year,month+1,0).getDate();
+ const monthName=homeCalendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ $("#homeActivityMonth").textContent=monthName;
+ $("#homeDailyDate").textContent=today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+ const active=new Set(attemptDays||[]);
+ const count=[...active].filter(key=>key.startsWith(year+"-"+String(month+1).padStart(2,"0")+"-")).length;
+ $("#homeActivityCount").textContent=count+" active day"+(count===1?"":"s");
+ const offset=(first.getDay()+6)%7;
+ const cells=["M","T","W","T","F","S","S"].map(day=>'<span class="calendar-weekday">'+day+'</span>');
+ for(let i=0;i<offset;i++)cells.push('<span class="calendar-empty"></span>');
+ for(let day=1;day<=days;day++){
+  const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  cells.push('<span class="calendar-day'+(active.has(key)?' active':'')+(key===todayKey?' today':'')+'">'+day+'</span>');
+ }
+ root.innerHTML=cells.join("");
+ $("#calendarPrev")?.toggleAttribute("disabled",year===2020&&month===0);
+ $("#calendarNext")?.toggleAttribute("disabled",year===today.getFullYear()&&month===today.getMonth());
+}
+function initializeHomeRail(){
+ $("#calendarPrev")?.addEventListener("click",()=>{homeCalendarMonth=new Date(homeCalendarMonth.getFullYear(),homeCalendarMonth.getMonth()-1,1);renderHomeActivityCalendar()});
+ $("#calendarNext")?.addEventListener("click",()=>{const now=new Date();if(homeCalendarMonth<new Date(now.getFullYear(),now.getMonth(),1)){homeCalendarMonth=new Date(homeCalendarMonth.getFullYear(),homeCalendarMonth.getMonth()+1,1);renderHomeActivityCalendar()}});
+ document.querySelectorAll("[data-home-status]").forEach(button=>button.addEventListener("click",()=>{$("#statusFilter").value=button.dataset.homeStatus;renderProblems()}));
+ renderHomeActivityCalendar();
+}
 function renderProblems(){
  const searchEl=$("#searchInput"),topicEl=$("#topicFilter"),statusEl=$("#statusFilter"),list=$("#topicList");
  if(!searchEl||!topicEl||!statusEl||!list)return;
  const query=searchEl.value.trim().toLowerCase(),topicFilter=topicEl.value,statusFilter=statusEl.value,patternFilter=$("#patternFilter")?.value||"all";
+ renderHomeTopicNav();
  const collapsedTopics=new Set([...list.querySelectorAll("details.topic-card:not([open])")].map(card=>card.dataset.topic));
  let visibleCount=0,visibleTopics=0;
  const sections=groups.map(([topic])=>{
@@ -391,6 +434,7 @@ function renderProblems(){
  if(clearSearch)clearSearch.classList.toggle("hidden",!searchEl.value);
  list.querySelectorAll(".problem-row").forEach(el=>el.addEventListener("click",()=>openQuestion(Number(el.dataset.id))));
  updateStats();
+ renderHomeActivityCalendar();
 }
 
 
@@ -575,8 +619,8 @@ async function formatCurrentCode(){
 function updateStats(){
  const totalSolved=solved.size+sqlSolved.size;
  $("#solvedCount").textContent=totalSolved;
- $("#statSolved").innerHTML=totalSolved+' <i>/ 91</i>';
- $("#progressBar").style.width=(Math.min(totalSolved,91)/91*100)+"%";
+ if($("#statSolved"))$("#statSolved").innerHTML=totalSolved+' <i>/ 91</i>';
+ if($("#progressBar"))$("#progressBar").style.width=(Math.min(totalSolved,91)/91*100)+"%";
  const continueButton=$("#continueLearningBtn");
  if(continueButton){
   const next=questions.find(question=>!isQuestionSolved(question));
