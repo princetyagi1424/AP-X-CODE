@@ -2042,6 +2042,7 @@ async function updateUser(user,revision){
   profileAvatarUrl=typeof data.avatarUrl==="string"?data.avatarUrl:"";
   applyActivityStreak(data.currentStreakDays);
   setProfileSyncing(false);
+  if(!$("#profileModal").classList.contains("hidden"))openProfileEditor();
   applyUserIdentity(user,profileDisplayName);
   updateStats();renderProblems();
   if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
@@ -2053,6 +2054,7 @@ async function updateUser(user,revision){
   console.error("Progress sync failed:",error);
   profileDashboardSnapshot=null;
   setProfileSyncing(false);
+  if(!$("#profileModal").classList.contains("hidden")){$("#profileSkeleton")?.classList.add("hidden");$("#profileEditorContent")?.classList.remove("hidden");$("#profileMessage").textContent="Profile details could not sync. Retry loading before saving.";$("#saveProfile").disabled=true;}
   if(!$("#profileView").classList.contains("hidden"))renderProfileDashboard();
   applyActivityStreak(0);
   applyLeaderboardSnapshot(null);
@@ -2247,7 +2249,8 @@ function openProfileEditor(){
  $("#profileSkeleton")?.classList.toggle("hidden",!profileSyncing);
  $("#profileEditorContent")?.classList.toggle("hidden",profileSyncing);
  $("#profileModal").classList.remove("hidden");
- if(!profileSyncing)$("#profileName").focus();
+ if(profileSyncing){$("#profileMessage").textContent="Loading your saved profile details…";return}
+ $("#profileName").focus();
 }
 async function handleProfileImage(){
  const input=$("#profileImageFile"),message=$("#profileMessage");
@@ -2273,12 +2276,19 @@ function resetProfileImage(){
 async function saveProfile(){
  const button=$("#saveProfile"),message=$("#profileMessage");
  const displayName=$("#profileName").value.trim();
+ const username=$("#profileUsername").value.trim().toLowerCase();
+ const bio=$("#profileBio").value.trim(),locationValue=$("#profileLocation").value.trim();
+ const websiteUrl=$("#profileWebsite").value.trim(),githubUrl=$("#profileGithub").value.trim(),linkedinUrl=$("#profileLinkedin").value.trim();
  if(!session){message.textContent="Your sign-in session has expired. Sign in again.";return}
- if(displayName.length<2||displayName.length>40){message.textContent="Enter a name between 2 and 40 characters.";return}
+ if(profileSyncing||!profileDashboardSnapshot){message.textContent="Profile details are still syncing. Wait for loading to finish, then save.";return}
+ if(displayName.length<2||displayName.length>40){message.textContent="Enter a name between 2 and 40 characters.";$("#profileName").focus();return}
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){message.textContent="Username must be 3–20 characters: lowercase letters, numbers or underscore.";$("#profileUsername").focus();return}
+ const validProfileUrl=value=>{if(!value)return true;try{const parsed=new URL(value);return parsed.protocol==="https:"&&Boolean(parsed.hostname)}catch{return false}};
+ if(![websiteUrl,githubUrl,linkedinUrl].every(validProfileUrl)){message.textContent="Website and social links must be valid HTTPS URLs.";return}
  button.disabled=true;message.textContent="Saving profile…";
  try{
   const token=await session.getIdToken();
-  const payload={action:"profile",displayName,username:$("#profileUsername").value.trim(),bio:$("#profileBio").value.trim(),location:$("#profileLocation").value.trim(),websiteUrl:$("#profileWebsite").value.trim(),githubUrl:$("#profileGithub").value.trim(),linkedinUrl:$("#profileLinkedin").value.trim()};
+  const payload={action:"profile",displayName,username,bio,location:locationValue,websiteUrl,githubUrl,linkedinUrl};
   if(profileAvatarChanged){
    if(profileRemoveAvatar)payload.removeAvatar=true;
    else if(profileAvatarDraft)payload.avatarDataUrl=profileAvatarDraft;
@@ -2296,7 +2306,7 @@ async function saveProfile(){
    if(firebaseAuth?.currentUser?.updateProfile)await firebaseAuth.currentUser.updateProfile({displayName:savedName});
   }catch(error){console.warn("Firebase display-name mirror could not be refreshed:",error)}
   profileDisplayName=savedName;
-  profileAvatarUrl=typeof data.avatarUrl==="string"?data.avatarUrl:"";
+  profileAvatarUrl=typeof data.avatarUrl==="string"&&data.avatarUrl?data.avatarUrl:(profileRemoveAvatar?"":(session.photoURL||""));
   profileDashboardSnapshot={...(profileDashboardSnapshot||{}),displayName:savedName,avatarUrl:profileAvatarUrl};
   profileAvatarDraft=null;profileAvatarChanged=false;profileRemoveAvatar=false;
   profileDashboardSnapshot={...(profileDashboardSnapshot||{}),username:data.username,bio:data.bio||"",location:data.location||"",websiteUrl:data.websiteUrl||"",githubUrl:data.githubUrl||"",linkedinUrl:data.linkedinUrl||""};
@@ -2305,6 +2315,7 @@ async function saveProfile(){
   $("#userMini").querySelector("small").textContent="Profile updated · progress synced";
   showProfilePreview(profileAvatarUrl||session.photoURL||"");
   message.textContent="Profile updated successfully.";
+  modal("profileModal",false);
   loadLeaderboard();
  }catch(error){
   message.textContent=error?.name==="TimeoutError"?"Request timed out. Check your connection and retry.":(error?.message||"Could not update your profile.");
