@@ -1,3 +1,14 @@
+
+/* SQL examples: render preloaded input rows and expected query results as readable tables. */
+.sql-sample-io{align-items:start}
+.sql-example-table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+.sql-example-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.sql-example-table th,.sql-example-table td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);color:var(--text-soft)}
+.sql-example-table th{background:var(--surface-muted);color:var(--text);font-size:11px;font-weight:750}
+.sql-example-table tbody tr:last-child td{border-bottom:0}
+.sql-example-table tbody tr:nth-child(even){background:var(--surface-soft)}
+.sql-table-caption{display:block;margin-top:5px;color:var(--muted);font-size:10px}
+@media(max-width:680px){.sample-io.sql-sample-io{grid-template-columns:minmax(0,1fr)}}
 :root{
  color-scheme:light;
  --page:#f5f7fb;
