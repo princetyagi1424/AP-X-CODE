@@ -173,3 +173,6 @@ assert(app.includes('id="submissionNote"')&&app.includes("submission-tag-option"
 assert(app.includes("const input=sample&&typeof sample.input===")&&app.includes('<label>Expected output</label>')&&app.includes('<label>Your output</label>'),"Testcase results must show the original input, expected output and actual output.");
 assert(css.includes(".submission-detail-panel")&&css.includes(".submission-pending-box")&&css.includes(".submission-runtime-chart")&&css.includes(".submission-notes"),"Submission detail view needs pending, metrics, runtime chart and notes styling.");
 console.log("AP X CODE checks passed: 41 original DSA + exactly 50 SQL questions, one SQL testcase, shared workspace, secure SQLite judge and versioned SQL badge progress.");
+
+assert(app.includes("SQL from Zero to Advanced")&&app.includes("RECOMMENDED LEARNING ORDER")&&app.includes("sql-question-learning-card"),"SQL study plan must teach a beginner-first learning path and per-question concepts.");
+assert(app.includes("learningOrder")&&app.includes("queryPattern")&&app.includes("Common mistakes to avoid"),"Every SQL problem must expose its learning order, query pattern and common mistakes.");
