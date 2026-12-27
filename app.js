@@ -21,12 +21,6 @@ function isSqlQuestionId(id){return Number(id)>=42&&Number(id)<=91}
 function isQuestionSolved(question){return isSqlQuestionId(question?.id)?sqlSolved.has(Number(question.id)):solved.has(Number(question?.id))}
 const $=s=>document.querySelector(s);
 const THEME_STORAGE_KEY="apx-theme";
-const SOUND_STORAGE_KEY="apx-sound-enabled";
-function readSoundPreference(){
- try{return localStorage.getItem(SOUND_STORAGE_KEY)!=="off"}
- catch(error){console.warn("Sound preference storage unavailable:",error);return true}
-}
-let soundEnabled=readSoundPreference();
 const PROBLEM_SCROLL_KEY="apx-problem-list-scroll";
 function readThemePreference(){
  try{return localStorage.getItem(THEME_STORAGE_KEY)==="dark"?"dark":"light"}
@@ -1605,79 +1599,6 @@ async function saveProfilePrivacy(){
 function languageInfo(){return {java:{language:"java",version:"15.0.2",file:"Main.java"},python:{language:"python",version:"3.10.0",file:"main.py"},c:{language:"c",version:"10.2.0",file:"main.c"},sql:{language:"sql",version:"3.45.0",file:"query.sql"}}[$("#languageSelect").value]}
 
 
-const VERDICT_SOUND_URLS=Object.freeze({
- failed:"https://www.myinstants.com/media/sounds/aayein-meme.mp3",
- success:"https://www.myinstants.com/media/sounds/anime-wow-sound-effect.mp3"
-});
-const verdictAudioPlayers=new Map();
-function getVerdictAudio(kind){
- const source=VERDICT_SOUND_URLS[kind];
- if(!source||typeof Audio==="undefined")return null;
- if(!verdictAudioPlayers.has(kind)){
-  const audio=new Audio(source);
-  audio.preload="auto";
-  audio.volume=.84;
-  audio.muted=!soundEnabled;
-  verdictAudioPlayers.set(kind,audio);
- }
- return verdictAudioPlayers.get(kind);
-}
-function updateVerdictSoundToggle(){
- const button=$("#soundToggle");
- if(!button)return;
- button.setAttribute("aria-pressed",String(soundEnabled));
- button.setAttribute("aria-label",soundEnabled?"Mute Run and Submit sounds":"Unmute Run and Submit sounds");
- button.title=soundEnabled?"Mute Run and Submit sounds":"Unmute Run and Submit sounds";
-}
-function setVerdictSoundsEnabled(enabled){
- soundEnabled=Boolean(enabled);
- try{localStorage.setItem(SOUND_STORAGE_KEY,soundEnabled?"on":"off")}
- catch(error){console.warn("Could not save sound preference:",error)}
- if(!soundEnabled){
-  for(const player of verdictAudioPlayers.values()){
-   player.pause();
-   player.loop=false;
-   player.muted=true;
-   try{player.currentTime=0}catch{}
-  }
- }
- updateVerdictSoundToggle();
-}
-function warmVerdictAudio(){
- ["failed","success"].forEach(kind=>{
-  const audio=getVerdictAudio(kind);
-  if(!audio)return;
-  audio.pause();
-  audio.loop=true;
-  audio.muted=true;
-  audio.volume=1;
-  try{audio.currentTime=0}catch{}
-  const playPromise=audio.play();
-  if(playPromise&&typeof playPromise.catch==="function"){
-   playPromise.catch(error=>console.warn("Silent audio warm-up was blocked:",error));
-  }
- });
-}
-function playVerdictSound(kind){
- if(!soundEnabled)return;
- for(const [playerKind,player] of verdictAudioPlayers){
-  if(playerKind===kind)continue;
-  player.pause();
-  player.loop=false;
-  player.muted=true;
-  try{player.currentTime=0}catch{}
- }
- const audio=getVerdictAudio(kind);
- if(!audio)return;
- audio.loop=false;
- audio.muted=false;
- audio.volume=.84;
- try{audio.currentTime=0}catch{}
- if(audio.paused){
-  const playback=audio.play();
-  if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("Verdict sound could not autoplay:",error));
- }
-}
 function triggerSpideyCelebration(){
  const previous=$("#apxSpideyCelebration");
  if(previous)previous.remove();
@@ -1791,7 +1712,6 @@ async function runCode(submit=false,customInput=null){
   setOutputTab("result");
   return;
  }
- if(!customRun)warmVerdictAudio();
  judgeRequestActive=true;
  const requestAbortController=new AbortController();
  activeJudgeAbortController=requestAbortController;
@@ -1858,7 +1778,6 @@ async function runCode(submit=false,customInput=null){
     ?data.accepted===true&&Number(data.passed)===requiredCases&&data.results.every(item=>item.passed===true)
     :Number(data.passed)===requiredCases&&data.results.every(item=>item.passed===true);
 
-   playVerdictSound(allTestsPassed?"success":"failed");
    /* Accepted submissions are shown inline in the submission detail panel. */
   }
   const sourceChanged=editorLanguage!==requestLanguage||editor.getValue()!==requestCode;
@@ -2496,8 +2415,6 @@ $("#increaseEditorFont").onclick=()=>setEditorFontSize(editorFontSize+1);
 updateEditorFontSizeControls();
 initializeWorkspaceResizers();
 $("#resetCode").onclick=()=>{if(editor){const starter=getStarterCode(current?.id,editorLanguage);if(editor.getValue()!==starter&&!window.confirm("Reset your code to the starter template? Your current edits will be lost."))return;setEditorValue(starter);saveCurrentDraft();focusStarterCodeArea()}};
-$("#soundToggle").onclick=()=>setVerdictSoundsEnabled(!soundEnabled);
-updateVerdictSoundToggle();
 $("#cancelJudgeBtn")?.addEventListener("click",()=>{if(judgeRequestActive&&activeJudgeAbortController){activeJudgeAbortController.abort("user-cancel");$("#editorStatus").textContent="Cancelling request…";}});
 $("#runBtn").onclick=()=>runCode(false);
 $("#submitBtn").onclick=()=>runCode(true);
