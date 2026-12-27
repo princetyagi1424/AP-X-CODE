@@ -350,7 +350,7 @@ function renderHomeTopicNav(){
   const count=questions.filter(q=>q.topic===topic).length;
   return '<button type="button" class="home-topic-link'+(active===topic?' active':'')+'" data-home-topic="'+escapeHtml(topic)+'"><span>'+escapeHtml(topic)+'</span><small>'+count+'</small></button>';
  }).join("");
- root.querySelectorAll("[data-home-topic]").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll("[data-home-topic]").forEach(button=>button.addEventListener("click",()=>{
   $("#topicFilter").value=button.dataset.homeTopic;
   renderProblems();
   $("#topicList")?.scrollIntoView({behavior:"smooth",block:"start"});
