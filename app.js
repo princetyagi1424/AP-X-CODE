@@ -660,8 +660,10 @@ function renderTestRows(result=null,mode="idle"){
  const rows=visible.map((item,index)=>{
   const caseNo=Number(item.case)||index+1,passed=Boolean(item.passed),status=passed?"passed":"failed";
   const expected=String(item.expected??"(not provided)"),actual=String(item.actual??"(no output)");
+  const sample=problemBank.find(problem=>problem.id===current?.id)?.samples?.[caseNo-1];
+  const input=sample&&typeof sample.input==="string"?'<div class="test-result-value"><label>Input</label><pre>'+escapeHtml(sample.input)+'</pre></div>':"";
   const diagnostics=[item.compile_output,item.stderr].filter(Boolean).join("\n");
-  return '<article class="test-result-card '+status+'"><div class="test-result-card-head"><div class="test-case-label"><span class="test-case-number">'+caseNo+'</span><b>Case '+caseNo+'</b></div><span class="test-result-badge '+status+'">'+(passed?"✓ Passed":"✕ Failed")+'</span></div><div class="test-result-pair"><div class="test-result-value"><label>Expected output</label><pre>'+escapeHtml(expected)+'</pre></div><div class="test-result-value"><label>Your output</label><pre>'+escapeHtml(actual)+'</pre></div></div>'+(diagnostics?'<pre class="test-result-diagnostic">'+escapeHtml(diagnostics)+'</pre>':"")+'</article>';
+  return '<article class="test-result-card '+status+'"><div class="test-result-card-head"><div class="test-case-label"><span class="test-case-number">'+caseNo+'</span><b>Case '+caseNo+'</b></div><span class="test-result-badge '+status+'">'+(passed?"✓ Passed":"✕ Failed")+'</span></div><div class="test-result-pair">'+input+'<div class="test-result-value"><label>Expected output</label><pre>'+escapeHtml(expected)+'</pre></div><div class="test-result-value"><label>Your output</label><pre>'+escapeHtml(actual)+'</pre></div></div>'+(diagnostics?'<pre class="test-result-diagnostic">'+escapeHtml(diagnostics)+'</pre>':"")+'</article>';
  }).join("");
  const isSql=current&&isSqlQuestionId(current.id);
  const hiddenRow=isSql?'<div class="hidden-test-summary"><span>SQL testcase suite</span><b class="'+(visible.length===1&&visible[0].passed?"passed":"failed")+'">1 sample · no hidden cases</b></div>':mode==="submit"
