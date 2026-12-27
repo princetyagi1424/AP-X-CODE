@@ -119,7 +119,7 @@ assert(app.includes("const judgeRequestOptions=async()=>")&&app.includes("networ
 assert(app.includes("requiredCases=isSql?1:submit?10:3"),"Shared workspace case-count split is not 1 SQL / 3+7 DSA.");
 assert(app.includes("data.problems.length!==91")&&app.includes("data.solutions.length!==91"),"Shared app bank validation is out of date.");
 assert(app.includes("isSqlQuestionId")&&app.includes('language==="sql"'),"SQL editor language mapping is missing.");
-assert(app.includes("1 testcase only")&&app.includes("no hidden cases"),"SQL workspace must display exactly one testcase and no hidden cases.");
+assert(app.includes('isSqlQuestion?"1 sample":"3 visible examples"')&&app.includes("no hidden cases"),"SQL workspace must display exactly one testcase and no hidden cases.");
 assert(!app.includes("assets/sql.html")&&!html.includes("assets/sql.html")&&!css.includes("sql-study-page"),"Standalone SQL page UI must remain removed.");
 assert(html.includes("<strong>91</strong>")&&html.includes("18 <i>collections</i>")&&html.includes("Java · Python · C · SQL"),"Homepage catalogue totals/languages need to match the unified platform.");
 for(const section of sections)assert(html.includes("<option>"+section+"</option>"),"SQL category filter is missing: "+section);
