@@ -2399,9 +2399,8 @@
     "Check the result against the requested columns and ordering. Only rows with both flags set to Y are included."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Return only the columns requested by the problem, in the required order.",
+    "Check the sample input manually and compare every output row before submitting."
    ]
   },
   {
@@ -2460,9 +2459,9 @@
     "Check the result against the requested columns and ordering. Rows with referee 2 and rows with another non-NULL referee are excluded; NULL referee values remain."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not compare NULL with = or <>. Use IS NULL or IS NOT NULL.",
+    "Return only the columns requested by the problem, in the required order.",
+    "Check the sample input manually and compare every output row before submitting."
    ]
   },
   {
@@ -2521,9 +2520,8 @@
     "Check the result against the requested columns and ordering. A row is included if either its area or its population reaches the stated threshold."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Return only the columns requested by the problem, in the required order.",
+    "Check the sample input manually and compare every output row before submitting."
    ]
   },
   {
@@ -2582,9 +2580,9 @@
     "Check the result against the requested columns and ordering. DISTINCT prevents an author who viewed several of their articles from appearing more than once."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -2643,9 +2641,9 @@
     "Check the result against the requested columns and ordering. Only tweet content longer than 15 characters is returned."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Test text edge cases such as empty strings, punctuation, case and word boundaries.",
+    "Return only the columns requested by the problem, in the required order.",
+    "Check the sample input manually and compare every output row before submitting."
    ]
   },
   {
@@ -2704,9 +2702,9 @@
     "Check the result against the requested columns and ordering. Employees without an EmployeeUNI row remain, with a NULL unique_id."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Return only the columns requested by the problem, in the required order.",
+    "Check the sample input manually and compare every output row before submitting."
    ]
   },
   {
@@ -2765,9 +2763,9 @@
     "Check the result against the requested columns and ordering. The product table supplies the readable product name for each sale."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -2826,9 +2824,9 @@
     "Check the result against the requested columns and ordering. Only visits without a matching transaction contribute to the count."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not compare NULL with = or <>. Use IS NULL or IS NOT NULL.",
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly."
    ]
   },
   {
@@ -2888,9 +2886,9 @@
     "Check the result against the requested columns and ordering. The join compares consecutive calendar dates, not simply adjacent IDs."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -2949,9 +2947,9 @@
     "Check the result against the requested columns and ordering. Each start/end pair contributes its elapsed time to that machine's average."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -3010,9 +3008,9 @@
     "Check the result against the requested columns and ordering. Employees with no bonus are included because a missing bonus is treated separately from a numeric bonus."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not compare NULL with = or <>. Use IS NULL or IS NOT NULL.",
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -3071,9 +3069,9 @@
     "Check the result against the requested columns and ordering. The cross join creates every required combination; attendance count is zero when no exam row exists."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -3132,9 +3130,9 @@
     "Check the result against the requested columns and ordering. Counting employee rows per manager identifies managers with at least five direct reports."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Use WHERE for filtering individual rows and HAVING for filtering grouped results."
    ]
   },
   {
@@ -3193,9 +3191,9 @@
     "Check the result against the requested columns and ordering. AVG of the conditional expression gives the fraction of confirmed actions."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -3254,9 +3252,9 @@
     "Check the result against the requested columns and ordering. The ID parity and description conditions are applied before descending rating order."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "Return only the columns requested by the problem, in the required order.",
+    "Check the sample input manually and compare every output row before submitting."
    ]
   },
   {
@@ -3315,9 +3313,10 @@
     "Check the result against the requested columns and ordering. Revenue is sum(price × units), while the denominator is the total number of units."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not compare NULL with = or <>. Use IS NULL or IS NOT NULL.",
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows."
    ]
   },
   {
@@ -3376,9 +3375,9 @@
     "Check the result against the requested columns and ordering. Each project gets one average across its participating employees."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows."
    ]
   },
   {
@@ -3437,9 +3436,9 @@
     "Check the result against the requested columns and ordering. The percentage denominator is the total number of platform users."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -3498,9 +3497,9 @@
     "Check the result against the requested columns and ordering. The query excludes NULL query names and reports both requested metrics per query."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not compare NULL with = or <>. Use IS NULL or IS NOT NULL.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -3560,9 +3559,9 @@
     "Check the result against the requested columns and ordering. Each country/month combination receives counts and sums for all and approved transactions."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -3621,9 +3620,10 @@
     "Check the result against the requested columns and ordering. Only each customer's first order contributes to the immediate-delivery percentage."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Specify the correct PARTITION BY and ORDER BY inside the window; ties and row order affect the result.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows."
    ]
   },
   {
@@ -3682,9 +3682,9 @@
     "Check the result against the requested columns and ordering. A player contributes once if a login exists on the date immediately after their first login."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows."
    ]
   },
   {
@@ -3743,9 +3743,9 @@
     "Check the result against the requested columns and ordering. COUNT DISTINCT avoids counting a teacher's repeated subject more than once."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -3804,9 +3804,10 @@
     "Check the result against the requested columns and ordering. Rows outside the requested 30-day date range are excluded."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join.",
+    "Specify the correct PARTITION BY and ORDER BY inside the window; ties and row order affect the result.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -3866,9 +3867,9 @@
     "Check the result against the requested columns and ordering. Joining back on the minimum year retrieves all first-year sale fields."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows."
    ]
   },
   {
@@ -3927,9 +3928,9 @@
     "Check the result against the requested columns and ordering. HAVING filters completed class groups by their enrolment size."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Use WHERE for filtering individual rows and HAVING for filtering grouped results.",
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join."
    ]
   },
   {
@@ -3988,9 +3989,9 @@
     "Check the result against the requested columns and ordering. Grouping by user_id creates one follower count per account."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -4049,9 +4050,9 @@
     "Check the result against the requested columns and ordering. The scalar MAX returns NULL automatically when no number appears exactly once."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Use WHERE for filtering individual rows and HAVING for filtering grouped results.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -4110,9 +4111,9 @@
     "Check the result against the requested columns and ordering. Matching the customer's distinct purchase count to the catalogue size identifies complete buyers."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Use WHERE for filtering individual rows and HAVING for filtering grouped results.",
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join."
    ]
   },
   {
@@ -4171,9 +4172,9 @@
     "Check the result against the requested columns and ordering. Every result row represents a manager and the count and rounded average of their direct reports."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -4232,9 +4233,9 @@
     "Check the result against the requested columns and ordering. Primary departments are explicitly flagged; single-department employees need no flag."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Use WHERE for filtering individual rows and HAVING for filtering grouped results.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -4293,9 +4294,8 @@
     "Check the result against the requested columns and ordering. A valid triangle requires all three strict pairwise sum inequalities."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Return only the columns requested by the problem, in the required order.",
+    "Check the sample input manually and compare every output row before submitting."
    ]
   },
   {
@@ -4354,9 +4354,9 @@
     "Check the result against the requested columns and ordering. Both earlier values must match the current value, so a run of at least three is detected."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join.",
+    "Specify the correct PARTITION BY and ORDER BY inside the window; ties and row order affect the result.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -4416,9 +4416,9 @@
     "Check the result against the requested columns and ordering. The correlated lookup selects the latest eligible price; a missing prior change uses the default."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows."
    ]
   },
   {
@@ -4477,9 +4477,9 @@
     "Check the result against the requested columns and ordering. The last qualifying row is the one with the greatest turn while cumulative weight remains within capacity."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Specify the correct PARTITION BY and ORDER BY inside the window; ties and row order affect the result.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -4538,9 +4538,9 @@
     "Check the result against the requested columns and ordering. Each UNION branch returns a category even when its filtered count is zero."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "UNION removes duplicates while UNION ALL keeps them; choose based on whether repeated rows should count.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -4600,9 +4600,9 @@
     "Check the result against the requested columns and ordering. An employee's manager ID is present but no corresponding employee row exists."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not compare NULL with = or <>. Use IS NULL or IS NOT NULL.",
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -4661,9 +4661,9 @@
     "Check the result against the requested columns and ordering. Odd IDs take the next row's student; an even final row takes the previous row."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Specify the correct PARTITION BY and ORDER BY inside the window; ties and row order affect the result.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -4723,9 +4723,10 @@
     "Check the result against the requested columns and ordering. The first result row ranks reviewers by count; the second ranks February movies by average rating."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Specify the correct PARTITION BY and ORDER BY inside the window; ties and row order affect the result.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -4784,9 +4785,10 @@
     "Check the result against the requested columns and ordering. The seven-day range is inclusive, and the query returns only windows containing all seven dates."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Use WHERE for filtering individual rows and HAVING for filtering grouped results.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -4846,9 +4848,9 @@
     "Check the result against the requested columns and ordering. Both sides of each accepted relationship count as one friend connection."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "UNION removes duplicates while UNION ALL keeps them; choose based on whether repeated rows should count."
    ]
   },
   {
@@ -4908,9 +4910,9 @@
     "Check the result against the requested columns and ordering. Only shared 2015 TIV values and unique latitude/longitude pairs qualify."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Use WHERE for filtering individual rows and HAVING for filtering grouped results.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -4969,9 +4971,9 @@
     "Check the result against the requested columns and ordering. DENSE_RANK keeps all ties within the three highest distinct salary values."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Specify the correct PARTITION BY and ORDER BY inside the window; ties and row order affect the result.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically."
    ]
   },
   {
@@ -5031,9 +5033,9 @@
     "Check the result against the requested columns and ordering. SQLite string functions normalize the first letter separately from the remaining letters."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "Test text edge cases such as empty strings, punctuation, case and word boundaries.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -5093,9 +5095,9 @@
     "Check the result against the requested columns and ordering. DIAB1 must start a token; matching only a middle substring would include invalid codes."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Test text edge cases such as empty strings, punctuation, case and word boundaries.",
+    "Return only the columns requested by the problem, in the required order.",
+    "Check the sample input manually and compare every output row before submitting."
    ]
   },
   {
@@ -5154,9 +5156,9 @@
     "Check the result against the requested columns and ordering. The minimum ID is preserved for every email; every duplicate row is deleted."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Before changing data, verify which rows will be affected and preserve the required record (for example, the smallest ID).",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -5216,9 +5218,9 @@
     "Check the result against the requested columns and ordering. The scalar subquery yields a single NULL row when there is no second distinct salary."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "Return only the columns requested by the problem, in the required order."
    ]
   },
   {
@@ -5277,9 +5279,10 @@
     "Check the result against the requested columns and ordering. The correlated subquery constructs an alphabetically sorted, distinct product list for each date."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Decide whether duplicates are meaningful before using DISTINCT; it should not hide a faulty join.",
+    "Add a deterministic ORDER BY when the task requires a specific order; never assume the database sorts rows automatically.",
+    "Test text edge cases such as empty strings, punctuation, case and word boundaries."
    ]
   },
   {
@@ -5338,9 +5341,10 @@
     "Check the result against the requested columns and ordering. Only products whose February total reaches 100 units are retained."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Check the join key and relationship carefully; an incorrect join can duplicate or remove rows.",
+    "Do not mix aggregate values with ordinary columns unless the query groups those columns correctly.",
+    "Use WHERE for filtering individual rows and HAVING for filtering grouped results.",
+    "Check date boundaries and compare actual calendar dates, not merely adjacent rows."
    ]
   },
   {
@@ -5400,9 +5404,9 @@
     "Check the result against the requested columns and ordering. The regular expression enforces the prefix start, allowed characters and exact email domain."
    ],
    "commonMistakes": [
-    "Do not use column names that are not present in the schema.",
-    "Do not add extra output columns or explanatory text to the query result.",
-    "Check how NULL values and duplicate rows should be handled before submitting."
+    "Test text edge cases such as empty strings, punctuation, case and word boundaries.",
+    "Return only the columns requested by the problem, in the required order.",
+    "Check the sample input manually and compare every output row before submitting."
    ]
   }
  ],
