@@ -1039,6 +1039,40 @@ function setStudyPanel(kind){
  renderStudyPanel();
 }
 
+function parseSqlInsertRows(input){
+ const match=String(input||"").match(/INSERT\s+INTO\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]+)\)\s*VALUES\s*([\s\S]*);?\s*$/i);
+ if(!match)return null;
+ const columns=match[2].split(",").map(value=>value.trim()).filter(Boolean);
+ const source=match[3].replace(/;\s*$/,"");
+ const rows=[];let row=null,cell="",quoted=false,depth=0;
+ for(let i=0;i<source.length;i++){
+  const ch=source[i];
+  if(ch==="'"&&quoted&&source[i+1]==="'"){cell+="''";i++;continue;}
+  if(ch==="'"){quoted=!quoted;cell+=ch;continue;}
+  if(!quoted&&ch==="("){if(depth===0){row=[];cell="";}else cell+=ch;depth++;continue;}
+  if(!quoted&&ch===")"){depth--;if(depth===0){row.push(cell.trim());rows.push(row);row=null;cell="";}else cell+=ch;continue;}
+  if(!quoted&&depth===1&&ch===","){row.push(cell.trim());cell="";continue;}
+  if(depth>0)cell+=ch;
+ }
+ if(!columns.length||!rows.length||rows.some(values=>values.length!==columns.length))return null;
+ return {table:match[1],columns,rows};
+}
+function sqlValueForCell(value){
+ const text=String(value??"").trim();
+ if(/^NULL$/i.test(text))return "NULL";
+ if(text.length>=2&&text[0]==="'"&&text[text.length-1]==="'")return text.slice(1,-1).replace(/''/g,"'");
+ return text;
+}
+function sqlTableMarkup(input,kind){
+ if(kind==="input"){
+  const parsed=parseSqlInsertRows(input);if(!parsed)return '<pre>'+escapeHtml(input)+'</pre>';
+  return '<div class="sql-example-table-wrap"><table class="sql-example-table"><thead><tr>'+parsed.columns.map(column=>'<th>'+escapeHtml(column)+'</th>').join("")+'</tr></thead><tbody>'+parsed.rows.map(row=>'<tr>'+row.map(value=>'<td>'+escapeHtml(sqlValueForCell(value))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><small class="sql-table-caption">'+parsed.rows.length+' rows · '+escapeHtml(parsed.table)+'</small>';
+ }
+ const rows=String(input??"").replace(/\r/g,"").trim().split("\n").filter(line=>line.length>0).map(line=>line.split("|"));
+ if(!rows.length)return '<div class="sql-example-table-wrap"><table class="sql-example-table"><tbody><tr><td>Empty result</td></tr></tbody></table></div>';
+ const width=Math.max(...rows.map(row=>row.length));
+ return '<div class="sql-example-table-wrap"><table class="sql-example-table"><thead><tr>'+Array.from({length:width},(_,i)=>'<th>Column '+(i+1)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+Array.from({length:width},(_,i)=>'<td>'+escapeHtml(row[i]??"")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><small class="sql-table-caption">'+rows.length+' result rows</small>';
+}
 function questionLearningMarkup(spec,study){
  const linked=patternsForQuestion(spec),primary=linked[0];
  const similar=primary?primary.questionIds.filter(id=>id!==spec.id).slice(0,4).map(id=>problemBank.find(item=>item.id===id)).filter(Boolean):[];
@@ -1046,7 +1080,7 @@ function questionLearningMarkup(spec,study){
  const progression=primary?'<section class="learning-progression"><h4>Brute force → Better → Optimal</h4><div><b>Brute force</b><p>'+escapeHtml(primary.bruteForce)+'</p></div><div><b>Better</b><p>'+escapeHtml(primary.better)+'</p></div><div><b>Optimal</b><p>'+escapeHtml(primary.optimal)+'</p></div></section>':"";
  const mistakes=primary?'<section class="learning-subsection"><h4>Common mistakes</h4><ul>'+primary.commonMistakes.map(item=>'<li>'+escapeHtml(item)+'</li>').join("")+'</ul></section>':"";
  const sample=Array.isArray(spec.samples)?spec.samples[0]:null;
- const dryRun=sample?'<section class="learning-subsection dry-run-card"><div class="dry-run-head"><h4>Visual dry-run guide</h4><span>Example 1</span></div><p>Input</p><pre>'+escapeHtml(sample.input)+'</pre><div class="dry-run-steps">'+(primary?.steps||[]).map((step,index)=>'<button type="button" class="dry-run-step '+(index===0?"active":"")+'" data-dry-run-step="'+index+'"><span>'+(index+1)+'</span><p>'+escapeHtml(step)+'</p></button>').join("")+'</div><p class="dry-run-output"><b>Expected output</b><code>'+escapeHtml(sample.output)+'</code></p><p class="dry-run-explanation">'+escapeHtml(sample.explanation||"Trace the state after each step.")+'</p></section>':"";
+ const dryRun=sample?'<section class="learning-subsection dry-run-card"><div class="dry-run-head"><h4>Visual dry-run guide</h4><span>Example 1</span></div><p>Input</p>'+(isSqlQuestionId(spec.id)?sqlTableMarkup(sample.input,"input"):'<pre>'+escapeHtml(sample.input)+'</pre>')+'<div class="dry-run-steps">'+(primary?.steps||[]).map((step,index)=>'<button type="button" class="dry-run-step '+(index===0?"active":"")+'" data-dry-run-step="'+index+'"><span>'+(index+1)+'</span><p>'+escapeHtml(step)+'</p></button>').join("")+'</div><p class="dry-run-output"><b>Expected output</b></p>'+(isSqlQuestionId(spec.id)?sqlTableMarkup(sample.output,"output"):'<code>'+escapeHtml(sample.output)+'</code>')+'<p class="dry-run-explanation">'+escapeHtml(sample.explanation||"Trace the state after each step.")+'</p></section>':"";
  const similarHtml=similar.length?'<section class="learning-subsection"><h4>Similar problems in this pattern</h4><div class="similar-problem-list">'+similar.map(item=>'<button type="button" data-similar-question="'+item.id+'"><span>Q'+String(displayQuestionNumber(item.id)).padStart(2,"0")+'</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.difficulty)+'</small></button>').join("")+'</div></section>':"";
  return '<section class="problem-learning-section"><div class="learning-section-heading"><span class="learning-eyebrow">PATTERN MASTERY</span><h3>This problem teaches</h3><div class="learning-pattern-tags">'+(tags||'<span>Core problem-solving</span>')+'</div></div>'+(primary?'<p class="learning-pattern-summary">'+escapeHtml(primary.summary)+'</p>':"")+'<section class="learning-subsection"><h4>Approach / intuition</h4><p>'+escapeHtml(study?.approach||"Read the constraints, identify the invariant, and choose the simplest correct strategy.")+'</p><p>'+escapeHtml(study?.hint||"Start with a small example and track how the state changes.")+'</p></section>'+progression+mistakes+'<section class="learning-subsection"><h4>Time & space complexity</h4><p>'+escapeHtml(study?.complexity||"Analyse the number of passes and the extra state used.")+'</p></section>'+dryRun+similarHtml+'</section>';
 }
@@ -1161,7 +1195,7 @@ async function openQuestion(id,options={}){
  }).join("");
  const constraintsHtml=Array.isArray(spec.constraints)?'<ul class="constraint-list">'+spec.constraints.map(item=>'<li>'+escapeHtml(item)+'</li>').join("")+'</ul>':"";
  const sqlSchemaHtml=isSqlQuestion&&spec.schema?'<section class="description-section sql-table-definitions"><h4>Database schema · tables and columns</h4><p class="sql-schema-intro">These tables are created automatically. Use only the table and column names shown here; do not create tables or insert rows in the editor.</p>'+[...spec.schema.matchAll(/CREATE\s+TABLE\s+(\w+)\s*\(([\s\S]*?)\);/gi)].map(match=>{const tableName=match[1];const columns=match[2].split(",").map(line=>line.trim()).filter(Boolean).map(line=>{const parts=line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+([A-Za-z0-9_]+(?:\([^)]*\))?)/);return parts?{name:parts[1],type:parts[2]}:null}).filter(Boolean);return '<div class="sql-table-card"><b>Table: '+escapeHtml(tableName)+'</b><table class="sql-schema-table"><thead><tr><th>Column Name</th><th>Type</th></tr></thead><tbody>'+columns.map(column=>'<tr><td><code>'+escapeHtml(column.name)+'</code></td><td>'+escapeHtml(column.type)+'</td></tr>').join("")+'</tbody></table></div>'}).join("")+'</section>':"";
- const samplesHtml=sampleList.map((sample,i)=>'<article class="sample-card"><div class="sample-card-head"><b>Example '+(i+1)+'</b><span>Sample testcase</span></div><div class="sample-io"><div><label>'+(isSqlQuestion?"Input data · preloaded rows":"Input")+'</label><pre>'+escapeHtml(sample.input)+'</pre></div><div><label>'+(isSqlQuestion?"Expected output":"Output")+'</label><pre>'+escapeHtml(sample.output)+'</pre></div></div><p class="sample-explanation"><b>Explanation</b>'+escapeHtml(sample.explanation||"This output follows the rules described above.")+'</p></article>').join("");
+ const samplesHtml=sampleList.map((sample,i)=>'<article class="sample-card"><div class="sample-card-head"><b>Example '+(i+1)+'</b><span>'+(isSqlQuestion?"SQLite table example":"Sample testcase")+'</span></div><div class="sample-io '+(isSqlQuestion?"sql-sample-io":"")+'"><div><label>'+(isSqlQuestion?"Input data · table":"Input")+'</label>'+(isSqlQuestion?sqlTableMarkup(sample.input,"input"):'<pre>'+escapeHtml(sample.input)+'</pre>')+'</div><div><label>'+(isSqlQuestion?"Expected output · table":"Output")+'</label>'+(isSqlQuestion?sqlTableMarkup(sample.output,"output"):'<pre>'+escapeHtml(sample.output)+'</pre>')+'</div></div><p class="sample-explanation"><b>Explanation</b>'+escapeHtml(sample.explanation||"This output follows the rules described above.")+'</p></article>').join("");
  const inputFormatText=spec.inputFormat;
  const outputFormatText=spec.outputFormat;
  const learningItem=solutionBank.find(item=>item.id===id);
