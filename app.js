@@ -346,15 +346,19 @@ let homeCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1)
 function renderHomeTopicNav(){
  const root=$("#homeTopicNav");if(!root)return;
  const active=$("#topicFilter")?.value||"all";
+ const total=questions.length;
+ $("#homeTotalProblems").textContent=String(total);
+ $("#homeTopicCount").textContent=String(groups.length);
+ $("#homeAllTopicCount").textContent=String(total);
  root.innerHTML=groups.map(([topic])=>{
   const count=questions.filter(q=>q.topic===topic).length;
   return '<button type="button" class="home-topic-link'+(active===topic?' active':'')+'" data-home-topic="'+escapeHtml(topic)+'"><span>'+escapeHtml(topic)+'</span><small>'+count+'</small></button>';
  }).join("");
- document.querySelectorAll("[data-home-topic]").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll("[data-home-topic]").forEach(button=>button.onclick=()=>{
   $("#topicFilter").value=button.dataset.homeTopic;
   renderProblems();
   $("#topicList")?.scrollIntoView({behavior:"smooth",block:"start"});
- }));
+ });
  document.querySelectorAll('.home-topic-link[data-home-topic="all"]').forEach(button=>button.classList.toggle("active",active==="all"));
 }
 function renderHomeActivityCalendar(){
@@ -382,34 +386,42 @@ function initializeHomeRail(){
  $("#calendarPrev")?.addEventListener("click",()=>{homeCalendarMonth=new Date(homeCalendarMonth.getFullYear(),homeCalendarMonth.getMonth()-1,1);renderHomeActivityCalendar()});
  $("#calendarNext")?.addEventListener("click",()=>{const now=new Date();if(homeCalendarMonth<new Date(now.getFullYear(),now.getMonth(),1)){homeCalendarMonth=new Date(homeCalendarMonth.getFullYear(),homeCalendarMonth.getMonth()+1,1);renderHomeActivityCalendar()}});
  document.querySelectorAll("[data-home-status]").forEach(button=>button.addEventListener("click",()=>{$("#statusFilter").value=button.dataset.homeStatus;renderProblems()}));
+ $("#expandAllTopics")?.addEventListener("click",()=>document.querySelectorAll("#topicList .topic-card").forEach(card=>card.open=true));
+ $("#collapseAllTopics")?.addEventListener("click",()=>document.querySelectorAll("#topicList .topic-card").forEach(card=>card.open=false));
  renderHomeActivityCalendar();
 }
 function renderProblems(){
- const searchEl=$("#searchInput"),topicEl=$("#topicFilter"),statusEl=$("#statusFilter"),list=$("#topicList");
+ const searchEl=$("#searchInput"),topicEl=$("#topicFilter"),statusEl=$("#statusFilter"),difficultyEl=$("#difficultyFilter"),sortEl=$("#sortFilter"),list=$("#topicList");
  if(!searchEl||!topicEl||!statusEl||!list)return;
- const query=searchEl.value.trim().toLowerCase(),topicFilter=topicEl.value,statusFilter=statusEl.value,patternFilter=$("#patternFilter")?.value||"all";
+ const query=searchEl.value.trim().toLowerCase(),topicFilter=topicEl.value,statusFilter=statusEl.value,difficultyFilter=difficultyEl?.value||"all",sortFilter=sortEl?.value||"default",patternFilter=$("#patternFilter")?.value||"all";
  renderHomeTopicNav();
  const collapsedTopics=new Set([...list.querySelectorAll("details.topic-card:not([open])")].map(card=>card.dataset.topic));
  let visibleCount=0,visibleTopics=0;
+ const difficultyRank={Easy:1,Medium:2,Hard:3,Expert:4};
  const sections=groups.map(([topic])=>{
   if(topicFilter!=="all"&&topic!==topicFilter)return "";
-  const items=questions.filter(q=>{
+  let items=questions.filter(q=>{
    if(q.topic!==topic)return false;
    const isSolved=isQuestionSolved(q);
    if(statusFilter==="solved"&&!isSolved)return false;
    if(statusFilter==="unsolved"&&isSolved)return false;
    if(statusFilter==="attempted"&&!hasAttemptedQuestion(q.id))return false;
+   if(difficultyFilter!=="all"&&q.difficulty!==difficultyFilter)return false;
    const spec=problemBank.find(problem=>problem.id===q.id);
    if(patternFilter!=="all"&&!spec?.patterns?.includes(patternFilter))return false;
    if(!query)return true;
    const tagNames=(spec?.patterns||[]).map(id=>patternForId(id)?.name||id).join(" ");
    const companyNames=Array.isArray(spec?.companies)?spec.companies.join(" "):"";
-   const haystack=[q.title,q.topic,tagNames,companyNames,spec?.statement,spec?.inputFormat,spec?.outputFormat].filter(Boolean).join(" ").toLowerCase();
+   const questionNumber=String(displayQuestionNumber(q.id));
+   const haystack=[questionNumber,q.title,q.topic,tagNames,companyNames,spec?.statement,spec?.inputFormat,spec?.outputFormat].filter(Boolean).join(" ").toLowerCase();
    return haystack.includes(query);
   });
+  if(sortFilter==="title")items.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sortFilter==="difficulty")items.sort((a,b)=>(difficultyRank[a.difficulty]||99)-(difficultyRank[b.difficulty]||99)||displayQuestionNumber(a.id)-displayQuestionNumber(b.id));
+  else if(sortFilter==="id")items.sort((a,b)=>displayQuestionNumber(a.id)-displayQuestionNumber(b.id));
   if(!items.length)return "";
-  visibleCount++;visibleTopics++;
-  visibleCount+=items.length-1;
+  visibleTopics++;
+  visibleCount+=items.length;
   const completed=items.filter(isQuestionSolved).length;
   const percent=Math.round(completed/items.length*100);
   const rows=items.map(q=>{
@@ -422,20 +434,37 @@ function renderProblems(){
   const topicIcons={"Arrays":"▦","Strings":"Aa","Recursion":"↻","Stack":"▤","Monotonic Stack":"↗","Sliding Window":"▱","Two Pointers":"⇄","Binary Search":"⌕","Linked List":"⛓","Maths / Number Problems":"∑","Dynamic Programming":"◫"};
   return '<details class="topic-card" data-topic="'+escapeHtml(topic)+'"'+(isOpen?' open':'')+'><summary class="topic-head"><span class="topic-heading-copy"><span class="topic-title-line"><span class="topic-icon" aria-hidden="true">'+(topicIcons[topic]||"◇")+'</span><b class="topic-name">'+escapeHtml(topic)+'</b></span><small>'+items.length+' question'+(items.length===1?'':'s')+'</small></span><span class="topic-head-progress"><span class="topic-completion">'+completed+' / '+items.length+' solved</span><span class="topic-progress"><i style="width:'+percent+'%"></i></span></span><span class="topic-chevron" aria-hidden="true">⌄</span></summary><div class="topic-problems">'+rows+'</div></details>';
  }).filter(Boolean);
- list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or clear the filters to see all 91 questions.</p><button type="button" id="clearProblemFilters">Reset filters</button></div>';
+ list.innerHTML=sections.length?sections.join(""):'<div class="library-empty"><span class="library-empty-icon">⌕</span><b>No questions found</b><p>Try a different keyword or remove one or more filters.</p><button type="button" id="clearProblemFilters">Clear all filters</button></div>';
  const summary=$("#librarySummary");
- if(summary)summary.textContent=visibleCount+" questions · "+visibleTopics+" topics · "+(solved.size+sqlSolved.size)+" solved";
+ if(summary)summary.textContent=visibleCount+" question"+(visibleCount===1?"":"s")+" · "+visibleTopics+" topic"+(visibleTopics===1?"":"s")+" · "+(solved.size+sqlSolved.size)+" solved";
+ const chips=$("#activeFilterChips");
+ if(chips){
+  const active=[];
+  if(topicFilter!=="all")active.push(["Topic: "+topicFilter,"topicFilter"]);
+  if(difficultyFilter!=="all")active.push(["Difficulty: "+difficultyFilter,"difficultyFilter"]);
+  if(statusFilter!=="all")active.push(["Progress: "+statusFilter,"statusFilter"]);
+  if(patternFilter!=="all")active.push(["Pattern: "+(patternForId(patternFilter)?.name||patternFilter),"patternFilter"]);
+  if(query)active.push(['Search: "'+query+'"',"searchInput"]);
+  chips.innerHTML=active.map(([label,id])=>'<button type="button" class="active-filter-chip" data-clear-filter="'+id+'">'+escapeHtml(label)+' <span aria-hidden="true">×</span></button>').join("")+(active.length?'<button type="button" class="clear-all-filters" data-clear-all-filters>Clear all</button>':"");
+  chips.querySelectorAll("[data-clear-filter]").forEach(button=>button.addEventListener("click",()=>{
+   const target=$("#"+button.dataset.clearFilter);if(target){if(target.tagName==="INPUT")target.value="";else target.value="all";renderProblems()}
+  }));
+  chips.querySelector("[data-clear-all-filters]")?.addEventListener("click",()=>resetProblemFilters());
+ }
  const clear=$("#clearProblemFilters");
- if(clear)clear.onclick=()=>{
-  searchEl.value="";topicEl.value="all";statusEl.value="all";if($("#patternFilter"))$("#patternFilter").value="all";
-  renderProblems();searchEl.focus();
- };
+ if(clear)clear.onclick=()=>{resetProblemFilters();searchEl.focus()};
  const clearSearch=$("#clearSearchBtn");
  if(clearSearch)clearSearch.classList.toggle("hidden",!searchEl.value);
  list.querySelectorAll(".problem-row").forEach(el=>el.addEventListener("click",()=>openQuestion(Number(el.dataset.id))));
  updateStats();
  renderHomeActivityCalendar();
 }
+function resetProblemFilters(){
+ const search=$("#searchInput");if(search)search.value="";
+ ["topicFilter","difficultyFilter","statusFilter","patternFilter","sortFilter"].forEach(id=>{const control=$("#"+id);if(control)control.value=id==="sortFilter"?"default":"all"});
+ renderProblems();
+}
+
 
 
 function applyActivityStreak(value){
@@ -2377,7 +2406,9 @@ function initializeEditor(){
 $("#searchInput").oninput=renderProblems;
 $("#clearSearchBtn").onclick=()=>{$("#searchInput").value="";renderProblems();$("#searchInput").focus()};
 $("#topicFilter").onchange=renderProblems;
+$("#difficultyFilter")?.addEventListener("change",renderProblems);
 $("#statusFilter").onchange=renderProblems;
+$("#sortFilter")?.addEventListener("change",renderProblems);
 $("#testcaseTab").onclick=()=>setOutputTab("testcase");
 $("#testResultTab").onclick=()=>setOutputTab("result");
 $("#sampleInputSelect").onchange=loadSelectedSampleInput;
