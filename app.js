@@ -127,6 +127,7 @@ function recordQuestionAttempt(questionId){
  attemptsByQuestion[id]=(Number(attemptsByQuestion[id])||0)+1;
  persistAttemptStore();
  recordAttemptDay();
+ updateJudgeActionAvailability();
  if(current?.id===Number(id)&&activeStudyPanel==="solution")renderStudyPanel();
 }
 function hasAttemptedQuestion(questionId){return (Number(attemptsByQuestion[String(Number(questionId))])||0)>0}
@@ -811,6 +812,13 @@ function getStarterCode(id,language){
 function updateJudgeActionAvailability(){
  const hasQuestion=Boolean(current&&problemBank.some(problem=>problem.id===current.id));
  const available=Boolean(editor&&!editorQuestionLoading&&hasQuestion&&!judgeRequestActive);
+ const solutionButton=$("#solutionToggle");
+ if(solutionButton){
+  const locked=editorQuestionLoading||!hasQuestion||!hasAttemptedQuestion(current.id);
+  solutionButton.disabled=locked;
+  solutionButton.setAttribute("aria-disabled",String(locked));
+  solutionButton.title=locked?"Run or submit your code once to unlock the solution.":"View the complete solution";
+ }
  const cancel=$("#cancelJudgeBtn");if(cancel)cancel.classList.toggle("hidden",!judgeRequestActive);
  for(const id of ["runBtn","submitBtn","runCustomBtn"]){
   const button=$("#"+id);
@@ -1017,6 +1025,7 @@ function renderStudyPanel(){
  panel.classList.remove("hidden");
 }
 function setStudyPanel(kind){
+ if(kind==="solution"&&(!current||!hasAttemptedQuestion(current.id)))return;
  activeStudyPanel=kind==="hint"||kind==="solution"?kind:null;
  const hint=$("#hintToggle"),solution=$("#solutionToggle"),descriptionTab=$("#descriptionTab");
  hint?.setAttribute("aria-pressed",String(activeStudyPanel==="hint"));
@@ -2375,7 +2384,7 @@ $("#googleAuth").onclick=async()=>{
 $("#hintToggle").onclick=()=>setStudyPanel("hint");
 $("#guestSignInBtn")?.addEventListener("click",()=>modal("authModal",true));
 $("#patternFilter")?.addEventListener("change",renderProblems);
-$("#solutionToggle").onclick=()=>setStudyPanel("solution");
+$("#solutionToggle").onclick=()=>{if(!current||!hasAttemptedQuestion(current.id))return;setStudyPanel("solution")};
 $("#languageSelect").onchange=()=>{
  if(editorQuestionLoading)return;
  const nextLanguage=$("#languageSelect").value;
